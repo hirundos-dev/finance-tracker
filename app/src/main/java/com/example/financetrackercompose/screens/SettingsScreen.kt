@@ -1,0 +1,209 @@
+﻿package com.example.financetrackercompose.screens
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.example.financetrackercompose.R
+import androidx.compose.ui.unit.dp
+import com.example.financetrackercompose.components.Button
+import com.example.financetrackercompose.components.ButtonSize
+import com.example.financetrackercompose.components.ButtonVariant
+import com.example.financetrackercompose.components.CustomNavigationBar
+import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTypography
+import com.example.financetrackercompose.viewmodels.FinanceViewModel
+import com.example.financetrackercompose.viewmodels.ImportMode
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.util.logging.Logger
+
+private val settingsLogger = Logger.getLogger("SettingsScreen")
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsScreen(
+    viewModel: FinanceViewModel
+) {
+    val context = LocalContext.current
+    val totalTransactions by viewModel.totalTransactions.collectAsStateWithLifecycle()
+    val isExportingCSV by viewModel.isExportingCSV.collectAsStateWithLifecycle()
+    val isExportingJSON by viewModel.isExportingJSON.collectAsStateWithLifecycle()
+    val isImporting by viewModel.isImporting.collectAsStateWithLifecycle()
+
+    var pendingImportUri by remember { mutableStateOf<Uri?>(null) }
+    var showModeDialog by remember { mutableStateOf(false) }
+
+    val importLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        uri?.let {
+            pendingImportUri = it
+            showModeDialog = true
+        }
+    }
+
+    if (showModeDialog && pendingImportUri != null) {
+        AlertDialog(
+            onDismissRequest = { showModeDialog = false },
+            title = { Text(stringResource(R.string.settings_import_restore_title)) },
+            text = { Text(stringResource(R.string.settings_import_restore_msg)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showModeDialog = false
+                    pendingImportUri?.let { uri ->
+                        viewModel.importFile(uri, ImportMode.RESTORE)
+                    }
+                }) { Text(stringResource(R.string.settings_import_restore)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showModeDialog = false
+                    pendingImportUri?.let { uri ->
+                        viewModel.importFile(uri, ImportMode.IMPORT)
+                    }
+                }) { Text(stringResource(R.string.settings_import_merge)) }
+            }
+        )
+    }
+
+    Scaffold(
+        containerColor = FinanceTheme.colors.backgroundSurface02,
+        topBar = {
+            CustomNavigationBar(
+                title = stringResource(R.string.nav_settings)
+            )
+        },
+        contentWindowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Top)
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = FinanceTheme.colors.backgroundElevated01
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_data_management),
+                        style = FinanceTypography.h4
+                    )
+
+                    HorizontalDivider()
+
+                    Button(
+                        onClick = { viewModel.exportCSV() },
+                        size = ButtonSize.M,
+                        variant = ButtonVariant.PRIMARY,
+                        isLoading = isExportingCSV,
+                        enabled = !isExportingCSV && !isExportingJSON && !isImporting && totalTransactions > 0
+                    ) { Text(stringResource(R.string.settings_export_csv)) }
+
+                    Button(
+                        onClick = { viewModel.exportJSON() },
+                        size = ButtonSize.M,
+                        variant = ButtonVariant.PRIMARY,
+                        containerColor = FinanceTheme.colors.extraDefault,
+                        isLoading = isExportingJSON,
+                        enabled = !isExportingCSV && !isExportingJSON && !isImporting && totalTransactions > 0
+                    ) { Text(stringResource(R.string.settings_export_json)) }
+
+                    Button(
+                        onClick = { importLauncher.launch("*/*") },
+                        size = ButtonSize.M,
+                        variant = ButtonVariant.PRIMARY,
+                        containerColor = FinanceTheme.colors.infoDefault,
+                        contentColor = FinanceTheme.colors.infoOnDefault,
+                        isLoading = isImporting,
+                        enabled = !isExportingCSV && !isExportingJSON && !isImporting
+                    ) { Text(stringResource(R.string.settings_import)) }
+
+                    Text(
+                        text = stringResource(R.string.settings_total_transactions, totalTransactions),
+                        style = FinanceTypography.caption,
+                        color = FinanceTheme.colors.textSoft,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
+
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                        Button(
+                            onClick = { openDownloadsFolder(context) },
+                            size = ButtonSize.M,
+                            variant = ButtonVariant.PRIMARY,
+                            containerColor = FinanceTheme.colors.extraDefault
+                        ) { Text(stringResource(R.string.settings_open_downloads)) }
+                    }
+                }
+            }
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = FinanceTheme.colors.backgroundElevated01
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_about),
+                        style = FinanceTypography.h4
+                    )
+
+                    HorizontalDivider()
+
+                    Text(stringResource(R.string.app_title))
+                    Text(stringResource(R.string.settings_version))
+                    Text(stringResource(R.string.copyright))
+                    Text(
+                        text = stringResource(R.string.settings_csv_format),
+                        style = FinanceTypography.caption,
+                        color = FinanceTheme.colors.textSoft
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_save_location),
+                        style = FinanceTypography.caption,
+                        color = FinanceTheme.colors.textSoft
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun openDownloadsFolder(context: Context) {
+    try {
+        val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(Uri.fromFile(downloadsDir), "resource/folder")
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+
+        if (intent.resolveActivity(context.packageManager) != null) {
+            context.startActivity(intent)
+        }
+    } catch (e: Exception) {
+        settingsLogger.warning("openDownloadsFolder failed: ${e.message}")
+    }
+}

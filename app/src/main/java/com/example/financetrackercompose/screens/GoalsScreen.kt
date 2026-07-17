@@ -1,0 +1,112 @@
+package com.example.financetrackercompose.screens
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBalance
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
+import com.example.financetrackercompose.R
+import com.example.financetrackercompose.components.Button
+import com.example.financetrackercompose.components.ButtonBar
+import com.example.financetrackercompose.components.ButtonSize
+import com.example.financetrackercompose.components.ButtonVariant
+import com.example.financetrackercompose.components.CustomNavigationBar
+import com.example.financetrackercompose.components.EmptyState
+import com.example.financetrackercompose.components.GoalProgressCell
+import com.example.financetrackercompose.components.SwipeButtonLayoutBase
+import com.example.financetrackercompose.components.rememberSwipeState
+import com.example.financetrackercompose.data.availableColors
+import com.example.financetrackercompose.data.availableIconsByName
+import com.example.financetrackercompose.navigation.Screen
+import com.example.financetrackercompose.ui.theme.ElevationLevel
+import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.elevationShadow
+import com.example.financetrackercompose.viewmodels.GoalsViewModel
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun GoalsScreen(
+    goalsViewModel: GoalsViewModel,
+    navController: NavController
+) {
+    val goalsWithProgress by goalsViewModel.goalsWithProgress.collectAsStateWithLifecycle()
+
+    Scaffold(
+        containerColor = FinanceTheme.colors.backgroundSurface02,
+        topBar = {
+            CustomNavigationBar(
+                title = stringResource(R.string.goals_title)
+            )
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+        ) {
+            if (goalsWithProgress.isEmpty()) {
+                EmptyState(
+                    painter = painterResource(R.drawable.empty_state),
+                    title = stringResource(R.string.goals_empty_title),
+                    description = stringResource(R.string.goals_empty_description),
+                    modifier = Modifier.weight(1f).fillMaxWidth()
+                )
+            } else {
+                val swipeState = rememberSwipeState()
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(goalsWithProgress, key = { it.goal.id }) { goalWithProgress ->
+                        val goalIcon = availableIconsByName[goalWithProgress.goal.iconName]
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
+                            shape = RoundedCornerShape(24.dp),
+                            colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
+                        ) {
+                            SwipeButtonLayoutBase(
+                                swipeKey = goalWithProgress.goal.id,
+                                swipeState = swipeState,
+                                onEdit = { navController.navigate(Screen.EditGoal(goalWithProgress.goal.id).route) },
+                                onDelete = { goalsViewModel.deleteGoal(goalWithProgress.goal) }
+                            ) {
+                                GoalProgressCell(
+                                    name = goalWithProgress.goal.name,
+                                    keyword = goalWithProgress.goal.keyword,
+                                    currentAmount = goalWithProgress.currentAmount,
+                                    targetAmount = goalWithProgress.goal.targetAmount,
+                                    icon = goalIcon?.icon ?: Icons.Default.AccountBalance,
+                                    iconBackgroundColor = availableColors[goalWithProgress.goal.colorIndex]
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            ButtonBar(
+                primaryButton = {
+                    Button(
+                        onClick = { navController.navigate(Screen.AddGoal.route) { launchSingleTop = true } },
+                        size = ButtonSize.L,
+                        variant = ButtonVariant.PRIMARY,
+                        icon = { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add), modifier = Modifier.size(20.dp)) }
+                    ) { Text(stringResource(R.string.goal_add_button)) }
+                }
+            )
+        }
+    }
+}

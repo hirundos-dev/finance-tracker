@@ -1,0 +1,211 @@
+package com.example.financetrackercompose.navigation
+
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
+import com.example.financetrackercompose.screens.*
+import com.example.financetrackercompose.viewmodels.CategoriesViewModel
+import com.example.financetrackercompose.viewmodels.FinanceViewModel
+import com.example.financetrackercompose.viewmodels.GoalsViewModel
+
+private val forwardTransition: AnimatedContentTransitionScope<*>.() -> androidx.compose.animation.EnterTransition = {
+    slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(300)) + fadeIn(tween(300))
+}
+
+private val backwardTransition: AnimatedContentTransitionScope<*>.() -> androidx.compose.animation.ExitTransition = {
+    slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Right, tween(300)) + fadeOut(tween(300))
+}
+
+private val popForwardTransition: AnimatedContentTransitionScope<*>.() -> androidx.compose.animation.ExitTransition = {
+    slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(300)) + fadeOut(tween(300))
+}
+
+private val popBackwardTransition: AnimatedContentTransitionScope<*>.() -> androidx.compose.animation.EnterTransition = {
+    slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Right, tween(300)) + fadeIn(tween(300))
+}
+
+@Composable
+fun FinanceTrackerNavGraph(
+    navController: NavHostController,
+    modifier: Modifier = Modifier,
+    viewModel: FinanceViewModel,
+    categoriesViewModel: CategoriesViewModel,
+    goalsViewModel: GoalsViewModel
+) {
+    NavHost(
+        navController = navController,
+        startDestination = Screen.Overview.route,
+        modifier = modifier
+    ) {
+        composable(Screen.Overview.route) {
+            Dashboard(
+                viewModel = viewModel,
+                categoriesViewModel = categoriesViewModel,
+                navController = navController
+            )
+        }
+
+        composable(Screen.History.route) {
+            History(
+                viewModel = viewModel,
+                navController = navController,
+                categoriesViewModel = categoriesViewModel
+            )
+        }
+
+        composable(Screen.Goals.route) {
+            GoalsScreen(
+                goalsViewModel = goalsViewModel,
+                navController = navController
+            )
+        }
+
+        composable(
+            route = Screen.AddTransaction.route,
+            enterTransition = { forwardTransition() },
+            exitTransition = { backwardTransition() },
+            popEnterTransition = { popBackwardTransition() },
+            popExitTransition = { popForwardTransition() }
+        ) {
+            AddTransaction(
+                financeViewModel = viewModel,
+                categoriesViewModel = categoriesViewModel,
+                onSaved = { navController.popBackStack() }
+            )
+        }
+
+        composable(Screen.Search.route) {
+            SearchScreen(
+                navController = navController,
+                viewModel = viewModel,
+                categoriesViewModel = categoriesViewModel
+            )
+        }
+
+        composable(Screen.Categories.route) {
+            CategoriesScreen(
+                navController = navController,
+                viewModel = categoriesViewModel
+            )
+        }
+
+        composable(Screen.Settings.route) {
+            SettingsScreen(
+                viewModel = viewModel
+            )
+        }
+
+        composable(
+            route = Screen.CategoryTransactions.routePattern,
+            arguments = listOf(
+                navArgument("name") { type = NavType.StringType },
+                navArgument("color") { type = NavType.LongType },
+                navArgument("year") { type = NavType.IntType },
+                navArgument("month") { type = NavType.IntType },
+                navArgument("iconName") { type = NavType.StringType }
+            ),
+            enterTransition = { forwardTransition() },
+            exitTransition = { backwardTransition() },
+            popEnterTransition = { popBackwardTransition() },
+            popExitTransition = { popForwardTransition() }
+        ) { backStackEntry ->
+            val name = backStackEntry.arguments?.getString("name") ?: ""
+            val color = backStackEntry.arguments?.getLong("color") ?: 0xFF9E9E9E
+            val year = backStackEntry.arguments?.getInt("year") ?: 2026
+            val month = backStackEntry.arguments?.getInt("month") ?: 1
+            val iconName = backStackEntry.arguments?.getString("iconName") ?: ""
+            CategoryTransactionsScreen(
+                categoryName = name,
+                categoryColor = color,
+                year = year,
+                month = month,
+                iconName = iconName,
+                viewModel = viewModel,
+                navController = navController
+            )
+        }
+
+        composable(
+            route = Screen.EditTransaction.routePattern,
+            arguments = listOf(navArgument("id") { type = NavType.LongType }),
+            enterTransition = { forwardTransition() },
+            exitTransition = { backwardTransition() },
+            popEnterTransition = { popBackwardTransition() },
+            popExitTransition = { popForwardTransition() }
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getLong("id") ?: return@composable
+            EditTransactionScreen(
+                transactionId = id,
+                viewModel = viewModel,
+                categoriesViewModel = categoriesViewModel,
+                navController = navController
+            )
+        }
+
+        composable(
+            route = Screen.EditCategory.routePattern,
+            arguments = listOf(navArgument("id") { type = NavType.LongType }),
+            enterTransition = { forwardTransition() },
+            exitTransition = { backwardTransition() },
+            popEnterTransition = { popBackwardTransition() },
+            popExitTransition = { popForwardTransition() }
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getLong("id") ?: return@composable
+            EditCategoryScreen(
+                categoryId = id,
+                categoriesViewModel = categoriesViewModel,
+                navController = navController
+            )
+        }
+
+        composable(
+            route = Screen.AddCategory.route,
+            enterTransition = { forwardTransition() },
+            exitTransition = { backwardTransition() },
+            popEnterTransition = { popBackwardTransition() },
+            popExitTransition = { popForwardTransition() }
+        ) {
+            AddCategoryScreen(
+                categoriesViewModel = categoriesViewModel,
+                navController = navController
+            )
+        }
+
+        composable(
+            route = Screen.AddGoal.route,
+            enterTransition = { forwardTransition() },
+            exitTransition = { backwardTransition() },
+            popEnterTransition = { popBackwardTransition() },
+            popExitTransition = { popForwardTransition() }
+        ) {
+            AddGoalScreen(
+                goalsViewModel = goalsViewModel,
+                navController = navController
+            )
+        }
+
+        composable(
+            route = Screen.EditGoal.routePattern,
+            arguments = listOf(navArgument("id") { type = NavType.LongType }),
+            enterTransition = { forwardTransition() },
+            exitTransition = { backwardTransition() },
+            popEnterTransition = { popBackwardTransition() },
+            popExitTransition = { popForwardTransition() }
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getLong("id") ?: return@composable
+            EditGoalScreen(
+                goalId = id,
+                goalsViewModel = goalsViewModel,
+                navController = navController
+            )
+        }
+    }
+}

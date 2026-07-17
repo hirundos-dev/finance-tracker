@@ -1,0 +1,197 @@
+package com.example.financetrackercompose.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import com.example.financetrackercompose.R
+import com.example.financetrackercompose.components.BackIcon
+import com.example.financetrackercompose.components.BarBackground
+import com.example.financetrackercompose.components.Button
+import com.example.financetrackercompose.components.ButtonBar
+import com.example.financetrackercompose.components.ButtonSize
+import com.example.financetrackercompose.components.ButtonVariant
+import com.example.financetrackercompose.components.CustomNavigationBar
+import com.example.financetrackercompose.data.availableColors
+import com.example.financetrackercompose.data.availableIcons
+import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTypography
+import com.example.financetrackercompose.viewmodels.GoalsViewModel
+
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@Composable
+fun EditGoalScreen(
+    goalId: Long,
+    goalsViewModel: GoalsViewModel,
+    navController: NavController
+) {
+    var name by remember { mutableStateOf("") }
+    var keyword by remember { mutableStateOf("") }
+    var targetAmount by remember { mutableStateOf("") }
+    var selectedIconName by remember { mutableStateOf(availableIcons.firstOrNull()?.name ?: "") }
+    var selectedColorIndex by remember { mutableStateOf(0) }
+    var loaded by remember { mutableStateOf(false) }
+
+    LaunchedEffect(goalId) {
+        val goal = goalsViewModel.getGoalById(goalId)
+        if (goal != null) {
+            name = goal.name
+            keyword = goal.keyword
+            targetAmount = if (goal.targetAmount % 1.0 == 0.0) goal.targetAmount.toLong().toString() else goal.targetAmount.toString()
+            selectedIconName = goal.iconName
+            selectedColorIndex = goal.colorIndex
+        }
+        loaded = true
+    }
+
+    Scaffold(
+        containerColor = FinanceTheme.colors.backgroundSurface02,
+        topBar = {
+            CustomNavigationBar(
+                title = stringResource(R.string.goal_edit_title),
+                leftIcon = { BackIcon() },
+                leftAction = { navController.popBackStack() }
+            )
+        },
+        bottomBar = {
+            ButtonBar(
+                background = BarBackground.SEMI_TRANSPARENT,
+                primaryButton = {
+                    Button(
+                        onClick = {
+                            val amount = targetAmount.toDoubleOrNull()
+                            if (name.isNotBlank() && keyword.isNotBlank() && amount != null && amount > 0) {
+                                goalsViewModel.updateGoal(name, keyword, amount, selectedIconName, selectedColorIndex, goalId)
+                                navController.popBackStack()
+                            }
+                        },
+                        size = ButtonSize.L,
+                        variant = ButtonVariant.PRIMARY,
+                        enabled = name.isNotBlank() && keyword.isNotBlank() && targetAmount.toDoubleOrNull() != null
+                    ) { Text(stringResource(R.string.save)) }
+                },
+                secondaryButton = {
+                    Button(
+                        onClick = { navController.popBackStack() },
+                        size = ButtonSize.L,
+                        variant = ButtonVariant.SECONDARY
+                    ) { Text(stringResource(R.string.cancel)) }
+                }
+            )
+        }
+    ) { paddingValues ->
+        if (!loaded) return@Scaffold
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState())
+        ) {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text(stringResource(R.string.goal_name_label)) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+            OutlinedTextField(
+                value = keyword,
+                onValueChange = { keyword = it },
+                label = { Text(stringResource(R.string.goal_keyword_label)) },
+                placeholder = { Text(stringResource(R.string.goal_keyword_placeholder)) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+            OutlinedTextField(
+                value = targetAmount,
+                onValueChange = { targetAmount = it.filter { c -> c.isDigit() || c == '.' } },
+                label = { Text(stringResource(R.string.goal_target_amount_label)) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(stringResource(R.string.category_icon_label), style = FinanceTypography.label1, color = FinanceTheme.colors.textSoft)
+            Spacer(modifier = Modifier.height(4.dp))
+
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                availableIcons.forEach { iconOption ->
+                    val isSelected = selectedIconName == iconOption.name
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (isSelected) FinanceTheme.colors.brandDefault
+                                else FinanceTheme.colors.backgroundSurface03
+                            )
+                            .then(
+                                if (isSelected) Modifier.border(2.dp, Color.White, CircleShape)
+                                else Modifier
+                            )
+                            .clickable { selectedIconName = iconOption.name },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            iconOption.icon,
+                            contentDescription = iconOption.name,
+                            tint = if (isSelected) Color.White else FinanceTheme.colors.textDefault,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(stringResource(R.string.category_color_label), style = FinanceTypography.label1, color = FinanceTheme.colors.textSoft)
+            Spacer(modifier = Modifier.height(4.dp))
+
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                availableColors.forEachIndexed { idx, color ->
+                    val isSelected = selectedColorIndex == idx
+                    Box(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(CircleShape)
+                            .background(color)
+                            .then(
+                                if (isSelected) Modifier.border(2.dp, Color.White, CircleShape)
+                                else Modifier
+                            )
+                            .clickable { selectedColorIndex = idx }
+                    )
+                }
+            }
+
+        }
+    }
+}

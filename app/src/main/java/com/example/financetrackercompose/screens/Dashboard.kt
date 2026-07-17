@@ -1,0 +1,336 @@
+package com.example.financetrackercompose.screens
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import androidx.compose.ui.res.painterResource
+import com.example.financetrackercompose.R
+import com.example.financetrackercompose.components.EmptyState
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.example.financetrackercompose.components.CustomNavigationBar
+import com.example.financetrackercompose.components.UniversalCell
+import com.example.financetrackercompose.data.CategoryExpense
+import com.example.financetrackercompose.data.availableIcons
+import com.example.financetrackercompose.data.availableIconsByName
+import com.example.financetrackercompose.ui.theme.ElevationLevel
+import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTypography
+import com.example.financetrackercompose.ui.theme.elevationShadow
+import com.example.financetrackercompose.utils.formatMoney
+import com.example.financetrackercompose.viewmodels.CategoriesViewModel
+import com.example.financetrackercompose.viewmodels.FinanceViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.financetrackercompose.navigation.Screen
+import android.net.Uri
+
+private data class MonthData(
+    val label: String,
+    val year: Int,
+    val month: Int,
+    val income: Double,
+    val expense: Double,
+    val categories: List<CategoryExpense>
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun Dashboard(
+    viewModel: FinanceViewModel,
+    categoriesViewModel: CategoriesViewModel,
+    navController: NavController
+) {
+    val monthSummaryList by viewModel.allMonthsData.collectAsStateWithLifecycle()
+    val monthData = monthSummaryList
+    val expenseCategories by categoriesViewModel.expenseCategories.collectAsStateWithLifecycle()
+    val incomeCategories by categoriesViewModel.incomeCategories.collectAsStateWithLifecycle()
+    val allCategories = remember(expenseCategories, incomeCategories) { expenseCategories + incomeCategories }
+
+    val categoryIconMap = remember(allCategories) {
+        allCategories.associate { it.name to it.iconName }
+    }
+
+    val categoryColorMap = remember(allCategories) {
+        allCategories.associate {
+            it.name to (com.example.financetrackercompose.data.availableColors.getOrNull(it.colorIndex)
+                ?.toArgb()?.toLong() ?: 0xFF9E9E9E.toLong())
+        }
+    }
+
+    val expenseColorLong = FinanceTheme.colors.errorDefault.toArgb().toLong()
+    val incomeColorLong = FinanceTheme.colors.successDefault.toArgb().toLong()
+
+    val catMap = remember(allCategories) { allCategories.associateBy { it.name } }
+
+    val monthsData = remember(monthData, catMap) {
+        if (monthData == null) emptyList()
+        else monthData.map { ms ->
+            val allCats = (ms.expenseCategories.map { ct ->
+                val cat = catMap[ct.category]
+                val col = cat?.let { categoryColorMap[ct.category] } ?: expenseColorLong
+                CategoryExpense(ct.category, -ct.totalAmount, col, cat?.iconName ?: "", ct.count)
+            } + ms.incomeCategories.map { ct ->
+                val cat = catMap[ct.category]
+                val col = cat?.let { categoryColorMap[ct.category] } ?: incomeColorLong
+                CategoryExpense(ct.category, ct.totalAmount, col, cat?.iconName ?: "", ct.count)
+            }).sortedByDescending { kotlin.math.abs(it.amount) }
+            MonthData(ms.label, ms.year, ms.month, ms.income, ms.expense, allCats)
+        }
+    }
+
+    val pagerState = rememberPagerState(
+        initialPage = 0,
+        pageCount = { monthsData.size }
+    )
+
+    var autoScrolled by remember { mutableStateOf(false) }
+    LaunchedEffect(monthsData) {
+        if (!autoScrolled && monthsData.isNotEmpty()) {
+            pagerState.animateScrollToPage(monthsData.size - 1)
+            autoScrolled = true
+        }
+    }
+
+    Scaffold(
+        containerColor = FinanceTheme.colors.backgroundSurface02,
+        contentWindowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Top),
+        topBar = {
+            CustomNavigationBar(
+                title = stringResource(R.string.nav_overview),
+            )
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(horizontal = 16.dp)
+                .verticalScroll(rememberScrollState())
+        ) {
+            if (monthData == null) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(32.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
+            } else if (monthsData.isEmpty()) {
+                EmptyState(
+                    painter = painterResource(R.drawable.empty_state),
+                    title = stringResource(R.string.no_transactions_short),
+                    description = stringResource(R.string.add_first_transaction),
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
+                val currentData = monthsData[pagerState.currentPage]
+
+                // Total expense for the month
+                Text(
+                    text = formatMoney(currentData.expense),
+                    style = FinanceTypography.h1,
+                    color = FinanceTheme.colors.textDefault,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(2.dp))
+
+                Text(
+                    text = stringResource(R.string.expenses_title),
+                    style = FinanceTypography.label2_strong,
+                    color = FinanceTheme.colors.textSoft,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // Pie chart — swipeable monthly view
+                HorizontalPager(
+                    state = pagerState,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp),
+                    userScrollEnabled = true,
+                    beyondViewportPageCount = 1
+                ) { page ->
+                    val data = monthsData[page]
+                    if (data.income > 0 || data.expense > 0) {
+                        AllCategoriesPieChart(
+                            label = data.label,
+                            categories = data.categories,
+                            total = data.income + data.expense,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Category list
+                Text(
+                    text = stringResource(R.string.categories_title),
+                    style = FinanceTypography.h3,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                MonthCategoriesList(
+                    data = currentData,
+                    navController = navController
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MonthCategoriesList(
+    data: MonthData,
+    navController: NavController
+) {
+    val categories = data.categories
+    val hasData = data.income > 0 || data.expense > 0
+
+    if (!hasData) {
+        EmptyState(
+            painter = painterResource(R.drawable.empty_state),
+            title = stringResource(R.string.no_transactions_short),
+            description = stringResource(R.string.add_first_transaction),
+            modifier = Modifier.fillMaxWidth().padding(32.dp)
+        )
+    } else {
+        Column {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp)
+                    .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
+            ) {
+                Column {
+                    val totalTransactions = data.categories.sumOf { it.count }
+                    val totalAmount = data.income + data.expense
+                    categories.forEachIndexed { index, cat ->
+                        val catIcon = availableIconsByName[cat.iconName]
+                        val percentage = if (totalAmount > 0) (kotlin.math.abs(cat.amount) / totalAmount * 100).toInt() else 0
+
+                        UniversalCell(
+                            icon = {
+                                Icon(
+                                    imageVector = catIcon?.icon ?: Icons.Default.Category,
+                                    contentDescription = cat.name,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            },
+                            iconBackground = Color(cat.color),
+                            title = cat.name,
+                            subtitle = pluralStringResource(R.plurals.transactions_count_percent, cat.count, cat.count, percentage),
+                            value = formatMoney(cat.amount),
+                            valueColor = if (cat.amount >= 0) FinanceTheme.colors.successDefault
+                                else FinanceTheme.colors.textDefault,
+                            onClick = {
+                                navController.navigate(Screen.CategoryTransactions(
+                                    name = Uri.encode(cat.name),
+                                    color = cat.color,
+                                    year = data.year,
+                                    month = data.month,
+                                    iconName = cat.iconName
+                                ).route) {
+                                    launchSingleTop = true
+                                }
+                            }
+                        )
+
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AllCategoriesPieChart(
+    label: String,
+    categories: List<CategoryExpense>,
+    total: Double,
+    modifier: Modifier = Modifier
+) {
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(categories) {
+        progress.snapTo(0f)
+        progress.animateTo(1f, tween(800))
+    }
+
+    Box(
+        modifier = modifier
+            .height(180.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(modifier = Modifier.size(200.dp).padding(8.dp)) {
+            val strokeWidth = 72f
+            val diameter = size.minDimension - strokeWidth * 1.5f
+            val topLeft = Offset(
+                (size.width - diameter) / 2f,
+                (size.height - diameter) / 2f
+            )
+            val gapAngle = 2f
+            val nonZeroCategories = categories.filter { it.amount != 0.0 }
+            val numSegments = nonZeroCategories.size
+            val availableSweep = (360f - numSegments * gapAngle).coerceAtLeast(0f)
+            var startAngle = -90f
+
+            nonZeroCategories.forEach { cat ->
+                val fullSweep = if (total > 0) {
+                    (kotlin.math.abs(cat.amount) / total * availableSweep).toFloat()
+                } else 0f
+
+                val currentSweep = fullSweep * progress.value
+
+                if (currentSweep > 0f) {
+                    drawArc(
+                        color = Color(cat.color),
+                        startAngle = startAngle,
+                        sweepAngle = currentSweep,
+                        useCenter = false,
+                        topLeft = topLeft,
+                        size = Size(diameter, diameter),
+                        style = Stroke(width = strokeWidth)
+                    )
+                }
+                startAngle += fullSweep + gapAngle
+            }
+        }
+
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = label,
+                style = FinanceTypography.h4,
+                color = FinanceTheme.colors.textDefault
+            )
+        }
+    }
+}

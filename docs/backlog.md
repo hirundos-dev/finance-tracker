@@ -1,0 +1,312 @@
+# Backlog — Planned improvements & known issues
+
+All items follow the template from `docs/improvement.md`.
+
+## Status reference
+- **quick-fix** — < 15 минут, низкий риск
+- **medium** — 30–60 минут, средний риск
+- **deferred** — нужен отдельный заход (указан триггер)
+- **wontfix** — сознательное решение не делать
+- **done** — выполнено
+
+---
+
+## 1. Security & Data Protection
+
+### 1.1 Backup rules — allowBackup=true, пустые экслады
+**Status:** done
+**Источник:** security-review
+
+**Проблема:** `allowBackup=true` + пустые `data_extraction_rules.xml`/`backup_rules.xml` — любой с ADB вытягивает всю БД.
+
+**Fix:**
+```xml
+<application android:allowBackup="false" ...>
+```
+Или закрыть exclude-ами:
+```xml
+<exclude domain="database" path="."/>
+```
+
+---
+
+### 1.2 exception.message в Snackbar
+**Status:** done
+**Источник:** security-review
+
+**Проблема:** `FinanceViewModel.kt:143-170` и `CategoriesViewModel.kt:79-81` — `context.getString(R.string.xxx, e.message)` — пользователь видит Exception message (пути, SQL, имена классов).
+
+**Fix:** убрать `e.message` из Snackbar-сообщений, логировать отдельно.
+
+---
+
+### 1.3 Нет лимита на размер импортируемого файла
+**Status:** done
+**Источник:** security-review
+
+**Проблема:** `FinanceViewModel.kt:217-219` — `inputStream.readBytes()` читает весь файл в память без лимита.
+
+**Fix:** `readNBytes(10 * 1024 * 1024 + 1)`, при превышении — ошибка.
+
+---
+
+### 1.4 READ_MEDIA_* permissions в merged manifest
+**Status:** done
+**Источник:** security-review
+
+**Проблема:** зависимости тянут `READ_MEDIA_IMAGES/VIDEO/AUDIO` — приложение не использует медиа.
+
+**Fix:** добавить `tools:node="remove"` в AndroidManifest.xml.
+
+---
+
+### 1.5 requestLegacyExternalStorage=true
+**Status:** done (уже удалён из манифеста)
+**Источник:** security-review
+
+**Проблема:** флаг для Android 10, ignored на 11+. Но сигнализирует о несоответствии scoped storage.
+
+**Fix:** удалить, перевести export на MediaStore/SAF.
+
+---
+
+### 1.6 Экспорт в общедоступную Downloads
+**Status:** wontfix
+**Источник:** security-review
+**Почему:** продуктовое решение 2026-07-16. Экспорт работает, пользователи не жаловались. SAF/MediaStore — другая фича, без запроса не трогаем.
+
+---
+
+### 1.7 База не шифрована (SQLCipher)
+**Status:** wontfix
+**Источник:** security-review
+**Почему:** для локального трекера финансов оверхед (новая зависимость, миграция БД, сложность билда). Пересмотреть если появится синхронизация/облако.
+
+---
+
+## 2. Architecture
+
+### 2.1 ViewModel — не per-screen, не UiState
+**Status:** wontfix
+**Источник:** architect-review, kotlin-review
+
+**Почему:** продуктовое решение 2026-07-16. 5 StateFlow работают стабильно, пользователь не видит разницы. Переход на UiState — рефакторинг без продуктовой ценности. Триггер снят.
+
+---
+
+### 2.2 SettingsScreen bypasses ViewModel UiEvent
+**Status:** done (2026-07-15)
+**Источник:** architect-review
+
+**Проблема:** `SettingsScreen.kt` дёргал `SnackbarManager.show()` напрямую, а не через `viewModel.sendEvent(UiEvent.ShowSnackbar)`. Два параллельных event-потока.
+
+**Fix:** export/import логика перенесена в ViewModel с UiEvent; `allTransactions` удалён из composable state; SnackbarManager выпилен из SettingsScreen.
+
+---
+
+### 2.3 NavController протаскивается через все экраны
+**Status:** wontfix
+**Источник:** kotlin-review, architect-review
+
+**Почему:** продуктовое решение 2026-07-16. 12 экранов принимают navController — шаблонный код, но работает надёжно. Переход на лямбды — рефакторинг без пользы для пользователя. Триггер снят.
+
+---
+
+### 2.4 CategoryTransactionsScreen — lazy-загрузка сломана
+**Status:** done
+**Источник:** kotlin-review
+
+**Проблема:** все транзакции в одном `item {}` — каждый рекомпоз перерисовывает весь список.
+
+**Fix:** вернуть `items(transactions, key = { it.id }) { Card { SwipeButtonLayoutBase { ... } } }` с per-item Card.
+
+**Внимание:** пользователь просил grouped Card "как в History". Нужно уточнить приоритет: производительность vs единый вид.
+
+---
+
+### 2.5 История dayGroups — нестабильный ключ remember
+**Status:** done (2026-07-16)
+**Источник:** kotlin-review
+
+**Fix:** `remember(pagedTransactions.itemCount, pagedTransactions.loadState.refresh)`. Прекращает O(n) dayGrouping на каждый paging emission.
+
+---
+
+## 3. Code Quality & Dead Code
+
+### 3.1 Hardcoded strings (75+)
+**Status:** wontfix — **данные неверны**
+**Источник:** code-review, architect-review, kotlin-review
+
+**Реальность (ревизия 2026-07-16):** в production-коде 0 хардкод-строк. Все 75+ уже в strings.xml. Осталось 22 строки в `@Preview`-функциях (`ComponentPreview.kt`, `AppImage.kt`, `EmptyState.kt`) — не влияют на production, локализация превью не требуется.
+
+---
+
+### 3.2 Dead code — MonthYear.kt, CategoryTotal.kt
+**Status:** done
+**Источник:** code-review, kotlin-review
+
+**Файлы:** удалены.
+
+---
+
+### 3.3 Dead code — unused import в History.kt
+**Status:** done (2026-07-16)
+**Источник:** kotlin-review
+
+**Файл:** `History.kt` — `import availableIcons` удалён.
+
+---
+
+### 3.4 File naming — 4 файла с маленькой буквы
+**Status:** wontfix
+**Источник:** architect-review
+
+**Почему:** продуктовое решение 2026-07-16. Косметика, не влияет на сборку или пользователя. Риск сломать импорты не стоит выгоды.
+
+---
+
+### 3.5 data/ тянет Compose UI (CategoryIcons.kt)
+**Status:** wontfix
+**Источник:** architect-review
+
+**Почему:** продуктовое решение 2026-07-16. Нарушение слоёв есть, но не вызывает проблем на практике. Перенос — рефакторинг без продуктовой ценности.
+
+---
+
+### 3.6 ProGuard rules — over-keep
+**Status:** done
+**Источник:** code-review, security-review
+
+**Fix:** `-keep class kotlinx.coroutines.**` удалён.
+
+---
+
+### 3.7 SearchScreen — лишние пустые строки
+**Status:** done (2026-07-16)
+**Источник:** kotlin-review
+
+**Файл:** `SearchScreen.kt:62-63`.
+
+**Fix:** форматирование.
+
+---
+
+### 3.8 AddCategoryScreen — всегда EXPENSE
+**Status:** wontfix
+**Источник:** продуктовое решение 2026-07-16
+
+**Решение:** это фича, не баг. Income-категории в этом приложении — продуктовая история (автоматическое определение из транзакций). UI для создания income-категорий не нужен, пока не появится явный продуктовый запрос от пользователей.
+
+---
+
+## 4. Duplication & Reuse
+
+### 4.1 Chip / ChipItem — 90% дубликатов
+**Status:** wontfix
+**Источник:** architect-review
+
+**Почему:** продуктовое решение 2026-07-16. `Chip` (standalone) и `ChipItem` (внутренний для ChipContainer) действительно похожи, но один публичный API, другой — private реализация. Унификация усложнит код без пользы.
+
+---
+
+### 4.2 Category icon/color map копируется в 3 экранах
+**Status:** wontfix
+**Источник:** architect-review
+
+**Почему:** продуктовое решение 2026-07-16. Дублирование есть, но каждая карта зависит от локального стейта (`remember`). Вынесение в утилиту потребует передачи categories как параметра — код станет не проще.
+
+---
+
+### 4.3 AddCategory / EditCategory — 80% UI дублируется
+**Status:** wontfix
+**Источник:** architect-review
+
+**Почему:** продуктовое решение 2026-07-16. Дублирование есть, но `CategoryForm` будет сложнее читать (conditional fields). Оба экрана стабильны, изменений не требуется.
+
+---
+
+## 5. UX & State
+
+### 5.1 Формы сбрасываются при rotation
+**Status:** deferred
+**Источник:** architect-review
+
+**Где:** History (фильтры), AddTransaction (ввод), EditTransaction, SearchScreen, SettingsScreen.
+
+**Fix:** `remember` → `rememberSaveable` или ViewModel + savedStateHandle.
+
+---
+
+### 5.2 ViewModel методы без try/catch
+**Status:** done
+**Источник:** architect-review
+
+**Где:** `CategoriesViewModel.addCategory()`, `updateCategory()` — не ловят исключения. При ошибке в БД — молчаливый crash.
+
+**Fix:** обернуть в try/catch, показать Snackbar.
+
+---
+
+### 5.3 SnackbarManager — глобальный singleton
+**Status:** wontfix
+**Источник:** architect-review
+
+**Почему:** продуктовое решение 2026-07-16. Буфер 5 — не проблема на практике. Тесты можно писать через UiEvent обход. Переделка не стоит усилий.
+
+---
+
+## 6. Performance
+
+### 6.1 allMonthsData — 3N активных Room-флоу
+**Status:** wontfix — **данные неверны**
+**Источник:** backlog (1.1)
+
+**Реальность:** 2 SQL-запроса с GROUP BY на всю историю (не per-month). Для 5 лет — те же 2 запроса. 3N — ошибочная оценка.
+
+**Сделано (2026-07-16):** добавлен `.distinctUntilChanged()` на `allMonthsData` — фильтрация структурно идентичных результатов.
+
+---
+
+### 6.2 ContentType в History itemsIndexed
+**Status:** wontfix — `contentType` ломает type inference для деструктуризации `(date, transactions)` в `itemsIndexed`. Key-fix достаточен.
+
+---
+
+### 6.3 SettingsScreen collectAsState → lifecycle-aware
+**Status:** done (2026-07-16)
+**Источник:** kotlin-review
+
+**Fix:** 4× `collectAsState()` → `collectAsStateWithLifecycle()`.
+
+---
+
+### 6.4 SearchScreen LazyColumn keys
+**Status:** done (2026-07-16)
+**Источник:** kotlin-review
+
+**Fix:** добавлены `key = "header_$date"` / `key = "card_$date"` на item-блоки в groupedResults.
+
+---
+
+### 6.5 ShimmerEffect — deprecated `composed` API
+**Status:** wontfix
+**Источник:** kotlin-review
+
+**Почему:** продуктовое решение 2026-07-16. `composed` deprecated, но работает до Compose Compiler 2.0. Миграция на `Modifier.Node` — технический долг без продуктовой заметности. Пересмотреть при обновлении Compose.
+
+---
+
+## 7. Testing
+
+### 7.1 Нет тестов
+**Status:** deferred
+**Источник:** все ревью
+
+**Проблема:** только placeholder ExampleUnitTest.
+
+**Приоритет:**
+1. DAO-тесты (in-memory Room) — высокий, ловят регрессии в SQL
+2. CSVHelper/BackupManager — высокий, парсинг
+3. ViewModel-тесты (Turbine + MockK)
+4. Compose-тесты (createComposeRule)

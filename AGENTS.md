@@ -1,0 +1,108 @@
+# Finance Tracker — Android
+
+Personal finance tracking app (income/expenses) for Android.
+Stack: Kotlin, Jetpack Compose, Room, Coroutines, Flow, Hilt.
+
+## Operating Principles
+
+### Communication
+- Начинай с результата; сохраняй важные доказательства и оговорки, убирай преамбулы и повторы.
+- Не соглашайся автоматически: обосновывай ошибку или слабость решения и предлагай альтернативу.
+- Сложные технические изменения сначала объясняй через продуктовый эффект, компромиссы и риски, затем кратко — через реализацию и проверку.
+
+### Autonomy
+- Ответы, объяснения, ревью, диагностика и планы не разрешают изменения; запросы изменить, реализовать или исправить разрешают локальные обратимые действия и релевантные проверки в рамках задачи.
+- Спрашивай перед внешними, разрушительными, необратимыми или платными действиями, публикацией, деплоем, раскрытием секретов либо существенным расширением задачи.
+- При существенной неоднозначности запроси решение; иначе назови допущение и продолжай.
+
+### Code & Tools
+- Определяй инструменты проекта по конфигурации, документации и lock-файлам; не подменяй отсутствующий раннер молча.
+- Сохраняй несвязанные пользовательские изменения; не применяй разрушительные git-команды и не завершай процессы, не относящиеся однозначно к задаче.
+
+## Fix Protocol
+Every code change must follow `docs/safe-fix.md` — root cause analysis, minimal change, self-check, blast zone verification.
+
+### safe-fix — ABSOLUTELY MANDATORY
+**Нарушение = откат.** Перед каждым изменением кода:
+1. Phase 1 — Root Cause (обязательно читать затронутые файлы; при баге — установи причину по коду, конфигурации или логам; отделяй подтверждённые факты от предположений)
+2. Phase 2 — Минимальный fix
+3. Phase 3 — Self-check (проверяй результат пропорционально риску; явно укажи выполненные проверки, непроверенное и оставшиеся риски; не повторяй неработающий подход — изучи новые данные, смени способ)
+4. Phase 4 — Запись в docs/history.md
+
+**Без Phase 1–4 ни строчки.** Change-log не обновлён — fix не завершён.
+
+## Change History
+All changes and known issues are documented in `docs/history.md` and
+`docs/backlog.md`. Read both at the start of every session — they preserve
+context between conversations and eliminate the need to re-read the entire
+chat history.
+
+## Current Status
+See `docs/history.md` for past changes and `docs/backlog.md` for open issues.
+
+## Project Structure
+- `data/` — Room DAOs, Repository, entities
+- `viewmodels/` — ViewModels (одна на экран)
+- `screens/` — Compose экраны
+- `components/` — переиспользуемые компоненты
+- `utils/` — утилиты (DateUtils, FormatUtils, CSVHelper)
+- `res/` — строки, темы
+- `docs/` — документация
+
+## Architecture
+- MVVM with unidirectional data flow (UDF) — one ViewModel per screen.
+- ViewModel exposes a single `StateFlow<UiState>` per screen, collected via `collectAsState()`.
+- UI events are sent through `sealed interface UiEvent` (backed by `Channel<UiEvent>` in `BaseViewModel`), collected in `FinanceTrackerApp.kt` via `LaunchedEffect + collect`.
+- Business logic lives in ViewModels directly (no use cases layer).
+- Local data in Room; repository is the single source of truth.
+
+## Coding Conventions
+
+### Kotlin
+- Follow official Kotlin Coding Conventions strictly.
+- Use `data class` for state, `sealed interface` for events.
+- Identifiers are auto-increment `Long` from Room.
+- Extensions go in dedicated files (e.g. `CurrencyExtensions.kt`).
+- All user-visible strings in `res/values/strings.xml`, no hardcoding.
+- Date/time via `java.time.*` or wrappers in `DateUtils`.
+
+### Jetpack Compose
+- Screen composables are stateless; state lifted to ViewModel.
+- Form state: `remember { mutableStateOf() }` only inside composable wrappers; `MutableStateFlow` in ViewModels.
+- `@Preview` functions must compile — pass sample data.
+- Theming via `FinanceTheme.colors` (custom `SemanticColors`, `FinanceColors`, `Type`).
+- Navigation via Compose Navigation; routes in `sealed class Screen`.
+- Animations — minimal, no gratuitous effects.
+
+### Database (Room)
+- DAOs return `Flow<List<Entity>>` or `suspend` functions.
+- Complex queries via `@Query`, no raw cursors.
+- Full-text search via `TransactionFts` (FTS4).
+- Migrations: bump version + provide `Migration` object (with test).
+
+### DI (Hilt)
+- ViewModels: `@HiltViewModel`. Repositories: `@Inject constructor`. Modules: `@Module @InstallIn`.
+
+### Testing
+- Currently only placeholder `ExampleUnitTest` and `ExampleInstrumentedTest`.
+- New code should be covered with unit tests (JUnit5, Turbine for Flow) and instrumented tests for DAOs where feasible.
+- Run `./gradlew test` before committing.
+
+## Build
+```
+./gradlew assembleDebug   # сборка APK
+./gradlew test            # unit-тесты
+```
+
+## Banned Practices
+- `GlobalScope` — use `viewModelScope` or explicit `CoroutineScope` only.
+- UI state must not be stored in DB directly — always go through repository.
+- No new libraries without discussion.
+- No schema changes without a proper migration.
+- One change = one purpose.
+- Разрушительные git-команды вне scope задачи (rebase --force, reset --hard, push --force).
+- Завершение процессов, не относящихся однозначно к задаче.
+
+## Improvement Proposals & Vulnerability Reporting
+Follow the template in `docs/improvement.md` — Context & Problem,
+Proposed Solution, Considered Alternatives, Risks, Implementation Plan.

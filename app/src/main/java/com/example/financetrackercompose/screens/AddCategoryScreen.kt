@@ -1,0 +1,154 @@
+package com.example.financetrackercompose.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import com.example.financetrackercompose.R
+import com.example.financetrackercompose.components.BackIcon
+import com.example.financetrackercompose.components.Button
+import com.example.financetrackercompose.components.ButtonSize
+import com.example.financetrackercompose.components.ButtonVariant
+import com.example.financetrackercompose.components.CustomNavigationBar
+import com.example.financetrackercompose.data.TransactionType
+import com.example.financetrackercompose.data.availableColors
+import com.example.financetrackercompose.data.availableIcons
+import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTypography
+import com.example.financetrackercompose.viewmodels.CategoriesViewModel
+
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@Composable
+fun AddCategoryScreen(
+    categoriesViewModel: CategoriesViewModel,
+    navController: NavController
+) {
+    var name by remember { mutableStateOf("") }
+    var keywords by remember { mutableStateOf("") }
+    var selectedIconName by remember { mutableStateOf(availableIcons.firstOrNull()?.name ?: "") }
+    var selectedColorIndex by remember { mutableStateOf(0) }
+
+    Scaffold(
+        containerColor = FinanceTheme.colors.backgroundSurface02,
+        topBar = {
+            CustomNavigationBar(
+                title = stringResource(R.string.category_new),
+                leftIcon = { BackIcon() },
+                leftAction = { navController.popBackStack() }
+            )
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState())
+        ) {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text(stringResource(R.string.category_name_label)) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(stringResource(R.string.category_icon_label), style = FinanceTypography.label1, color = FinanceTheme.colors.textSoft)
+            Spacer(modifier = Modifier.height(4.dp))
+
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                availableIcons.forEach { iconOption ->
+                    val isSelected = selectedIconName == iconOption.name
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (isSelected) FinanceTheme.colors.brandDefault
+                                else FinanceTheme.colors.backgroundSurface03
+                            )
+                            .then(
+                                if (isSelected) Modifier.border(2.dp, Color.White, CircleShape)
+                                else Modifier
+                            )
+                            .clickable { selectedIconName = iconOption.name },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            iconOption.icon,
+                            contentDescription = iconOption.name,
+                            tint = if (isSelected) Color.White else FinanceTheme.colors.textDefault,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(stringResource(R.string.category_color_label), style = FinanceTypography.label1, color = FinanceTheme.colors.textSoft)
+            Spacer(modifier = Modifier.height(4.dp))
+
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                availableColors.forEachIndexed { idx, color ->
+                    val isSelected = selectedColorIndex == idx
+                    Box(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(CircleShape)
+                            .background(color)
+                            .then(
+                                if (isSelected) Modifier.border(2.dp, Color.White, CircleShape)
+                                else Modifier
+                            )
+                            .clickable { selectedColorIndex = idx }
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+            OutlinedTextField(
+                value = keywords,
+                onValueChange = { keywords = it },
+                label = { Text(stringResource(R.string.category_keywords_label)) },
+                placeholder = { Text(stringResource(R.string.category_keywords_placeholder)) },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Button(
+                onClick = {
+                    val trimmed = name.trim()
+                    if (trimmed.isNotBlank()) {
+                        categoriesViewModel.addCategory(trimmed, TransactionType.EXPENSE, keywords, selectedIconName, selectedColorIndex)
+                        navController.popBackStack()
+                    }
+                },
+                size = ButtonSize.L,
+                variant = ButtonVariant.PRIMARY,
+                enabled = name.isNotBlank()
+            ) { Text(stringResource(R.string.category_add_button)) }
+        }
+    }
+}

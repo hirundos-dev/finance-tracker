@@ -1,0 +1,197 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  "instructions": [
+    "AGENTS.md",
+    "docs/safe-fix.md"
+  ],
+  "plugin": ["superpowers@git+https://github.com/obra/superpowers.git"],
+  "skills": {
+    "paths": [".opencode/skills"]
+  },
+
+  "permission": {
+    "mcp_*": "ask"
+  },
+
+  "agent": {
+    "planner": {
+      "description": "Expert planning specialist for complex features and refactoring.",
+      "mode": "subagent",
+      "model": "opencode/big-pickle",
+      "prompt": "{file:.opencode/prompts/agents/planner.txt}",
+      "permission": { "read": "allow", "bash": "allow", "edit": "deny", "write": "deny" }
+    },
+    "architect": {
+      "description": "Software architecture specialist for system design and technical decisions.",
+      "mode": "subagent",
+      "model": "opencode/big-pickle",
+      "prompt": "{file:.opencode/prompts/agents/architect.txt}",
+      "permission": { "read": "allow", "bash": "allow", "edit": "deny", "write": "deny" }
+    },
+    "code-reviewer": {
+      "description": "Code review specialist. Reviews code for quality, security, and maintainability.",
+      "mode": "subagent",
+      "model": "opencode/big-pickle",
+      "prompt": "{file:.opencode/prompts/agents/code-reviewer.txt}",
+      "permission": { "read": "allow", "bash": "allow", "edit": "deny", "write": "deny" }
+    },
+    "security-reviewer": {
+      "description": "Security vulnerability detection for Kotlin/Android apps.",
+      "mode": "subagent",
+      "model": "opencode/big-pickle",
+      "prompt": "{file:.opencode/prompts/agents/security-reviewer.txt}",
+      "permission": { "read": "allow", "bash": "allow", "edit": "allow", "write": "allow" }
+    },
+    "refactor-cleaner": {
+      "description": "Dead code cleanup and consolidation specialist.",
+      "mode": "subagent",
+      "model": "opencode/big-pickle",
+      "prompt": "{file:.opencode/prompts/agents/refactor-cleaner.txt}",
+      "permission": { "read": "allow", "bash": "allow", "edit": "allow", "write": "allow" }
+    },
+    "kotlin-reviewer": {
+      "description": "Kotlin/Android code reviewer. Reviews coroutine safety, Compose best practices, idiomatic Kotlin.",
+      "mode": "subagent",
+      "model": "opencode/big-pickle",
+      "prompt": "{file:.opencode/prompts/agents/kotlin-reviewer.txt}",
+      "permission": { "read": "allow", "bash": "allow", "edit": "deny", "write": "deny" }
+    },
+    "kotlin-build-resolver": {
+      "description": "Kotlin/Gradle build, compilation, and dependency error resolution.",
+      "mode": "subagent",
+      "model": "opencode/big-pickle",
+      "prompt": "{file:.opencode/prompts/agents/kotlin-build-resolver.txt}",
+      "permission": { "read": "allow", "bash": "allow", "edit": "allow", "write": "allow" }
+    },
+    "doc-updater": {
+      "description": "Documentation update specialist.",
+      "mode": "subagent",
+      "model": "opencode/big-pickle",
+      "prompt": "{file:.opencode/prompts/agents/doc-updater.txt}",
+      "permission": { "read": "allow", "bash": "allow", "edit": "allow", "write": "allow" }
+    },
+    "tdd-guide": {
+      "description": "Test-driven development workflow specialist.",
+      "mode": "subagent",
+      "model": "opencode/big-pickle",
+      "prompt": "{file:.opencode/prompts/agents/tdd-guide.txt}",
+      "permission": { "read": "allow", "bash": "allow", "edit": "deny", "write": "deny" }
+    },
+    "harness-optimizer": {
+      "description": "Analyze and improve local agent harness configuration.",
+      "mode": "subagent",
+      "model": "opencode/big-pickle",
+      "prompt": "{file:.opencode/prompts/agents/harness-optimizer.txt}",
+      "permission": { "read": "allow", "bash": "allow", "edit": "deny", "write": "deny" }
+    },
+    "docs-lookup": {
+      "description": "Documentation specialist for library and API docs with code examples.",
+      "mode": "subagent",
+      "model": "opencode/big-pickle",
+      "prompt": "{file:.opencode/prompts/agents/docs-lookup.txt}",
+      "permission": { "read": "allow", "bash": "allow", "edit": "deny", "write": "deny" }
+    }
+  },
+
+  "command": {
+    "plan": {
+      "description": "Create a detailed implementation plan",
+      "template": "{file:.opencode/commands/plan.md}\n\n$ARGUMENTS",
+      "agent": "planner",
+      "subtask": true
+    },
+    "code-review": {
+      "description": "Review code for quality, security, and maintainability",
+      "template": "{file:.opencode/commands/code-review.md}\n\n$ARGUMENTS",
+      "agent": "code-reviewer",
+      "subtask": true
+    },
+    "security": {
+      "description": "Run security review",
+      "template": "{file:.opencode/commands/security.md}\n\n$ARGUMENTS",
+      "agent": "security-reviewer",
+      "subtask": true
+    },
+    "refactor-clean": {
+      "description": "Remove dead code and consolidate duplicates",
+      "template": "{file:.opencode/commands/refactor-clean.md}\n\n$ARGUMENTS",
+      "agent": "refactor-cleaner",
+      "subtask": true
+    },
+    "tdd": {
+      "description": "Enforce TDD workflow",
+      "template": "{file:.opencode/commands/tdd.md}\n\n$ARGUMENTS",
+      "agent": "tdd-guide",
+      "subtask": true
+    },
+    "test-coverage": {
+      "description": "Analyze test coverage",
+      "template": "{file:.opencode/commands/test-coverage.md}\n\n$ARGUMENTS",
+      "agent": "tdd-guide",
+      "subtask": true
+    },
+    "orchestrate": {
+      "description": "Orchestrate multiple agents for complex tasks",
+      "template": "{file:.opencode/commands/orchestrate.md}\n\n$ARGUMENTS",
+      "agent": "planner",
+      "subtask": true
+    },
+    "update-docs": {
+      "description": "Update documentation",
+      "template": "{file:.opencode/commands/update-docs.md}\n\n$ARGUMENTS",
+      "agent": "doc-updater",
+      "subtask": true
+    },
+    "update-codemaps": {
+      "description": "Update codemaps",
+      "template": "{file:.opencode/commands/update-codemaps.md}\n\n$ARGUMENTS",
+      "agent": "doc-updater",
+      "subtask": true
+    },
+    "learn": {
+      "description": "Extract patterns and learnings from session",
+      "template": "{file:.opencode/commands/learn.md}\n\n$ARGUMENTS"
+    },
+    "checkpoint": {
+      "description": "Save verification state and progress",
+      "template": "{file:.opencode/commands/checkpoint.md}\n\n$ARGUMENTS"
+    },
+    "verify": {
+      "description": "Run verification loop",
+      "template": "{file:.opencode/commands/verify.md}\n\n$ARGUMENTS"
+    },
+    "eval": {
+      "description": "Run evaluation against criteria",
+      "template": "{file:.opencode/commands/eval.md}\n\n$ARGUMENTS"
+    },
+    "skill-create": {
+      "description": "Generate skills from git history",
+      "template": "{file:.opencode/commands/skill-create.md}\n\n$ARGUMENTS"
+    },
+    "instinct-status": {
+      "description": "View learned instincts",
+      "template": "{file:.opencode/commands/instinct-status.md}\n\n$ARGUMENTS"
+    },
+    "instinct-import": {
+      "description": "Import instincts",
+      "template": "{file:.opencode/commands/instinct-import.md}\n\n$ARGUMENTS"
+    },
+    "instinct-export": {
+      "description": "Export instincts",
+      "template": "{file:.opencode/commands/instinct-export.md}\n\n$ARGUMENTS"
+    },
+    "evolve": {
+      "description": "Cluster instincts into skills",
+      "template": "{file:.opencode/commands/evolve.md}\n\n$ARGUMENTS"
+    },
+    "promote": {
+      "description": "Promote project instincts to global scope",
+      "template": "{file:.opencode/commands/promote.md}\n\n$ARGUMENTS"
+    },
+    "projects": {
+      "description": "List known projects and instinct stats",
+      "template": "{file:.opencode/commands/projects.md}\n\n$ARGUMENTS"
+    }
+  }
+}

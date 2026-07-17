@@ -1,0 +1,153 @@
+package com.example.financetrackercompose.data
+
+import androidx.room.Database
+import androidx.room.migration.Migration
+import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
+import androidx.sqlite.db.SupportSQLiteDatabase
+
+@Database(
+    entities = [Transaction::class, Category::class, TransactionFts::class, Goal::class],
+    version = 10,
+    exportSchema = false
+)
+@TypeConverters(Converters::class)
+abstract class FinanceDatabase : RoomDatabase() {
+    abstract fun transactionDao(): TransactionDao
+    abstract fun categoryDao(): CategoryDao
+    abstract fun goalDao(): GoalDao
+
+    companion object {
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS categories (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        name TEXT NOT NULL,
+                        keywords TEXT NOT NULL DEFAULT '',
+                        type TEXT NOT NULL,
+                        isDefault INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_transactions_date ON transactions(date)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_transactions_type ON transactions(type)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_transactions_category ON transactions(category)"
+                )
+            }
+        }
+
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // колонка уже создана в MIGRATION_1_2, но могла отсутствовать
+                // если кто-то создавал БД с версии 3
+                db.execSQL(
+                    "ALTER TABLE categories ADD COLUMN keywords TEXT NOT NULL DEFAULT ''"
+                )
+            }
+        }
+
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Пустая миграция для исправления перехода 1-4
+            }
+        }
+
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE categories ADD COLUMN iconName TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE categories ADD COLUMN colorIndex INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""
+                    CREATE VIRTUAL TABLE IF NOT EXISTS `transactions_fts` USING fts4(
+                        content=`transactions`,
+                        `category`,
+                        `note`,
+                        tokenize=`unicode61`
+                    )
+                """.trimIndent())
+                db.execSQL("""
+                    CREATE TRIGGER IF NOT EXISTS `transactions_fts_ai` AFTER INSERT ON `transactions` BEGIN
+                        INSERT INTO `transactions_fts`(`docid`, `category`, `note`) VALUES (new.`rowid`, new.`category`, new.`note`);
+                    END
+                """.trimIndent())
+                db.execSQL("""
+                    CREATE TRIGGER IF NOT EXISTS `transactions_fts_ad` AFTER DELETE ON `transactions` BEGIN
+                        INSERT INTO `transactions_fts`(`transactions_fts`, `docid`, `category`, `note`) VALUES ('delete', old.`rowid`, old.`category`, old.`note`);
+                    END
+                """.trimIndent())
+                db.execSQL("""
+                    CREATE TRIGGER IF NOT EXISTS `transactions_fts_au` AFTER UPDATE ON `transactions` BEGIN
+                        INSERT INTO `transactions_fts`(`transactions_fts`, `docid`, `category`, `note`) VALUES ('delete', old.`rowid`, old.`category`, old.`note`);
+                        INSERT INTO `transactions_fts`(`docid`, `category`, `note`) VALUES (new.`rowid`, new.`category`, new.`note`);
+                    END
+                """.trimIndent())
+            }
+        }
+
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""
+                    INSERT OR IGNORE INTO categories(name, keywords, type, isDefault, iconName, colorIndex)
+                    VALUES('Доход', '', 'INCOME', 1, 'TrendingUp', 0)
+                """.trimIndent())
+            }
+        }
+
+        val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS goals (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        name TEXT NOT NULL,
+                        keyword TEXT NOT NULL,
+                        targetAmount REAL NOT NULL,
+                        iconName TEXT NOT NULL DEFAULT '',
+                        colorIndex INTEGER NOT NULL DEFAULT 0
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""
+                    DELETE FROM transactions WHERE rowid NOT IN (
+                        SELECT MIN(rowid) FROM transactions GROUP BY date, amount, category, note
+                    )
+                """.trimIndent())
+                db.execSQL("""
+                    CREATE UNIQUE INDEX IF NOT EXISTS index_transactions_unique ON transactions(date, amount, category, note)
+                """.trimIndent())
+            }
+        }
+
+        val seedDefaultCategory = object : RoomDatabase.Callback() {
+            override fun onCreate(db: SupportSQLiteDatabase) {
+                super.onCreate(db)
+                db.execSQL("""
+                    INSERT OR IGNORE INTO categories(name, keywords, type, isDefault, iconName, colorIndex)
+                    VALUES('Доход', '', 'INCOME', 1, 'TrendingUp', 0)
+                """.trimIndent())
+            }
+        }
+
+    }
+}

@@ -1,0 +1,165 @@
+package com.example.financetrackercompose.utils
+
+import android.content.ContentValues
+import android.content.Context
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
+import com.example.financetrackercompose.data.Category
+import com.example.financetrackercompose.data.Transaction
+import com.example.financetrackercompose.data.TransactionType
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.io.InputStream
+import java.util.logging.Level
+import java.util.logging.Logger
+
+object BackupManager {
+
+    private val logger = Logger.getLogger(BackupManager::class.java.name)
+    private const val FORMAT_VERSION = 1
+
+    fun exportToJSON(context: Context, categories: List<Category>, transactions: List<Transaction>): String? {
+        return try {
+            val fileName = "backup_${System.currentTimeMillis()}.json"
+
+            val json = buildJSON(categories, transactions)
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                saveToMediaStore(context, json, fileName)
+            } else {
+                saveToDownloadsOld(context, json, fileName)
+            }
+
+            fileName
+        } catch (e: Exception) {
+            logger.log(Level.SEVERE, "exportToJSON failed", e)
+            null
+        }
+    }
+
+    fun importFromJSON(inputStream: InputStream): BackupData {
+        return try {
+            val jsonString = inputStream.bufferedReader().readText()
+            parseJSON(jsonString)
+        } catch (e: Exception) {
+            logger.log(Level.SEVERE, "importFromJSON failed", e)
+            throw e
+        }
+    }
+
+    private fun buildJSON(categories: List<Category>, transactions: List<Transaction>): String {
+        val root = JSONObject()
+
+        root.put("formatVersion", FORMAT_VERSION)
+        root.put("exportDate", System.currentTimeMillis())
+
+        val catsArray = JSONArray()
+        for (cat in categories) {
+            val obj = JSONObject()
+            obj.put("name", cat.name)
+            obj.put("type", cat.type.name)
+            obj.put("keywords", cat.keywords)
+            obj.put("iconName", cat.iconName)
+            obj.put("colorIndex", cat.colorIndex)
+            obj.put("isDefault", cat.isDefault)
+            catsArray.put(obj)
+        }
+        root.put("categories", catsArray)
+
+        val txsArray = JSONArray()
+        for (tx in transactions) {
+            val obj = JSONObject()
+            obj.put("amount", tx.amount)
+            obj.put("category", tx.category)
+            obj.put("type", tx.type.name)
+            obj.put("date", tx.date)
+            obj.put("note", tx.note)
+            txsArray.put(obj)
+        }
+        root.put("transactions", txsArray)
+
+        return root.toString(2)
+    }
+
+    private fun parseJSON(jsonString: String): BackupData {
+        val root = JSONObject(jsonString)
+
+        val formatVersion = root.optInt("formatVersion", 1)
+        if (formatVersion < 1 || formatVersion > FORMAT_VERSION) {
+            throw IllegalArgumentException("Unsupported format version: $formatVersion")
+        }
+
+        val categories = mutableListOf<Category>()
+        val catsArray = root.optJSONArray("categories")
+        if (catsArray != null) {
+            for (i in 0 until catsArray.length()) {
+                val obj = catsArray.getJSONObject(i)
+                val category = Category(
+                    id = 0,
+                    name = obj.getString("name"),
+                    type = if (obj.getString("type") == "INCOME") TransactionType.INCOME else TransactionType.EXPENSE,
+                    keywords = obj.optString("keywords", ""),
+                    iconName = obj.optString("iconName", ""),
+                    colorIndex = obj.optInt("colorIndex", 0),
+                    isDefault = obj.optBoolean("isDefault", false)
+                )
+                categories.add(category)
+            }
+        }
+
+        val transactions = mutableListOf<Transaction>()
+        val txsArray = root.optJSONArray("transactions")
+        if (txsArray != null) {
+            for (i in 0 until txsArray.length()) {
+                val obj = txsArray.getJSONObject(i)
+                val transaction = Transaction(
+                    id = 0,
+                    amount = obj.getDouble("amount"),
+                    category = obj.getString("category"),
+                    type = if (obj.getString("type") == "INCOME") TransactionType.INCOME else TransactionType.EXPENSE,
+                    date = obj.getLong("date"),
+                    note = obj.optString("note", "")
+                )
+                transactions.add(transaction)
+            }
+        }
+
+        return BackupData(categories, transactions)
+    }
+
+    private fun saveToMediaStore(context: Context, json: String, fileName: String) {
+        val resolver = context.contentResolver
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
+            put(MediaStore.MediaColumns.MIME_TYPE, "application/json")
+            put(
+                MediaStore.MediaColumns.RELATIVE_PATH,
+                "${Environment.DIRECTORY_DOWNLOADS}/FinanceTracker"
+            )
+        }
+
+        val uri = resolver.insert(MediaStore.Files.getContentUri("external"), values)
+        uri?.let {
+            resolver.openOutputStream(it)?.use { outputStream ->
+                outputStream.bufferedWriter().use { writer ->
+                    writer.write(json)
+                }
+            }
+        }
+    }
+
+    private fun saveToDownloadsOld(context: Context, json: String, fileName: String) {
+        val downloadsDir =
+            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+        if (!downloadsDir.exists()) {
+            downloadsDir.mkdirs()
+        }
+
+        val file = File(downloadsDir, fileName)
+        file.printWriter().use { writer ->
+            writer.write(json)
+        }
+    }
+}

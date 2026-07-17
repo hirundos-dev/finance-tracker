@@ -1,0 +1,42 @@
+package com.example.financetrackercompose
+
+import android.os.Build
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.*
+import androidx.core.view.WindowCompat
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
+import com.example.financetrackercompose.viewmodels.CategoriesViewModel
+import com.example.financetrackercompose.viewmodels.FinanceViewModel
+import com.example.financetrackercompose.viewmodels.GoalsViewModel
+import dagger.hilt.android.AndroidEntryPoint
+
+@AndroidEntryPoint
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val insetsController = WindowCompat.getInsetsController(window, window.decorView)
+            insetsController.isAppearanceLightStatusBars = true
+        }
+
+        setContent {
+            FinanceTrackerTheme(darkTheme = isSystemInDarkTheme()) {
+                val viewModel: FinanceViewModel = hiltViewModel()
+                val categoriesViewModel: CategoriesViewModel = hiltViewModel()
+                val goalsViewModel: GoalsViewModel = hiltViewModel()
+                FinanceTrackerApp(
+                    viewModel = viewModel,
+                    categoriesViewModel = categoriesViewModel,
+                    goalsViewModel = goalsViewModel
+                )
+            }
+        }
+    }
+}
