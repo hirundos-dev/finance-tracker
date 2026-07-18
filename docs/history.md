@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-07-18 — Task 6: TransactionDao instrumented tests
+
+| | |
+|---|---|
+| 🔍 Root Cause | No instrumented tests for TransactionDao — Room queries, FTS search, aggregation functions are untested at the database layer. |
+| 🔧 Fix | **New:** `TestDatabase.kt` (in-memory DB helper), `TransactionDaoTest.kt` (16 tests: CRUD, insertOrIgnore dedup, date ordering, getSumByTypeAndPeriod, getTransactionsByCategory, FTS search by category/note, countByUnique, updateCategoryName, clearCategoryName, deleteAll, getMonthTotals). |
+| 📡 Blast Zone | None — test-only files, no production code modified. |
+| ⚠️ Risks | FTS search tests depend on Room creating `transactions_fts` virtual table from `@Fts4` annotation (no migration needed for in-memory DB). If Room FTS4 in-memory support is incomplete on certain API levels, `searchTransactions` tests may fail — these would need to be skipped. |
+| ✅ How to Verify | `./gradlew connectedAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.example.financetrackercompose.data.TransactionDaoTest` |
+
 ### 2026-07-16 — GoalsScreen canonical layout + GoalProgressCell Card wrapper
 
 | | |
