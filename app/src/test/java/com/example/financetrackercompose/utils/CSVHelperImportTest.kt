@@ -1,0 +1,161 @@
+package com.example.financetrackercompose.utils
+
+import com.example.financetrackercompose.data.TransactionType
+import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.shouldBe
+import org.junit.Test
+import java.io.ByteArrayInputStream
+
+class CSVHelperImportTest {
+
+    private fun String.toInputStream(): ByteArrayInputStream =
+        ByteArrayInputStream(toByteArray(Charsets.UTF_8))
+
+    @Test
+    fun `import valid CSV with categories and transactions`() {
+        val csv = """
+            #FINANCETRACKER BACKUP v1
+            #CATEGORIES
+            name;type;keywords;iconName;colorIndex
+            Еда;EXPENSE;кафе,ресторан;Restaurant;2
+            Зарплата;INCOME;зп,оклад;TrendingUp;0
+            #TRANSACTIONS
+            date;type;category;amount;note
+            17.07.2026 14:30;EXPENSE;Еда;500.00;обед
+            01.07.2026 10:00;INCOME;Зарплата;150000.00;зп за июль
+        """.trimIndent().toInputStream()
+
+        val result = CSVHelper.importFromCSV(csv)
+
+        result.categories shouldHaveSize 2
+        result.categories[0].name shouldBe "Еда"
+        result.categories[0].type shouldBe TransactionType.EXPENSE
+        result.categories[0].keywords shouldBe "кафе,ресторан"
+        result.categories[0].iconName shouldBe "Restaurant"
+        result.categories[0].colorIndex shouldBe 2
+
+        result.categories[1].name shouldBe "Зарплата"
+        result.categories[1].type shouldBe TransactionType.INCOME
+
+        result.transactions shouldHaveSize 2
+        result.transactions[0].category shouldBe "Еда"
+        result.transactions[0].amount shouldBe 500.00
+        result.transactions[0].type shouldBe TransactionType.EXPENSE
+        result.transactions[0].note shouldBe "обед"
+
+        result.transactions[1].amount shouldBe 150000.00
+        result.transactions[1].type shouldBe TransactionType.INCOME
+    }
+
+    @Test
+    fun `import CSV with BOM and sep header`() {
+        val csv = "\uFEFFsep=;\n#FINANCETRACKER BACKUP v1\n#CATEGORIES\nname;type;keywords;iconName;colorIndex\nТранспорт;EXPENSE;metro,авто;Bus;1\n#TRANSACTIONS\ndate;type;category;amount;note\n17.07.2026 09:00;EXPENSE;Транспорт;60.00;проезд\n"
+            .toInputStream()
+
+        val result = CSVHelper.importFromCSV(csv)
+
+        result.categories shouldHaveSize 1
+        result.categories[0].name shouldBe "Транспорт"
+        result.transactions shouldHaveSize 1
+    }
+
+    @Test
+    fun `import CSV with empty sections`() {
+        val csv = """
+            #FINANCETRACKER BACKUP v1
+            #CATEGORIES
+            name;type;keywords;iconName;colorIndex
+            #TRANSACTIONS
+            date;type;category;amount;note
+        """.trimIndent().toInputStream()
+
+        val result = CSVHelper.importFromCSV(csv)
+
+        result.categories shouldHaveSize 0
+        result.transactions shouldHaveSize 0
+    }
+
+    @Test
+    fun `import CSV with quoted fields containing semicolons`() {
+        val csv = """
+            #FINANCETRACKER BACKUP v1
+            #CATEGORIES
+            name;type;keywords;iconName;colorIndex
+            "Кафе; рестораны";EXPENSE;еда;Restaurant;3
+            #TRANSACTIONS
+            date;type;category;amount;note
+            17.07.2026 12:00;EXPENSE;Кафе; рестораны;750.00;business lunch
+        """.trimIndent().toInputStream()
+
+        val result = CSVHelper.importFromCSV(csv)
+
+        result.categories shouldHaveSize 1
+        result.categories[0].name shouldBe "Кафе; рестораны"
+        result.transactions[0].category shouldBe "Кафе; рестораны"
+    }
+
+    @Test
+    fun `import CSV with INCOME category`() {
+        val csv = """
+            #FINANCETRACKER BACKUP v1
+            #CATEGORIES
+            name;type;keywords;iconName;colorIndex
+            Доход;INCOME;;TrendingUp;0
+            #TRANSACTIONS
+            date;type;category;amount;note
+            01.07.2026 08:00;INCOME;Доход;50000.00;аванс
+        """.trimIndent().toInputStream()
+
+        val result = CSVHelper.importFromCSV(csv)
+
+        result.categories[0].type shouldBe TransactionType.INCOME
+        result.transactions[0].type shouldBe TransactionType.INCOME
+    }
+
+    @Test
+    fun `import CSV with malformed rows skips them`() {
+        val csv = """
+            #FINANCETRACKER BACKUP v1
+            #CATEGORIES
+            name;type;keywords;iconName;colorIndex
+            too few columns
+            Еда;EXPENSE;кафе;Restaurant;2
+            #TRANSACTIONS
+            date;type;category;amount;note
+            also bad
+            17.07.2026 12:00;EXPENSE;Еда;100.00;кофе
+        """.trimIndent().toInputStream()
+
+        val result = CSVHelper.importFromCSV(csv)
+
+        result.categories shouldHaveSize 1
+        result.transactions shouldHaveSize 1
+    }
+
+    @Test
+    fun `import empty CSV returns empty lists`() {
+        val csv = "".toInputStream()
+
+        val result = CSVHelper.importFromCSV(csv)
+
+        result.categories shouldHaveSize 0
+        result.transactions shouldHaveSize 0
+    }
+
+    @Test
+    fun `import CSV with amount using comma decimal`() {
+        val csv = """
+            #FINANCETRACKER BACKUP v1
+            #CATEGORIES
+            name;type;keywords;iconName;colorIndex
+            Еда;EXPENSE;;;0
+            #TRANSACTIONS
+            date;type;category;amount;note
+            17.07.2026 12:00;EXPENSE;Еда;1234,56;обед
+        """.trimInnerMostEmptyLinesAndSpaces().toInputStream()
+
+        val result = CSVHelper.importFromCSV(csv)
+
+        result.transactions[0].amount shouldBe 1234.56
+    }
+}
