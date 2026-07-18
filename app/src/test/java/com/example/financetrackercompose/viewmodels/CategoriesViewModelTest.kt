@@ -1,0 +1,152 @@
+package com.example.financetrackercompose.viewmodels
+
+import android.content.Context
+import app.cash.turbine.test
+import com.example.financetrackercompose.R
+import com.example.financetrackercompose.data.Category
+import com.example.financetrackercompose.data.CategoryRepository
+import com.example.financetrackercompose.data.TransactionRepository
+import com.example.financetrackercompose.data.TransactionType
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.collections.shouldHaveSize
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class CategoriesViewModelTest {
+
+    private val testDispatcher = UnconfinedTestDispatcher()
+    private lateinit var categoryRepository: CategoryRepository
+    private lateinit var transactionRepository: TransactionRepository
+    private lateinit var context: Context
+    private lateinit var viewModel: CategoriesViewModel
+
+    private val expenseCategory = Category(
+        id = 1, name = "Еда", type = TransactionType.EXPENSE,
+        keywords = "кафе", iconName = "Restaurant", colorIndex = 2
+    )
+    private val incomeCategory = Category(
+        id = 2, name = "Зарплата", type = TransactionType.INCOME,
+        keywords = "зп", iconName = "TrendingUp", colorIndex = 0
+    )
+
+    @Before
+    fun setup() {
+        Dispatchers.setMain(testDispatcher)
+        categoryRepository = mockk(relaxed = true)
+        transactionRepository = mockk(relaxed = true)
+        context = mockk(relaxed = true)
+        every { context.getString(any()) } returns "stub"
+        every { context.getString(any(), any()) } returns "stub"
+        every { categoryRepository.getExpenseCategories() } returns flowOf(listOf(expenseCategory))
+        every { categoryRepository.getIncomeCategories() } returns flowOf(listOf(incomeCategory))
+        viewModel = CategoriesViewModel(categoryRepository, transactionRepository, context)
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun `expenseCategories emits from repository`() = runTest {
+        viewModel.expenseCategories.test {
+            val items = awaitItem()
+            items shouldHaveSize 1
+            items[0].name shouldBe "Еда"
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `incomeCategories emits from repository`() = runTest {
+        viewModel.incomeCategories.test {
+            val items = awaitItem()
+            items shouldHaveSize 1
+            items[0].name shouldBe "Зарплата"
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `addCategory calls repository with constructed category`() = runTest {
+        viewModel.addCategory(
+            name = "Транспорт",
+            type = TransactionType.EXPENSE,
+            keywords = "метро, автобус",
+            iconName = "DirectionsBus",
+            colorIndex = 3
+        )
+        coVerify {
+            categoryRepository.addCategory(match {
+                it.name == "Транспорт" &&
+                        it.type == TransactionType.EXPENSE &&
+                        it.keywords == "метро, автобус" &&
+                        it.iconName == "DirectionsBus" &&
+                        it.colorIndex == 3 &&
+                        it.isDefault == false
+            })
+        }
+    }
+
+    @Test
+    fun `addCategory normalizes keywords`() = runTest {
+        viewModel.addCategory(
+            name = "Транспорт",
+            type = TransactionType.EXPENSE,
+            keywords = "  Метро , Автобус , , Метро  "
+        )
+        coVerify {
+            categoryRepository.addCategory(match {
+                it.keywords == "метро, автобус"
+            })
+        }
+    }
+
+    @Test
+    fun `updateCategory calls transactionRepository and categoryRepository`() = runTest {
+        val updated = expenseCategory.copy(name = "Еда и кафе")
+        viewModel.updateCategory(updated, oldName = "Еда")
+        coVerify { transactionRepository.updateTransactionCategory("Еда", "Еда и кафе") }
+        coVerify {
+            categoryRepository.updateCategory(match {
+                it.name == "Еда и кафе" &&
+                        it.keywords == "кафе"
+            })
+        }
+    }
+
+    @Test
+    fun `deleteCategory calls repository for non-default category`() = runTest {
+        viewModel.deleteCategory(expenseCategory)
+        coVerify { transactionRepository.clearTransactionCategory("Еда") }
+        coVerify { categoryRepository.deleteCategory(expenseCategory) }
+    }
+
+    @Test
+    fun `deleteCategory does not delete default category`() = runTest {
+        val defaultCategory = expenseCategory.copy(isDefault = true)
+        viewModel.deleteCategory(defaultCategory)
+        coVerify(exactly = 0) { categoryRepository.deleteCategory(any()) }
+        coVerify(exactly = 0) { transactionRepository.clearTransactionCategory(any()) }
+    }
+
+    @Test
+    fun `getCategoryById delegates to repository`() = runTest {
+        coEvery { categoryRepository.getCategoryById(1L) } returns expenseCategory
+        val result = viewModel.getCategoryById(1L)
+        result shouldBe expenseCategory
+    }
+}
