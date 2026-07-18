@@ -102,6 +102,16 @@ Backlog переписан: 7 секций, ~30 пунктов, каждый с 
 | ⚠️ Risks | Миграция 8→9 с удалением дубликатов (если были реально разные транзакции с одинаковыми полями — редкий случай). Старый CSV-формат (`,`) больше не экспортируется, но импорт нового формата читает и старый (через `;`/detect). JSON использует `org.json` (built-in, stable) |
 | ✅ How to Verify | Settings → Export CSV → открыть в Excel → корректные колонки. Export JSON → открыть → все данные. Import → выбрать файл → Dialog "Restore" / "Import" → без дубликатов |
 
+### 2026-07-18 — Test: BackupManager JSON import tests + fixes
+
+| | |
+|---|---|
+| 🔍 Root Cause | BackupManager.importFromJSON uses org.json.JSONObject — unavailable in JVM unit tests without explicit dependency. CSVHelperImportTest had unresolved reference to non-existent `trimInnerMostEmptyLinesAndSpaces`. |
+| 🔧 Fix | **New file:** `BackupManagerImportTest.kt` — 8 tests (valid import, INCOME type, empty arrays, missing optional fields → defaults, unsupported format version, malformed JSON, multiple items, isDefault flag). **build.gradle.kts:** added `testImplementation("org.json:json:20231013")`. **CSVHelperImportTest.kt:** fixed `trimInnerMostEmptyLinesAndSpaces()` → `trimIndent()`. |
+| 📡 Blast Zone | `app/src/test/.../BackupManagerImportTest.kt` (new), `app/build.gradle.kts` (+1 test dependency), `app/src/test/.../CSVHelperImportTest.kt` (1-line fix) |
+| ⚠️ Risks | None — test-only changes, no production code modified |
+| ✅ How to Verify | `./gradlew :app:testDebugUnitTest --tests "*BackupManagerImportTest"` — 8/8 pass |
+
 ## Current State
 - **Stack:** Kotlin, Jetpack Compose, Room, Hilt, Coroutines, Flow
 - **minSdk:** 26 — `java.time.*` available natively
