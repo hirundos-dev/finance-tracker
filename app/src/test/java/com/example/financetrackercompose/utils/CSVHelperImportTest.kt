@@ -152,7 +152,7 @@ class CSVHelperImportTest {
             #TRANSACTIONS
             date;type;category;amount;note
             17.07.2026 12:00;EXPENSE;Еда;1234,56;обед
-        """.trimInnerMostEmptyLinesAndSpaces().toInputStream()
+        """.trimIndent().toInputStream()
 
         val result = CSVHelper.importFromCSV(csv)
 
