@@ -51,10 +51,15 @@ See `docs/history.md` for past changes and `docs/backlog.md` for open issues.
 
 ## Architecture
 - MVVM with unidirectional data flow (UDF) — one ViewModel per screen.
-- ViewModel exposes a single `StateFlow<UiState>` per screen, collected via `collectAsState()`.
+- ViewModel exposes a single `StateFlow<UiState>` per screen, collected via `collectAsStateWithLifecycle()`.
 - UI events are sent through `sealed interface UiEvent` (backed by `Channel<UiEvent>` in `BaseViewModel`), collected in `FinanceTrackerApp.kt` via `LaunchedEffect + collect`.
 - Business logic lives in ViewModels directly (no use cases layer).
-- Local data in Room; repository is the single source of truth.
+
+### Data Layer
+- **Repository pattern** — each domain has an interface + implementation (`TransactionRepository`, `CategoryRepository`, `GoalRepository`).
+- **Room** — single source of truth for all local data (transactions, categories, goals). DAOs return `Flow<List<Entity>>` or `suspend` functions.
+- **No network layer** — fully offline app. No Retrofit, OkHttp, or DataStore.
+- **Coroutines + Flow** — async operations and reactive data propagation from Room → Repository → ViewModel → UI.
 
 ## Coding Conventions
 
@@ -82,16 +87,18 @@ See `docs/history.md` for past changes and `docs/backlog.md` for open issues.
 
 ### DI (Hilt)
 - ViewModels: `@HiltViewModel`. Repositories: `@Inject constructor`. Modules: `@Module @InstallIn`.
+- Hilt code generation via KSP (not kapt).
 
 ### Testing
-- Currently only placeholder `ExampleUnitTest` and `ExampleInstrumentedTest`.
-- New code should be covered with unit tests (JUnit5, Turbine for Flow) and instrumented tests for DAOs where feasible.
-- Run `./gradlew test` before committing.
+- Unit tests: FormatUtils, DateUtils, CSVHelper, BackupManager, CategoriesViewModel (~52 tests).
+- Instrumented tests: TransactionDao, CategoryDao, GoalDao (~30 tests).
+- New code should be covered with unit tests (JUnit4 + Kotest assertions, Turbine for Flow, MockK for ViewModel mocking) and instrumented tests for DAOs where feasible.
+- Run `./gradlew testDebugUnitTest` before committing.
 
 ## Build
 ```
 ./gradlew assembleDebug   # сборка APK
-./gradlew test            # unit-тесты
+./gradlew testDebugUnitTest            # unit-тесты
 ```
 
 ## Banned Practices
