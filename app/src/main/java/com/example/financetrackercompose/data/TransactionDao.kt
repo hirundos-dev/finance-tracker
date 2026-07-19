@@ -136,4 +136,9 @@ interface TransactionDao {
         """
     )
     fun getMonthCategoryTotals(): Flow<List<MonthCategoryDto>>
+
+    companion object {
+        /** Default category for uncategorized transactions. Must match SQL in clearCategoryName(). */
+        const val UNCATEGORIZED_CATEGORY = "Без категории"
+    }
 }

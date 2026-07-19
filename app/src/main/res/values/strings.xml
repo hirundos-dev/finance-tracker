@@ -42,11 +42,11 @@
     <string name="period_half_year">Полгода</string>
 
     <!-- Категории -->
-    <string name="category_new">Новая категория расходов</string>
+    <string name="category_new">Новая категория</string>
     <string name="category_edit">Редактировать категорию</string>
     <string name="category_add_button">Добавить категорию</string>
-    <string name="category_no_categories">Нет категорий расходов</string>
-    <string name="category_empty_hint">Нажмите кнопку ниже чтобы добавить</string>
+    <string name="category_no_categories">Нет категорий</string>
+    <string name="category_empty_hint">Добавьте первую категорию</string>
     <string name="category_name_label">Название категории</string>
     <string name="category_icon_label">Иконка</string>
     <string name="category_color_label">Цвет</string>
@@ -61,13 +61,13 @@
     <string name="transaction_note_label">Примечание</string>
     <string name="transaction_edit_title">Редактировать транзакцию</string>
     <string name="transaction_date_label">Дата транзакции</string>
-    <string name="transaction_validation_error">Введите корректную сумму и выберите категорию</string>
+    <string name="transaction_validation_error">Заполните сумму и категорию</string>
     <string name="transaction_auto_category">Автоопределена категория: %s</string>
 
     <!-- Пустые состояния -->
     <string name="empty_no_transactions_period">За данный период нет операций</string>
-    <string name="empty_advise">Попробуйте изменить свой запрос</string>
-    <string name="empty_search_prompt">Введите запрос для поиска</string>
+    <string name="empty_advise">Измените фильтр или запрос</string>
+    <string name="empty_search_prompt">Поиск по категориям, заметкам…</string>
     <string name="empty_search_hint">Поиск по категориям, заметкам и суммам</string>
     <string name="empty_no_results">Ничего не найдено</string>
     <string name="empty_no_results_hint">Попробуйте другой запрос</string>
@@ -85,8 +85,8 @@
     <string name="settings_open_downloads">Открыть папку Downloads</string>
     <string name="settings_about">О приложении</string>
     <string name="settings_version">Версия 1.0.0</string>
-    <string name="settings_csv_format">Формат: CSV (; разделитель, UTF-8). JSON (полный бэкап)</string>
-    <string name="settings_save_location">Файлы сохраняются в: Downloads/FinanceTracker/</string>
+    <string name="settings_csv_format">CSV и JSON</string>
+    <string name="settings_save_location">В папке Downloads/FinanceTracker</string>
     <string name="settings_export_complete">Экспорт завершен!\nФайл: %s\nПапка: Downloads/FinanceTracker</string>
     <string name="settings_export_error">Ошибка при экспорте данных</string>
     <string name="settings_import_restore_title">Режим импорта</string>
@@ -106,7 +106,7 @@
     <string name="error_unknown">Неизвестная ошибка</string>
     <string name="categories_title">Категории</string>
     <string name="app_title">Finance Tracker Compose</string>
-    <string name="copyright">© 2024</string>
+    <string name="copyright">© 2025</string>
 
     <!-- Дашборд -->
     <string name="expenses_label">Расходы: %s</string>
@@ -135,7 +135,7 @@
 
     <!-- Финансы (цели и долги) -->
     <string name="goals_title">Финансы</string>
-    <string name="goals_placeholder">Цели и долги — скоро</string>
+    <string name="goals_placeholder">Цели и долги</string>
     <string name="goal_new">Новая цель</string>
     <string name="goal_name_label">Название</string>
     <string name="goal_keyword_label">Ключевое слово</string>

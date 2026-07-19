@@ -3,6 +3,8 @@ package com.example.financetrackercompose.utils
 import java.text.NumberFormat
 import java.util.Locale
 
+const val DEFAULT_UNIT = "опер."
+
 private val moneyFormat = NumberFormat.getNumberInstance(Locale.forLanguageTag("ru")).apply {
     minimumFractionDigits = 0
     maximumFractionDigits = 2
@@ -113,7 +115,7 @@ fun parseAmountEdit(text: String): Double? =
 
 fun formatCount(
     count: Int,
-    unit: String = "опер."
+    unit: String = DEFAULT_UNIT
 ): String {
     val formattedCount = count.toString()
         .reversed()

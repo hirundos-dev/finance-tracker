@@ -18,6 +18,8 @@ abstract class FinanceDatabase : RoomDatabase() {
     abstract fun goalDao(): GoalDao
 
     companion object {
+        const val DEFAULT_INCOME_CATEGORY = "Доход"
+
         val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
@@ -104,7 +106,7 @@ abstract class FinanceDatabase : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("""
                     INSERT OR IGNORE INTO categories(name, keywords, type, isDefault, iconName, colorIndex)
-                    VALUES('Доход', '', 'INCOME', 1, 'TrendingUp', 0)
+                    VALUES('$DEFAULT_INCOME_CATEGORY', '', 'INCOME', 1, 'TrendingUp', 0)
                 """.trimIndent())
             }
         }
@@ -144,7 +146,7 @@ abstract class FinanceDatabase : RoomDatabase() {
                 super.onCreate(db)
                 db.execSQL("""
                     INSERT OR IGNORE INTO categories(name, keywords, type, isDefault, iconName, colorIndex)
-                    VALUES('Доход', '', 'INCOME', 1, 'TrendingUp', 0)
+                    VALUES('$DEFAULT_INCOME_CATEGORY', '', 'INCOME', 1, 'TrendingUp', 0)
                 """.trimIndent())
             }
         }
