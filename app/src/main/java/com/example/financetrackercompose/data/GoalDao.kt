@@ -33,7 +33,7 @@ interface GoalDao {
                COALESCE(SUM(CASE WHEN t.type = 'EXPENSE' THEN t.amount ELSE 0 END), 0)
                  - COALESCE(SUM(CASE WHEN t.type = 'INCOME' THEN t.amount ELSE 0 END), 0) AS progress
         FROM goals g
-        LEFT JOIN transactions t ON t.note LIKE '%' || g.keyword || '%'
+        LEFT JOIN transactions t ON t.note = g.keyword
         GROUP BY g.id
     """)
     fun getAllGoalsProgress(): Flow<List<GoalProgress>>

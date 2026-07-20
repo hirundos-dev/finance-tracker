@@ -9,6 +9,7 @@ import androidx.compose.runtime.*
 import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
+import com.example.financetrackercompose.viewmodels.BackupViewModel
 import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 import com.example.financetrackercompose.viewmodels.FinanceViewModel
 import com.example.financetrackercompose.viewmodels.GoalsViewModel
@@ -31,10 +32,12 @@ class MainActivity : ComponentActivity() {
                 val viewModel: FinanceViewModel = hiltViewModel()
                 val categoriesViewModel: CategoriesViewModel = hiltViewModel()
                 val goalsViewModel: GoalsViewModel = hiltViewModel()
+                val backupViewModel: BackupViewModel = hiltViewModel()
                 FinanceTrackerApp(
                     viewModel = viewModel,
                     categoriesViewModel = categoriesViewModel,
-                    goalsViewModel = goalsViewModel
+                    goalsViewModel = goalsViewModel,
+                    backupViewModel = backupViewModel
                 )
             }
         }

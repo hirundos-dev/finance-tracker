@@ -12,6 +12,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.example.financetrackercompose.screens.*
+import com.example.financetrackercompose.viewmodels.BackupViewModel
 import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 import com.example.financetrackercompose.viewmodels.FinanceViewModel
 import com.example.financetrackercompose.viewmodels.GoalsViewModel
@@ -38,7 +39,8 @@ fun FinanceTrackerNavGraph(
     modifier: Modifier = Modifier,
     viewModel: FinanceViewModel,
     categoriesViewModel: CategoriesViewModel,
-    goalsViewModel: GoalsViewModel
+    goalsViewModel: GoalsViewModel,
+    backupViewModel: BackupViewModel
 ) {
     NavHost(
         navController = navController,
@@ -99,7 +101,7 @@ fun FinanceTrackerNavGraph(
 
         composable(Screen.Settings.route) {
             SettingsScreen(
-                viewModel = viewModel
+                backupViewModel = backupViewModel
             )
         }
 

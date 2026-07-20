@@ -15,6 +15,7 @@ import com.example.financetrackercompose.navigation.FinanceTrackerNavGraph
 import com.example.financetrackercompose.navigation.Screen
 import com.example.financetrackercompose.utils.SnackbarManager
 import com.example.financetrackercompose.utils.UiEvent
+import com.example.financetrackercompose.viewmodels.BackupViewModel
 import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 import com.example.financetrackercompose.viewmodels.FinanceViewModel
 import com.example.financetrackercompose.viewmodels.GoalsViewModel
@@ -23,7 +24,8 @@ import com.example.financetrackercompose.viewmodels.GoalsViewModel
 fun FinanceTrackerApp(
     viewModel: FinanceViewModel,
     categoriesViewModel: CategoriesViewModel,
-    goalsViewModel: GoalsViewModel
+    goalsViewModel: GoalsViewModel,
+    backupViewModel: BackupViewModel
 ) {
     val navController = rememberNavController()
 
@@ -65,6 +67,14 @@ fun FinanceTrackerApp(
         }
     }
 
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            backupViewModel.events.collect { event ->
+                if (event is UiEvent.ShowSnackbar) SnackbarManager.show(event.message, event.type)
+            }
+        }
+    }
+
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
@@ -85,7 +95,8 @@ fun FinanceTrackerApp(
                 navController = navController,
                 viewModel = viewModel,
                 categoriesViewModel = categoriesViewModel,
-                goalsViewModel = goalsViewModel
+                goalsViewModel = goalsViewModel,
+                backupViewModel = backupViewModel
             )
 
             AppSnackbarHost(modifier = Modifier)

@@ -17,6 +17,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.painterResource
 import com.example.financetrackercompose.R
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.Saver
 import androidx.navigation.NavController
 import com.example.financetrackercompose.components.*
 import com.example.financetrackercompose.components.Button
@@ -39,6 +41,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.financetrackercompose.navigation.Screen
 import java.util.concurrent.TimeUnit
 
+private val transactionTypeSaver = Saver<TransactionType?, String>(
+    save = { it?.name },
+    restore = { it?.let { TransactionType.valueOf(it) } }
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun History(
@@ -49,12 +56,12 @@ fun History(
     val colors = FinanceTheme.colors
 
     // ===== СОСТОЯНИЯ ФИЛЬТРОВ =====
-    var selectedType by remember { mutableStateOf<TransactionType?>(null) }
-    var selectedPeriodLabel by remember { mutableStateOf(getCurrentMonthLabel()) }
-    var selectedStartDate by remember { mutableStateOf(startOfCurrentMonth()) }
-    var selectedEndDate by remember { mutableStateOf(endOfCurrentMonth()) }
-    var showPeriodPicker by remember { mutableStateOf(false) }
-    var showTypePicker by remember { mutableStateOf(false) }
+    var selectedType by rememberSaveable(stateSaver = transactionTypeSaver) { mutableStateOf<TransactionType?>(null) }
+    var selectedPeriodLabel by rememberSaveable { mutableStateOf(getCurrentMonthLabel()) }
+    var selectedStartDate by rememberSaveable { mutableStateOf(startOfCurrentMonth()) }
+    var selectedEndDate by rememberSaveable { mutableStateOf(endOfCurrentMonth()) }
+    var showPeriodPicker by rememberSaveable { mutableStateOf(false) }
+    var showTypePicker by rememberSaveable { mutableStateOf(false) }
 
     val isPeriodDefault = selectedStartDate == startOfCurrentMonth() && selectedEndDate == endOfCurrentMonth()
 

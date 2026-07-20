@@ -23,7 +23,7 @@ import com.example.financetrackercompose.components.ButtonVariant
 import com.example.financetrackercompose.components.CustomNavigationBar
 import com.example.financetrackercompose.ui.theme.FinanceTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
-import com.example.financetrackercompose.viewmodels.FinanceViewModel
+import com.example.financetrackercompose.viewmodels.BackupViewModel
 import com.example.financetrackercompose.viewmodels.ImportMode
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.util.logging.Logger
@@ -33,13 +33,13 @@ private val settingsLogger = Logger.getLogger("SettingsScreen")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    viewModel: FinanceViewModel
+    backupViewModel: BackupViewModel
 ) {
     val context = LocalContext.current
-    val totalTransactions by viewModel.totalTransactions.collectAsStateWithLifecycle()
-    val isExportingCSV by viewModel.isExportingCSV.collectAsStateWithLifecycle()
-    val isExportingJSON by viewModel.isExportingJSON.collectAsStateWithLifecycle()
-    val isImporting by viewModel.isImporting.collectAsStateWithLifecycle()
+    val totalTransactions by backupViewModel.totalTransactions.collectAsStateWithLifecycle()
+    val isExportingCSV by backupViewModel.isExportingCSV.collectAsStateWithLifecycle()
+    val isExportingJSON by backupViewModel.isExportingJSON.collectAsStateWithLifecycle()
+    val isImporting by backupViewModel.isImporting.collectAsStateWithLifecycle()
 
     var pendingImportUri by remember { mutableStateOf<Uri?>(null) }
     var showModeDialog by remember { mutableStateOf(false) }
@@ -62,7 +62,7 @@ fun SettingsScreen(
                 TextButton(onClick = {
                     showModeDialog = false
                     pendingImportUri?.let { uri ->
-                        viewModel.importFile(uri, ImportMode.RESTORE)
+                        backupViewModel.importFile(uri, ImportMode.RESTORE)
                     }
                 }) { Text(stringResource(R.string.settings_import_restore)) }
             },
@@ -70,7 +70,7 @@ fun SettingsScreen(
                 TextButton(onClick = {
                     showModeDialog = false
                     pendingImportUri?.let { uri ->
-                        viewModel.importFile(uri, ImportMode.IMPORT)
+                        backupViewModel.importFile(uri, ImportMode.IMPORT)
                     }
                 }) { Text(stringResource(R.string.settings_import_merge)) }
             }
@@ -112,7 +112,7 @@ fun SettingsScreen(
                     HorizontalDivider()
 
                     Button(
-                        onClick = { viewModel.exportCSV() },
+                        onClick = { backupViewModel.exportCSV() },
                         size = ButtonSize.M,
                         variant = ButtonVariant.PRIMARY,
                         isLoading = isExportingCSV,
@@ -120,7 +120,7 @@ fun SettingsScreen(
                     ) { Text(stringResource(R.string.settings_export_csv)) }
 
                     Button(
-                        onClick = { viewModel.exportJSON() },
+                        onClick = { backupViewModel.exportJSON() },
                         size = ButtonSize.M,
                         variant = ButtonVariant.PRIMARY,
                         containerColor = FinanceTheme.colors.extraDefault,
