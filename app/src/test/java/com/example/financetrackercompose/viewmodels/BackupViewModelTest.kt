@@ -6,6 +6,8 @@ import android.net.Uri
 import app.cash.turbine.test
 import com.example.financetrackercompose.data.Category
 import com.example.financetrackercompose.data.CategoryRepository
+import com.example.financetrackercompose.data.Goal
+import com.example.financetrackercompose.data.GoalRepository
 import com.example.financetrackercompose.data.Transaction
 import com.example.financetrackercompose.data.TransactionRepository
 import com.example.financetrackercompose.data.TransactionType
@@ -39,6 +41,7 @@ class BackupViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
     private lateinit var repository: TransactionRepository
     private lateinit var categoryRepository: CategoryRepository
+    private lateinit var goalRepository: GoalRepository
     private lateinit var context: Context
     private lateinit var contentResolver: ContentResolver
     private lateinit var viewModel: BackupViewModel
@@ -52,12 +55,17 @@ class BackupViewModelTest {
         type = TransactionType.EXPENSE, date = 1000L,
         note = "обед"
     )
+    private val testGoal = Goal(
+        id = 1, name = "Отпуск", keyword = "путешествие",
+        targetAmount = 100000.0, iconName = "Flight", colorIndex = 0
+    )
 
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
         repository = mockk(relaxed = true)
         categoryRepository = mockk(relaxed = true)
+        goalRepository = mockk(relaxed = true)
         context = mockk(relaxed = true)
         contentResolver = mockk(relaxed = true)
 
@@ -65,11 +73,12 @@ class BackupViewModelTest {
         every { context.getString(any()) } returns "stub"
         every { context.getString(any(), any()) } returns "stub"
         every { context.getString(any(), any(), any()) } returns "stub"
+        every { context.getString(any(), any(), any(), any()) } returns "stub"
 
         mockkObject(CSVHelper)
         mockkObject(BackupManager)
 
-        viewModel = BackupViewModel(repository, categoryRepository, context)
+        viewModel = BackupViewModel(repository, categoryRepository, goalRepository, context)
     }
 
     @After
@@ -81,7 +90,7 @@ class BackupViewModelTest {
 
     @Test
     fun `exportCSV sets isExportingCSV true then false`() = runTest {
-        every { CSVHelper.exportToCSV(any(), any(), any()) } returns "backup.csv"
+        every { CSVHelper.exportToCSV(any(), any(), any(), any()) } returns "backup.csv"
 
         viewModel.isExportingCSV.test {
             awaitItem() shouldBe false
@@ -94,7 +103,7 @@ class BackupViewModelTest {
 
     @Test
     fun `exportCSV sends success snackbar`() = runTest {
-        every { CSVHelper.exportToCSV(any(), any(), any()) } returns "backup.csv"
+        every { CSVHelper.exportToCSV(any(), any(), any(), any()) } returns "backup.csv"
 
         viewModel.events.test {
             viewModel.exportCSV()
@@ -107,7 +116,7 @@ class BackupViewModelTest {
 
     @Test
     fun `exportJSON sets isExportingJSON true then false`() = runTest {
-        every { BackupManager.exportToJSON(any(), any(), any()) } returns "backup.json"
+        every { BackupManager.exportToJSON(any(), any(), any(), any()) } returns "backup.json"
 
         viewModel.isExportingJSON.test {
             awaitItem() shouldBe false
@@ -122,7 +131,8 @@ class BackupViewModelTest {
     fun `importFile RESTORE clears and inserts`() = runTest {
         val backupData = BackupData(
             categories = listOf(testCategory),
-            transactions = listOf(testTransaction)
+            transactions = listOf(testTransaction),
+            goals = listOf(testGoal)
         )
         every { CSVHelper.importFromCSV(any()) } returns backupData
         every { contentResolver.openInputStream(any()) } returns
@@ -133,20 +143,24 @@ class BackupViewModelTest {
 
         coVerify { repository.clearAll() }
         coVerify { categoryRepository.clearAll() }
+        coVerify { goalRepository.clearAll() }
         coVerify { categoryRepository.addCategory(testCategory) }
         coVerify { repository.addTransaction(testTransaction) }
+        coVerify { goalRepository.addGoal(testGoal) }
     }
 
     @Test
     fun `importFile IMPORT deduplicates`() = runTest {
         val backupData = BackupData(
             categories = listOf(testCategory),
-            transactions = listOf(testTransaction)
+            transactions = listOf(testTransaction),
+            goals = listOf(testGoal)
         )
         every { CSVHelper.importFromCSV(any()) } returns backupData
         every { contentResolver.openInputStream(any()) } returns
             ByteArrayInputStream("#FINANCETRACKER BACKUP".toByteArray())
         coEvery { categoryRepository.getAllOnce() } returns listOf(testCategory)
+        coEvery { goalRepository.getAllGoalsOnce() } returns listOf(testGoal)
         coEvery { repository.countByUnique(any(), any(), any(), any()) } returns 1
 
         val uri = mockk<Uri>()
@@ -154,6 +168,45 @@ class BackupViewModelTest {
 
         coVerify(exactly = 0) { repository.addTransaction(any()) }
         coVerify(exactly = 0) { categoryRepository.addCategory(any()) }
+        coVerify(exactly = 0) { goalRepository.addGoal(any()) }
+    }
+
+    @Test
+    fun `importFile IMPORT inserts new goals`() = runTest {
+        val backupData = BackupData(
+            categories = emptyList(),
+            transactions = emptyList(),
+            goals = listOf(testGoal)
+        )
+        every { CSVHelper.importFromCSV(any()) } returns backupData
+        every { contentResolver.openInputStream(any()) } returns
+            ByteArrayInputStream("#FINANCETRACKER BACKUP".toByteArray())
+        coEvery { categoryRepository.getAllOnce() } returns emptyList()
+        coEvery { goalRepository.getAllGoalsOnce() } returns emptyList()
+        coEvery { repository.countByUnique(any(), any(), any(), any()) } returns 0
+
+        val uri = mockk<Uri>()
+        viewModel.importFile(uri, ImportMode.IMPORT)
+
+        coVerify { goalRepository.addGoal(testGoal) }
+    }
+
+    @Test
+    fun `importFile RESTORE with empty goals clears goals`() = runTest {
+        val backupData = BackupData(
+            categories = listOf(testCategory),
+            transactions = listOf(testTransaction),
+            goals = emptyList()
+        )
+        every { CSVHelper.importFromCSV(any()) } returns backupData
+        every { contentResolver.openInputStream(any()) } returns
+            ByteArrayInputStream("#FINANCETRACKER BACKUP".toByteArray())
+
+        val uri = mockk<Uri>()
+        viewModel.importFile(uri, ImportMode.RESTORE)
+
+        coVerify { goalRepository.clearAll() }
+        coVerify(exactly = 0) { goalRepository.addGoal(any()) }
     }
 
     @Test

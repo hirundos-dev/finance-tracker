@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -29,6 +30,7 @@ import com.example.financetrackercompose.components.EmptyState
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.example.financetrackercompose.components.CustomNavigationBar
+import com.example.financetrackercompose.components.SegmentedControl
 import com.example.financetrackercompose.components.UniversalCell
 import com.example.financetrackercompose.data.CategoryExpense
 import com.example.financetrackercompose.data.availableIcons
@@ -61,14 +63,10 @@ fun Dashboard(
     navController: NavController
 ) {
     val monthSummaryList by viewModel.allMonthsData.collectAsStateWithLifecycle()
-    val monthData = monthSummaryList
+    val yearSummaryList by viewModel.allYearsData.collectAsStateWithLifecycle()
     val expenseCategories by categoriesViewModel.expenseCategories.collectAsStateWithLifecycle()
     val incomeCategories by categoriesViewModel.incomeCategories.collectAsStateWithLifecycle()
     val allCategories = remember(expenseCategories, incomeCategories) { expenseCategories + incomeCategories }
-
-    val categoryIconMap = remember(allCategories) {
-        allCategories.associate { it.name to it.iconName }
-    }
 
     val categoryColorMap = remember(allCategories) {
         allCategories.associate {
@@ -82,9 +80,11 @@ fun Dashboard(
 
     val catMap = remember(allCategories) { allCategories.associateBy { it.name } }
 
-    val monthsData = remember(monthData, catMap) {
-        if (monthData == null) emptyList()
-        else monthData.map { ms ->
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+
+    val monthsData = remember(monthSummaryList, catMap) {
+        if (monthSummaryList == null) emptyList()
+        else monthSummaryList!!.map { ms ->
             val allCats = (ms.expenseCategories.map { ct ->
                 val cat = catMap[ct.category]
                 val col = cat?.let { categoryColorMap[ct.category] } ?: expenseColorLong
@@ -98,18 +98,38 @@ fun Dashboard(
         }
     }
 
-    val pagerState = rememberPagerState(
-        initialPage = 0,
-        pageCount = { monthsData.size }
-    )
-
-    var autoScrolled by remember { mutableStateOf(false) }
-    LaunchedEffect(monthsData) {
-        if (!autoScrolled && monthsData.isNotEmpty()) {
-            pagerState.animateScrollToPage(monthsData.size - 1)
-            autoScrolled = true
+    val yearsData = remember(yearSummaryList, catMap) {
+        if (yearSummaryList == null) emptyList()
+        else yearSummaryList!!.map { ys ->
+            val allCats = (ys.expenseCategories.map { ct ->
+                val cat = catMap[ct.category]
+                val col = cat?.let { categoryColorMap[ct.category] } ?: expenseColorLong
+                CategoryExpense(ct.category, -ct.totalAmount, col, cat?.iconName ?: "", ct.count)
+            } + ys.incomeCategories.map { ct ->
+                val cat = catMap[ct.category]
+                val col = cat?.let { categoryColorMap[ct.category] } ?: incomeColorLong
+                CategoryExpense(ct.category, ct.totalAmount, col, cat?.iconName ?: "", ct.count)
+            }).sortedByDescending { kotlin.math.abs(it.amount) }
+            MonthData(ys.label, ys.year, -1, ys.income, ys.expense, allCats)
         }
     }
+
+    val isYearMode = selectedTab == 1
+    val activeData = if (isYearMode) yearsData else monthsData
+
+    key(selectedTab) {
+        val pagerState = rememberPagerState(
+            initialPage = 0,
+            pageCount = { activeData.size }
+        )
+
+        var autoScrolled by remember { mutableStateOf(false) }
+        LaunchedEffect(activeData) {
+            if (!autoScrolled && activeData.isNotEmpty()) {
+                pagerState.animateScrollToPage(activeData.size - 1)
+                autoScrolled = true
+            }
+        }
 
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
@@ -127,7 +147,7 @@ fun Dashboard(
                 .padding(horizontal = 16.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-            if (monthData == null) {
+            if (monthSummaryList == null) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -136,7 +156,7 @@ fun Dashboard(
                 ) {
                     CircularProgressIndicator()
                 }
-            } else if (monthsData.isEmpty()) {
+            } else if (activeData.isEmpty()) {
                 EmptyState(
                     painter = painterResource(R.drawable.empty_state),
                     title = stringResource(R.string.no_transactions_short),
@@ -144,7 +164,7 @@ fun Dashboard(
                     modifier = Modifier.fillMaxSize()
                 )
             } else {
-                val currentData = monthsData[pagerState.currentPage]
+                val currentData = activeData[pagerState.currentPage]
 
                 // Total expense for the month
                 Text(
@@ -165,7 +185,7 @@ fun Dashboard(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Pie chart — swipeable monthly view
+                // Pie chart — swipeable monthly/yearly view
                 HorizontalPager(
                     state = pagerState,
                     modifier = Modifier
@@ -174,7 +194,7 @@ fun Dashboard(
                     userScrollEnabled = true,
                     beyondViewportPageCount = 1
                 ) { page ->
-                    val data = monthsData[page]
+                    val data = activeData[page]
                     if (data.income > 0 || data.expense > 0) {
                         AllCategoriesPieChart(
                             label = data.label,
@@ -185,7 +205,15 @@ fun Dashboard(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(12.dp))
+
+                SegmentedControl(
+                    options = listOf(stringResource(R.string.tab_months), stringResource(R.string.tab_years)),
+                    selectedIndex = selectedTab,
+                    onSelect = { selectedTab = it }
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
 
                 // Category list
                 Text(
@@ -202,6 +230,7 @@ fun Dashboard(
                 )
             }
         }
+    }
     }
 }
 
@@ -265,12 +294,13 @@ private fun MonthCategoriesList(
                             }
                         )
 
-                    }
-                }
-            }
         }
     }
+    }
 }
+        }
+    }
+
 
 @Composable
 private fun AllCategoriesPieChart(

@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import com.example.financetrackercompose.data.Category
+import com.example.financetrackercompose.data.Goal
 import com.example.financetrackercompose.data.Transaction
 import com.example.financetrackercompose.data.TransactionType
 import org.json.JSONArray
@@ -18,13 +19,13 @@ import java.util.logging.Logger
 object BackupManager {
 
     private val logger = Logger.getLogger(BackupManager::class.java.name)
-    private const val FORMAT_VERSION = 1
+    private const val FORMAT_VERSION = 2
 
-    fun exportToJSON(context: Context, categories: List<Category>, transactions: List<Transaction>): String? {
+    fun exportToJSON(context: Context, categories: List<Category>, transactions: List<Transaction>, goals: List<Goal> = emptyList()): String? {
         return try {
             val fileName = "backup_${System.currentTimeMillis()}.json"
 
-            val json = buildJSON(categories, transactions)
+            val json = buildJSON(categories, transactions, goals)
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 saveToMediaStore(context, json, fileName)
@@ -49,7 +50,7 @@ object BackupManager {
         }
     }
 
-    private fun buildJSON(categories: List<Category>, transactions: List<Transaction>): String {
+    private fun buildJSON(categories: List<Category>, transactions: List<Transaction>, goals: List<Goal>): String {
         val root = JSONObject()
 
         root.put("formatVersion", FORMAT_VERSION)
@@ -79,6 +80,18 @@ object BackupManager {
             txsArray.put(obj)
         }
         root.put("transactions", txsArray)
+
+        val goalsArray = JSONArray()
+        for (goal in goals) {
+            val obj = JSONObject()
+            obj.put("name", goal.name)
+            obj.put("keyword", goal.keyword)
+            obj.put("targetAmount", goal.targetAmount)
+            obj.put("iconName", goal.iconName)
+            obj.put("colorIndex", goal.colorIndex)
+            goalsArray.put(obj)
+        }
+        root.put("goals", goalsArray)
 
         return root.toString(2)
     }
@@ -126,7 +139,24 @@ object BackupManager {
             }
         }
 
-        return BackupData(categories, transactions)
+        val goals = mutableListOf<Goal>()
+        val goalsArray = root.optJSONArray("goals")
+        if (goalsArray != null) {
+            for (i in 0 until goalsArray.length()) {
+                val obj = goalsArray.getJSONObject(i)
+                val goal = Goal(
+                    id = 0,
+                    name = obj.getString("name"),
+                    keyword = obj.getString("keyword"),
+                    targetAmount = obj.optDouble("targetAmount", 0.0),
+                    iconName = obj.optString("iconName", ""),
+                    colorIndex = obj.optInt("colorIndex", 0)
+                )
+                goals.add(goal)
+            }
+        }
+
+        return BackupData(categories, transactions, goals)
     }
 
     private fun saveToMediaStore(context: Context, json: String, fileName: String) {

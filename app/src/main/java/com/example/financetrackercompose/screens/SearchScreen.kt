@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -45,7 +46,7 @@ fun SearchScreen(
     viewModel: FinanceViewModel,
     categoriesViewModel: CategoriesViewModel
 ) {
-    var searchQuery by remember { mutableStateOf("") }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
     var debouncedQuery by remember { mutableStateOf("") }
 
     LaunchedEffect(searchQuery) {
@@ -167,10 +168,13 @@ fun SearchScreen(
                                                     iconBackground = categoryColorMap[transaction.category] ?: FinanceTheme.colors.brandMuted,
                                                     title = if (transaction.note.isNotEmpty()) transaction.note else transaction.category,
                                                     subtitle = transaction.category,
-                                                    value = formatMoney(transaction.amount, showSign = true),
+                                                    value = if (transaction.type == TransactionType.INCOME)
+                                                        formatMoney(transaction.amount, showSign = true)
+                                                    else
+                                                        formatMoney(-transaction.amount, showSign = true),
                                                     valueColor = amountColor,
-                                                    startPadding = 0.dp,
-                                                    endPadding = 0.dp
+                                                    startPadding = 16.dp,
+                                                    endPadding = 16.dp
                                                 )
                                             }
 

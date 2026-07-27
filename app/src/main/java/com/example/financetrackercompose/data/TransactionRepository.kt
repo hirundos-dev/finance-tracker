@@ -10,6 +10,7 @@ interface TransactionRepository {
     fun getTransactionsByCategoryAndDate(category: String, startDate: Long, endDate: Long): Flow<List<Transaction>>
     fun getTransactionsFilteredPaged(startDate: Long, endDate: Long, type: TransactionType?): Flow<PagingData<Transaction>>
     fun searchTransactions(query: String): Flow<List<Transaction>>
+    fun searchByAmount(amount: Double): Flow<List<Transaction>>
     suspend fun getTransactionById(id: Long): Transaction?
     fun getCategoryTotalsWithCountForPeriod(type: TransactionType, startDate: Long, endDate: Long): Flow<List<CategoryTotalWithCount>>
     fun getSumByTypeAndPeriod(type: TransactionType, startDate: Long, endDate: Long): Flow<Double>

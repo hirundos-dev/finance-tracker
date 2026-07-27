@@ -57,6 +57,11 @@ class TransactionRepositoryImpl(
     override fun searchTransactions(query: String): Flow<List<Transaction>> {
         val normalized = query.trim()
         if (normalized.isBlank()) return flowOf(emptyList())
+        val numeric = normalized.toDoubleOrNull()
+        if (numeric != null) {
+            return transactionDao.searchByAmount(numeric)
+                .catch { e -> if (e is CancellationException) throw e; logger.log(Level.WARNING, "searchByAmount failed", e); emit(emptyList()) }
+        }
         val ftsQuery = normalized
             .replace(Regex("[\"'*^(){}!~\\\\]"), "")
             .split(Regex("\\s+"))
@@ -64,6 +69,10 @@ class TransactionRepositoryImpl(
         return transactionDao.searchTransactions(ftsQuery)
             .catch { e -> if (e is CancellationException) throw e; logger.log(Level.WARNING, "searchTransactions failed", e); emit(emptyList()) }
     }
+
+    override fun searchByAmount(amount: Double): Flow<List<Transaction>> =
+        transactionDao.searchByAmount(amount)
+            .catch { e -> if (e is CancellationException) throw e; logger.log(Level.WARNING, "searchByAmount failed", e); emit(emptyList()) }
 
     override suspend fun getTransactionById(id: Long): Transaction? =
         transactionDao.getTransactionById(id)

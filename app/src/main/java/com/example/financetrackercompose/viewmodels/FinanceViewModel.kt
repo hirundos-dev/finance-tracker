@@ -13,8 +13,10 @@ import android.content.Context
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.utils.UiEvent
 import com.example.financetrackercompose.utils.endOfMonth
+import com.example.financetrackercompose.utils.endOfYear
 import com.example.financetrackercompose.utils.getMonthName
 import com.example.financetrackercompose.utils.startOfMonth
+import com.example.financetrackercompose.utils.startOfYear
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -90,14 +92,53 @@ class FinanceViewModel @Inject constructor(
         val incomeCategories: List<CategoryTotalWithCount>
     )
 
+    data class YearSummary(
+        val label: String,
+        val year: Int,
+        val income: Double,
+        val expense: Double,
+        val expenseCategories: List<CategoryTotalWithCount>,
+        val incomeCategories: List<CategoryTotalWithCount>
+    )
+
+    val allYearsData: StateFlow<List<YearSummary>?> = allMonthsData.map { months ->
+        months?.groupBy { it.year }?.map { (year, yearMonths) ->
+            val income = yearMonths.sumOf { it.income }
+            val expense = yearMonths.sumOf { it.expense }
+
+            val expenseCats = yearMonths.flatMap { it.expenseCategories }
+                .groupBy { it.category }
+                .map { (cat, items) ->
+                    CategoryTotalWithCount(cat, items.sumOf { it.totalAmount }, items.sumOf { it.count })
+                }
+                .sortedByDescending { it.totalAmount }
+
+            val incomeCats = yearMonths.flatMap { it.incomeCategories }
+                .groupBy { it.category }
+                .map { (cat, items) ->
+                    CategoryTotalWithCount(cat, items.sumOf { it.totalAmount }, items.sumOf { it.count })
+                }
+                .sortedByDescending { it.totalAmount }
+
+            YearSummary(
+                label = year.toString(),
+                year = year,
+                income = income,
+                expense = expense,
+                expenseCategories = expenseCats,
+                incomeCategories = incomeCats
+            )
+        }?.sortedBy { it.year } ?: emptyList()
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
     suspend fun getTransactionById(id: Long) = repository.getTransactionById(id)
 
     fun getTransactionsByCategory(category: String): Flow<List<Transaction>> =
         repository.getTransactionsByCategory(category)
 
     fun getTransactionsByCategoryAndDate(category: String, year: Int, month: Int): Flow<List<Transaction>> {
-        val startDate = startOfMonth(month, year)
-        val endDate = endOfMonth(month, year)
+        val startDate = if (month == -1) startOfYear(year) else startOfMonth(month, year)
+        val endDate = if (month == -1) endOfYear(year) else endOfMonth(month, year)
         return repository.getTransactionsByCategoryAndDate(category, startDate, endDate)
     }
 

@@ -93,8 +93,8 @@
     <string name="settings_import_restore_msg">Восстановить все данные или добавить к существующим?</string>
     <string name="settings_import_restore">Восстановить (очистить всё)</string>
     <string name="settings_import_merge">Добавить к существующим</string>
-    <string name="settings_import_restore_success">Восстановлено: %1$d транзакций, %2$d категорий</string>
-    <string name="settings_import_success">Добавлено: %1$d транзакций, %2$d категорий (пропущено дублей: %3$d)</string>
+    <string name="settings_import_restore_success">Восстановлено: %1$d транзакций, %2$d категорий, %3$d целей</string>
+    <string name="settings_import_success">Добавлено: %1$d транзакций, %2$d категорий, %3$d целей (пропущено дублей: %4$d)</string>
     <string name="settings_import_all_duplicates">Все %d транзакций уже существуют</string>
     <string name="settings_import_error">Ошибка импорта</string>
 
@@ -111,6 +111,8 @@
     <!-- Дашборд -->
     <string name="expenses_label">Расходы: %s</string>
     <string name="expenses_title">Расходы</string>
+    <string name="tab_months">Месяцы</string>
+    <string name="tab_years">Годы</string>
     <string name="transactions_count">%d транзакций</string>
     <plurals name="transactions_count_percent">
         <item quantity="one">%d операция • %d%%</item>

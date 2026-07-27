@@ -75,6 +75,9 @@ interface TransactionDao {
     )
     fun searchTransactions(query: String): Flow<List<Transaction>>
 
+    @Query("SELECT * FROM transactions WHERE amount = :amount ORDER BY date DESC")
+    fun searchByAmount(amount: Double): Flow<List<Transaction>>
+
     @Query(
         """
         SELECT category, SUM(amount) AS totalAmount, COUNT(*) AS count

@@ -1,0 +1,236 @@
+package com.example.financetrackercompose.viewmodels
+
+import android.content.Context
+import app.cash.turbine.test
+import com.example.financetrackercompose.data.Goal
+import com.example.financetrackercompose.data.GoalProgress
+import com.example.financetrackercompose.data.GoalRepository
+import com.example.financetrackercompose.utils.SnackbarType
+import com.example.financetrackercompose.utils.UiEvent
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class GoalsViewModelTest {
+
+    private val testDispatcher = UnconfinedTestDispatcher()
+    private lateinit var goalRepository: GoalRepository
+    private lateinit var context: Context
+    private lateinit var viewModel: GoalsViewModel
+
+    private val testGoal = Goal(
+        id = 1, name = "Отпуск", keyword = "путешествие",
+        targetAmount = 100000.0, iconName = "Flight", colorIndex = 0
+    )
+    private val testProgress = GoalProgress(id = 1, progress = 25000.0)
+
+    @Before
+    fun setup() {
+        Dispatchers.setMain(testDispatcher)
+        goalRepository = mockk(relaxed = true)
+        context = mockk(relaxed = true)
+
+        every { context.getString(any()) } returns "stub"
+        every { context.getString(any(), any()) } returns "stub"
+        every { goalRepository.getAllGoals() } returns flowOf(listOf(testGoal))
+        every { goalRepository.getAllGoalsProgress() } returns flowOf(listOf(testProgress))
+
+        viewModel = GoalsViewModel(goalRepository, context)
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun `goalsWithProgress combines goals and progress`() = runTest {
+        viewModel.goalsWithProgress.test {
+            val items = awaitItem()
+            items.size shouldBe 1
+            items[0].goal shouldBe testGoal
+            items[0].currentAmount shouldBe 25000.0
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `goalsWithProgress uses 0_0 for missing progress`() = runTest {
+        every { goalRepository.getAllGoalsProgress() } returns flowOf(emptyList())
+
+        val vm = GoalsViewModel(goalRepository, context)
+        vm.goalsWithProgress.test {
+            val items = awaitItem()
+            items.size shouldBe 1
+            items[0].currentAmount shouldBe 0.0
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `addGoal normalizes keyword lowercase and trimmed`() = runTest {
+        viewModel.addGoal(
+            name = "Отпуск", keyword = "  ПУТЕШЕСТВИЕ  ",
+            targetAmount = 100000.0, iconName = "Flight", colorIndex = 0
+        )
+        coVerify {
+            goalRepository.addGoal(match {
+                it.keyword == "путешествие"
+            })
+        }
+    }
+
+    @Test
+    fun `addGoal trims name`() = runTest {
+        viewModel.addGoal(
+            name = "  Отпуск  ", keyword = "путешествие",
+            targetAmount = 100000.0, iconName = "Flight", colorIndex = 0
+        )
+        coVerify {
+            goalRepository.addGoal(match {
+                it.name == "Отпуск"
+            })
+        }
+    }
+
+    @Test
+    fun `addGoal calls repository with constructed goal`() = runTest {
+        viewModel.addGoal(
+            name = "Отпуск", keyword = "путешествие",
+            targetAmount = 100000.0, iconName = "Flight", colorIndex = 0
+        )
+        coVerify {
+            goalRepository.addGoal(match {
+                it.name == "Отпуск" &&
+                        it.keyword == "путешествие" &&
+                        it.targetAmount == 100000.0 &&
+                        it.iconName == "Flight" &&
+                        it.colorIndex == 0
+            })
+        }
+    }
+
+    @Test
+    fun `addGoal sends success snackbar`() = runTest {
+        viewModel.events.test {
+            viewModel.addGoal(
+                name = "Отпуск", keyword = "путешествие",
+                targetAmount = 100000.0, iconName = "Flight", colorIndex = 0
+            )
+            val event = awaitItem()
+            event.shouldBeInstanceOf<UiEvent.ShowSnackbar>()
+            (event as UiEvent.ShowSnackbar).type shouldBe SnackbarType.SUCCESS
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `addGoal on error sends error snackbar`() = runTest {
+        coEvery { goalRepository.addGoal(any()) } throws RuntimeException("db error")
+
+        viewModel.events.test {
+            viewModel.addGoal(
+                name = "Отпуск", keyword = "путешествие",
+                targetAmount = 100000.0, iconName = "Flight", colorIndex = 0
+            )
+            val event = awaitItem()
+            event.shouldBeInstanceOf<UiEvent.ShowSnackbar>()
+            (event as UiEvent.ShowSnackbar).type shouldBe SnackbarType.ERROR
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `updateGoal normalizes keyword and name`() = runTest {
+        viewModel.updateGoal(
+            name = "  Отпуск  ", keyword = "  ПУТЕШЕСТВИЕ  ",
+            targetAmount = 150000.0, iconName = "Flight", colorIndex = 1, goalId = 1L
+        )
+        coVerify {
+            goalRepository.updateGoal(match {
+                it.name == "Отпуск" && it.keyword == "путешествие"
+            })
+        }
+    }
+
+    @Test
+    fun `updateGoal sends success snackbar`() = runTest {
+        viewModel.events.test {
+            viewModel.updateGoal(
+                name = "Отпуск", keyword = "путешествие",
+                targetAmount = 150000.0, iconName = "Flight", colorIndex = 1, goalId = 1L
+            )
+            val event = awaitItem()
+            event.shouldBeInstanceOf<UiEvent.ShowSnackbar>()
+            (event as UiEvent.ShowSnackbar).type shouldBe SnackbarType.SUCCESS
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `updateGoal on error sends error snackbar`() = runTest {
+        coEvery { goalRepository.updateGoal(any()) } throws RuntimeException("db error")
+
+        viewModel.events.test {
+            viewModel.updateGoal(
+                name = "Отпуск", keyword = "путешествие",
+                targetAmount = 150000.0, iconName = "Flight", colorIndex = 1, goalId = 1L
+            )
+            val event = awaitItem()
+            event.shouldBeInstanceOf<UiEvent.ShowSnackbar>()
+            (event as UiEvent.ShowSnackbar).type shouldBe SnackbarType.ERROR
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `deleteGoal calls repository with goal id`() = runTest {
+        viewModel.deleteGoal(testGoal)
+        coVerify { goalRepository.deleteGoal(1L) }
+    }
+
+    @Test
+    fun `deleteGoal sends success snackbar`() = runTest {
+        viewModel.events.test {
+            viewModel.deleteGoal(testGoal)
+            val event = awaitItem()
+            event.shouldBeInstanceOf<UiEvent.ShowSnackbar>()
+            (event as UiEvent.ShowSnackbar).type shouldBe SnackbarType.SUCCESS
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `deleteGoal on error sends error snackbar`() = runTest {
+        coEvery { goalRepository.deleteGoal(any()) } throws RuntimeException("db error")
+
+        viewModel.events.test {
+            viewModel.deleteGoal(testGoal)
+            val event = awaitItem()
+            event.shouldBeInstanceOf<UiEvent.ShowSnackbar>()
+            (event as UiEvent.ShowSnackbar).type shouldBe SnackbarType.ERROR
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `getGoalById delegates to repository`() = runTest {
+        coEvery { goalRepository.getGoalById(1L) } returns testGoal
+        val result = viewModel.getGoalById(1L)
+        result shouldBe testGoal
+    }
+}

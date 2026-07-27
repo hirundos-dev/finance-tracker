@@ -144,4 +144,26 @@ class GoalDaoTest {
             cancelAndIgnoreRemainingEvents()
         }
     }
+
+    @Test
+    fun getAllGoalsOnce_returnsInsertedGoals() = runTest {
+        goalDao.insertGoal(goal(name = "Цель 1"))
+        goalDao.insertGoal(goal(name = "Цель 2"))
+
+        val result = goalDao.getAllGoalsOnce()
+        result shouldHaveSize 2
+        result[0].name shouldBe "Цель 1"
+        result[1].name shouldBe "Цель 2"
+    }
+
+    @Test
+    fun deleteAll_removesEverything() = runTest {
+        goalDao.insertGoal(goal(name = "Цель 1"))
+        goalDao.insertGoal(goal(name = "Цель 2"))
+
+        goalDao.deleteAll()
+
+        val result = goalDao.getAllGoalsOnce()
+        result shouldHaveSize 0
+    }
 }

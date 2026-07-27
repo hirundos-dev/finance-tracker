@@ -1,14 +1,9 @@
-# Task 1 Report — Goal Entity + Migration 9→10
+Status: DONE
+Commits: none
+Tests: N/A (no test coverage for new ViewModel yet)
+Concerns: None identified.
 
-## Status: DONE
-
-## Files created
-- `app/src/main/java/com/example/financetrackercompose/data/Goal.kt` — Room entity with id, name, keyword, targetAmount, iconName, colorIndex
-- `app/src/main/java/com/example/financetrackercompose/data/GoalDao.kt` — DAO with CRUD (getAllGoals, getGoalById, insertGoal, updateGoal, deleteGoalById)
-
-## Files modified
-- `app/src/main/java/com/example/financetrackercompose/data/FinanceDatabase.kt` — added Goal::class to entities, bumped version 9→10, added abstract fun goalDao(), added MIGRATION_9_10
-- `app/src/main/java/com/example/financetrackercompose/di/AppModule.kt` — added MIGRATION_9_10 import + migration, added provideGoalDao() Hilt provider
-
-## Concerns
-- None identified. GoalDao was not in the original spec but is required for FinanceDatabase to compile (abstract fun goalDao(): GoalDao). Basic CRUD provided; expand in later tasks as needed.
+Details:
+- Created `BackupViewModel.kt` with all required components: `ImportMode` enum, `@HiltViewModel` class extending `BaseViewModel()`, constructor with 3 injected deps, 4 StateFlows, 3 public functions (`refreshTotalCount`, `exportCSV`, `exportJSON`, `importFile`), 3 private helpers (`detectAndParse`, `restoreAll`, `importAll`), and `ImportResult` data class.
+- Added `java.util.logging.Logger` in catch blocks for CSV/JSON export and import failures (matches project pattern).
+- Logic is an exact copy from `FinanceViewModel.kt` lines 91-379 with no behavioral changes.

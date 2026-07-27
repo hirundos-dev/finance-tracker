@@ -28,6 +28,12 @@ interface GoalDao {
     @Query("DELETE FROM goals WHERE id = :id")
     suspend fun deleteGoalById(id: Long)
 
+    @Query("SELECT * FROM goals")
+    suspend fun getAllGoalsOnce(): List<Goal>
+
+    @Query("DELETE FROM goals")
+    suspend fun deleteAll()
+
     @Query("""
         SELECT g.id AS id,
                COALESCE(SUM(CASE WHEN t.type = 'EXPENSE' THEN t.amount ELSE 0 END), 0)

@@ -5,17 +5,19 @@ import java.util.Locale
 
 const val DEFAULT_UNIT = "опер."
 
-private val moneyFormat = NumberFormat.getNumberInstance(Locale.forLanguageTag("ru")).apply {
+private val ruLocale = Locale("ru", "RU")
+
+private val moneyFormat = NumberFormat.getNumberInstance(ruLocale).apply {
     minimumFractionDigits = 0
     maximumFractionDigits = 2
 }
 
-private val currencyFormat = NumberFormat.getNumberInstance(Locale.forLanguageTag("ru")).apply {
+private val currencyFormat = NumberFormat.getNumberInstance(ruLocale).apply {
     minimumFractionDigits = 2
     maximumFractionDigits = 2
 }
 
-private fun numberFormat(decimals: Int): NumberFormat = NumberFormat.getNumberInstance(Locale.forLanguageTag("ru")).apply {
+private fun numberFormat(decimals: Int): NumberFormat = NumberFormat.getNumberInstance(ruLocale).apply {
     minimumFractionDigits = decimals
     maximumFractionDigits = decimals
 }

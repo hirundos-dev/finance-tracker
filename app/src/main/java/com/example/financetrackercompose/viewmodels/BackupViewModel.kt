@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.lifecycle.viewModelScope
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.data.CategoryRepository
+import com.example.financetrackercompose.data.GoalRepository
 import com.example.financetrackercompose.data.TransactionRepository
 import com.example.financetrackercompose.utils.BackupData
 import com.example.financetrackercompose.utils.BackupManager
@@ -27,6 +28,7 @@ enum class ImportMode { RESTORE, IMPORT }
 class BackupViewModel @Inject constructor(
     private val repository: TransactionRepository,
     private val categoryRepository: CategoryRepository,
+    private val goalRepository: GoalRepository,
     @ApplicationContext private val context: Context
 ) : BaseViewModel() {
 
@@ -62,8 +64,9 @@ class BackupViewModel @Inject constructor(
             try {
                 val categories = categoryRepository.getAllOnce()
                 val transactions = repository.getAllTransactionsOnce()
+                val goals = goalRepository.getAllGoalsOnce()
                 val result = withContext(Dispatchers.IO) {
-                    CSVHelper.exportToCSV(context, categories, transactions)
+                    CSVHelper.exportToCSV(context, categories, transactions, goals)
                 }
                 if (result != null) {
                     sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_export_complete, result), com.example.financetrackercompose.utils.SnackbarType.SUCCESS))
@@ -85,8 +88,9 @@ class BackupViewModel @Inject constructor(
             try {
                 val categories = categoryRepository.getAllOnce()
                 val transactions = repository.getAllTransactionsOnce()
+                val goals = goalRepository.getAllGoalsOnce()
                 val result = withContext(Dispatchers.IO) {
-                    BackupManager.exportToJSON(context, categories, transactions)
+                    BackupManager.exportToJSON(context, categories, transactions, goals)
                 }
                 if (result != null) {
                     sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_export_complete, result), com.example.financetrackercompose.utils.SnackbarType.SUCCESS))
@@ -125,8 +129,8 @@ class BackupViewModel @Inject constructor(
                     sendEvent(UiEvent.ShowSnackbar(result.error, com.example.financetrackercompose.utils.SnackbarType.ERROR))
                 } else {
                     val msg = when (mode) {
-                        ImportMode.RESTORE -> context.getString(R.string.settings_import_restore_success, result.transactionsCount, result.categoriesCount)
-                        ImportMode.IMPORT -> context.getString(R.string.settings_import_success, result.transactionsCount, result.categoriesCount, result.duplicates)
+                        ImportMode.RESTORE -> context.getString(R.string.settings_import_restore_success, result.transactionsCount, result.categoriesCount, result.goalsCount)
+                        ImportMode.IMPORT -> context.getString(R.string.settings_import_success, result.transactionsCount, result.categoriesCount, result.goalsCount, result.duplicates)
                     }
                     sendEvent(UiEvent.ShowSnackbar(msg, com.example.financetrackercompose.utils.SnackbarType.SUCCESS))
                 }
@@ -156,6 +160,7 @@ class BackupViewModel @Inject constructor(
     private suspend fun restoreAll(data: BackupData): ImportResult {
         repository.clearAll()
         categoryRepository.clearAll()
+        goalRepository.clearAll()
 
         var insertedCategories = 0
         for (cat in data.categories) {
@@ -176,9 +181,18 @@ class BackupViewModel @Inject constructor(
             }
         }
 
+        var insertedGoals = 0
+        for (goal in data.goals) {
+            try {
+                goalRepository.addGoal(goal)
+                insertedGoals++
+            } catch (_: Exception) { }
+        }
+
         return ImportResult(
             categoriesCount = insertedCategories,
             transactionsCount = insertedTransactions,
+            goalsCount = insertedGoals,
             duplicates = duplicates
         )
     }
@@ -213,9 +227,25 @@ class BackupViewModel @Inject constructor(
             } catch (_: Exception) { }
         }
 
+        var insertedGoals = 0
+        var skippedGoals = 0
+        val existingGoalNames = goalRepository.getAllGoalsOnce().map { it.name }.toSet()
+
+        for (goal in data.goals) {
+            if (goal.name in existingGoalNames) {
+                skippedGoals++
+                continue
+            }
+            try {
+                goalRepository.addGoal(goal)
+                insertedGoals++
+            } catch (_: Exception) { }
+        }
+
         return ImportResult(
             categoriesCount = insertedCategories,
             transactionsCount = insertedTransactions,
+            goalsCount = insertedGoals,
             duplicates = duplicates,
             categorySkipped = skippedCategories
         )
@@ -224,6 +254,7 @@ class BackupViewModel @Inject constructor(
     data class ImportResult(
         val categoriesCount: Int = 0,
         val transactionsCount: Int = 0,
+        val goalsCount: Int = 0,
         val duplicates: Int = 0,
         val categorySkipped: Int = 0,
         val error: String? = null

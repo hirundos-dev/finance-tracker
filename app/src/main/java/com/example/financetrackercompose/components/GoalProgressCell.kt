@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.theme.FinanceTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
+import com.example.financetrackercompose.utils.formatMoney
 
 @Composable
 fun GoalProgressCell(
@@ -102,13 +103,13 @@ fun GoalProgressCell(
                     )
                 } else {
                     Text(
-                        text = formatGoalAmount(currentAmount),
+                        text = formatMoney(currentAmount),
                         style = FinanceTypography.caption,
                         color = FinanceTheme.colors.textSoft
                     )
                 }
                 Text(
-                    text = formatGoalAmount(targetAmount),
+                    text = formatMoney(targetAmount),
                     style = FinanceTypography.caption,
                     color = FinanceTheme.colors.textSoft
                 )
@@ -128,13 +129,5 @@ fun GoalProgressCell(
             )
         }
     }
-    }
-}
-
-private fun formatGoalAmount(amount: Double): String {
-    return if (amount % 1.0 == 0.0) {
-        "${amount.toLong()} ₽"
-    } else {
-        String.format("%,.2f ₽", amount)
     }
 }

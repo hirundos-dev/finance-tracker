@@ -5,7 +5,7 @@
     "AGENTS.md",
     "docs/safe-fix.md"
   ],
-  "plugin": ["superpowers@git+https://github.com/obra/superpowers.git"],
+  "plugin": ["superpowers@git+https://github.com/obra/superpowers.git","tbd@git+https://github.com/makzimi/tbd.git"],
   "skills": {
     "paths": [".opencode/skills"]
   },

@@ -118,6 +118,21 @@ fun endOfMonth(month: Int, year: Int): Long {
         .toEpochMilli()
 }
 
+fun startOfYear(year: Int): Long {
+    return LocalDate.of(year, 1, 1)
+        .atStartOfDay(ZoneId.systemDefault())
+        .toInstant()
+        .toEpochMilli()
+}
+
+fun endOfYear(year: Int): Long {
+    return LocalDate.of(year, 12, 31)
+        .atTime(LocalTime.MAX)
+        .atZone(ZoneId.systemDefault())
+        .toInstant()
+        .toEpochMilli()
+}
+
 fun toHistoryDateLabel(timestamp: Long): String {
     val now = LocalDate.now()
     val date = toLocalDate(timestamp)

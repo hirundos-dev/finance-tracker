@@ -16,6 +16,13 @@ class GoalRepositoryImpl(
         goalDao.getAllGoals()
             .catch { e -> if (e is CancellationException) throw e; logger.log(Level.WARNING, "getAllGoals failed", e); emit(emptyList()) }
 
+    override suspend fun getAllGoalsOnce(): List<Goal> = try {
+        goalDao.getAllGoalsOnce()
+    } catch (e: Exception) {
+        logger.log(Level.WARNING, "getAllGoalsOnce failed", e)
+        emptyList()
+    }
+
     override suspend fun addGoal(goal: Goal) {
         try {
             goalDao.insertGoal(goal)
@@ -55,4 +62,13 @@ class GoalRepositoryImpl(
     override fun getAllGoalsProgress(): Flow<List<GoalProgress>> =
         goalDao.getAllGoalsProgress()
             .catch { e -> if (e is CancellationException) throw e; logger.log(Level.WARNING, "getAllGoalsProgress failed", e); emit(emptyList()) }
+
+    override suspend fun clearAll() {
+        try {
+            goalDao.deleteAll()
+        } catch (e: Exception) {
+            logger.log(Level.SEVERE, "clearAll failed", e)
+            throw e
+        }
+    }
 }

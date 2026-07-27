@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import com.example.financetrackercompose.data.Category
+import com.example.financetrackercompose.data.Goal
 import com.example.financetrackercompose.data.Transaction
 import com.example.financetrackercompose.data.TransactionType
 import java.io.File
@@ -18,7 +19,8 @@ import java.util.logging.Logger
 
 data class BackupData(
     val categories: List<Category> = emptyList(),
-    val transactions: List<Transaction> = emptyList()
+    val transactions: List<Transaction> = emptyList(),
+    val goals: List<Goal> = emptyList()
 )
 
 object CSVHelper {
@@ -30,17 +32,19 @@ object CSVHelper {
     private const val HEADER = "#FINANCETRACKER BACKUP v1"
     private const val CATEGORIES_SECTION = "#CATEGORIES"
     private const val TRANSACTIONS_SECTION = "#TRANSACTIONS"
+    private const val GOALS_SECTION = "#GOALS"
     private const val CATEGORIES_COLUMNS = "name;type;keywords;iconName;colorIndex"
     private const val TRANSACTIONS_COLUMNS = "date;type;category;amount;note"
+    private const val GOALS_COLUMNS = "name;keyword;targetAmount;iconName;colorIndex"
 
-    fun exportToCSV(context: Context, categories: List<Category>, transactions: List<Transaction>): String? {
+    fun exportToCSV(context: Context, categories: List<Category>, transactions: List<Transaction>, goals: List<Goal> = emptyList()): String? {
         return try {
             val fileName = "backup_${System.currentTimeMillis()}.csv"
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                saveToMediaStore(context, categories, transactions, fileName)
+                saveToMediaStore(context, categories, transactions, goals, fileName)
             } else {
-                saveToDownloadsOld(context, categories, transactions, fileName)
+                saveToDownloadsOld(context, categories, transactions, goals, fileName)
             }
 
             fileName
@@ -53,6 +57,7 @@ object CSVHelper {
     fun importFromCSV(inputStream: InputStream): BackupData {
         val categories = mutableListOf<Category>()
         val transactions = mutableListOf<Transaction>()
+        val goals = mutableListOf<Goal>()
 
         try {
             inputStream.bufferedReader().use { reader ->
@@ -69,8 +74,9 @@ object CSVHelper {
                     if (trimmed == HEADER || trimmed == "sep=;") continue
 
                     when (trimmed) {
-                        CATEGORIES_SECTION -> { currentSection = "categories"; continue }
-                        TRANSACTIONS_SECTION -> { currentSection = "transactions"; continue }
+                        CATEGORIES_SECTION -> { currentSection = "categories"; headerSkipped = false; continue }
+                        TRANSACTIONS_SECTION -> { currentSection = "transactions"; headerSkipped = false; continue }
+                        GOALS_SECTION -> { currentSection = "goals"; headerSkipped = false; continue }
                     }
 
                     when (currentSection) {
@@ -84,6 +90,11 @@ object CSVHelper {
                             val transaction = parseTransactionRow(trimmed)
                             if (transaction != null) transactions.add(transaction)
                         }
+                        "goals" -> {
+                            if (!headerSkipped) { headerSkipped = true; continue }
+                            val goal = parseGoalRow(trimmed)
+                            if (goal != null) goals.add(goal)
+                        }
                     }
                 }
             }
@@ -92,13 +103,14 @@ object CSVHelper {
             throw e
         }
 
-        return BackupData(categories, transactions)
+        return BackupData(categories, transactions, goals)
     }
 
     private fun saveToMediaStore(
         context: Context,
         categories: List<Category>,
         transactions: List<Transaction>,
+        goals: List<Goal>,
         fileName: String
     ) {
         val resolver = context.contentResolver
@@ -115,7 +127,7 @@ object CSVHelper {
         uri?.let {
             resolver.openOutputStream(it)?.use { outputStream ->
                 outputStream.bufferedWriter().use { writer ->
-                    writeContent(writer, categories, transactions)
+                    writeContent(writer, categories, transactions, goals)
                 }
             }
         }
@@ -125,6 +137,7 @@ object CSVHelper {
         context: Context,
         categories: List<Category>,
         transactions: List<Transaction>,
+        goals: List<Goal>,
         fileName: String
     ) {
         val downloadsDir =
@@ -139,7 +152,7 @@ object CSVHelper {
         }
     }
 
-    private fun writeContent(writer: java.io.Writer, categories: List<Category>, transactions: List<Transaction>) {
+    private fun writeContent(writer: java.io.Writer, categories: List<Category>, transactions: List<Transaction>, goals: List<Goal> = emptyList()) {
         writer.write(BOM)
         writer.write("sep=;\n")
         writer.write("$HEADER\n")
@@ -154,6 +167,14 @@ object CSVHelper {
         writer.write("$TRANSACTIONS_COLUMNS\n")
         for (tx in transactions) {
             writer.write(formatTransactionRow(tx))
+        }
+
+        if (goals.isNotEmpty()) {
+            writer.write("$GOALS_SECTION\n")
+            writer.write("$GOALS_COLUMNS\n")
+            for (goal in goals) {
+                writer.write(formatGoalRow(goal))
+            }
         }
     }
 
@@ -246,6 +267,33 @@ object CSVHelper {
             )
         } catch (e: Exception) {
             logger.log(Level.WARNING, "Failed to parse transaction row: $row", e)
+            null
+        }
+    }
+
+    private fun formatGoalRow(goal: Goal): String {
+        return "${csvEscape(goal.name)};" +
+                "${csvEscape(goal.keyword)};" +
+                "${goal.targetAmount};" +
+                "${csvEscape(goal.iconName)};" +
+                "${goal.colorIndex}\n"
+    }
+
+    private fun parseGoalRow(row: String): Goal? {
+        return try {
+            val parts = parseCsvRow(row)
+            if (parts.size < 5) return null
+
+            Goal(
+                id = 0,
+                name = parts[0],
+                keyword = parts[1],
+                targetAmount = parts[2].toDoubleOrNull() ?: 0.0,
+                iconName = parts[3],
+                colorIndex = parts[4].toIntOrNull() ?: 0
+            )
+        } catch (e: Exception) {
+            logger.log(Level.WARNING, "Failed to parse goal row: $row", e)
             null
         }
     }
