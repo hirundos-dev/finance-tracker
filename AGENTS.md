@@ -1,4 +1,4 @@
-# Finance Tracker — Android
+﻿# Finance Tracker — Android
 
 Personal finance tracking app (income/expenses) for Android.
 Stack: Kotlin, Jetpack Compose, Room, Coroutines, Flow, Hilt.
@@ -42,12 +42,16 @@ See `docs/history.md` for past changes and `docs/backlog.md` for open issues.
 
 ## Project Structure
 - `data/` — Room DAOs, Repository, entities
+- `di/` — Hilt DI модули
+- `navigation/` — Screen routes, NavGraph
 - `viewmodels/` — ViewModels (одна на экран)
 - `screens/` — Compose экраны
-- `components/` — переиспользуемые компоненты
+- `ui/components/` — переиспользуемые компоненты (29 файлов)
+- `ui/tokens/` — Spacing, Radius токены
+- `ui/theme/` — Theme, Primitives, Typography
 - `utils/` — утилиты (DateUtils, FormatUtils, CSVHelper)
 - `res/` — строки, темы
-- `docs/` — документация
+- `docs/` — документация (about.md — полный справочник проекта)
 
 ## Architecture
 - MVVM with unidirectional data flow (UDF) — one ViewModel per screen.
@@ -90,7 +94,7 @@ See `docs/history.md` for past changes and `docs/backlog.md` for open issues.
 - Hilt code generation via KSP (not kapt).
 
 ### Testing
-- Unit tests: FormatUtils, DateUtils, CSVHelper, BackupManager, CategoriesViewModel (~52 tests).
+- Unit tests: FormatUtils, DateUtils, CSVHelper, BackupManager, CategoriesViewModel, GoalsViewModel, DashboardMonthAggregator (90 тестов, 9 наборов).
 - Instrumented tests: TransactionDao, CategoryDao, GoalDao (~30 tests).
 - New code should be covered with unit tests (JUnit4 + Kotest assertions, Turbine for Flow, MockK for ViewModel mocking) and instrumented tests for DAOs where feasible.
 - Run `./gradlew testDebugUnitTest` before committing.
