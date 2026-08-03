@@ -9,7 +9,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.financetrackercompose.components.*
+import com.example.financetrackercompose.ui.components.*
 import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 
 // ===== ПРЕВЬЮ ВСЕХ СОСТОЯНИЙ КОМПОНЕНТА =====

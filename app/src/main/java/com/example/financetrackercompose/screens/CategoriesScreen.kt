@@ -16,16 +16,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import androidx.compose.ui.res.painterResource
 import com.example.financetrackercompose.R
-import com.example.financetrackercompose.components.BackIcon
-import com.example.financetrackercompose.components.Button
-import com.example.financetrackercompose.components.ButtonBar
-import com.example.financetrackercompose.components.ButtonSize
-import com.example.financetrackercompose.components.ButtonVariant
-import com.example.financetrackercompose.components.EmptyState
-import com.example.financetrackercompose.components.CustomNavigationBar
-import com.example.financetrackercompose.components.SwipeButtonLayoutBase
-import com.example.financetrackercompose.components.rememberSwipeState
-import com.example.financetrackercompose.components.UniversalCell
+import com.example.financetrackercompose.ui.components.BackIcon
+import com.example.financetrackercompose.ui.components.Button
+import com.example.financetrackercompose.ui.components.ButtonBar
+import com.example.financetrackercompose.ui.components.ButtonSize
+import com.example.financetrackercompose.ui.components.ButtonVariant
+import com.example.financetrackercompose.ui.components.EmptyState
+import com.example.financetrackercompose.ui.components.LoadingBlock
+import com.example.financetrackercompose.ui.components.CustomNavigationBar
+import com.example.financetrackercompose.ui.components.SwipeButtonLayoutBase
+import com.example.financetrackercompose.ui.components.rememberSwipeState
+import com.example.financetrackercompose.ui.components.UniversalCell
 import com.example.financetrackercompose.data.availableColors
 import com.example.financetrackercompose.data.availableIcons
 import com.example.financetrackercompose.data.availableIconsByName
@@ -61,11 +62,16 @@ fun CategoriesScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            val allCategories = remember(incomeCategories, expenseCategories) {
-                incomeCategories + expenseCategories
+            val inc = incomeCategories
+            val exp = expenseCategories
+            val allCategories = remember(inc, exp) {
+                if (inc == null || exp == null) null
+                else inc + exp
             }
 
-            if (allCategories.isEmpty()) {
+            if (allCategories == null) {
+                LoadingBlock(modifier = Modifier.weight(1f).fillMaxWidth())
+            } else if (allCategories.isEmpty()) {
                 EmptyState(
                     painter = painterResource(R.drawable.empty_state),
                     title = stringResource(R.string.category_no_categories),

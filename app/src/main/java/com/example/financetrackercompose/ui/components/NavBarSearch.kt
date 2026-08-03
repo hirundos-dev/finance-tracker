@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.components
+package com.example.financetrackercompose.ui.components
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicTextField
@@ -9,10 +9,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -61,4 +61,18 @@ fun NavBarSearch(
         modifier = modifier,
         windowInsets = TopAppBarDefaults.windowInsets
     )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview
+@Composable
+private fun NavBarSearchPreview() {
+    FinanceTrackerTheme {
+        NavBarSearch(
+            query = "",
+            onQueryChange = {},
+            onBack = {},
+            placeholder = "Поиск..."
+        )
+    }
 }

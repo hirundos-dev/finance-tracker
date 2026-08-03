@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.components
+package com.example.financetrackercompose.ui.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
@@ -28,11 +28,15 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
+import com.example.financetrackercompose.ui.tokens.Radius
+import com.example.financetrackercompose.ui.tokens.Spacing
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -64,22 +68,21 @@ fun SwipeButtonLayoutBase(
     onEdit: () -> Unit,
     onDelete: (() -> Unit)? = null,
     buttonSize: Dp = 48.dp,
-    buttonSpacing: Dp = 12.dp,
-    endPadding: Dp = 16.dp,
+    buttonSpacing: Dp = Spacing.sm,
+    startPadding: Dp = Spacing.md,
+    endPadding: Dp = Spacing.md,
     content: @Composable () -> Unit
 ) {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
 
-    // Вычисляем реальную ширину кнопок
     val buttonCount = if (onDelete != null) 2 else 1
-    val totalButtonsWidth = buttonSize * buttonCount + (if (buttonCount > 1) buttonSpacing else 0.dp) + endPadding
+    val totalButtonsWidth = buttonSize * buttonCount + (if (buttonCount > 1) buttonSpacing else 0.dp) + endPadding + startPadding
     val totalButtonsWidthPx = with(density) { totalButtonsWidth.toPx() }
     val thresholdPx = with(density) { (buttonSize / 2).toPx() }
 
-    val offsetX = remember { Animatable(0f) } // ← была пропущена эта строка!
+    val offsetX = remember { Animatable(0f) }
 
-    // Закрывать свайп если в том же списке открыли другой
     val currentKey by rememberUpdatedState(swipeKey)
     LaunchedEffect(swipeState?.activeKey) {
         val active = swipeState?.activeKey
@@ -93,16 +96,17 @@ fun SwipeButtonLayoutBase(
             modifier = Modifier
                 .align(Alignment.CenterEnd)
                 .fillMaxHeight()
-                .width(totalButtonsWidth), //  totalButtonsWidth
+                .width(totalButtonsWidth),
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically
         ) {
+
             IconButton(
                 onClick = {
                     scope.launch { offsetX.animateTo(0f, SwipeAnimationSpec) }
                     onEdit()
                 },
-                modifier = Modifier.size(buttonSize) // ← используем параметр
+                modifier = Modifier.size(buttonSize)
             ) {
                 Box(
                     modifier = Modifier
@@ -175,11 +179,27 @@ fun SwipeButtonLayoutBase(
                     )
                 },
             color = FinanceTheme.colors.backgroundSurface02,
-            shape = RoundedCornerShape(16.dp)
+            shape = RoundedCornerShape(Radius.lg)
         ) {
             Box(modifier = Modifier.fillMaxWidth()) {
                 content()
             }
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun SwipeButtonLayoutPreview() {
+    FinanceTrackerTheme {
+        SwipeButtonLayoutBase(
+            onEdit = {},
+            onDelete = {}
+        ) {
+            UniversalCell(
+                title = "Свайп влево",
+                value = "1 000 ₽"
+            )
         }
     }
 }

@@ -1,6 +1,7 @@
-package com.example.financetrackercompose.components
+package com.example.financetrackercompose.ui.components
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
@@ -8,34 +9,20 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.tooling.preview.Preview
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
+import com.example.financetrackercompose.ui.tokens.Spacing
 
-/**
- * Гибкая навигационная панель
- *
- * @param title - заголовок (обязательный)
- * @param subtitle - подзаголовок (опционально)
- * @param leftIcon - иконка слева (опционально)
- * @param leftAvatar - аватар слева (опционально, приоритет выше чем leftIcon)
- * @param leftAction - действие при нажатии на левый элемент
- * @param rightIcon1 - первая иконка справа (опционально)
- * @param rightAction1 - действие для первой иконки
- * @param rightIcon2 - вторая иконка справа (опционально)
- * @param rightAction2 - действие для второй иконки
- * @param modifier - модификатор
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CustomNavigationBar(
     title: String,
     subtitle: String? = null,
     leftIcon: @Composable (() -> Unit)? = null,
-    leftAvatar: @Composable (() -> Unit)? = null,  // ← исправлено: Avatar -> @Composable (() -> Unit)?
+    leftAvatar: @Composable (() -> Unit)? = null,
     leftAction: () -> Unit = {},
     rightIcon1: @Composable (() -> Unit)? = null,
     rightAction1: () -> Unit = {},
@@ -46,7 +33,7 @@ fun CustomNavigationBar(
     TopAppBar(
         title = {
             Column(
-                verticalArrangement = Arrangement.spacedBy(2.dp)
+                verticalArrangement = Arrangement.spacedBy(Spacing.xs)
             ) {
                 Text(
                     text = title,
@@ -92,8 +79,6 @@ fun CustomNavigationBar(
     )
 }
 
-// ===== УДОБНЫЕ КОМПОНЕНТЫ ДЛЯ ИКОНОК =====
-
 @Composable
 fun BackIcon() {
     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
@@ -132,4 +117,33 @@ fun MenuIcon() {
 @Composable
 fun CategoryIcon() {
     Icon(Icons.Default.Category, contentDescription = stringResource(R.string.categories_title))
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview
+@Composable
+private fun CustomNavigationBarPreview_Simple() {
+    FinanceTrackerTheme {
+        CustomNavigationBar(
+            title = "Заголовок",
+            leftIcon = { BackIcon() },
+            leftAction = {}
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview
+@Composable
+private fun CustomNavigationBarPreview_WithSubtitle() {
+    FinanceTrackerTheme {
+        CustomNavigationBar(
+            title = "Заголовок",
+            subtitle = "Подзаголовок",
+            leftIcon = { BackIcon() },
+            leftAction = {},
+            rightIcon1 = { SearchIcon() },
+            rightAction1 = {}
+        )
+    }
 }

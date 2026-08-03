@@ -20,12 +20,15 @@ import com.example.financetrackercompose.R
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.Saver
 import androidx.navigation.NavController
-import com.example.financetrackercompose.components.*
-import com.example.financetrackercompose.components.Button
-import com.example.financetrackercompose.components.ButtonSize
-import com.example.financetrackercompose.components.ButtonVariant
+import com.example.financetrackercompose.ui.components.*
+import com.example.financetrackercompose.ui.components.Button
+import com.example.financetrackercompose.ui.components.SwipeTransactionRow
+import com.example.financetrackercompose.ui.components.ButtonSize
+import com.example.financetrackercompose.ui.components.ButtonVariant
+import com.example.financetrackercompose.ui.components.RadioButton
 import com.example.financetrackercompose.data.availableColors
 import com.example.financetrackercompose.data.availableIconsByName
+import com.example.financetrackercompose.data.PeriodSummaryDto
 import com.example.financetrackercompose.data.Transaction
 import com.example.financetrackercompose.data.TransactionType
 import com.example.financetrackercompose.ui.theme.FinanceTheme
@@ -39,11 +42,19 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import com.example.financetrackercompose.ui.theme.ElevationLevel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.financetrackercompose.navigation.Screen
+import com.example.financetrackercompose.ui.tokens.Spacing
 import java.util.concurrent.TimeUnit
 
 private val transactionTypeSaver = Saver<TransactionType?, String>(
     save = { it?.name },
     restore = { it?.let { TransactionType.valueOf(it) } }
+)
+
+private data class DayGroup(
+    val firstIndex: Int,
+    val lastIndex: Int,
+    val label: String,
+    val transactions: List<Transaction>
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -63,7 +74,11 @@ fun History(
     var showPeriodPicker by rememberSaveable { mutableStateOf(false) }
     var showTypePicker by rememberSaveable { mutableStateOf(false) }
 
-    val isPeriodDefault = selectedStartDate == startOfCurrentMonth() && selectedEndDate == endOfCurrentMonth()
+    val isPeriodDefault by remember {
+        derivedStateOf {
+            selectedStartDate == startOfCurrentMonth() && selectedEndDate == endOfCurrentMonth()
+        }
+    }
 
     val pagedTransactionsFlow = remember(selectedStartDate, selectedEndDate, selectedType) {
         viewModel.getTransactionsForPeriodPaged(
@@ -76,26 +91,12 @@ fun History(
 
     val dbExpenseCategories by categoriesViewModel.expenseCategories.collectAsStateWithLifecycle()
     val dbIncomeCategories by categoriesViewModel.incomeCategories.collectAsStateWithLifecycle()
-    val categoryIconMap = remember(dbExpenseCategories, dbIncomeCategories) {
-        (dbExpenseCategories + dbIncomeCategories).associate { cat ->
-            cat.name to (availableIconsByName[cat.iconName]?.icon ?: Icons.Default.Category)
-        }
-    }
-    val categoryColorMap = remember(dbExpenseCategories, dbIncomeCategories) {
-        (dbExpenseCategories + dbIncomeCategories).associate { cat ->
-            cat.name to (if (cat.colorIndex < availableColors.size) availableColors[cat.colorIndex] else availableColors[0])
-        }
-    }
+    val visuals = com.example.financetrackercompose.ui.rememberCategoryVisuals(dbExpenseCategories, dbIncomeCategories)
 
-    val periodIncomeFlow = remember(selectedStartDate, selectedEndDate) {
-        viewModel.getPeriodIncome(selectedStartDate, selectedEndDate)
+    val periodSummaryFlow = remember(selectedStartDate, selectedEndDate) {
+        viewModel.getPeriodSummary(selectedStartDate, selectedEndDate)
     }
-    val periodIncome by periodIncomeFlow.collectAsStateWithLifecycle(initialValue = 0.0)
-
-    val periodExpenseFlow = remember(selectedStartDate, selectedEndDate) {
-        viewModel.getPeriodExpense(selectedStartDate, selectedEndDate)
-    }
-    val periodExpense by periodExpenseFlow.collectAsStateWithLifecycle(initialValue = 0.0)
+    val periodSummary by periodSummaryFlow.collectAsStateWithLifecycle(initialValue = PeriodSummaryDto(0.0, 0.0))
 
     Scaffold(
         contentWindowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Top),
@@ -114,29 +115,33 @@ fun History(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .padding(
+                    start = 16.dp,
+                    end = 16.dp,
+                    bottom = 16.dp
+                )
         ) {
             // ===== ЧИПСЫ ФИЛЬТРОВ =====
-            Row(
+            BarCloud(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(
-                        start = 16.dp,
-                        end = 16.dp,
                         top = 8.dp,
-                        bottom = 24.dp
-                    ),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        bottom = 16.dp
+                    )
             ) {
                 // Чипс периода
                 Chip(
                     text = selectedPeriodLabel,
-                    selected = !isPeriodDefault,
+                    selected = true,
                     onClick = { showPeriodPicker = true },
-                    onReset = {
-                        selectedStartDate = startOfCurrentMonth()
-                        selectedEndDate = endOfCurrentMonth()
-                        selectedPeriodLabel = getCurrentMonthLabel()
-                    }
+                    onReset = if (!isPeriodDefault) {
+                        {
+                            selectedStartDate = startOfCurrentMonth()
+                            selectedEndDate = endOfCurrentMonth()
+                            selectedPeriodLabel = getCurrentMonthLabel()
+                        }
+                    } else null
                 )
 
                 // Чипс типа операций
@@ -160,10 +165,10 @@ fun History(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .padding(bottom = 8.dp)
                     .elevationShadow(ElevationLevel.LARGE, RoundedCornerShape(24.dp)),
                 shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
+                colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.neutralDefault)
             ) {
                 Row(
                     modifier = Modifier
@@ -171,36 +176,36 @@ fun History(
                         .padding(16.dp),
                     horizontalArrangement = Arrangement.spacedBy(24.dp)
                 ) {
-                    Column (
-
+                    Column(
                         modifier = Modifier.weight(1f),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
                             text = stringResource(R.string.income_title),
                             style = FinanceTypography.label2,
-                            color = FinanceTheme.colors.textSoft
+                            color = FinanceTheme.colors.neutralOnDefault
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = formatMoney(periodIncome),
+                            text = formatMoney(periodSummary.income),
                             style = FinanceTypography.h3,
-                            color = FinanceTheme.colors.successDefault
+                            color = FinanceTheme.colors.neutralOnDefault
                         )
                     }
                     Column(
                         modifier = Modifier.weight(1f),
-                        horizontalAlignment = Alignment.CenterHorizontally) {
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
                         Text(
                             text = stringResource(R.string.expense_title),
                             style = FinanceTypography.label2,
-                            color = FinanceTheme.colors.textSoft
+                            color = FinanceTheme.colors.neutralOnDefault
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = formatMoney(periodExpense),
+                            text = formatMoney(periodSummary.expense),
                             style = FinanceTypography.h3,
-                            color = FinanceTheme.colors.errorDefault
+                            color = FinanceTheme.colors.neutralOnDefault
                         )
                     }
                 }
@@ -208,12 +213,7 @@ fun History(
 
             when {
                 pagedTransactions.loadState.refresh is LoadState.Loading && pagedTransactions.itemCount == 0 -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
-                    }
+                    LoadingBlock(modifier = Modifier.fillMaxSize())
                 }
 
                 pagedTransactions.loadState.refresh is LoadState.Error -> {
@@ -237,25 +237,38 @@ fun History(
 
                 else -> {
                     val dayGroups = remember(pagedTransactions.itemCount, pagedTransactions.loadState.refresh) {
-                        pagedTransactions.itemSnapshotList.items.filterNotNull().let { items ->
-                            if (items.isEmpty()) emptyList()
-                            else {
-                                val groups = mutableListOf<Pair<String, List<Transaction>>>()
-                                var currentDate = toHistoryDateLabel(items[0].date)
-                                var currentList = mutableListOf<Transaction>()
-                                for (item in items) {
-                                    val date = toHistoryDateLabel(item.date)
-                                    if (date != currentDate) {
-                                        groups.add(currentDate to currentList.toList())
-                                        currentDate = date
-                                        currentList = mutableListOf()
-                                    }
-                                    currentList.add(item)
+                        val snapshot = pagedTransactions.itemSnapshotList
+                        val groups = mutableListOf<DayGroup>()
+                        var currentTransactions = mutableListOf<Transaction>()
+                        var currentLabel: String? = null
+                        var currentStart = 0
+                        for (i in 0 until snapshot.size) {
+                            val transaction = snapshot.get(i) ?: continue
+                            val label = toHistoryDateLabel(transaction.date)
+                            if (label != currentLabel) {
+                                if (currentTransactions.isNotEmpty()) {
+                                    groups += DayGroup(
+                                        firstIndex = currentStart,
+                                        lastIndex = i - 1,
+                                        label = currentLabel.orEmpty(),
+                                        transactions = currentTransactions.toList()
+                                    )
                                 }
-                                if (currentList.isNotEmpty()) groups.add(currentDate to currentList.toList())
-                                groups
+                                currentTransactions = mutableListOf()
+                                currentLabel = label
+                                currentStart = i
                             }
+                            currentTransactions += transaction
                         }
+                        if (currentTransactions.isNotEmpty()) {
+                            groups += DayGroup(
+                                firstIndex = currentStart,
+                                lastIndex = snapshot.size - 1,
+                                label = currentLabel.orEmpty(),
+                                transactions = currentTransactions.toList()
+                            )
+                        }
+                        groups
                     }
 
                     val swipeState = rememberSwipeState()
@@ -263,16 +276,21 @@ fun History(
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(
-                            start = 16.dp,
-                            end = 16.dp,
-                            top = 8.dp,
-                            bottom = 80.dp
+                            top = Spacing.lg,
+                            bottom = Spacing.lg
                         ),
                         verticalArrangement = Arrangement.spacedBy(0.dp)
                     ) {
-                        itemsIndexed(dayGroups, key = { _, group -> group.first }) { index, (date, transactions) ->
+                        itemsIndexed(dayGroups, key = { _, group -> group.firstIndex }) { index, group ->
+                            val lastAccessibleIndex = pagedTransactions.itemCount - 1
+                            if (group.firstIndex <= lastAccessibleIndex) {
+                                for (i in group.firstIndex..minOf(group.lastIndex, lastAccessibleIndex)) {
+                                    pagedTransactions[i]
+                                }
+                            }
+
                             Text(
-                                text = date,
+                                text = group.label,
                                 style = FinanceTypography.h3,
                                 color = colors.textDefault,
                                 modifier = Modifier.padding(top = if (index == 0) 0.dp else 24.dp, bottom = 8.dp)
@@ -281,48 +299,19 @@ fun History(
                             Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 8.dp)
                                     .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
                                 shape = RoundedCornerShape(24.dp),
                                 colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
-                            )  {
-                                Column {
-                                    transactions.forEach { transaction ->
-                                        SwipeButtonLayoutBase(
-                                            swipeKey = transaction.id,
+                            ) {
+                                Column(Modifier.padding(vertical = 4.dp)) {
+                                    group.transactions.forEach { transaction ->
+                                        SwipeTransactionRow(
+                                            transaction = transaction,
                                             swipeState = swipeState,
+                                            categoryVisuals = visuals,
                                             onEdit = { navController.navigate(Screen.EditTransaction(transaction.id).route) { launchSingleTop = true } },
                                             onDelete = { viewModel.deleteTransaction(transaction) }
-                                        ) {
-                                            val amountColor = if (transaction.type == TransactionType.INCOME)
-                                                colors.successDefault
-                                            else
-                                                colors.textDefault
-
-                                            val formattedAmount = if (transaction.type == TransactionType.INCOME) {
-                                                formatMoney(transaction.amount, showSign = true)
-                                            } else {
-                                                formatMoney(-transaction.amount, showSign = true)
-                                            }
-
-                                            UniversalCell(
-                                                icon = {
-                                                    Icon(
-                                                        imageVector = categoryIconMap[transaction.category]                                                             ?: com.example.financetrackercompose.data.getCategoryIcon(transaction.category),
-                                                        contentDescription = transaction.category,
-                                                        tint = Color.White,
-                                                        modifier = Modifier.size(24.dp)
-                                                    )
-                                                },
-                                                iconBackground = categoryColorMap[transaction.category] ?: FinanceTheme.colors.brandMuted,
-                                                title = if (transaction.note.isNotEmpty()) transaction.note else transaction.category,
-                                                subtitle = transaction.category,
-                                                value = formattedAmount,
-                                                valueColor = amountColor,
-                                                startPadding = 16.dp,
-                                                endPadding = 16.dp
-                                            )
-                                        }
+                                        )
                                     }
                                 }
                             }
@@ -377,9 +366,8 @@ fun History(
             }
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        Bar(
+            modifier = Modifier.fillMaxWidth()
         ) {
             Chip(
                 text = stringResource(R.string.period_today),
@@ -387,7 +375,7 @@ fun History(
                 onClick = {
                     selectedStartDate = startOfToday()
                     selectedEndDate = endOfToday()
-                    selectedPeriodLabel = formatPeriodLabel(selectedStartDate, selectedEndDate)
+                    selectedPeriodLabel = formatPeriodShort(selectedStartDate, selectedEndDate)
                     showPeriodPicker = false
                 }
             )
@@ -397,7 +385,7 @@ fun History(
                 onClick = {
                     selectedStartDate = startOfToday() - TimeUnit.DAYS.toMillis(6)
                     selectedEndDate = endOfToday()
-                    selectedPeriodLabel = formatPeriodLabel(selectedStartDate, selectedEndDate)
+                    selectedPeriodLabel = formatPeriodShort(selectedStartDate, selectedEndDate)
                     showPeriodPicker = false
                 }
             )
@@ -405,9 +393,9 @@ fun History(
                 text = stringResource(R.string.period_month),
                 selected = false,
                 onClick = {
-                    selectedStartDate = startOfCurrentMonth()
-                    selectedEndDate = endOfCurrentMonth()
-                    selectedPeriodLabel = formatPeriodLabel(selectedStartDate, selectedEndDate)
+                    selectedStartDate = startOfToday() - TimeUnit.DAYS.toMillis(29)
+                    selectedEndDate = endOfToday()
+                    selectedPeriodLabel = formatPeriodShort(selectedStartDate, selectedEndDate)
                     showPeriodPicker = false
                 }
             )
@@ -415,9 +403,9 @@ fun History(
                 text = stringResource(R.string.period_half_year),
                 selected = false,
                 onClick = {
-                    selectedStartDate = startOfToday() - TimeUnit.DAYS.toMillis(182)
+                    selectedStartDate = startOfToday() - TimeUnit.DAYS.toMillis(179)
                     selectedEndDate = endOfToday()
-                    selectedPeriodLabel = formatPeriodLabel(selectedStartDate, selectedEndDate)
+                    selectedPeriodLabel = formatPeriodShort(selectedStartDate, selectedEndDate)
                     showPeriodPicker = false
                 }
             )
@@ -524,7 +512,4 @@ fun History(
             )
         }
     }
-
-
 }
-

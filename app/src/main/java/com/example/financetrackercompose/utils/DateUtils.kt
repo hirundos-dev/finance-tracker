@@ -19,8 +19,34 @@ private val monthNames = listOf(
 fun getMonthName(month: Int): String = monthNames.getOrElse(month) { "" }
 
 fun getMonthNameGenitive(month: Int): String {
+    if (month !in 0..11) return ""
     val date = LocalDate.of(2024, month + 1, 15)
     return date.format(genitiveFormatter).substringAfter(" ")
+}
+
+fun getShortMonthName(month: Int): String = listOf(
+    "янв", "фев", "мар", "апр", "май", "июн",
+    "июл", "авг", "сен", "окт", "ноя", "дек"
+).getOrElse(month) { "" }
+
+fun formatPeriodShort(startDate: Long, endDate: Long): String {
+    val start = toLocalDate(startDate)
+    val end = toLocalDate(endDate)
+
+    if (start == end) {
+        return "${start.dayOfMonth} ${getShortMonthName(start.monthValue - 1)}"
+    }
+
+    val startDay = start.dayOfMonth
+    val startMonth = getShortMonthName(start.monthValue - 1)
+    val endDay = end.dayOfMonth
+    val endMonth = getShortMonthName(end.monthValue - 1)
+
+    return if (start.monthValue == end.monthValue && start.year == end.year) {
+        "$startDay-$endDay $startMonth"
+    } else {
+        "$startDay $startMonth - $endDay $endMonth"
+    }
 }
 
 fun startOfCurrentMonth(): Long {

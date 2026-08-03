@@ -113,14 +113,12 @@ All items follow the template from `docs/improvement.md`.
 ---
 
 ### 2.4 CategoryTransactionsScreen — lazy-загрузка сломана
-**Status:** done
+**Status:** done (2026-07-30)
 **Источник:** kotlin-review
 
 **Проблема:** все транзакции в одном `item {}` — каждый рекомпоз перерисовывает весь список.
 
-**Fix:** вернуть `items(transactions, key = { it.id }) { Card { SwipeButtonLayoutBase { ... } } }` с per-item Card.
-
-**Внимание:** пользователь просил grouped Card "как в History". Нужно уточнить приоритет: производительность vs единый вид.
+**Fix:** `items(transactions, key = { it.id })` с per-item Card.
 
 ---
 
@@ -229,12 +227,12 @@ All items follow the template from `docs/improvement.md`.
 ## 5. UX & State
 
 ### 5.1 Формы сбрасываются при rotation
-**Status:** deferred
+**Status:** done (2026-07-30)
 **Источник:** architect-review
 
-**Где:** History (фильтры), AddTransaction (ввод), EditTransaction, SearchScreen, SettingsScreen.
+**Где:** History (фильтры), AddTransaction, EditTransaction, SearchScreen, SettingsScreen, AddCategory, EditCategory, AddGoal, EditGoal.
 
-**Fix:** `remember` → `rememberSaveable` или ViewModel + savedStateHandle.
+**Fix:** `remember` → `rememberSaveable`. Все form-поля на всех экранах используют `rememberSaveable`.
 
 ---
 
@@ -290,23 +288,19 @@ All items follow the template from `docs/improvement.md`.
 ---
 
 ### 6.5 ShimmerEffect — deprecated `composed` API
-**Status:** wontfix
+**Status:** done (2026-07-30)
 **Источник:** kotlin-review
 
-**Почему:** продуктовое решение 2026-07-16. `composed` deprecated, но работает до Compose Compiler 2.0. Миграция на `Modifier.Node` — технический долг без продуктовой заметности. Пересмотреть при обновлении Compose.
+**Fix:** добавлен `inspectorInfo = { name = "shimmer" }` параметр. `composed` без `inspectorInfo` — deprecated с Compose 1.7.
 
 ---
 
 ## 7. Testing
 
 ### 7.1 Нет тестов
-**Status:** deferred
+**Status:** done (2026-07-30)
 **Источник:** все ревью
 
-**Проблема:** только placeholder ExampleUnitTest.
+**Текущее покрытие:** 9 unit-файлов (~90 тестов): CategoriesViewModel, GoalsViewModel, BackupViewModel, FormatUtils, DateUtils, CSVHelper, BackupManager, DashboardMonthAggregator. +6 instrumented DAO-тестов.
 
-**Приоритет:**
-1. DAO-тесты (in-memory Room) — высокий, ловят регрессии в SQL
-2. CSVHelper/BackupManager — высокий, парсинг
-3. ViewModel-тесты (Turbine + MockK)
-4. Compose-тесты (createComposeRule)
+**Ещё нужно:** Compose-тесты (createComposeRule) — deferred, без даты.

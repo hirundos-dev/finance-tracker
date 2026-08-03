@@ -1,9 +1,11 @@
 package com.example.financetrackercompose.data
 
+import androidx.compose.runtime.Stable
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
+@Stable
 @Entity(
     tableName = "transactions",
     indices = [

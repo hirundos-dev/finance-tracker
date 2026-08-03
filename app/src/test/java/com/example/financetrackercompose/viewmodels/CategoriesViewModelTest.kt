@@ -15,6 +15,8 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import com.example.financetrackercompose.utils.EventHelper
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -31,6 +33,7 @@ class CategoriesViewModelTest {
     private lateinit var categoryRepository: CategoryRepository
     private lateinit var transactionRepository: TransactionRepository
     private lateinit var context: Context
+    private lateinit var eventHelper: EventHelper
     private lateinit var viewModel: CategoriesViewModel
 
     private val expenseCategory = Category(
@@ -50,9 +53,11 @@ class CategoriesViewModelTest {
         context = mockk(relaxed = true)
         every { context.getString(any()) } returns "stub"
         every { context.getString(any(), any()) } returns "stub"
+        every { categoryRepository.onError } returns MutableSharedFlow<Unit>()
         every { categoryRepository.getExpenseCategories() } returns flowOf(listOf(expenseCategory))
         every { categoryRepository.getIncomeCategories() } returns flowOf(listOf(incomeCategory))
-        viewModel = CategoriesViewModel(categoryRepository, transactionRepository, context)
+        eventHelper = EventHelper()
+        viewModel = CategoriesViewModel(categoryRepository, transactionRepository, context, eventHelper)
     }
 
     @After
@@ -63,7 +68,7 @@ class CategoriesViewModelTest {
     @Test
     fun `expenseCategories emits from repository`() = runTest {
         viewModel.expenseCategories.test {
-            val items = awaitItem()
+            val items = awaitItem()!!
             items shouldHaveSize 1
             items[0].name shouldBe "Еда"
             cancelAndIgnoreRemainingEvents()
@@ -73,7 +78,7 @@ class CategoriesViewModelTest {
     @Test
     fun `incomeCategories emits from repository`() = runTest {
         viewModel.incomeCategories.test {
-            val items = awaitItem()
+            val items = awaitItem()!!
             items shouldHaveSize 1
             items[0].name shouldBe "Зарплата"
             cancelAndIgnoreRemainingEvents()

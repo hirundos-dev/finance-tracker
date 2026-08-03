@@ -1,9 +1,10 @@
-﻿package com.example.financetrackercompose.screens
+package com.example.financetrackercompose.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -18,11 +19,11 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.compose.ui.res.painterResource
 import com.example.financetrackercompose.R
-import com.example.financetrackercompose.components.EmptyState
-import com.example.financetrackercompose.components.NavBarSearch
-import com.example.financetrackercompose.components.SwipeButtonLayoutBase
-import com.example.financetrackercompose.components.rememberSwipeState
-import com.example.financetrackercompose.components.UniversalCell
+import com.example.financetrackercompose.ui.components.EmptyState
+import com.example.financetrackercompose.ui.components.NavBarSearch
+import com.example.financetrackercompose.ui.components.SwipeTransactionRow
+import com.example.financetrackercompose.ui.components.rememberSwipeState
+import com.example.financetrackercompose.ui.components.UniversalCell
 import com.example.financetrackercompose.data.Category
 import com.example.financetrackercompose.data.Transaction
 import com.example.financetrackercompose.data.TransactionType
@@ -50,30 +51,20 @@ fun SearchScreen(
     var debouncedQuery by remember { mutableStateOf("") }
 
     LaunchedEffect(searchQuery) {
-        delay(300)
+        delay(300.milliseconds)
         debouncedQuery = searchQuery
     }
 
     val searchFlow = remember(debouncedQuery) { viewModel.searchTransactions(debouncedQuery) }
-    val searchResults by searchFlow.collectAsStateWithLifecycle(initialValue = emptyList())
+    val searchResults by searchFlow.collectAsStateWithLifecycle(initialValue = null as List<Transaction>?)
 
     val groupedResults = remember(searchResults) {
-        groupTransactionsByDate(searchResults)
+        if (searchResults != null) groupTransactionsByDate(searchResults!!) else emptyList()
     }
 
     val expenseCategories by categoriesViewModel.expenseCategories.collectAsStateWithLifecycle()
     val incomeCategories by categoriesViewModel.incomeCategories.collectAsStateWithLifecycle()
-    val categoryIconMap = remember(expenseCategories, incomeCategories) {
-        (expenseCategories + incomeCategories).associate { cat ->
-            cat.name to (availableIconsByName[cat.iconName]?.icon ?: Icons.Default.Category)
-        }
-    }
-    val categoryColorMap = remember(expenseCategories, incomeCategories) {
-        (expenseCategories + incomeCategories).associate { cat ->
-            cat.name to (if (cat.colorIndex < availableColors.size) availableColors[cat.colorIndex] else availableColors[0])
-        }
-    }
-
+    val visuals = com.example.financetrackercompose.ui.rememberCategoryVisuals(expenseCategories, incomeCategories)
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
         topBar = {
@@ -91,6 +82,8 @@ fun SearchScreen(
                 .padding(paddingValues)
         ) {
 
+            val currentResults = searchResults
+
             when {
                 searchQuery.isBlank() -> {
                     EmptyState(
@@ -100,7 +93,25 @@ fun SearchScreen(
                         modifier = Modifier.fillMaxSize()
                     )
                 }
-                searchResults.isEmpty() -> {
+                currentResults == null -> {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(24.dp),
+                            strokeWidth = 2.dp,
+                            color = FinanceTheme.colors.brandDefault
+                        )
+                    }
+                }
+                searchQuery != debouncedQuery -> {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(24.dp),
+                            strokeWidth = 2.dp,
+                            color = FinanceTheme.colors.brandDefault
+                        )
+                    }
+                }
+                currentResults.isEmpty() -> {
                     EmptyState(
                         painter = painterResource(R.drawable.empty_state),
                         title = stringResource(R.string.empty_no_results),
@@ -118,7 +129,7 @@ fun SearchScreen(
                     ) {
                         item {
                             Text(
-                                text = stringResource(R.string.search_results_count, searchResults.size),
+                                text = stringResource(R.string.search_results_count, currentResults.size),
                                 style = FinanceTypography.label1_strong,
                                 color = FinanceTheme.colors.brandDefault,
                                 modifier = Modifier.padding(bottom = 8.dp)
@@ -142,41 +153,16 @@ fun SearchScreen(
                                     shape = RoundedCornerShape(24.dp),
                                     colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
                                 ) {
-                                    Column {
+                                    Column(Modifier.padding(vertical = 4.dp)) {
                                         transactions.forEachIndexed { index, transaction ->
-                                            SwipeButtonLayoutBase(
-                                                swipeKey = transaction.id,
+                                            SwipeTransactionRow(
+                                                transaction = transaction,
                                                 swipeState = swipeState,
+                                                categoryVisuals = visuals,
+                                                iconSize = 22.dp,
                                                 onEdit = { navController.navigate(Screen.EditTransaction(transaction.id).route) { launchSingleTop = true } },
                                                 onDelete = { viewModel.deleteTransaction(transaction) }
-                                            ) {
-                                                val amountColor = if (transaction.type == TransactionType.INCOME)
-                                                    FinanceTheme.colors.successDefault
-                                                else
-                                                    FinanceTheme.colors.textDefault
-
-                                                UniversalCell(
-                                                    icon = {
-                                                        Icon(
-                                                            imageVector = categoryIconMap[transaction.category]
-                                                                ?: com.example.financetrackercompose.data.getCategoryIcon(transaction.category),
-                                                            contentDescription = transaction.category,
-                                                            tint = Color.White,
-                                                            modifier = Modifier.size(22.dp)
-                                                        )
-                                                    },
-                                                    iconBackground = categoryColorMap[transaction.category] ?: FinanceTheme.colors.brandMuted,
-                                                    title = if (transaction.note.isNotEmpty()) transaction.note else transaction.category,
-                                                    subtitle = transaction.category,
-                                                    value = if (transaction.type == TransactionType.INCOME)
-                                                        formatMoney(transaction.amount, showSign = true)
-                                                    else
-                                                        formatMoney(-transaction.amount, showSign = true),
-                                                    valueColor = amountColor,
-                                                    startPadding = 16.dp,
-                                                    endPadding = 16.dp
-                                                )
-                                            }
+                                            )
 
                                         }
                                     }

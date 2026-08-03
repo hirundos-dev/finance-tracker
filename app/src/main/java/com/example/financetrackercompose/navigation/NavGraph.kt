@@ -6,12 +6,14 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import java.time.LocalDate
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.example.financetrackercompose.screens.*
+import com.example.financetrackercompose.ui.theme.FinanceTheme
 import com.example.financetrackercompose.viewmodels.BackupViewModel
 import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 import com.example.financetrackercompose.viewmodels.FinanceViewModel
@@ -109,10 +111,8 @@ fun FinanceTrackerNavGraph(
             route = Screen.CategoryTransactions.routePattern,
             arguments = listOf(
                 navArgument("name") { type = NavType.StringType },
-                navArgument("color") { type = NavType.LongType },
                 navArgument("year") { type = NavType.IntType },
-                navArgument("month") { type = NavType.IntType },
-                navArgument("iconName") { type = NavType.StringType }
+                navArgument("month") { type = NavType.IntType }
             ),
             enterTransition = { forwardTransition() },
             exitTransition = { backwardTransition() },
@@ -120,17 +120,14 @@ fun FinanceTrackerNavGraph(
             popExitTransition = { popForwardTransition() }
         ) { backStackEntry ->
             val name = backStackEntry.arguments?.getString("name") ?: ""
-            val color = backStackEntry.arguments?.getLong("color") ?: 0xFF9E9E9E
-            val year = backStackEntry.arguments?.getInt("year") ?: 2026
+            val year = backStackEntry.arguments?.getInt("year") ?: LocalDate.now().year
             val month = backStackEntry.arguments?.getInt("month") ?: 1
-            val iconName = backStackEntry.arguments?.getString("iconName") ?: ""
             CategoryTransactionsScreen(
                 categoryName = name,
-                categoryColor = color,
                 year = year,
                 month = month,
-                iconName = iconName,
                 viewModel = viewModel,
+                categoriesViewModel = categoriesViewModel,
                 navController = navController
             )
         }
@@ -206,6 +203,23 @@ fun FinanceTrackerNavGraph(
             EditGoalScreen(
                 goalId = id,
                 goalsViewModel = goalsViewModel,
+                navController = navController
+            )
+        }
+
+        composable(
+            route = Screen.GoalTransactions.routePattern,
+            arguments = listOf(navArgument("goalId") { type = NavType.LongType }),
+            enterTransition = { forwardTransition() },
+            exitTransition = { backwardTransition() },
+            popEnterTransition = { popBackwardTransition() },
+            popExitTransition = { popForwardTransition() }
+        ) { backStackEntry ->
+            val goalId = backStackEntry.arguments?.getLong("goalId") ?: return@composable
+            GoalTransactionsScreen(
+                goalId = goalId,
+                goalsViewModel = goalsViewModel,
+                financeViewModel = viewModel,
                 navController = navController
             )
         }

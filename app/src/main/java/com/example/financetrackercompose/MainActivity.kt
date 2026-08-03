@@ -9,14 +9,19 @@ import androidx.compose.runtime.*
 import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
+import com.example.financetrackercompose.utils.EventHelper
 import com.example.financetrackercompose.viewmodels.BackupViewModel
 import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 import com.example.financetrackercompose.viewmodels.FinanceViewModel
 import com.example.financetrackercompose.viewmodels.GoalsViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    @Inject lateinit var eventHelper: EventHelper
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -37,7 +42,8 @@ class MainActivity : ComponentActivity() {
                     viewModel = viewModel,
                     categoriesViewModel = categoriesViewModel,
                     goalsViewModel = goalsViewModel,
-                    backupViewModel = backupViewModel
+                    backupViewModel = backupViewModel,
+                    eventHelper = eventHelper
                 )
             }
         }

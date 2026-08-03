@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.components
+package com.example.financetrackercompose.ui.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -22,10 +22,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import java.util.Locale
 
 @Composable
@@ -36,7 +38,7 @@ fun Avatar(
     size: Int = 40,
     backgroundColor: Color = FinanceTheme.colors.neutralMuted,
     textColor: Color = FinanceTheme.colors.brandDefault,
-    onClick: (() -> Unit)? = null  // сделали nullable для опционального клика
+    onClick: (() -> Unit)? = null
 ) {
     val displayText = remember(text) {
         text?.take(2)?.uppercase(Locale.ROOT) ?: ""
@@ -90,5 +92,21 @@ fun Avatar(
         Box(modifier = Modifier.size(size.dp)) {
             avatarContent()
         }
+    }
+}
+
+@Preview
+@Composable
+private fun AvatarPreview_Text() {
+    FinanceTrackerTheme {
+        Avatar(text = "AB")
+    }
+}
+
+@Preview
+@Composable
+private fun AvatarPreview_Default() {
+    FinanceTrackerTheme {
+        Avatar()
     }
 }

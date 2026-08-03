@@ -1,7 +1,5 @@
 package com.example.financetrackercompose.screens
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -26,12 +24,13 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.compose.ui.res.painterResource
 import com.example.financetrackercompose.R
-import com.example.financetrackercompose.components.EmptyState
+import com.example.financetrackercompose.ui.components.EmptyState
+import com.example.financetrackercompose.ui.components.LoadingBlock
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import com.example.financetrackercompose.components.CustomNavigationBar
-import com.example.financetrackercompose.components.SegmentedControl
-import com.example.financetrackercompose.components.UniversalCell
+import com.example.financetrackercompose.ui.components.CustomNavigationBar
+import com.example.financetrackercompose.ui.components.SegmentedControl
+import com.example.financetrackercompose.ui.components.UniversalCell
 import com.example.financetrackercompose.data.CategoryExpense
 import com.example.financetrackercompose.data.availableIcons
 import com.example.financetrackercompose.data.availableIconsByName
@@ -43,9 +42,11 @@ import com.example.financetrackercompose.utils.formatMoney
 import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 import com.example.financetrackercompose.viewmodels.FinanceViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.Stable
 import com.example.financetrackercompose.navigation.Screen
 import android.net.Uri
 
+@Stable
 private data class MonthData(
     val label: String,
     val year: Int,
@@ -53,6 +54,13 @@ private data class MonthData(
     val income: Double,
     val expense: Double,
     val categories: List<CategoryExpense>
+)
+
+private data class CategoryItemDisplay(
+    val cat: CategoryExpense,
+    val catIcon: com.example.financetrackercompose.data.IconOption?,
+    val percentage: Int,
+    val formattedValue: String
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -66,7 +74,7 @@ fun Dashboard(
     val yearSummaryList by viewModel.allYearsData.collectAsStateWithLifecycle()
     val expenseCategories by categoriesViewModel.expenseCategories.collectAsStateWithLifecycle()
     val incomeCategories by categoriesViewModel.incomeCategories.collectAsStateWithLifecycle()
-    val allCategories = remember(expenseCategories, incomeCategories) { expenseCategories + incomeCategories }
+    val allCategories = remember(expenseCategories, incomeCategories) { expenseCategories.orEmpty() + incomeCategories.orEmpty() }
 
     val categoryColorMap = remember(allCategories) {
         allCategories.associate {
@@ -126,7 +134,7 @@ fun Dashboard(
         var autoScrolled by remember { mutableStateOf(false) }
         LaunchedEffect(activeData) {
             if (!autoScrolled && activeData.isNotEmpty()) {
-                pagerState.animateScrollToPage(activeData.size - 1)
+                pagerState.scrollToPage(activeData.size - 1)
                 autoScrolled = true
             }
         }
@@ -144,18 +152,11 @@ fun Dashboard(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(horizontal = 16.dp)
+                .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
                 .verticalScroll(rememberScrollState())
         ) {
             if (monthSummaryList == null) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(32.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
+                LoadingBlock(modifier = Modifier.fillMaxSize())
             } else if (activeData.isEmpty()) {
                 EmptyState(
                     painter = painterResource(R.drawable.empty_state),
@@ -165,10 +166,11 @@ fun Dashboard(
                 )
             } else {
                 val currentData = activeData[pagerState.currentPage]
+                val formattedExpense = remember(currentData.expense) { formatMoney(currentData.expense) }
 
                 // Total expense for the month
                 Text(
-                    text = formatMoney(currentData.expense),
+                    text = formattedExpense,
                     style = FinanceTypography.h1,
                     color = FinanceTheme.colors.textDefault,
                     modifier = Modifier.fillMaxWidth()
@@ -254,53 +256,55 @@ private fun MonthCategoriesList(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 8.dp)
                     .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
             ) {
-                Column {
+                Column(Modifier.padding(vertical = 4.dp)) {
                     val totalTransactions = data.categories.sumOf { it.count }
                     val totalAmount = data.income + data.expense
-                    categories.forEachIndexed { index, cat ->
-                        val catIcon = availableIconsByName[cat.iconName]
-                        val percentage = if (totalAmount > 0) (kotlin.math.abs(cat.amount) / totalAmount * 100).toInt() else 0
 
+                    val categoryItems = remember(data) {
+                        data.categories.map { cat ->
+                            val catIcon = availableIconsByName[cat.iconName]
+                            val percentage = if (totalAmount > 0) (kotlin.math.abs(cat.amount) / totalAmount * 100).toInt() else 0
+                            val formattedValue = formatMoney(cat.amount)
+                            CategoryItemDisplay(cat, catIcon, percentage, formattedValue)
+                        }
+                    }
+
+                    categoryItems.forEach { item ->
                         UniversalCell(
                             icon = {
                                 Icon(
-                                    imageVector = catIcon?.icon ?: Icons.Default.Category,
-                                    contentDescription = cat.name,
+                                    imageVector = item.catIcon?.icon ?: Icons.Default.Category,
+                                    contentDescription = item.cat.name,
                                     tint = Color.White,
                                     modifier = Modifier.size(20.dp)
                                 )
                             },
-                            iconBackground = Color(cat.color),
-                            title = cat.name,
-                            subtitle = pluralStringResource(R.plurals.transactions_count_percent, cat.count, cat.count, percentage),
-                            value = formatMoney(cat.amount),
-                            valueColor = if (cat.amount >= 0) FinanceTheme.colors.successDefault
+                            iconBackground = Color(item.cat.color),
+                            title = item.cat.name,
+                            subtitle = pluralStringResource(R.plurals.transactions_count_percent, item.cat.count, item.cat.count, item.percentage),
+                            value = item.formattedValue,
+                            valueColor = if (item.cat.amount >= 0) FinanceTheme.colors.successDefault
                                 else FinanceTheme.colors.textDefault,
                             onClick = {
                                 navController.navigate(Screen.CategoryTransactions(
-                                    name = Uri.encode(cat.name),
-                                    color = cat.color,
+                                    name = Uri.encode(item.cat.name),
                                     year = data.year,
-                                    month = data.month,
-                                    iconName = cat.iconName
+                                    month = data.month
                                 ).route) {
                                     launchSingleTop = true
                                 }
                             }
                         )
-
+                    }
+                }
+            }
         }
-    }
     }
 }
-        }
-    }
-
 
 @Composable
 private fun AllCategoriesPieChart(
@@ -309,12 +313,6 @@ private fun AllCategoriesPieChart(
     total: Double,
     modifier: Modifier = Modifier
 ) {
-    val progress = remember { Animatable(0f) }
-    LaunchedEffect(categories) {
-        progress.snapTo(0f)
-        progress.animateTo(1f, tween(800))
-    }
-
     Box(
         modifier = modifier
             .height(180.dp),
@@ -338,7 +336,7 @@ private fun AllCategoriesPieChart(
                     (kotlin.math.abs(cat.amount) / total * availableSweep).toFloat()
                 } else 0f
 
-                val currentSweep = fullSweep * progress.value
+                val currentSweep = fullSweep
 
                 if (currentSweep > 0f) {
                     drawArc(

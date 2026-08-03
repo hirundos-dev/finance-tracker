@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.components
+package com.example.financetrackercompose.ui.components
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -6,8 +6,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.tokens.Spacing
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -49,8 +49,8 @@ fun UniversalBottomSheet(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp)
-                            .padding(top = 16.dp, bottom = 8.dp)
+                            .padding(horizontal = Spacing.lg)
+                            .padding(top = Spacing.lg, bottom = Spacing.sm)
                     ) {
                         it()
                     }
@@ -59,8 +59,8 @@ fun UniversalBottomSheet(
                 val contentModifier = Modifier
                     .fillMaxWidth()
                     .then(if (fillMaxHeight) Modifier.fillMaxHeight() else Modifier)
-                    .padding(horizontal = 16.dp)
-                    .padding(bottom = 16.dp)
+                    .padding(horizontal = Spacing.lg)
+                    .padding(bottom = Spacing.lg)
 
                 if (isScrollable) {
                     Column(

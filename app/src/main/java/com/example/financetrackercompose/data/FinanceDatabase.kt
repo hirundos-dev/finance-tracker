@@ -9,7 +9,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 @Database(
     entities = [Transaction::class, Category::class, TransactionFts::class, Goal::class],
     version = 10,
-    exportSchema = false
+    exportSchema = true
 )
 @TypeConverters(Converters::class)
 abstract class FinanceDatabase : RoomDatabase() {
@@ -52,11 +52,25 @@ abstract class FinanceDatabase : RoomDatabase() {
 
         val MIGRATION_3_4 = object : Migration(3, 4) {
             override fun migrate(db: SupportSQLiteDatabase) {
-                // колонка уже создана в MIGRATION_1_2, но могла отсутствовать
-                // если кто-то создавал БД с версии 3
-                db.execSQL(
-                    "ALTER TABLE categories ADD COLUMN keywords TEXT NOT NULL DEFAULT ''"
-                )
+                // колонка уже создана в MIGRATION_1_2, поэтому при переходе с версии 1
+                // безусловный ALTER упал бы на дубликате колонки; добавляем только если её нет
+                val cursor = db.query("PRAGMA table_info('categories')")
+                val hasKeywords = cursor.use { c ->
+                    val nameIndex = c.getColumnIndex("name")
+                    var found = false
+                    while (c.moveToNext()) {
+                        if (c.getString(nameIndex) == "keywords") {
+                            found = true
+                            break
+                        }
+                    }
+                    found
+                }
+                if (!hasKeywords) {
+                    db.execSQL(
+                        "ALTER TABLE categories ADD COLUMN keywords TEXT NOT NULL DEFAULT ''"
+                    )
+                }
             }
         }
 

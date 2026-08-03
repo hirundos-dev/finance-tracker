@@ -13,6 +13,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.InputStream
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.logging.Level
 import java.util.logging.Logger
 
@@ -50,6 +53,12 @@ object BackupManager {
         }
     }
 
+    private fun formatDate(millis: Long): String =
+        Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate().toString()
+
+    private fun parseDate(dateStr: String): Long =
+        LocalDate.parse(dateStr).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+
     private fun buildJSON(categories: List<Category>, transactions: List<Transaction>, goals: List<Goal>): String {
         val root = JSONObject()
 
@@ -76,6 +85,7 @@ object BackupManager {
             obj.put("category", tx.category)
             obj.put("type", tx.type.name)
             obj.put("date", tx.date)
+            obj.put("dateFormatted", formatDate(tx.date))
             obj.put("note", tx.note)
             txsArray.put(obj)
         }
@@ -132,7 +142,7 @@ object BackupManager {
                     amount = obj.getDouble("amount"),
                     category = obj.getString("category"),
                     type = if (obj.getString("type") == "INCOME") TransactionType.INCOME else TransactionType.EXPENSE,
-                    date = obj.getLong("date"),
+                    date = if (obj.has("dateFormatted")) parseDate(obj.getString("dateFormatted")) else obj.getLong("date"),
                     note = obj.optString("note", "")
                 )
                 transactions.add(transaction)

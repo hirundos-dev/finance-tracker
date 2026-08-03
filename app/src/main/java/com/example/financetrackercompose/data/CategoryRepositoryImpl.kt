@@ -1,8 +1,9 @@
 package com.example.financetrackercompose.data
 
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import java.util.logging.Level
 import java.util.logging.Logger
 
@@ -12,13 +13,16 @@ class CategoryRepositoryImpl(
 
     private val logger = Logger.getLogger(CategoryRepositoryImpl::class.java.name)
 
+    private val _onError = MutableSharedFlow<Unit>(extraBufferCapacity = 64)
+    override val onError: SharedFlow<Unit> = _onError.asSharedFlow()
+
     override fun getExpenseCategories(): Flow<List<Category>> =
         categoryDao.getByType(TransactionType.EXPENSE)
-            .catch { e -> if (e is CancellationException) throw e; logger.log(Level.WARNING, "getExpenseCategories failed", e); emit(emptyList()) }
+            .catchDbErrors(logger, "getExpenseCategories", emptyList(), _onError)
 
     override fun getIncomeCategories(): Flow<List<Category>> =
         categoryDao.getByType(TransactionType.INCOME)
-            .catch { e -> if (e is CancellationException) throw e; logger.log(Level.WARNING, "getIncomeCategories failed", e); emit(emptyList()) }
+            .catchDbErrors(logger, "getIncomeCategories", emptyList(), _onError)
 
     override suspend fun addCategory(category: Category) {
         try {
@@ -54,6 +58,7 @@ class CategoryRepositoryImpl(
         categoryDao.getAllOnce()
     } catch (e: Exception) {
         logger.log(Level.WARNING, "getAllOnce failed", e)
+        _onError.tryEmit(Unit)
         emptyList()
     }
 

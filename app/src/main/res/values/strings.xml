@@ -62,7 +62,6 @@
     <string name="transaction_edit_title">Редактировать транзакцию</string>
     <string name="transaction_date_label">Дата транзакции</string>
     <string name="transaction_validation_error">Заполните сумму и категорию</string>
-    <string name="transaction_auto_category">Автоопределена категория: %s</string>
 
     <!-- Пустые состояния -->
     <string name="empty_no_transactions_period">За данный период нет операций</string>
@@ -89,6 +88,7 @@
     <string name="settings_save_location">В папке Downloads/FinanceTracker</string>
     <string name="settings_export_complete">Экспорт завершен!\nФайл: %s\nПапка: Downloads/FinanceTracker</string>
     <string name="settings_export_error">Ошибка при экспорте данных</string>
+    <string name="settings_permission_denied">Нет доступа к файлам. Разрешите доступ в настройках приложения</string>
     <string name="settings_import_restore_title">Режим импорта</string>
     <string name="settings_import_restore_msg">Восстановить все данные или добавить к существующим?</string>
     <string name="settings_import_restore">Восстановить (очистить всё)</string>
@@ -153,4 +153,6 @@
     <string name="goal_edit_title">Редактировать цель</string>
     <string name="goal_updated">Цель обновлена</string>
     <string name="goal_completed">Цель выполнена!</string>
+    <string name="of_target">из %s</string>
+    <string name="percent_completed">%d%% выполнено</string>
 </resources>

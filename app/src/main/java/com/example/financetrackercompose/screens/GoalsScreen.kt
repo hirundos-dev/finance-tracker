@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -16,15 +17,16 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.financetrackercompose.R
-import com.example.financetrackercompose.components.Button
-import com.example.financetrackercompose.components.ButtonBar
-import com.example.financetrackercompose.components.ButtonSize
-import com.example.financetrackercompose.components.ButtonVariant
-import com.example.financetrackercompose.components.CustomNavigationBar
-import com.example.financetrackercompose.components.EmptyState
-import com.example.financetrackercompose.components.GoalProgressCell
-import com.example.financetrackercompose.components.SwipeButtonLayoutBase
-import com.example.financetrackercompose.components.rememberSwipeState
+import com.example.financetrackercompose.ui.components.Button
+import com.example.financetrackercompose.ui.components.ButtonBar
+import com.example.financetrackercompose.ui.components.ButtonSize
+import com.example.financetrackercompose.ui.components.ButtonVariant
+import com.example.financetrackercompose.ui.components.CustomNavigationBar
+import com.example.financetrackercompose.ui.components.EmptyState
+import com.example.financetrackercompose.ui.components.LoadingBlock
+import com.example.financetrackercompose.ui.components.GoalProgressCell
+import com.example.financetrackercompose.ui.components.SwipeButtonLayoutBase
+import com.example.financetrackercompose.ui.components.rememberSwipeState
 import com.example.financetrackercompose.data.availableColors
 import com.example.financetrackercompose.data.availableIconsByName
 import com.example.financetrackercompose.navigation.Screen
@@ -54,7 +56,10 @@ fun GoalsScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            if (goalsWithProgress.isEmpty()) {
+            val goals = goalsWithProgress
+            if (goals == null) {
+                LoadingBlock(modifier = Modifier.weight(1f).fillMaxWidth())
+            } else if (goals.isEmpty()) {
                 EmptyState(
                     painter = painterResource(R.drawable.empty_state),
                     title = stringResource(R.string.goals_empty_title),
@@ -68,9 +73,10 @@ fun GoalsScreen(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(goalsWithProgress, key = { it.goal.id }) { goalWithProgress ->
+                    items(goals, key = { it.goal.id }) { goalWithProgress ->
                         val goalIcon = availableIconsByName[goalWithProgress.goal.iconName]
                         Card(
+                            onClick = { navController.navigate(Screen.GoalTransactions(goalWithProgress.goal.id).route) { launchSingleTop = true } },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),

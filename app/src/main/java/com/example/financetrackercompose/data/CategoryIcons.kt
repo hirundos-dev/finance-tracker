@@ -3,9 +3,11 @@ package com.example.financetrackercompose.data
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.*
+import androidx.compose.runtime.Stable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 
+@Stable
 data class IconOption(
     val name: String,
     val icon: ImageVector

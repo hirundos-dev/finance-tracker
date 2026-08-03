@@ -1,10 +1,13 @@
-﻿package com.example.financetrackercompose.screens
+package com.example.financetrackercompose.screens
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -17,10 +20,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.example.financetrackercompose.R
 import androidx.compose.ui.unit.dp
-import com.example.financetrackercompose.components.Button
-import com.example.financetrackercompose.components.ButtonSize
-import com.example.financetrackercompose.components.ButtonVariant
-import com.example.financetrackercompose.components.CustomNavigationBar
+import com.example.financetrackercompose.ui.components.Button
+import com.example.financetrackercompose.ui.components.ButtonSize
+import com.example.financetrackercompose.ui.components.ButtonVariant
+import com.example.financetrackercompose.ui.components.CustomNavigationBar
 import com.example.financetrackercompose.ui.theme.FinanceTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.viewmodels.BackupViewModel
@@ -30,6 +33,8 @@ import java.util.logging.Logger
 
 private val settingsLogger = Logger.getLogger("SettingsScreen")
 
+private enum class PendingExport { CSV, JSON }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
@@ -37,12 +42,47 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val totalTransactions by backupViewModel.totalTransactions.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { backupViewModel.refreshTotalCount() }
+
     val isExportingCSV by backupViewModel.isExportingCSV.collectAsStateWithLifecycle()
     val isExportingJSON by backupViewModel.isExportingJSON.collectAsStateWithLifecycle()
     val isImporting by backupViewModel.isImporting.collectAsStateWithLifecycle()
 
     var pendingImportUri by remember { mutableStateOf<Uri?>(null) }
     var showModeDialog by remember { mutableStateOf(false) }
+
+    var pendingExport by remember { mutableStateOf<PendingExport?>(null) }
+
+    fun runExport(kind: PendingExport) {
+        when (kind) {
+            PendingExport.CSV -> backupViewModel.exportCSV()
+            PendingExport.JSON -> backupViewModel.exportJSON()
+        }
+    }
+
+    val exportPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        pendingExport?.let { kind ->
+            if (granted) {
+                runExport(kind)
+            } else {
+                Toast.makeText(context, context.getString(R.string.settings_permission_denied), Toast.LENGTH_SHORT).show()
+            }
+        }
+        pendingExport = null
+    }
+
+    fun requestExport(kind: PendingExport) {
+        val needsPermission = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+            context.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
+        if (needsPermission) {
+            pendingExport = kind
+            exportPermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        } else {
+            runExport(kind)
+        }
+    }
 
     val importLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -112,7 +152,7 @@ fun SettingsScreen(
                     HorizontalDivider()
 
                     Button(
-                        onClick = { backupViewModel.exportCSV() },
+                        onClick = { requestExport(PendingExport.CSV) },
                         size = ButtonSize.M,
                         variant = ButtonVariant.PRIMARY,
                         isLoading = isExportingCSV,
@@ -120,7 +160,7 @@ fun SettingsScreen(
                     ) { Text(stringResource(R.string.settings_export_csv)) }
 
                     Button(
-                        onClick = { backupViewModel.exportJSON() },
+                        onClick = { requestExport(PendingExport.JSON) },
                         size = ButtonSize.M,
                         variant = ButtonVariant.PRIMARY,
                         containerColor = FinanceTheme.colors.extraDefault,

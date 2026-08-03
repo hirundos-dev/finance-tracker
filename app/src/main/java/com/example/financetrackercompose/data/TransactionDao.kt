@@ -51,6 +51,10 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE category = :category AND date BETWEEN :startDate AND :endDate ORDER BY date DESC")
     fun getTransactionsByCategoryAndDate(category: String, startDate: Long, endDate: Long): Flow<List<Transaction>>
 
+    // 7.2 ПОЛУЧИТЬ транзакции по ключевому слову (для целей)
+    @Query("SELECT * FROM transactions WHERE LOWER(note) = :keyword ORDER BY date DESC")
+    fun getTransactionsByKeyword(keyword: String): Flow<List<Transaction>>
+
     @Query(
         """
         SELECT * FROM transactions
@@ -89,6 +93,14 @@ interface TransactionDao {
     )
     fun getCategoryTotalsWithCountForPeriod(type: TransactionType, startDate: Long, endDate: Long): Flow<List<CategoryTotalWithCount>>
 
+    // 7.3 ПОЛУЧИТЬ СВОДКУ доходов/расходов за период (один запрос)
+    @Query("""
+        SELECT COALESCE(SUM(CASE WHEN type = :incomeType THEN amount ELSE 0 END), 0) AS income,
+               COALESCE(SUM(CASE WHEN type = :expenseType THEN amount ELSE 0 END), 0) AS expense
+        FROM transactions WHERE date BETWEEN :startDate AND :endDate
+    """)
+    fun getPeriodSummary(startDate: Long, endDate: Long, incomeType: TransactionType, expenseType: TransactionType): Flow<PeriodSummaryDto>
+
     // 8. ПОЛУЧИТЬ СУММУ по типу за период (для History)
     @Query("SELECT COALESCE(SUM(amount), 0) FROM transactions WHERE type = :type AND date BETWEEN :startDate AND :endDate")
     fun getSumByTypeAndPeriod(type: TransactionType, startDate: Long, endDate: Long): Flow<Double>
@@ -105,6 +117,28 @@ interface TransactionDao {
     @Query("DELETE FROM transactions")
     suspend fun deleteAll()
 
+    // 10.1a ПОЛУЧИТЬ количество транзакций
+    @Query("SELECT COUNT(*) FROM transactions")
+    suspend fun getCount(): Int
+
+    // 10.1b СРЕДНИЙ расход по категории за 3 предыдущих месяца
+    @Query("""
+        SELECT COALESCE(SUM(amount), 0) / 3.0
+        FROM transactions
+        WHERE category = :category AND type = :type
+          AND date BETWEEN :startDate AND :endDate
+    """)
+    suspend fun getAverageMonthlyAmount(category: String, type: TransactionType, startDate: Long, endDate: Long): Double
+
+    // 10.1c СУММА по категории и типу за период (сравнение года с предыдущим)
+    @Query("""
+        SELECT COALESCE(SUM(amount), 0)
+        FROM transactions
+        WHERE category = :category AND type = :type
+          AND date BETWEEN :startDate AND :endDate
+    """)
+    suspend fun getCategorySumByTypeAndPeriod(category: String, type: TransactionType, startDate: Long, endDate: Long): Double
+
     // 10.2 ПРОВЕРКА существования дубликата
     @Query("SELECT COUNT(*) FROM transactions WHERE date = :date AND amount = :amount AND category = :category AND note = :note")
     suspend fun countByUnique(date: Long, amount: Double, category: String, note: String): Int
@@ -113,8 +147,8 @@ interface TransactionDao {
     @Query(
         """
         SELECT
-          CAST(strftime('%Y', date / 1000, 'unixepoch') AS INTEGER) AS year,
-          CAST(strftime('%m', date / 1000, 'unixepoch') AS INTEGER) AS month,
+          CAST(strftime('%Y', date / 1000, 'unixepoch', 'localtime') AS INTEGER) AS year,
+          CAST(strftime('%m', date / 1000, 'unixepoch', 'localtime') AS INTEGER) AS month,
           type,
           COALESCE(SUM(amount), 0) AS total
         FROM transactions
@@ -127,8 +161,8 @@ interface TransactionDao {
     @Query(
         """
         SELECT
-          CAST(strftime('%Y', date / 1000, 'unixepoch') AS INTEGER) AS year,
-          CAST(strftime('%m', date / 1000, 'unixepoch') AS INTEGER) AS month,
+          CAST(strftime('%Y', date / 1000, 'unixepoch', 'localtime') AS INTEGER) AS year,
+          CAST(strftime('%m', date / 1000, 'unixepoch', 'localtime') AS INTEGER) AS month,
           type,
           category,
           COALESCE(SUM(amount), 0) AS totalAmount,

@@ -2,6 +2,7 @@ package com.example.financetrackercompose.viewmodels
 
 import android.content.Context
 import android.net.Uri
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.data.CategoryRepository
@@ -10,14 +11,18 @@ import com.example.financetrackercompose.data.TransactionRepository
 import com.example.financetrackercompose.utils.BackupData
 import com.example.financetrackercompose.utils.BackupManager
 import com.example.financetrackercompose.utils.CSVHelper
+import com.example.financetrackercompose.utils.EventHelper
+import com.example.financetrackercompose.utils.SnackbarType
 import com.example.financetrackercompose.utils.UiEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.logging.Logger
 import javax.inject.Inject
@@ -29,8 +34,11 @@ class BackupViewModel @Inject constructor(
     private val repository: TransactionRepository,
     private val categoryRepository: CategoryRepository,
     private val goalRepository: GoalRepository,
-    @ApplicationContext private val context: Context
-) : BaseViewModel() {
+    @ApplicationContext private val context: Context,
+    private val eventHelper: EventHelper
+) : ViewModel() {
+
+    val events: Flow<UiEvent> = eventHelper.events
 
     private val logger = Logger.getLogger(BackupViewModel::class.java.name)
 
@@ -46,99 +54,74 @@ class BackupViewModel @Inject constructor(
     private val _isImporting = MutableStateFlow(false)
     val isImporting: StateFlow<Boolean> = _isImporting.asStateFlow()
 
-    init {
-        viewModelScope.launch {
-            _totalTransactions.value = repository.getAllTransactionsOnce().size
-        }
-    }
-
     fun refreshTotalCount() {
         viewModelScope.launch {
-            _totalTransactions.value = repository.getAllTransactionsOnce().size
+            _totalTransactions.value = repository.getTransactionCount()
         }
     }
 
     fun exportCSV() {
-        viewModelScope.launch {
-            _isExportingCSV.value = true
-            try {
-                val categories = categoryRepository.getAllOnce()
-                val transactions = repository.getAllTransactionsOnce()
-                val goals = goalRepository.getAllGoalsOnce()
-                val result = withContext(Dispatchers.IO) {
-                    CSVHelper.exportToCSV(context, categories, transactions, goals)
-                }
-                if (result != null) {
-                    sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_export_complete, result), com.example.financetrackercompose.utils.SnackbarType.SUCCESS))
-                } else {
-                    sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_export_error), com.example.financetrackercompose.utils.SnackbarType.ERROR))
-                }
-            } catch (e: Exception) {
-                logger.severe("CSV export failed: ${e.message}")
-                sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_export_error), com.example.financetrackercompose.utils.SnackbarType.ERROR))
-            } finally {
-                _isExportingCSV.value = false
+        _isExportingCSV.value = true
+        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.settings_export_error), onFinally = { _isExportingCSV.value = false }) {
+            val categories = categoryRepository.getAllOnce()
+            val transactions = repository.getAllTransactionsOnce()
+            val goals = goalRepository.getAllGoalsOnce()
+            val result = withContext(Dispatchers.IO) {
+                CSVHelper.exportToCSV(context, categories, transactions, goals)
+            }
+            if (result != null) {
+                eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_export_complete, result), SnackbarType.SUCCESS))
+            } else {
+                eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_export_error), SnackbarType.ERROR))
             }
         }
     }
 
     fun exportJSON() {
-        viewModelScope.launch {
-            _isExportingJSON.value = true
-            try {
-                val categories = categoryRepository.getAllOnce()
-                val transactions = repository.getAllTransactionsOnce()
-                val goals = goalRepository.getAllGoalsOnce()
-                val result = withContext(Dispatchers.IO) {
-                    BackupManager.exportToJSON(context, categories, transactions, goals)
-                }
-                if (result != null) {
-                    sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_export_complete, result), com.example.financetrackercompose.utils.SnackbarType.SUCCESS))
-                } else {
-                    sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_export_error), com.example.financetrackercompose.utils.SnackbarType.ERROR))
-                }
-            } catch (e: Exception) {
-                logger.severe("JSON export failed: ${e.message}")
-                sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_export_error), com.example.financetrackercompose.utils.SnackbarType.ERROR))
-            } finally {
-                _isExportingJSON.value = false
+        _isExportingJSON.value = true
+        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.settings_export_error), onFinally = { _isExportingJSON.value = false }) {
+            val categories = categoryRepository.getAllOnce()
+            val transactions = repository.getAllTransactionsOnce()
+            val goals = goalRepository.getAllGoalsOnce()
+            val result = withContext(Dispatchers.IO) {
+                BackupManager.exportToJSON(context, categories, transactions, goals)
+            }
+            if (result != null) {
+                eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_export_complete, result), SnackbarType.SUCCESS))
+            } else {
+                eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_export_error), SnackbarType.ERROR))
             }
         }
     }
 
     fun importFile(uri: Uri, mode: ImportMode) {
-        viewModelScope.launch {
-            _isImporting.value = true
-            try {
-                val result = withContext(Dispatchers.IO) {
-                    try {
-                        val inputStream = context.contentResolver.openInputStream(uri)
-                            ?: return@withContext ImportResult(error = "Cannot open file")
-                        val backupData = detectAndParse(inputStream)
-                        when (mode) {
-                            ImportMode.RESTORE -> restoreAll(backupData)
-                            ImportMode.IMPORT -> importAll(backupData)
-                        }
-                    } catch (e: Exception) {
-                        logger.severe("Import parse failed: ${e.message}")
-                        ImportResult(error = "Import failed")
+        _isImporting.value = true
+        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.settings_import_error), onFinally = { _isImporting.value = false }) {
+            val result = withContext(Dispatchers.IO) {
+                try {
+                    val inputStream = context.contentResolver.openInputStream(uri)
+                        ?: return@withContext ImportResult(error = "Cannot open file")
+                    val backupData = detectAndParse(inputStream)
+                    when (mode) {
+                        ImportMode.RESTORE -> restoreAll(backupData)
+                        ImportMode.IMPORT -> importAll(backupData)
                     }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    logger.severe("Import parse failed: ${e.message}")
+                    ImportResult(error = "Import failed")
                 }
-                _totalTransactions.value = repository.getAllTransactionsOnce().size
-                if (result.error != null) {
-                    sendEvent(UiEvent.ShowSnackbar(result.error, com.example.financetrackercompose.utils.SnackbarType.ERROR))
-                } else {
-                    val msg = when (mode) {
-                        ImportMode.RESTORE -> context.getString(R.string.settings_import_restore_success, result.transactionsCount, result.categoriesCount, result.goalsCount)
-                        ImportMode.IMPORT -> context.getString(R.string.settings_import_success, result.transactionsCount, result.categoriesCount, result.goalsCount, result.duplicates)
-                    }
-                    sendEvent(UiEvent.ShowSnackbar(msg, com.example.financetrackercompose.utils.SnackbarType.SUCCESS))
+            }
+            _totalTransactions.value = repository.getTransactionCount()
+            if (result.error != null) {
+                eventHelper.sendEvent(UiEvent.ShowSnackbar(result.error, SnackbarType.ERROR))
+            } else {
+                val msg = when (mode) {
+                    ImportMode.RESTORE -> context.getString(R.string.settings_import_restore_success, result.transactionsCount, result.categoriesCount, result.goalsCount)
+                    ImportMode.IMPORT -> context.getString(R.string.settings_import_success, result.transactionsCount, result.categoriesCount, result.goalsCount, result.duplicates)
                 }
-            } catch (e: Exception) {
-                logger.severe("Import failed: ${e.message}")
-                sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_import_error), com.example.financetrackercompose.utils.SnackbarType.ERROR))
-            } finally {
-                _isImporting.value = false
+                eventHelper.sendEvent(UiEvent.ShowSnackbar(msg, SnackbarType.SUCCESS))
             }
         }
     }
@@ -167,6 +150,8 @@ class BackupViewModel @Inject constructor(
             try {
                 categoryRepository.addCategory(cat)
                 insertedCategories++
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: Exception) { }
         }
 
@@ -176,6 +161,8 @@ class BackupViewModel @Inject constructor(
             try {
                 repository.addTransaction(tx)
                 insertedTransactions++
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: Exception) {
                 duplicates++
             }
@@ -186,6 +173,8 @@ class BackupViewModel @Inject constructor(
             try {
                 goalRepository.addGoal(goal)
                 insertedGoals++
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: Exception) { }
         }
 
@@ -210,6 +199,8 @@ class BackupViewModel @Inject constructor(
             try {
                 categoryRepository.addCategory(cat)
                 insertedCategories++
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: Exception) { }
         }
 
@@ -224,6 +215,8 @@ class BackupViewModel @Inject constructor(
             try {
                 repository.addTransaction(tx)
                 insertedTransactions++
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: Exception) { }
         }
 
@@ -239,6 +232,8 @@ class BackupViewModel @Inject constructor(
             try {
                 goalRepository.addGoal(goal)
                 insertedGoals++
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: Exception) { }
         }
 

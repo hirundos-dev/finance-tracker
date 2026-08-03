@@ -12,12 +12,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import com.example.financetrackercompose.components.BarBackground
-import com.example.financetrackercompose.components.Button
-import com.example.financetrackercompose.components.ButtonBar
-import com.example.financetrackercompose.components.ButtonSize
-import com.example.financetrackercompose.components.ButtonVariant
-import com.example.financetrackercompose.components.ChipFlow
+import com.example.financetrackercompose.ui.components.BarBackground
+import com.example.financetrackercompose.ui.components.Button
+import com.example.financetrackercompose.ui.components.ButtonBar
+import com.example.financetrackercompose.ui.components.ButtonSize
+import com.example.financetrackercompose.ui.components.ButtonVariant
+import com.example.financetrackercompose.ui.components.ChipFlow
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -38,8 +38,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.financetrackercompose.components.BackIcon
-import com.example.financetrackercompose.components.CustomNavigationBar
+import com.example.financetrackercompose.ui.components.BackIcon
+import com.example.financetrackercompose.ui.components.CustomNavigationBar
 import com.example.financetrackercompose.data.Category
 import com.example.financetrackercompose.data.Transaction
 import com.example.financetrackercompose.data.TransactionType
@@ -50,6 +50,7 @@ import androidx.compose.ui.res.stringResource
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.viewmodels.FinanceViewModel
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 // Парсит математическое выражение и возвращает результат (с приоритетом * / перед + -)
 fun evaluateExpression(expression: String): Double? {
@@ -134,6 +135,7 @@ fun AddTransaction(
 ) {
     var inputText by rememberSaveable { mutableStateOf("") }
     var selectedCategory by rememberSaveable { mutableStateOf("") }
+    var userPickedCategory by rememberSaveable { mutableStateOf(false) }
     var showError by rememberSaveable { mutableStateOf(false) }
 
     val focusRequester = remember { FocusRequester() }
@@ -141,21 +143,28 @@ fun AddTransaction(
 
     // Открываем символьную клавиатуру при запуске экрана
     LaunchedEffect(Unit) {
-        delay(100)
+        delay(100.milliseconds)
         focusRequester.requestFocus()
         keyboardController?.show()
     }
 
     val expenseCategories by categoriesViewModel.expenseCategories.collectAsStateWithLifecycle()
     val incomeCategories by categoriesViewModel.incomeCategories.collectAsStateWithLifecycle()
-    val incomeCategoryNames = remember(incomeCategories) { incomeCategories.map { it.name }.toSet() }
+    val incomeCategoryNames = remember(incomeCategories) { incomeCategories.orEmpty().map { it.name }.toSet() }
 
     val categories = remember(incomeCategories, expenseCategories) {
-        incomeCategories.map { it.name } + expenseCategories.map { it.name }
+        incomeCategories.orEmpty().map { it.name } + expenseCategories.orEmpty().map { it.name }
     }
 
     val autoDetectedCategory = remember(inputText, expenseCategories, incomeCategories) {
-        detectCategoryFromKeywords(inputText, expenseCategories) ?: detectCategoryFromKeywords(inputText, incomeCategories)
+        detectCategoryFromKeywords(inputText, expenseCategories.orEmpty()) ?: detectCategoryFromKeywords(inputText, incomeCategories.orEmpty())
+    }
+
+    LaunchedEffect(autoDetectedCategory?.name) {
+        delay(500.milliseconds)
+        if (!userPickedCategory) {
+            selectedCategory = autoDetectedCategory?.name.orEmpty()
+        }
     }
 
     Scaffold(
@@ -172,16 +181,12 @@ fun AddTransaction(
         },
         bottomBar = {
             ButtonBar(
-                modifier = Modifier.imePadding(),
+                modifier = Modifier,
                 background = BarBackground.SEMI_TRANSPARENT,
                 primaryButton = {
                     Button(
                         onClick = {
-                            val effectiveCategory = when {
-                                selectedCategory.isNotEmpty() -> selectedCategory
-                                autoDetectedCategory != null -> autoDetectedCategory.name
-                                else -> ""
-                            }
+                            val effectiveCategory = selectedCategory.ifEmpty { autoDetectedCategory?.name.orEmpty() }
 
                             if (inputText.isNotEmpty() && effectiveCategory.isNotEmpty()) {
                                 val (calculatedAmount, description) = parseInputWithMath(inputText)
@@ -195,30 +200,30 @@ fun AddTransaction(
 
                                     val transaction = Transaction(
                                         amount = calculatedAmount,
-                                category = effectiveCategory,
-                        type = transactionType,
-                        date = System.currentTimeMillis(),
-                        note = description
-                    )
-                    financeViewModel.addTransaction(transaction)
-                    keyboardController?.hide()
-                    onSaved()
-                } else {
-                    val parts = inputText.trim().split(Regex("\\s+"), limit = 2)
-                    val amountValue = parts[0].replace(",", ".").toDoubleOrNull()
+                                        category = effectiveCategory,
+                                        type = transactionType,
+                                        date = System.currentTimeMillis(),
+                                        note = description
+                                    )
+                                    financeViewModel.addTransaction(transaction)
+                                    keyboardController?.hide()
+                                    onSaved()
+                                } else {
+                                    val parts = inputText.trim().split(Regex("\\s+"), limit = 2)
+                                    val amountValue = parts[0].replace(",", ".").toDoubleOrNull()
 
-                    if (amountValue != null && amountValue > 0) {
-                        val description = if (parts.size > 1) parts[1] else ""
+                                    if (amountValue != null && amountValue > 0) {
+                                        val description = if (parts.size > 1) parts[1] else ""
 
-                        val transactionType = if (effectiveCategory in incomeCategoryNames) {
-                            TransactionType.INCOME
-                        } else {
-                            TransactionType.EXPENSE
-                        }
+                                        val transactionType = if (effectiveCategory in incomeCategoryNames) {
+                                            TransactionType.INCOME
+                                        } else {
+                                            TransactionType.EXPENSE
+                                        }
 
-                        val transaction = Transaction(
-                            amount = amountValue,
-                            category = effectiveCategory,
+                                        val transaction = Transaction(
+                                            amount = amountValue,
+                                            category = effectiveCategory,
                                             type = transactionType,
                                             date = System.currentTimeMillis(),
                                             note = description
@@ -272,15 +277,6 @@ fun AddTransaction(
                 )
             )
 
-            if (selectedCategory.isEmpty() && autoDetectedCategory != null) {
-                Text(
-                    text = stringResource(R.string.transaction_auto_category, autoDetectedCategory.name),
-                    fontSize = 12.sp,
-                    color = FinanceTheme.colors.brandDefault,
-                    modifier = Modifier.padding(top = 4.dp)
-                )
-            }
-
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
@@ -294,7 +290,10 @@ fun AddTransaction(
             ChipFlow(
                 items = categories,
                 selectedItem = selectedCategory,
-                onItemClick = { selectedCategory = it }
+                onItemClick = {
+                    userPickedCategory = true
+                    selectedCategory = it
+                }
             )
 
             Spacer(modifier = Modifier.height(32.dp))

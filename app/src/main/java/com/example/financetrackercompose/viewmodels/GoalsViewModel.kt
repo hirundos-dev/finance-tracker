@@ -1,17 +1,25 @@
 package com.example.financetrackercompose.viewmodels
 
 import android.content.Context
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.data.Goal
 import com.example.financetrackercompose.data.GoalRepository
+import com.example.financetrackercompose.data.Transaction
+import com.example.financetrackercompose.data.TransactionRepository
+import com.example.financetrackercompose.data.TransactionType
+import com.example.financetrackercompose.utils.EventHelper
+import com.example.financetrackercompose.utils.SnackbarType
 import com.example.financetrackercompose.utils.UiEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import androidx.compose.runtime.Stable
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+@Stable
 data class GoalWithProgress(
     val goal: Goal,
     val currentAmount: Double
@@ -20,12 +28,24 @@ data class GoalWithProgress(
 @HiltViewModel
 class GoalsViewModel @Inject constructor(
     private val goalRepository: GoalRepository,
-    @ApplicationContext private val context: Context
-) : BaseViewModel() {
+    private val transactionRepository: TransactionRepository,
+    @ApplicationContext private val context: Context,
+    private val eventHelper: EventHelper
+) : ViewModel() {
 
-    val goalsWithProgress: StateFlow<List<GoalWithProgress>> = combine(
+    val events: Flow<UiEvent> = eventHelper.events
+
+    init {
+        viewModelScope.launch {
+            goalRepository.onError.collect {
+                eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.error_load), SnackbarType.ERROR))
+            }
+        }
+    }
+
+    val goalsWithProgress: StateFlow<List<GoalWithProgress>?> = combine(
         goalRepository.getAllGoals(),
-        goalRepository.getAllGoalsProgress()
+        goalRepository.getAllGoalsProgress(TransactionType.INCOME, TransactionType.EXPENSE)
     ) { goals, progressList ->
         val progressMap = progressList.associate { it.id to it.progress }
         goals.map { goal ->
@@ -36,56 +56,47 @@ class GoalsViewModel @Inject constructor(
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
-            initialValue = emptyList()
+            initialValue = null
         )
 
     suspend fun getGoalById(id: Long): Goal? = goalRepository.getGoalById(id)
 
+    fun getTransactionsForGoal(keyword: String): Flow<List<Transaction>> =
+        transactionRepository.getTransactionsByKeyword(keyword)
+
     fun updateGoal(name: String, keyword: String, targetAmount: Double, iconName: String, colorIndex: Int, goalId: Long) {
-        viewModelScope.launch {
-            try {
-                val goal = Goal(
-                    id = goalId,
-                    name = name.trim(),
-                    keyword = keyword.trim().lowercase(),
-                    targetAmount = targetAmount,
-                    iconName = iconName,
-                    colorIndex = colorIndex
-                )
-                goalRepository.updateGoal(goal)
-                sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.goal_updated), com.example.financetrackercompose.utils.SnackbarType.SUCCESS))
-            } catch (e: Exception) {
-                sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.goal_save_error), com.example.financetrackercompose.utils.SnackbarType.ERROR))
-            }
+        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.goal_save_error)) {
+            val goal = Goal(
+                id = goalId,
+                name = name.trim(),
+                keyword = keyword.trim().lowercase(),
+                targetAmount = targetAmount,
+                iconName = iconName,
+                colorIndex = colorIndex
+            )
+            goalRepository.updateGoal(goal)
+            eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.goal_updated), SnackbarType.SUCCESS))
         }
     }
 
     fun addGoal(name: String, keyword: String, targetAmount: Double, iconName: String, colorIndex: Int) {
-        viewModelScope.launch {
-            try {
-                val goal = Goal(
-                    name = name.trim(),
-                    keyword = keyword.trim().lowercase(),
-                    targetAmount = targetAmount,
-                    iconName = iconName,
-                    colorIndex = colorIndex
-                )
-                goalRepository.addGoal(goal)
-                sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.goal_added), com.example.financetrackercompose.utils.SnackbarType.SUCCESS))
-            } catch (e: Exception) {
-                sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.goal_save_error), com.example.financetrackercompose.utils.SnackbarType.ERROR))
-            }
+        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.goal_save_error)) {
+            val goal = Goal(
+                name = name.trim(),
+                keyword = keyword.trim().lowercase(),
+                targetAmount = targetAmount,
+                iconName = iconName,
+                colorIndex = colorIndex
+            )
+            goalRepository.addGoal(goal)
+            eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.goal_added), SnackbarType.SUCCESS))
         }
     }
 
     fun deleteGoal(goal: Goal) {
-        viewModelScope.launch {
-            try {
-                goalRepository.deleteGoal(goal.id)
-                sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.goal_deleted), com.example.financetrackercompose.utils.SnackbarType.SUCCESS))
-            } catch (e: Exception) {
-                sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.goal_delete_error), com.example.financetrackercompose.utils.SnackbarType.ERROR))
-            }
+        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.goal_delete_error)) {
+            goalRepository.deleteGoal(goal.id)
+            eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.goal_deleted), SnackbarType.SUCCESS))
         }
     }
 }

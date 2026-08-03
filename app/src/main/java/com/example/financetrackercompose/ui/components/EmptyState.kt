@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.components
+package com.example.financetrackercompose.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,21 +9,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
-import com.example.financetrackercompose.components.Button
-import com.example.financetrackercompose.components.ButtonSize
-import com.example.financetrackercompose.components.ButtonVariant
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import androidx.compose.ui.res.painterResource
 import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
+import com.example.financetrackercompose.ui.tokens.Spacing
 
 @Composable
 fun EmptyState(
@@ -44,14 +41,14 @@ fun EmptyState(
             verticalArrangement = Arrangement.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(24.dp)
+                .padding(Spacing.xl)
         ) {
             if (painter != null) {
                 AppImage(
                     painter = painter,
                     contentDescription = contentDescription
                 )
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(Spacing.lg))
             }
 
             if (title != null) {
@@ -65,7 +62,7 @@ fun EmptyState(
             }
 
             if (description != null) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(Spacing.sm))
                 Text(
                     text = description,
                     style = FinanceTypography.label1,
@@ -76,7 +73,7 @@ fun EmptyState(
             }
 
             if (buttonText != null && onButtonClick != null) {
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(Spacing.lg))
                 Button(
                     onClick = onButtonClick,
                     size = ButtonSize.S,
@@ -92,7 +89,7 @@ fun EmptyState(
 private fun EmptyStatePreview_Full() {
     FinanceTrackerTheme {
         EmptyState(
-            painter = painterResource(R.drawable.empty_state),
+            painter = painterResource(com.example.financetrackercompose.R.drawable.empty_state),
             title = "Нет транзакций",
             description = "Добавьте первую транзакцию",
             buttonText = "Создать",

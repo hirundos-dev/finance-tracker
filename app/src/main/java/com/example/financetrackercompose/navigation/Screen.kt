@@ -39,15 +39,19 @@ sealed class Screen(val route: String, val title: String = "", val icon: ImageVe
         }
     }
 
+    data class GoalTransactions(val goalId: Long) : Screen("goal_transactions/$goalId") {
+        companion object {
+            const val routePattern = "goal_transactions/{goalId}"
+        }
+    }
+
     data class CategoryTransactions(
         val name: String,
-        val color: Long,
         val year: Int,
-        val month: Int,
-        val iconName: String = ""
-    ) : Screen("category_transactions/$name/$color/$year/$month/$iconName") {
+        val month: Int
+    ) : Screen("category_transactions/$name/$year/$month") {
         companion object {
-            const val routePattern = "category_transactions/{name}/{color}/{year}/{month}/{iconName}"
+            const val routePattern = "category_transactions/{name}/{year}/{month}"
         }
     }
 }

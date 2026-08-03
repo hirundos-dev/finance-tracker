@@ -1,12 +1,15 @@
-package com.example.financetrackercompose.components
+package com.example.financetrackercompose.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.tokens.Spacing
+import androidx.compose.material3.Text
+import androidx.compose.ui.tooling.preview.Preview
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 
 enum class BarBackground {
     TRANSPARENT,
@@ -37,8 +40,8 @@ fun ButtonBar(
                 modifier = modifier
                     .fillMaxWidth()
                     .then(bgMod)
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                    .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+                verticalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
                 Box(Modifier.fillMaxWidth()) { primaryButton() }
                 if (secondaryButton != null) {
@@ -51,8 +54,8 @@ fun ButtonBar(
                 modifier = modifier
                     .fillMaxWidth()
                     .then(bgMod)
-                    .padding(vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    .padding(vertical = Spacing.sm),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
                 Box(Modifier.weight(1f)) { primaryButton() }
                 if (secondaryButton != null) {
@@ -60,5 +63,16 @@ fun ButtonBar(
                 }
             }
         }
+    }
+}
+
+@Preview
+@Composable
+private fun ButtonBarPreview_Vertical() {
+    FinanceTrackerTheme {
+        ButtonBar(
+            primaryButton = { Button(onClick = {}) { Text("Сохранить") } },
+            secondaryButton = { Button(onClick = {}, variant = ButtonVariant.SECONDARY) { Text("Отмена") } }
+        )
     }
 }

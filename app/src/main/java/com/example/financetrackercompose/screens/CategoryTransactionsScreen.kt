@@ -4,7 +4,6 @@ package com.example.financetrackercompose.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -16,15 +15,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.compose.foundation.background
+import kotlinx.coroutines.flow.drop
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
-import com.example.financetrackercompose.components.BackIcon
-import com.example.financetrackercompose.components.CustomNavigationBar
-import com.example.financetrackercompose.components.EmptyState
-import com.example.financetrackercompose.components.SwipeButtonLayoutBase
-import com.example.financetrackercompose.components.rememberSwipeState
-import com.example.financetrackercompose.components.UniversalCell
+import com.example.financetrackercompose.ui.components.BackIcon
+import com.example.financetrackercompose.ui.components.CustomNavigationBar
+import com.example.financetrackercompose.ui.components.EmptyState
+import com.example.financetrackercompose.ui.components.SwipeTransactionRow
+import com.example.financetrackercompose.ui.components.rememberSwipeState
+import com.example.financetrackercompose.ui.components.CellTag
+import com.example.financetrackercompose.ui.components.LoadingBlock
+import com.example.financetrackercompose.ui.components.UniversalCell
 import com.example.financetrackercompose.data.Transaction
 import com.example.financetrackercompose.data.TransactionType
 import com.example.financetrackercompose.data.availableIconsByName
@@ -33,6 +35,7 @@ import com.example.financetrackercompose.ui.theme.FinanceTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.ui.theme.elevationShadow
 import com.example.financetrackercompose.utils.formatMoney
+import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 import com.example.financetrackercompose.viewmodels.FinanceViewModel
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
@@ -40,19 +43,57 @@ import com.example.financetrackercompose.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.financetrackercompose.navigation.Screen
 import com.example.financetrackercompose.utils.formatDateTime
+import com.example.financetrackercompose.utils.startOfMonth
+import com.example.financetrackercompose.utils.endOfMonth
+import com.example.financetrackercompose.utils.startOfYear
+import com.example.financetrackercompose.utils.endOfYear
+import com.example.financetrackercompose.data.Category
+import com.example.financetrackercompose.data.availableColors
 
 @Composable
 fun CategoryTransactionsScreen(
     categoryName: String,
-    categoryColor: Long,
     year: Int,
     month: Int,
-    iconName: String = "",
     viewModel: FinanceViewModel,
+    categoriesViewModel: CategoriesViewModel,
     navController: NavController
 ) {
-    val txFlow = remember(categoryName, year, month) { viewModel.getTransactionsByCategoryAndDate(categoryName, year, month) }
+    val decodedName = categoryName
+
+    val expenseCats by categoriesViewModel.expenseCategories.collectAsStateWithLifecycle()
+    val incomeCats by categoriesViewModel.incomeCategories.collectAsStateWithLifecycle()
+
+    val category: Category? = remember(decodedName, expenseCats, incomeCats) {
+        (expenseCats.orEmpty() + incomeCats.orEmpty()).find { it.name == decodedName }
+    }
+
+    val catColor = remember(category) {
+        if (category != null && category.colorIndex < availableColors.size) availableColors[category.colorIndex]
+        else Color(0xFF9E9E9E)
+    }
+
+    val catIcon = remember(category) {
+        if (category != null) availableIconsByName[category.iconName]?.icon ?: Icons.Default.Category
+        else Icons.Default.Category
+    }
+
+    val catVisuals = remember(category, catColor, catIcon) {
+        val name = category?.name ?: ""
+        com.example.financetrackercompose.ui.CategoryVisuals(
+            iconMap = mapOf(name to catIcon),
+            colorMap = mapOf(name to catColor)
+        )
+    }
+
+    val txFlow = remember(decodedName, year, month) { viewModel.getTransactionsByCategoryAndDate(decodedName, year, month) }
     val transactions by txFlow.collectAsStateWithLifecycle(initialValue = emptyList())
+    var loaded by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        snapshotFlow { transactions }
+            .drop(1)
+            .collect { loaded = true }
+    }
 
     val total = remember(transactions) {
         val expenseSum = transactions.filter { it.type == TransactionType.EXPENSE }.sumOf { it.amount }
@@ -60,8 +101,32 @@ fun CategoryTransactionsScreen(
         incomeSum - expenseSum
     }
 
-    val catIcon = remember(iconName) {
-        availableIconsByName[iconName]?.icon ?: Icons.Default.Category
+    val categoryType = category?.type ?: TransactionType.EXPENSE
+
+    val currentAmount = remember(transactions, categoryType) {
+        transactions.filter { it.type == categoryType }.sumOf { it.amount }
+    }
+
+    var comparisonBase by remember { mutableStateOf(0.0) }
+    LaunchedEffect(decodedName, year, month, categoryType) {
+        if (month == -1) {
+            comparisonBase = viewModel.getCategorySumByTypeAndPeriod(
+                decodedName,
+                categoryType,
+                startOfYear(year - 1),
+                endOfYear(year - 1)
+            )
+            return@LaunchedEffect
+        }
+        val prevMonth = if (month == 0) 11 else month - 1
+        val prevYear = if (month == 0) year - 1 else year
+        val prev2Month = if (prevMonth == 0) 11 else prevMonth - 1
+        val prev2Year = if (prevMonth == 0) prevYear - 1 else prevYear
+        val prev3Month = if (prev2Month == 0) 11 else prev2Month - 1
+        val prev3Year = if (prev2Month == 0) prev2Year - 1 else prev2Year
+        val start = startOfMonth(prev3Month, prev3Year)
+        val end = endOfMonth(prevMonth, prevYear)
+        comparisonBase = viewModel.getAverageMonthlyAmount(decodedName, categoryType, start, end)
     }
 
     Scaffold(
@@ -78,44 +143,43 @@ fun CategoryTransactionsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
         ) {
-            // Category header — стиль как в History
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color(categoryColor).copy(alpha = 0.15f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = catIcon,
-                        contentDescription = categoryName,
-                        tint = Color(categoryColor),
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = categoryName,
-                        style = FinanceTypography.h4,
-                        color = FinanceTheme.colors.textDefault
-                    )
-                    Text(
-                        text = stringResource(R.string.category_total, formatMoney(total)),
-                        style = FinanceTypography.label1_strong,
-                        color = if (total >= 0) FinanceTheme.colors.successDefault else FinanceTheme.colors.errorDefault
-                    )
-                }
+            // Total expense for the month
+            Text(
+                text = formatMoney(total),
+                style = FinanceTypography.h1,
+                color = FinanceTheme.colors.textDefault,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            val diff = currentAmount - comparisonBase
+            if (comparisonBase > 0 && diff != 0.0) {
+                val arrow = if (diff > 0) "↑" else "↓"
+                val absDiff = if (diff > 0) diff else -diff
+                val isBad = if (categoryType == TransactionType.EXPENSE) diff > 0 else diff < 0
+                val diffColor = if (isBad) FinanceTheme.colors.errorDefault else FinanceTheme.colors.successDefault
+                CellTag(
+                    text = "$arrow ${formatMoney(absDiff)}",
+                    color = diffColor,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
             }
 
-            if (transactions.isEmpty()) {
+            Spacer(modifier = Modifier.height(2.dp))
+
+            Text(
+                text = categoryName,
+                style = FinanceTypography.label2_strong,
+                color = FinanceTheme.colors.textSoft,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            if (!loaded) {
+                LoadingBlock(modifier = Modifier.fillMaxSize())
+            } else if (transactions.isEmpty()) {
                 EmptyState(
                     painter = painterResource(R.drawable.empty_state),
                     title = stringResource(R.string.empty_no_category_transactions),
@@ -125,51 +189,42 @@ fun CategoryTransactionsScreen(
                 val swipeState = rememberSwipeState()
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    contentPadding = PaddingValues(vertical = 8.dp)
                 ) {
-
-                    items(transactions, key = { it.id }, contentType = { "transaction" }) { transaction ->
+                    item {
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
                             shape = RoundedCornerShape(24.dp),
-                            colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
+                            colors = CardDefaults.cardColors(
+                                containerColor = FinanceTheme.colors.backgroundElevated01
+                            )
                         ) {
-                            SwipeButtonLayoutBase(
-                                swipeKey = transaction.id,
-                                swipeState = swipeState,
-                                onEdit = { navController.navigate(Screen.EditTransaction(transaction.id).route) { launchSingleTop = true } },
-                                onDelete = { viewModel.deleteTransaction(transaction) }
-                            ) {
-                                UniversalCell(
-                                    icon = {
-                                        Icon(
-                                            imageVector = catIcon,
-                                            contentDescription = null,
-                                            tint = Color.White,
-                                            modifier = Modifier.size(24.dp)
-                                        )
-                                    },
-                                    iconBackground = Color(categoryColor),
-                                    title = if (transaction.note.isNotEmpty()) transaction.note else transaction.category,
-                                    subtitle = formatDateTime(transaction.date),
-                                    value = if (transaction.type == TransactionType.INCOME)
-                                        formatMoney(transaction.amount, showSign = true)
-                                    else
-                                        formatMoney(-transaction.amount, showSign = true),
-                                    valueColor = FinanceTheme.colors.textDefault,
-                                    startPadding = 16.dp,
-                                    endPadding = 16.dp
-                                )
+                            Column {
+                                transactions.forEach { transaction ->
+                                    SwipeTransactionRow(
+                                        transaction = transaction,
+                                        swipeState = swipeState,
+                                        categoryVisuals = catVisuals,
+                                        subtitle = formatDateTime(transaction.date),
+                                        valueColorOverride = FinanceTheme.colors.textDefault,
+                                        contentDescription = null,
+                                        onEdit = {
+                                            navController.navigate(
+                                                Screen.EditTransaction(transaction.id).route
+                                            ) { launchSingleTop = true }
+                                        },
+                                        onDelete = { viewModel.deleteTransaction(transaction) }
+                                    )
+                                }
                             }
                         }
                     }
                 }
-            }
         }
     }
 
 
 }
+    }

@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.utils
+package com.example.financetrackercompose.ui.components
 
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -14,7 +14,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
-fun Modifier.shimmer(): Modifier = composed {
+fun Modifier.shimmer(): Modifier = composed(
+    inspectorInfo = { name = "shimmer" }
+) {
     val transition = rememberInfiniteTransition(label = "shimmer")
     val translateAnim by transition.animateFloat(
         initialValue = 0f,

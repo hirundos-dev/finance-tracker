@@ -174,9 +174,9 @@ val LightTheme = SemanticColors(
     brandOnDefault = ColorPrimitives.GrayWhite,
 
     // neutral
-    neutralDefault = ColorPrimitives.Gray40,
-    neutralSoft = ColorPrimitives.Gray60,
-    neutralMuted = ColorPrimitives.Gray85,
+    neutralDefault = ColorPrimitives.Gray20,
+    neutralSoft = ColorPrimitives.Gray40,
+    neutralMuted = ColorPrimitives.Gray80,
     neutralOnDefault = ColorPrimitives.GrayWhite,
 
     // error

@@ -19,16 +19,16 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.financetrackercompose.R
-import com.example.financetrackercompose.components.BackIcon
-import com.example.financetrackercompose.components.BarBackground
-import com.example.financetrackercompose.components.BarOrientation
-import com.example.financetrackercompose.components.Button
-import com.example.financetrackercompose.components.ButtonBar
-import com.example.financetrackercompose.components.ButtonSize
-import com.example.financetrackercompose.components.ButtonVariant
-import com.example.financetrackercompose.components.ChipFlow
-import com.example.financetrackercompose.components.CustomNavigationBar
-import com.example.financetrackercompose.components.UniversalBottomSheet
+import com.example.financetrackercompose.ui.components.BackIcon
+import com.example.financetrackercompose.ui.components.BarBackground
+import com.example.financetrackercompose.ui.components.BarOrientation
+import com.example.financetrackercompose.ui.components.Button
+import com.example.financetrackercompose.ui.components.ButtonBar
+import com.example.financetrackercompose.ui.components.ButtonSize
+import com.example.financetrackercompose.ui.components.ButtonVariant
+import com.example.financetrackercompose.ui.components.ChipFlow
+import com.example.financetrackercompose.ui.components.CustomNavigationBar
+import com.example.financetrackercompose.ui.components.UniversalBottomSheet
 import com.example.financetrackercompose.data.Transaction
 import com.example.financetrackercompose.data.TransactionType
 import com.example.financetrackercompose.ui.theme.FinanceTheme
@@ -54,10 +54,10 @@ fun EditTransactionScreen(
     val incomeCategories by categoriesViewModel.incomeCategories.collectAsStateWithLifecycle()
 
     val incomeCategoryNames = remember(incomeCategories) {
-        incomeCategories.map { it.name }.toSet()
+        incomeCategories.orEmpty().map { it.name }.toSet()
     }
     val allCategoryNames = remember(expenseCategories, incomeCategories) {
-        incomeCategories.map { it.name } + expenseCategories.map { it.name }
+        incomeCategories.orEmpty().map { it.name } + expenseCategories.orEmpty().map { it.name }
     }
 
     var transaction by remember { mutableStateOf<Transaction?>(null) }

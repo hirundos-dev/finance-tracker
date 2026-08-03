@@ -14,6 +14,7 @@ import com.example.financetrackercompose.data.TransactionType
 import com.example.financetrackercompose.utils.BackupData
 import com.example.financetrackercompose.utils.BackupManager
 import com.example.financetrackercompose.utils.CSVHelper
+import com.example.financetrackercompose.utils.EventHelper
 import com.example.financetrackercompose.utils.SnackbarType
 import com.example.financetrackercompose.utils.UiEvent
 import io.kotest.matchers.shouldBe
@@ -44,6 +45,7 @@ class BackupViewModelTest {
     private lateinit var goalRepository: GoalRepository
     private lateinit var context: Context
     private lateinit var contentResolver: ContentResolver
+    private lateinit var eventHelper: EventHelper
     private lateinit var viewModel: BackupViewModel
 
     private val testCategory = Category(
@@ -78,7 +80,8 @@ class BackupViewModelTest {
         mockkObject(CSVHelper)
         mockkObject(BackupManager)
 
-        viewModel = BackupViewModel(repository, categoryRepository, goalRepository, context)
+        eventHelper = EventHelper()
+        viewModel = BackupViewModel(repository, categoryRepository, goalRepository, context, eventHelper)
     }
 
     @After
@@ -218,7 +221,7 @@ class BackupViewModelTest {
         every { CSVHelper.importFromCSV(any()) } returns backupData
         every { contentResolver.openInputStream(any()) } returns
             ByteArrayInputStream("#FINANCETRACKER BACKUP".toByteArray())
-        coEvery { repository.getAllTransactionsOnce() } returns listOf(testTransaction)
+        coEvery { repository.getTransactionCount() } returns 1
 
         val uri = mockk<Uri>()
         viewModel.importFile(uri, ImportMode.RESTORE)

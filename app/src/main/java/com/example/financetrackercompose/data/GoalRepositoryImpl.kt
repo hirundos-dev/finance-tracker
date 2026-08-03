@@ -1,8 +1,9 @@
 package com.example.financetrackercompose.data
 
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import java.util.logging.Level
 import java.util.logging.Logger
 
@@ -12,14 +13,18 @@ class GoalRepositoryImpl(
 
     private val logger = Logger.getLogger(GoalRepositoryImpl::class.java.name)
 
+    private val _onError = MutableSharedFlow<Unit>(extraBufferCapacity = 64)
+    override val onError: SharedFlow<Unit> = _onError.asSharedFlow()
+
     override fun getAllGoals(): Flow<List<Goal>> =
         goalDao.getAllGoals()
-            .catch { e -> if (e is CancellationException) throw e; logger.log(Level.WARNING, "getAllGoals failed", e); emit(emptyList()) }
+            .catchDbErrors(logger, "getAllGoals", emptyList(), _onError)
 
     override suspend fun getAllGoalsOnce(): List<Goal> = try {
         goalDao.getAllGoalsOnce()
     } catch (e: Exception) {
         logger.log(Level.WARNING, "getAllGoalsOnce failed", e)
+        _onError.tryEmit(Unit)
         emptyList()
     }
 
@@ -59,9 +64,9 @@ class GoalRepositoryImpl(
         }
     }
 
-    override fun getAllGoalsProgress(): Flow<List<GoalProgress>> =
-        goalDao.getAllGoalsProgress()
-            .catch { e -> if (e is CancellationException) throw e; logger.log(Level.WARNING, "getAllGoalsProgress failed", e); emit(emptyList()) }
+    override fun getAllGoalsProgress(incomeType: TransactionType, expenseType: TransactionType): Flow<List<GoalProgress>> =
+        goalDao.getAllGoalsProgress(incomeType, expenseType)
+            .catchDbErrors(logger, "getAllGoalsProgress", emptyList(), _onError)
 
     override suspend fun clearAll() {
         try {

@@ -5,6 +5,8 @@ import app.cash.turbine.test
 import com.example.financetrackercompose.data.Goal
 import com.example.financetrackercompose.data.GoalProgress
 import com.example.financetrackercompose.data.GoalRepository
+import com.example.financetrackercompose.data.TransactionRepository
+import com.example.financetrackercompose.data.TransactionType
 import com.example.financetrackercompose.utils.SnackbarType
 import com.example.financetrackercompose.utils.UiEvent
 import io.kotest.matchers.shouldBe
@@ -15,6 +17,8 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import com.example.financetrackercompose.utils.EventHelper
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -29,7 +33,9 @@ class GoalsViewModelTest {
 
     private val testDispatcher = UnconfinedTestDispatcher()
     private lateinit var goalRepository: GoalRepository
+    private lateinit var transactionRepository: TransactionRepository
     private lateinit var context: Context
+    private lateinit var eventHelper: EventHelper
     private lateinit var viewModel: GoalsViewModel
 
     private val testGoal = Goal(
@@ -42,14 +48,17 @@ class GoalsViewModelTest {
     fun setup() {
         Dispatchers.setMain(testDispatcher)
         goalRepository = mockk(relaxed = true)
+        transactionRepository = mockk(relaxed = true)
         context = mockk(relaxed = true)
 
         every { context.getString(any()) } returns "stub"
         every { context.getString(any(), any()) } returns "stub"
+        every { goalRepository.onError } returns MutableSharedFlow<Unit>()
         every { goalRepository.getAllGoals() } returns flowOf(listOf(testGoal))
-        every { goalRepository.getAllGoalsProgress() } returns flowOf(listOf(testProgress))
+        every { goalRepository.getAllGoalsProgress(TransactionType.INCOME, TransactionType.EXPENSE) } returns flowOf(listOf(testProgress))
 
-        viewModel = GoalsViewModel(goalRepository, context)
+        eventHelper = EventHelper()
+        viewModel = GoalsViewModel(goalRepository, transactionRepository, context, eventHelper)
     }
 
     @After
@@ -60,7 +69,7 @@ class GoalsViewModelTest {
     @Test
     fun `goalsWithProgress combines goals and progress`() = runTest {
         viewModel.goalsWithProgress.test {
-            val items = awaitItem()
+            val items = awaitItem()!!
             items.size shouldBe 1
             items[0].goal shouldBe testGoal
             items[0].currentAmount shouldBe 25000.0
@@ -70,11 +79,11 @@ class GoalsViewModelTest {
 
     @Test
     fun `goalsWithProgress uses 0_0 for missing progress`() = runTest {
-        every { goalRepository.getAllGoalsProgress() } returns flowOf(emptyList())
+        every { goalRepository.getAllGoalsProgress(TransactionType.INCOME, TransactionType.EXPENSE) } returns flowOf(emptyList())
 
-        val vm = GoalsViewModel(goalRepository, context)
+        val vm = GoalsViewModel(goalRepository, transactionRepository, context, eventHelper)
         vm.goalsWithProgress.test {
-            val items = awaitItem()
+            val items = awaitItem()!!
             items.size shouldBe 1
             items[0].currentAmount shouldBe 0.0
             cancelAndIgnoreRemainingEvents()

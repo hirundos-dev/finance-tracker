@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.components
+package com.example.financetrackercompose.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -7,8 +7,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -23,10 +21,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
+import com.example.financetrackercompose.ui.tokens.Radius
+import com.example.financetrackercompose.ui.tokens.Spacing
 
 @Composable
 fun Chip(
@@ -47,14 +52,15 @@ fun Chip(
 
     Row(
         modifier = modifier
+            .semantics { role = Role.Button }
             .scale(scale)
-            .clip(RoundedCornerShape(32.dp))
+            .clip(RoundedCornerShape(Radius.full))
             .background(
                 color = if (selected) FinanceTheme.colors.brandDefault else FinanceTheme.colors.backgroundSurface03
             )
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = Spacing.md, vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
         Text(
             text = text,
@@ -82,9 +88,6 @@ fun Chip(
     }
 }
 
-/**
- * Внутренний компонент для ChipContainer
- */
 @Composable
 private fun ChipItem(
     text: String,
@@ -105,8 +108,9 @@ private fun ChipItem(
 
     Row(
         modifier = modifier
+            .semantics { role = Role.Button }
             .scale(scale)
-            .clip(RoundedCornerShape(32.dp))
+            .clip(RoundedCornerShape(Radius.full))
             .background(
                 color = if (selected) FinanceTheme.colors.brandDefault else FinanceTheme.colors.backgroundSurface03
             )
@@ -118,9 +122,9 @@ private fun ChipItem(
                     onClick()
                 }
             }
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = Spacing.md, vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
         Text(
             text = text,
@@ -144,71 +148,6 @@ private fun ChipItem(
     }
 }
 
-/**
- * Режимы отображения чипсов
- */
-enum class ChipLayoutMode {
-    FLOW,      // Перенос на новую строку (каскад)
-    HORIZONTAL // Горизонтальный скролл
-}
-
-/**
- * Универсальный контейнер для чипсов
- * @param allowReset - разрешить сброс выбранного элемента через крестик
- */
-@Composable
-@OptIn(ExperimentalLayoutApi::class)
-fun <T> ChipContainer(
-    items: List<T>,
-    selectedItem: T?,
-    onItemClick: (T) -> Unit,
-    mode: ChipLayoutMode = ChipLayoutMode.FLOW,
-    modifier: Modifier = Modifier,
-    textMapper: (T) -> String = { it.toString() },
-    allowReset: Boolean = false,
-    onReset: (() -> Unit)? = null
-) {
-    when (mode) {
-        ChipLayoutMode.FLOW -> {
-            androidx.compose.foundation.layout.FlowRow(
-                modifier = modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items.forEach { item ->
-                    val isSelected = selectedItem == item
-                    ChipItem(
-                        text = textMapper(item),
-                        selected = isSelected,
-                        onClick = { onItemClick(item) },
-                        showResetIcon = allowReset && isSelected,
-                        onReset = onReset
-                    )
-                }
-            }
-        }
-        ChipLayoutMode.HORIZONTAL -> {
-            LazyRow(
-                modifier = modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp)
-            ) {
-                items(items) { item ->
-                    val isSelected = selectedItem == item
-                    ChipItem(
-                        text = textMapper(item),
-                        selected = isSelected,
-                        onClick = { onItemClick(item) },
-                        showResetIcon = allowReset && isSelected,
-                        onReset = onReset
-                    )
-                }
-            }
-        }
-    }
-}
-
-// Обновленные функции для обратной совместимости
 @Composable
 fun <T> ChipFlow(
     items: List<T>,
@@ -219,16 +158,18 @@ fun <T> ChipFlow(
     allowReset: Boolean = false,
     onReset: (() -> Unit)? = null
 ) {
-    ChipContainer(
-        items = items,
-        selectedItem = selectedItem,
-        onItemClick = onItemClick,
-        mode = ChipLayoutMode.FLOW,
-        modifier = modifier,
-        textMapper = textMapper,
-        allowReset = allowReset,
-        onReset = onReset
-    )
+    BarCloud(modifier = modifier.fillMaxWidth()) {
+        items.forEach { item ->
+            val isSelected = selectedItem == item
+            ChipItem(
+                text = textMapper(item),
+                selected = isSelected,
+                onClick = { onItemClick(item) },
+                showResetIcon = allowReset && isSelected,
+                onReset = onReset
+            )
+        }
+    }
 }
 
 @Composable
@@ -241,14 +182,44 @@ fun <T> ChipBar(
     allowReset: Boolean = false,
     onReset: (() -> Unit)? = null
 ) {
-    ChipContainer(
-        items = items,
-        selectedItem = selectedItem,
-        onItemClick = onItemClick,
-        mode = ChipLayoutMode.HORIZONTAL,
-        modifier = modifier,
-        textMapper = textMapper,
-        allowReset = allowReset,
-        onReset = onReset
-    )
+    Bar(modifier = modifier.fillMaxWidth()) {
+        items.forEach { item ->
+            val isSelected = selectedItem == item
+            ChipItem(
+                text = textMapper(item),
+                selected = isSelected,
+                onClick = { onItemClick(item) },
+                showResetIcon = allowReset && isSelected,
+                onReset = onReset
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun ChipPreview_Selected() {
+    FinanceTrackerTheme {
+        Chip(text = "Продукты", selected = true, onClick = {})
+    }
+}
+
+@Preview
+@Composable
+private fun ChipPreview_Unselected() {
+    FinanceTrackerTheme {
+        Chip(text = "Транспорт", selected = false, onClick = {})
+    }
+}
+
+@Preview
+@Composable
+private fun ChipFlowPreview() {
+    FinanceTrackerTheme {
+        ChipFlow(
+            items = listOf("Продукты", "Транспорт", "Развлечения", "Здоровье"),
+            selectedItem = "Продукты",
+            onItemClick = {}
+        )
+    }
 }

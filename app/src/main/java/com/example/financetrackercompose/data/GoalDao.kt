@@ -4,8 +4,10 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.compose.runtime.Stable
 import kotlinx.coroutines.flow.Flow
 
+@Stable
 data class GoalProgress(
     val id: Long,
     val progress: Double
@@ -36,11 +38,11 @@ interface GoalDao {
 
     @Query("""
         SELECT g.id AS id,
-               COALESCE(SUM(CASE WHEN t.type = 'EXPENSE' THEN t.amount ELSE 0 END), 0)
-                 - COALESCE(SUM(CASE WHEN t.type = 'INCOME' THEN t.amount ELSE 0 END), 0) AS progress
+               COALESCE(SUM(CASE WHEN t.type = :expenseType THEN t.amount ELSE 0 END), 0)
+                 - COALESCE(SUM(CASE WHEN t.type = :incomeType THEN t.amount ELSE 0 END), 0) AS progress
         FROM goals g
-        LEFT JOIN transactions t ON t.note = g.keyword
+        LEFT JOIN transactions t ON LOWER(t.note) = g.keyword
         GROUP BY g.id
     """)
-    fun getAllGoalsProgress(): Flow<List<GoalProgress>>
+    fun getAllGoalsProgress(incomeType: TransactionType, expenseType: TransactionType): Flow<List<GoalProgress>>
 }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -17,13 +18,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.financetrackercompose.R
-import com.example.financetrackercompose.components.BackIcon
-import com.example.financetrackercompose.components.BarBackground
-import com.example.financetrackercompose.components.Button
-import com.example.financetrackercompose.components.ButtonBar
-import com.example.financetrackercompose.components.ButtonSize
-import com.example.financetrackercompose.components.ButtonVariant
-import com.example.financetrackercompose.components.CustomNavigationBar
+import com.example.financetrackercompose.ui.components.BackIcon
+import com.example.financetrackercompose.ui.components.BarBackground
+import com.example.financetrackercompose.ui.components.Button
+import com.example.financetrackercompose.ui.components.ButtonBar
+import com.example.financetrackercompose.ui.components.ButtonSize
+import com.example.financetrackercompose.ui.components.ButtonVariant
+import com.example.financetrackercompose.ui.components.CustomNavigationBar
 import com.example.financetrackercompose.data.availableColors
 import com.example.financetrackercompose.data.availableIcons
 import com.example.financetrackercompose.ui.theme.FinanceTheme
@@ -37,10 +38,10 @@ fun EditCategoryScreen(
     categoriesViewModel: CategoriesViewModel,
     navController: NavController
 ) {
-    var name by remember { mutableStateOf("") }
-    var keywords by remember { mutableStateOf("") }
-    var selectedIconName by remember { mutableStateOf("") }
-    var selectedColorIndex by remember { mutableStateOf(0) }
+    var name by rememberSaveable { mutableStateOf("") }
+    var keywords by rememberSaveable { mutableStateOf("") }
+    var selectedIconName by rememberSaveable { mutableStateOf("") }
+    var selectedColorIndex by rememberSaveable { mutableStateOf(0) }
     var loaded by remember { mutableStateOf(false) }
 
     LaunchedEffect(categoryId) {
@@ -71,7 +72,7 @@ fun EditCategoryScreen(
                         onClick = {
                             val trimmedName = name.trim()
                             if (trimmedName.isNotBlank()) {
-                                val cat = (categoriesViewModel.expenseCategories.value + categoriesViewModel.incomeCategories.value).find { it.id == categoryId }
+                                val cat = (categoriesViewModel.expenseCategories.value.orEmpty() + categoriesViewModel.incomeCategories.value.orEmpty()).find { it.id == categoryId }
                                 if (cat != null) {
                                     categoriesViewModel.updateCategory(
                                         cat.copy(name = trimmedName, keywords = keywords, iconName = selectedIconName, colorIndex = selectedColorIndex),

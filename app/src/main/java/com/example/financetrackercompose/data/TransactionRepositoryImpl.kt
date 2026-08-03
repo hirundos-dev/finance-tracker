@@ -4,8 +4,9 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.flowOf
 import java.util.logging.Level
 import java.util.logging.Logger
@@ -15,25 +16,29 @@ class TransactionRepositoryImpl(
 ) : TransactionRepository {
     private val logger = Logger.getLogger(TransactionRepositoryImpl::class.java.name)
 
+    private val _onError = MutableSharedFlow<Unit>(extraBufferCapacity = 64)
+    override val onError: SharedFlow<Unit> = _onError.asSharedFlow()
+
     override fun getAllTransactions(): Flow<List<Transaction>> =
         transactionDao.getAllTransactions()
-            .catch { e -> if (e is CancellationException) throw e; logger.log(Level.WARNING, "getAllTransactions failed", e); emit(emptyList()) }
+            .catchDbErrors(logger, "getAllTransactions", emptyList(), _onError)
 
     override suspend fun getAllTransactionsOnce(): List<Transaction> =
         try {
             transactionDao.getAllTransactionsOnce()
         } catch (e: Exception) {
             logger.log(Level.WARNING, "getAllTransactionsOnce failed", e)
+            _onError.tryEmit(Unit)
             emptyList()
         }
 
     override fun getTransactionsByCategory(category: String): Flow<List<Transaction>> =
         transactionDao.getTransactionsByCategory(category)
-            .catch { e -> if (e is CancellationException) throw e; logger.log(Level.WARNING, "getTransactionsByCategory failed", e); emit(emptyList()) }
+            .catchDbErrors(logger, "getTransactionsByCategory", emptyList(), _onError)
 
     override fun getTransactionsByCategoryAndDate(category: String, startDate: Long, endDate: Long): Flow<List<Transaction>> =
         transactionDao.getTransactionsByCategoryAndDate(category, startDate, endDate)
-            .catch { e -> if (e is CancellationException) throw e; logger.log(Level.WARNING, "getTransactionsByCategoryAndDate failed", e); emit(emptyList()) }
+            .catchDbErrors(logger, "getTransactionsByCategoryAndDate", emptyList(), _onError)
 
     override fun getTransactionsFilteredPaged(
         startDate: Long,
@@ -60,38 +65,70 @@ class TransactionRepositoryImpl(
         val numeric = normalized.toDoubleOrNull()
         if (numeric != null) {
             return transactionDao.searchByAmount(numeric)
-                .catch { e -> if (e is CancellationException) throw e; logger.log(Level.WARNING, "searchByAmount failed", e); emit(emptyList()) }
+                .catchDbErrors(logger, "searchByAmount", emptyList(), _onError)
         }
         val ftsQuery = normalized
             .replace(Regex("[\"'*^(){}!~\\\\]"), "")
             .split(Regex("\\s+"))
             .joinToString(" ") { "$it*" }
         return transactionDao.searchTransactions(ftsQuery)
-            .catch { e -> if (e is CancellationException) throw e; logger.log(Level.WARNING, "searchTransactions failed", e); emit(emptyList()) }
+            .catchDbErrors(logger, "searchTransactions", emptyList(), _onError)
     }
 
     override fun searchByAmount(amount: Double): Flow<List<Transaction>> =
         transactionDao.searchByAmount(amount)
-            .catch { e -> if (e is CancellationException) throw e; logger.log(Level.WARNING, "searchByAmount failed", e); emit(emptyList()) }
+            .catchDbErrors(logger, "searchByAmount", emptyList(), _onError)
+
+    override fun getTransactionsByKeyword(keyword: String): Flow<List<Transaction>> =
+        transactionDao.getTransactionsByKeyword(keyword)
+            .catchDbErrors(logger, "getTransactionsByKeyword", emptyList(), _onError)
 
     override suspend fun getTransactionById(id: Long): Transaction? =
         transactionDao.getTransactionById(id)
 
     override fun getCategoryTotalsWithCountForPeriod(type: TransactionType, startDate: Long, endDate: Long): Flow<List<CategoryTotalWithCount>> =
         transactionDao.getCategoryTotalsWithCountForPeriod(type, startDate, endDate)
-            .catch { e -> if (e is CancellationException) throw e; logger.log(Level.WARNING, "getCategoryTotalsWithCountForPeriod failed", e); emit(emptyList()) }
+            .catchDbErrors(logger, "getCategoryTotalsWithCountForPeriod", emptyList(), _onError)
 
     override fun getSumByTypeAndPeriod(type: TransactionType, startDate: Long, endDate: Long): Flow<Double> =
         transactionDao.getSumByTypeAndPeriod(type, startDate, endDate)
-            .catch { e -> if (e is CancellationException) throw e; logger.log(Level.WARNING, "getSumByTypeAndPeriod failed", e); emit(0.0) }
+            .catchDbErrors(logger, "getSumByTypeAndPeriod", 0.0, _onError)
+
+    override fun getPeriodSummary(startDate: Long, endDate: Long, incomeType: TransactionType, expenseType: TransactionType): Flow<PeriodSummaryDto> =
+        transactionDao.getPeriodSummary(startDate, endDate, incomeType, expenseType)
+            .catchDbErrors(logger, "getPeriodSummary", PeriodSummaryDto(0.0, 0.0), _onError)
 
     override fun getMonthTotals(): Flow<List<MonthTotalDto>> =
         transactionDao.getMonthTotals()
-            .catch { e -> if (e is CancellationException) throw e; logger.log(Level.WARNING, "getMonthTotals failed", e); emit(emptyList()) }
+            .catchDbErrors(logger, "getMonthTotals", emptyList(), _onError)
 
     override fun getMonthCategoryTotals(): Flow<List<MonthCategoryDto>> =
         transactionDao.getMonthCategoryTotals()
-            .catch { e -> if (e is CancellationException) throw e; logger.log(Level.WARNING, "getMonthCategoryTotals failed", e); emit(emptyList()) }
+            .catchDbErrors(logger, "getMonthCategoryTotals", emptyList(), _onError)
+
+    override suspend fun getTransactionCount(): Int = try {
+        transactionDao.getCount()
+    } catch (e: Exception) {
+        logger.log(Level.WARNING, "getTransactionCount failed", e)
+        _onError.tryEmit(Unit)
+        0
+    }
+
+    override suspend fun getAverageMonthlyAmount(category: String, type: TransactionType, startDate: Long, endDate: Long): Double = try {
+        transactionDao.getAverageMonthlyAmount(category, type, startDate, endDate)
+    } catch (e: Exception) {
+        logger.log(Level.WARNING, "getAverageMonthlyAmount failed", e)
+        _onError.tryEmit(Unit)
+        0.0
+    }
+
+    override suspend fun getCategorySumByTypeAndPeriod(category: String, type: TransactionType, startDate: Long, endDate: Long): Double = try {
+        transactionDao.getCategorySumByTypeAndPeriod(category, type, startDate, endDate)
+    } catch (e: Exception) {
+        logger.log(Level.WARNING, "getCategorySumByTypeAndPeriod failed", e)
+        _onError.tryEmit(Unit)
+        0.0
+    }
 
     override suspend fun addTransaction(transaction: Transaction) {
         try {
@@ -160,6 +197,7 @@ class TransactionRepositoryImpl(
         transactionDao.countByUnique(date, amount, category, note)
     } catch (e: Exception) {
         logger.log(Level.WARNING, "countByUnique failed", e)
+        _onError.tryEmit(Unit)
         0
     }
 }

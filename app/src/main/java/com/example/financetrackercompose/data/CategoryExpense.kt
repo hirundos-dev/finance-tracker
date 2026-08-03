@@ -1,5 +1,8 @@
 package com.example.financetrackercompose.data
 
+import androidx.compose.runtime.Stable
+
+@Stable
 data class CategoryExpense(
     val name: String,
     val amount: Double,

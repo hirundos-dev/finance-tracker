@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.components
+package com.example.financetrackercompose.ui.components
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,7 +16,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.financetrackercompose.ui.theme.FinanceTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
-import com.example.financetrackercompose.utils.shimmer
+import com.example.financetrackercompose.ui.tokens.Radius
+import com.example.financetrackercompose.ui.tokens.Spacing
+import com.example.financetrackercompose.ui.components.shimmer
+import androidx.compose.material3.Text
+import androidx.compose.ui.tooling.preview.Preview
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 
 enum class ButtonSize(
     val height: Dp,
@@ -43,7 +48,7 @@ fun Button(
     icon: @Composable (() -> Unit)? = null,
     content: @Composable (() -> Unit)
 ) {
-    val shape: Shape = RoundedCornerShape(20.dp)
+    val shape: Shape = RoundedCornerShape(Radius.btn)
 
     val resolvedContainerColor = containerColor ?: when {
         showSkeleton || !enabled -> FinanceTheme.colors.statePropsDisableBg
@@ -72,7 +77,7 @@ fun Button(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = Spacing.lg)
         ) {
             if (isLoading) {
                 CircularProgressIndicator(
@@ -88,12 +93,36 @@ fun Button(
                     ) {
                         if (icon != null) {
                             icon()
-                            Spacer(modifier = Modifier.width(4.dp))
+                            Spacer(modifier = Modifier.width(Spacing.xs))
                         }
                         content()
                     }
                 }
             }
         }
+    }
+}
+
+@Preview
+@Composable
+private fun ButtonPreview_Primary() {
+    FinanceTrackerTheme {
+        Button(onClick = {}) { Text("Основная") }
+    }
+}
+
+@Preview
+@Composable
+private fun ButtonPreview_Secondary() {
+    FinanceTrackerTheme {
+        Button(onClick = {}, variant = ButtonVariant.SECONDARY) { Text("Вторичная") }
+    }
+}
+
+@Preview
+@Composable
+private fun ButtonPreview_Disabled() {
+    FinanceTrackerTheme {
+        Button(onClick = {}, enabled = false) { Text("Отключена") }
     }
 }

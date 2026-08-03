@@ -1,24 +1,29 @@
 package com.example.financetrackercompose.viewmodels
 
+import androidx.compose.runtime.Stable
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
-import com.example.financetrackercompose.data.Category
 import com.example.financetrackercompose.data.CategoryRepository
 import com.example.financetrackercompose.data.CategoryTotalWithCount
+import com.example.financetrackercompose.data.PeriodSummaryDto
 import com.example.financetrackercompose.data.Transaction
 import com.example.financetrackercompose.data.TransactionRepository
 import com.example.financetrackercompose.data.TransactionType
 import android.content.Context
 import com.example.financetrackercompose.R
+import com.example.financetrackercompose.utils.EventHelper
+import com.example.financetrackercompose.utils.SnackbarType
 import com.example.financetrackercompose.utils.UiEvent
 import com.example.financetrackercompose.utils.endOfMonth
 import com.example.financetrackercompose.utils.endOfYear
-import com.example.financetrackercompose.utils.getMonthName
+
 import com.example.financetrackercompose.utils.startOfMonth
 import com.example.financetrackercompose.utils.startOfYear
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -29,8 +34,19 @@ import javax.inject.Inject
 class FinanceViewModel @Inject constructor(
     private val repository: TransactionRepository,
     private val categoryRepository: CategoryRepository,
-    @ApplicationContext private val context: Context
-) : BaseViewModel() {
+    @ApplicationContext private val context: Context,
+    private val eventHelper: EventHelper
+) : ViewModel() {
+
+    val events: Flow<UiEvent> = eventHelper.events
+
+    init {
+        viewModelScope.launch {
+            repository.onError.collect {
+                eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.error_load), SnackbarType.ERROR))
+            }
+        }
+    }
 
     // ===== ПОТОКИ ДАННЫХ ДЛЯ UI =====
 
@@ -38,50 +54,12 @@ class FinanceViewModel @Inject constructor(
         repository.getMonthTotals(),
         repository.getMonthCategoryTotals()
     ) { totals, categoryTotals ->
-        if (totals.isEmpty() && categoryTotals.isEmpty()) {
-            emptyList()
-        } else {
-            // Organize totals by (year, month)
-            val totalMap = totals.groupBy { it.year to it.month }.mapValues { entry ->
-                val income = entry.value.firstOrNull { it.type == TransactionType.INCOME }?.total ?: 0.0
-                val expense = entry.value.firstOrNull { it.type == TransactionType.EXPENSE }?.total ?: 0.0
-                income to expense
-            }
-
-            // Organize category totals by (year, month)
-            val catMap = categoryTotals.groupBy { it.year to it.month }.mapValues { entry ->
-                val expenseCats = entry.value
-                    .filter { it.type == TransactionType.EXPENSE }
-                    .map { CategoryTotalWithCount(it.category, it.totalAmount, it.count) }
-                val incomeCats = entry.value
-                    .filter { it.type == TransactionType.INCOME }
-                    .map { CategoryTotalWithCount(it.category, it.totalAmount, it.count) }
-                expenseCats to incomeCats
-            }
-
-            // Collect all unique (year, month) pairs, sorted
-            val keys = (totalMap.keys + catMap.keys).sortedWith(
-                compareBy({ it.first }, { it.second })
-            )
-
-            keys.map { (year, month) ->
-                val m0 = month - 1
-                val (income, expense) = totalMap[year to month] ?: (0.0 to 0.0)
-                val (expenseCats, incomeCats) = catMap[year to month] ?: (emptyList<CategoryTotalWithCount>() to emptyList<CategoryTotalWithCount>())
-                MonthSummary(
-                    label = getMonthName(m0),
-                    year = year,
-                    month = m0,
-                    income = income,
-                    expense = expense,
-                    expenseCategories = expenseCats,
-                    incomeCategories = incomeCats
-                )
-            }
-        }
+        buildMonthSummaries(totals, categoryTotals)
     }.distinctUntilChanged()
+        .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
+    @Stable
     data class MonthSummary(
         val label: String,
         val year: Int,
@@ -92,6 +70,7 @@ class FinanceViewModel @Inject constructor(
         val incomeCategories: List<CategoryTotalWithCount>
     )
 
+    @Stable
     data class YearSummary(
         val label: String,
         val year: Int,
@@ -129,7 +108,8 @@ class FinanceViewModel @Inject constructor(
                 incomeCategories = incomeCats
             )
         }?.sortedBy { it.year } ?: emptyList()
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    }.flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     suspend fun getTransactionById(id: Long) = repository.getTransactionById(id)
 
@@ -147,6 +127,15 @@ class FinanceViewModel @Inject constructor(
             repository.getCategoryTotalsWithCountForPeriod(TransactionType.EXPENSE, startDate, endDate),
             repository.getCategoryTotalsWithCountForPeriod(TransactionType.INCOME, startDate, endDate)
         ) { expenses, incomes -> expenses to incomes }
+
+    fun getPeriodSummary(startDate: Long, endDate: Long): Flow<PeriodSummaryDto> =
+        repository.getPeriodSummary(startDate, endDate, TransactionType.INCOME, TransactionType.EXPENSE)
+
+    suspend fun getAverageMonthlyAmount(category: String, type: TransactionType, startDate: Long, endDate: Long): Double =
+        repository.getAverageMonthlyAmount(category, type, startDate, endDate)
+
+    suspend fun getCategorySumByTypeAndPeriod(category: String, type: TransactionType, startDate: Long, endDate: Long): Double =
+        repository.getCategorySumByTypeAndPeriod(category, type, startDate, endDate)
 
     fun getPeriodIncome(startDate: Long, endDate: Long): Flow<Double> =
         repository.getSumByTypeAndPeriod(TransactionType.INCOME, startDate, endDate)
@@ -171,37 +160,23 @@ class FinanceViewModel @Inject constructor(
 
     // Добавить транзакцию
     fun addTransaction(transaction: Transaction) {
-        viewModelScope.launch {
-            try {
-                repository.addTransaction(transaction)
-                sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.transaction_saved), com.example.financetrackercompose.utils.SnackbarType.SUCCESS))
-            } catch (e: Exception) {
-                sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.transaction_save_error), com.example.financetrackercompose.utils.SnackbarType.ERROR))
-            }
+        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.transaction_save_error)) {
+            repository.addTransaction(transaction)
+            eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.transaction_saved), SnackbarType.SUCCESS))
         }
     }
 
-    // Удалить транзакцию
     fun deleteTransaction(transaction: Transaction) {
-        viewModelScope.launch {
-            try {
-                repository.deleteTransaction(transaction)
-                sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.transaction_deleted), com.example.financetrackercompose.utils.SnackbarType.INFO))
-            } catch (e: Exception) {
-                sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.transaction_delete_error), com.example.financetrackercompose.utils.SnackbarType.ERROR))
-            }
+        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.transaction_delete_error)) {
+            repository.deleteTransaction(transaction)
+            eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.transaction_deleted), SnackbarType.INFO))
         }
     }
 
-    // Обновить транзакцию
     fun updateTransaction(transaction: Transaction) {
-        viewModelScope.launch {
-            try {
-                repository.updateTransaction(transaction)
-                sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.transaction_updated), com.example.financetrackercompose.utils.SnackbarType.INFO))
-            } catch (e: Exception) {
-                sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.transaction_update_error), com.example.financetrackercompose.utils.SnackbarType.ERROR))
-            }
+        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.transaction_update_error)) {
+            repository.updateTransaction(transaction)
+            eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.transaction_updated), SnackbarType.INFO))
         }
     }
 }

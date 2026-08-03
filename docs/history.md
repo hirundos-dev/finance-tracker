@@ -1,5 +1,200 @@
 # Change History
 
+### 2026-08-03 — History: фикс пагинации (период «Полгода» показывал только ~1,5 месяца)
+
+| | |
+|---|---|
+| 🔍 Root Cause | `History.kt` агрегировал `pagedTransactions.itemSnapshotList.items` (пассивный снимок) в `dayGroups` и рендерил через `itemsIndexed(dayGroups, …)`, **никогда не вызывая `LazyPagingItems.get(index)`**. В Paging 3 Compose единственный триггер подгрузки страниц — `get(index)` → `pagingDataPresenter[index]` (LazyPagingItems.kt:108-110); `itemSnapshotList`/`itemCount` его не запускают. Поэтому выполнялась только первичная загрузка `initialLoadSize = pageSize(30) × 3 = 90` транзакций ≈ 1,5 месяца при ~2 записях/день, и список не скроллился дальше. Баг предсуществующий (тот же паттерн `dayGroups` + тот же `PagingConfig` на HEAD), не внесён рефакторингом. |
+| 🔧 Fix | `History.kt`: добавлен `private data class DayGroup(firstIndex, lastIndex, label, transactions)`. Группировка теперь идёт по **абсолютным индексам** снимка (`itemSnapshotList.get(i)`), каждая день-группа хранит диапазон индексов. В контенте item LazyColumn регистрируется paging-доступ: `for (i in firstIndex..minOf(lastIndex, itemCount-1)) { pagedTransactions[i] }` → последний индекс окна запускает append → скролл продолжается. `key = group.firstIndex` вместо строки даты (снимает риск коллизий дат между годами). Добавлен клэмп по `itemCount` против `IndexOutOfBoundsException` при смене поколения снимка во время refresh. Одна Card на день сохранена. |
+| 📡 Blast Zone | `screens/History.kt` — только блок группировки + LazyColumn (строки ~238-317). Не тронуты: DAO/Repo/VM, paging-конфиг, `SwipeTransactionRow`, остальные экраны. Поведение дня, пересекающего границу страницы: одна растущая Card (строки добавляются при подгрузке), без дублей заголовков. |
+| ⚠️ Risks | Скролл на устройстве не проверен (adb/эмулятора нет) — только компиляция и логика по исходникам paging-compose 3.3.2. Широкий день (>30 записей) отрисуется частичной Card до подгрузки следующей страницы — допустимо. Юнит-тестов на paging-поведение нет (требуется Compose/device среда). |
+| ✅ How to Verify | `./gradlew assembleDebug` — BUILD SUCCESSFUL. `./gradlew testDebugUnitTest` — 90/90. Мануально (нужно устройство): History → «Полгода» → доскроллить до конца → подгружаются следующие страницы без обрыва на ~1,5 месяцах. |
+
+### 2026-07-31 — Шаг 1: 7 P0-фиксов + рефутация FTS-триггеров (план «8 issues»)
+
+**Scope:** только согласованные фиксы (баги → тесты → версии; Шаги 3–6 вне скоупа). Каждый фикс — отдельный root cause → min-fix → проверка. Коммиты не делались (только по явному запросу).
+
+| | |
+|---|---|
+| 🔍 Root Cause (1) | Двойной декод категории: `Dashboard.kt:293` `Uri.encode` → NavGraph декодирует → `CategoryTransactionsScreen.kt:63` повторный `URLDecoder.decode` ломал категории с `+`/`%XX`. |
+| 🔧 Fix (1) | Убран повторный `URLDecoder.decode` + import; `val decodedName = categoryName`. |
+| 🔍 Root Cause (2) | `SafeLaunch.kt:18` `catch (_: Exception)` глотал `CancellationException` (Known Issue #9): отмена job не распространялась. В `BackupViewModel` те же пустые/узкие `catch` в `importFile` (parse) и в 6 per-row циклах restore/import. |
+| 🔧 Fix (2) | `SafeLaunch`: `catch (e: CancellationException) { throw e }`. `BackupViewModel`: rethrow в parse-catch и во всех 6 per-row `catch (_: Exception)`; `onFinally` в safeLaunch по-прежнему выполняется при отмене. |
+| 🔍 Root Cause (3) | `DateUtils.getMonthNameGenitive` — `LocalDate.of(2024, month + 1, 15)` бросал `DateTimeException` при month вне 0..11 (например, из маппинга месяца). |
+| 🔧 Fix (3) | Guard `if (month !in 0..11) return ""` — симметрично `getMonthName`/`getShortMonthName`. |
+| 🔍 Root Cause (4) | Месячные агрегаты Dashboard считались в UTC (`strftime('%Y'/'%m', date/1000, 'unixepoch')` без `localtime`) → на UTC+ транзакция в первые часы месяца попадала в предыдущий месяц. |
+| 🔧 Fix (4) | `TransactionDao.getMonthTotals` и `getMonthCategoryTotals`: добавлен модификатор `'localtime'` (все четыре вызова `strftime`). Схема не меняется — изменений в 10.json нет, миграция не нужна. |
+| 🔍 Root Cause (5) | Экспорт CSV/JSON на API 26–28: `WRITE_EXTERNAL_STORAGE` объявлен в Manifest (`maxSdkVersion=29`), но рантайм-запроса не было → `SecurityException`. `minSdk=26`, `targetSdk=36`. |
+| 🔧 Fix (5) | `SettingsScreen`: `rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission())` + `pendingExport`. На SDK < 29 проверяется `checkSelfPermission`; при отказе — Toast (новая строка `settings_permission_denied`). На API 29+ запрос не выполняется (scoped storage). Кнопки CSV/JSON идут через `requestExport(PendingExport.*)`. |
+| 🔍 Root Cause (6) | Raw-литералы типов в SQL: `TransactionDao.getPeriodSummary` ('INCOME'/'EXPENSE') и `GoalDao.getAllGoalsProgress` — дублирование имени enum в SQL. |
+| 🔧 Fix (6) | `getPeriodSummary(startDate, endDate, incomeType: TransactionType, expenseType: TransactionType)` и `getAllGoalsProgress(incomeType, expenseType)` — типы параметрами (TypeConverter уже есть, см. `Converters`). Проброшено через репозитории (интерфейсы + Impl) и ViewModels (`FinanceViewModel`, `GoalsViewModel`). History.kt не менялся (сигнатура VM та же). Обновлены тесты: `GoalsViewModelTest`, `GoalDaoTest`. |
+| 🔍 Root Cause (8) | Миграция 1→4: `MIGRATION_1_2` создаёт `categories` с колонкой `keywords`, а `MIGRATION_3_4` безусловно выполняла `ALTER TABLE categories ADD COLUMN keywords` → `SQLiteConstraintError` (дубликат колонки) при апгрейде с v1. |
+| 🔧 Fix (8) | `MIGRATION_3_4`: ALTER выполняется только если колонка `keywords` отсутствует (`PRAGMA table_info('categories')`). Добавлен тест `migration_1_to_10_full_chain` в `MigrationTest.kt` (цепочка 1→2→…→10 с проверкой таблиц и данных; валидация Room). |
+| 🔍 Root Cause (7, рефутация) | Предполагался рассинхрон FTS-триггеров (legacy `transactions_fts_ai/ad/au` из `MIGRATION_6_7` vs `room_fts_content_sync_*` из схемы 10.json). **Проверено и опровергнуто:** 10.json корректен (только `room_fts_content_sync_*`); Room 2.6.1 не валидирует триггеры вообще — `TableInfoKt.readTableInfo` (декомпиляция room-runtime-2.6.1) читает только `PRAGMA table_info` / `foreign_key_list` / индексы. Код и схема НЕ менялись. |
+| 📡 Blast Zone | Проверены: `screens/CategoryTransactionsScreen.kt`, `viewmodels/SafeLaunch.kt`, `viewmodels/BackupViewModel.kt` (7 catch), `utils/DateUtils.kt`, `data/TransactionDao.kt`, `data/TransactionRepository.kt(+Impl)`, `viewmodels/FinanceViewModel.kt`, `data/GoalDao.kt`, `data/GoalRepository.kt(+Impl)`, `viewmodels/GoalsViewModel.kt`, `screens/SettingsScreen.kt`, `data/FinanceDatabase.kt`, `res/values/strings.xml` (+1 строка), `MigrationTest.kt` (+1 тест). Не затронуты: Dashboard pager, FTS, схема/миграции данных (кроме условного 3_4). |
+| ⚠️ Risks | (4) `localtime` использует зону устройства: при смене таймзоны границы месяцев по старым записям сместятся (приемлемо — считается по текущей зоне, как и остальные метки дат). (6) Изменены сигнатуры репозиторных методов — все вызывающие обновлены; enum-параметры в `@Query` работают через TypeConverter (как в существующем `getTotalByType`). (8) Тест 1→10 не запускался на устройстве (adb отсутствует) — только компиляция androidTest. Instrumented-тесты не прогнаны. |
+| ✅ How to Verify | `./gradlew assembleDebug` — BUILD SUCCESSFUL. `./gradlew testDebugUnitTest` — 90/90 зелёные (9 suite). `./gradlew assembleDebugAndroidTest` — компилируется. Ручная проверка (нет устройства): категория с `+`/`%20` открывается без потери символов; экспорт CSV на эмуляторе API 26–28 запрашивает разрешение; месячные суммы Dashboard совпадают с локальными датами на UTC+ зоне; миграция 1→10 проходит без ошибок (MigrationTest). |
+
+### 2026-07-31 — Dashboard jank #3: убрана 800ms анимация пи-чарта
+
+| | |
+|---|---|
+| 🔍 Root Cause | gfxinfo: медиана 29ms/кадр, GPU 50th=18ms (софтверный рендер эмулятора на пределе), но выбросы до 4950ms. `AllCategoriesPieChart` запускал `Animatable.animateTo(1f, tween(800))` на каждую смену данных/страницы — 48 кадров Canvas-перерисовки drawArc на каждый жест. На software-рендере это даёт пачки Davey при входе и свайпах. |
+| 🔧 Fix | Удалена анимация диаграммы: `currentSweep = fullSweep * progress.value` → `fullSweep`, удалены `Animatable`/`tween`/`LaunchedEffect(categories)` + импорты. Диаграмма рисуется один раз и мгновенно. |
+| 📡 Blast Zone | `screens/Dashboard.kt` — только `AllCategoriesPieChart` и импорты. Pager, списки категорий, автоскролл не тронуты. |
+| ⚠️ Risks | Потеря анимации «вырастания» диаграммы. Остаточный фактор: сам эмулятор со software-рендером даёт ~18ms GPU/кадр и профайлер Android Studio добавляет нагрузку на каждый кадр — на реальном устройстве и release-сборке ожидается заметно плавнее. |
+| ✅ How to Verify | `./gradlew assembleDebug` — BUILD SUCCESSFUL. `./gradlew testDebugUnitTest` — зелёные. `adb shell dumpsys gfxinfo …` — снижение janky-кадров и 95/99-го перцентиля. Мануально: свайп пейджера Dashboard → диаграмма сразу полная, без подтормаживаний. |
+
+### 2026-07-31 — Dashboard jank #2: убран пролёт пейджера при автоскролле
+
+| | |
+|---|---|
+| 🔍 Root Cause | Новые логи (Davey 0.9–2.3с при навигации, `Skipped 270 frames`) при БД всего 143KB. `Dashboard.kt` при каждом входе/переключении таба вызывал `animateScrollToPage(activeData.size - 1)` — анимированный пролёт через ВСЕ страницы (до 48 месяцев), каждая страница запускает 800ms Canvas-анимацию пи-чарта. На эмуляторе (software-рендер) это пачка Davey. |
+| 🔧 Fix | `animateScrollToPage` → `scrollToPage` (мгновенный переход на последнюю страницу без пролёта). Визуальный результат прежний — открывается актуальный месяц/год, но без рендера промежуточных страниц. |
+| 📡 Blast Zone | `screens/Dashboard.kt` — только блок автоскролла (строка 139). Pager, диаграммы, списки категорий не тронуты. |
+| ⚠️ Risks | Потеря плавной анимации перехода (минимальна). Анимация пи-чарта 800ms на каждую страницу осталась — если джедженк сохранится, это следующий кандидат. |
+| ✅ How to Verify | `./gradlew assembleDebug` — BUILD SUCCESSFUL. `./gradlew testDebugUnitTest` — все проходят. Мануально: открыть Dashboard → сразу виден последний месяц без пролёта страниц; переключить Месяцы↔Годы → мгновенно последний год. |
+
+### 2026-07-30 — Dashboard jank: агрегация данных ушла с main-потока
+
+| | |
+|---|---|
+| 🔍 Root Cause | «Skipped 121 frames! / Davey! duration≈2s» в logcat. `allMonthsData = combine(...) { buildMonthSummaries(...) }` и `allYearsData = allMonthsData.map { groupBy год }` выполняются в контексте коллектора. UI собирает через `collectAsStateWithLifecycle` (Main), поэтому тяжёлая агрегация (48 месяцев × категории + повторная группировка по годам) блокирует main-поток при открытии Dashboard. |
+| 🔧 Fix | Добавлен `.flowOn(Dispatchers.Default)` перед `.stateIn` в обеих цепочках (`allMonthsData`, `allYearsData`) — трансформации теперь выполняются на пуле Default, UI получает уже готовые результаты. +import `kotlinx.coroutines.Dispatchers`. Поведение не меняется. |
+| 📡 Blast Zone | `viewmodels/FinanceViewModel.kt` — только 2 pipeline; `buildMonthSummaries` (чистая функция, тест `DashboardMonthAggregatorTest`) не тронут. |
+| ⚠️ Risks | `getMonthName`/groupBy — чистые функции, thread-safe. `stateIn` thread-safe. Emulator со software-рендером (swiftshader) сам по себе даёт часть Davey (GPU-время) — main-thread блокировка устранена, но часть фреймов может остаться медленной на эмуляторе. |
+| ✅ How to Verify | `./gradlew assembleDebug` — BUILD SUCCESSFUL. `./gradlew testDebugUnitTest` — все проходят. Мануально: 4+ года данных → открыть Dashboard → нет «Skipped frames», скролл/свайп плавные. |
+
+### 2026-07-30 — CategoryTransactionsScreen: год vs предыдущий год
+
+| | |
+|---|---|
+| 🔍 Root Cause | В годовом режиме (month=-1) тег сравнения не показывался вовсе — после фикса краша guard просто обнулял базовую величину. Для года осмысленное сравнение — с предыдущим годом, а не средним за 3 месяца. |
+| 🔧 Fix | **DAO:** `getCategorySumByTypeAndPeriod(category, type, start, end)` — `COALESCE(SUM(amount), 0)` по категории/типу/периоду. **Repo/Impl:** обёртка с try/catch + `_onError.tryEmit` (по паттерну `getAverageMonthlyAmount`). **VM:** делегирует в repo. **Screen:** состояние `avgAmount` переименовано в `comparisonBase`; для `month == -1` база = сумма за предыдущий год (`startOfYear(year-1)`…`endOfYear(year-1)`), для месяца — как было (среднее за 3 пред. месяца). Тег `↑/↓ diff` показывается по той же логике: `comparisonBase > 0 && diff != 0`. |
+| 📡 Blast Zone | `data/TransactionDao.kt`, `data/TransactionRepository.kt`, `data/TransactionRepositoryImpl.kt`, `viewmodels/FinanceViewModel.kt`, `screens/CategoryTransactionsScreen.kt` (+imports startOfYear/endOfYear). |
+| ⚠️ Risks | Для самого старого года предыдущего года нет → `comparisonBase = 0` → тег скрыт (ожидаемо). `SUM` за год берётся по категории+типу, не `AVG` — сравнение «текущий год vs прошлый год» по абсолютным суммам. |
+| ✅ How to Verify | `./gradlew assembleDebug` — BUILD SUCCESSFUL. `./gradlew testDebugUnitTest` — все проходят. Мануально: Dashboard → «Год» → категория с данными за 2+ года → тег `↑/↓ сумма` (vs прошлый год); для самого старого года — без тега. |
+
+### 2026-07-30 — CategoryTransactionsScreen: crash fix (year view month=-1) + single-card layout restore
+
+| | |
+|---|---|
+| 🔍 Root Cause | **Crash:** `java.time.DateTimeException: Invalid value for MonthOfYear ...: -3` в `DateUtils.startOfMonth`. Годовой режим Dashboard строит `MonthData(ys.label, ys.year, -1, ...)` (Dashboard.kt:123) — сентинел `month = -1` = «весь год». Тап по категории в годовом режиме передаёт `month=-1` в роут `CategoryTransactions`. `FinanceViewModel.getTransactionsByCategoryAndDate` корректно обрабатывает `-1` (`startOfYear`/`endOfYear`), но блок «среднее за 3 месяца» (CategoryTransactionsScreen LaunchedEffect) считает `prevMonth=-2 → prev2Month=-3 → prev3Month=-4` → `startOfMonth(-4)` → `LocalDate.of(year, -3, 1)` → краш. **Layout:** транзакции категории рендерились per-item Card вместо одной плашки (Card + Column + все транзакции внутри) — регресс относительно прежнего layout. |
+| 🔧 Fix | **Crash:** в `LaunchedEffect` добавлен guard `if (month == -1) { avgAmount = 0.0; return@LaunchedEffect }` — для годового режима тег «vs сред. за 3 мес.» не вычисляется (семантически сравнение помесячное, для «весь год» месяца нет), тег скрыт. **Layout:** `items(transactions) { Card { SwipeTransactionRow } }` → `item { Card { Column { transactions.forEach { SwipeTransactionRow } } } }` — одна плашка со всеми транзакциями, свайп-действия сохранены через общий `swipeState`. Удалён неиспользуемый import `items`. |
+| 📡 Blast Zone | `screens/CategoryTransactionsScreen.kt` (guard + layout), `FinanceViewModel.getTransactionsByCategoryAndDate` (не менялся — уже обрабатывал `-1`). Остальные экраны не затронуты. |
+| ⚠️ Risks | Для годового режима тег «vs среднее» скрыт (avgAmount = 0) — осознанное решение: сравнение помесячное, для года бессмысленно. Один Card на все транзакции теряет lazy-key на транзакцию — для типичного количества (< 100) некритично (было так и раньше). |
+| ✅ How to Verify | `./gradlew assembleDebug` — BUILD SUCCESSFUL. `./gradlew testDebugUnitTest` — все проходят. Мануально: Dashboard → режим «Год» → тап по категории → экран открывается без краша, транзакции в одной плашке, свайп работает. |
+
+### 2026-07-30 — AddTransaction auto-category chip + Kotlin warnings cleanup
+
+| | |
+|---|---|
+| 🔍 Root Cause | **Bug:** при автоопределении категории появлялся условный Text «Автоопределена категория» + `Spacer(24.dp)` внутри `verticalScroll` Column → высота контента вырастала, появлялся лишний скролл. **Warnings:** suspicious indentation в onClick (2 места, AddTransaction.kt:196/219, BackupManager.kt:140), unused import `Category` (FinanceViewModel.kt:8), unused параметр `e` (SafeLaunch.kt:18), legacy Long overload `delay(ms)` (Snackbar.kt:41, SearchScreen.kt:53, AddTransaction.kt:144). |
+| 🔧 Fix | **Auto-chip:** удалён условный Text (слот больше не появляется → скролл устранён в корне). Добавлен `LaunchedEffect(autoDetectedCategory?.name)` c `delay(500.milliseconds)` + флаг `userPickedCategory`: автоопределённая категория подсвечивает чип только после паузы ввода; ручной выбор чипа навсегда отключает авто-подсветку. Save: `selectedCategory.ifEmpty { autoDetectedCategory?.name.orEmpty() }`. Удалена строка `transaction_auto_category` из strings.xml. **Warnings:** onClick-блок переиндентирован; удалён unused import `Category`; `catch (e: Exception)` → `catch (_: Exception)`; `delay` переведены на Duration: `delay(2.seconds)` (Snackbar.kt), `delay(300.milliseconds)` (SearchScreen.kt), `delay(100.milliseconds)`/`delay(500.milliseconds)` (AddTransaction.kt) + импорты `kotlin.time.Duration.Companion.*`. |
+| 📡 Blast Zone | `screens/AddTransaction.kt`, `viewmodels/FinanceViewModel.kt`, `viewmodels/SafeLaunch.kt`, `ui/components/Snackbar.kt`, `screens/SearchScreen.kt`, `res/values/strings.xml`. |
+| ⚠️ Risks | Дебаунс 500 мс: при тапе Save быстрее паузы чип ещё не подсвечен — fallback `ifEmpty` на детект сохраняет прежнее поведение сохранения. При неоднозначном вводе (0/2 совпадений keyword) и `userPickedCategory=false` чип сбрасывается. `catch (_: Exception)` по-прежнему ловит `CancellationException` (Known Issues #9). |
+| ✅ How to Verify | `./gradlew assembleDebug` — BUILD SUCCESSFUL. `./gradlew testDebugUnitTest` — все проходят. Мануально: ввод «50 такси» → пауза → чип «Транспорт» подсвечен, скролла нет; клик по другому чипу фиксирует выбор навсегда. |
+
+### 2026-07-30 — Architecture improvements: ShimmerEffect move, safeLaunch, event system
+
+| | |
+|---|---|
+| 🔍 Root Cause | **Item 2:** `ShimmerEffect.kt` in `utils/` — UI component misplaced, violates co-location principle. **Item 3:** 12 identical `viewModelScope.launch { try { ... } catch { ... } }` blocks across 4 ViewModels — copy-paste error handling, 7 lines per block. **Item 4:** Event chain `ViewModel → EventHelper (Channel) → FinanceTrackerApp filter → SnackbarManager (SharedFlow) → AppSnackbarHost` — unnecessary intermediary, 3 extra hops for each snackbar. |
+| 🔧 Fix | **Item 2:** Created `ui/components/ShimmerEffect.kt` (same code, `ui.components` package). Deleted `utils/ShimmerEffect.kt`. Updated import in `Button.kt`. **Item 3:** Created `viewmodels/SafeLaunch.kt` — `inline fun CoroutineScope.safeLaunch(eventHelper, errorMessage, onFinally = {}, block)`. Replaced all 12 try/catch blocks across FinanceViewModel, CategoriesViewModel, GoalsViewModel, BackupViewModel. **Item 4:** Moved `SnackbarType` enum into `UiEvent.kt`. Deleted `SnackbarManager.kt`. `AppSnackbarHost` now accepts `EventHelper` directly, filters `UiEvent.ShowSnackbar`. `FinanceTrackerApp.kt` — removed forwarding `LaunchedEffect` + `SnackbarManager` import. BackupViewModel cleanup (removed unused `launch` import). |
+| 📡 Blast Zone | `utils/ShimmerEffect.kt` (deleted), `ui/components/ShimmerEffect.kt` (new), `ui/components/Button.kt` (import), `viewmodels/SafeLaunch.kt` (new), `viewmodels/FinanceViewModel.kt` (3 blocks), `viewmodels/CategoriesViewModel.kt` (3 blocks), `viewmodels/GoalsViewModel.kt` (3 blocks), `viewmodels/BackupViewModel.kt` (3 blocks + imports), `utils/SnackbarManager.kt` (deleted), `utils/UiEvent.kt` (+SnackbarType), `ui/components/Snackbar.kt` (rewritten to EventHelper), `FinanceTrackerApp.kt` (simplified, removed bridge). |
+| ⚠️ Risks | `safeLaunch` uses `crossinline` — correct for `launch { }` lambda context. BackupViewModel `refreshTotalCount()` still uses bare `viewModelScope.launch` (not try/catch) — import kept. `safeLaunch.onFinally` always runs (even on success) — matches BackupVM's loading state cleanup pattern. |
+| ✅ How to Verify | `./gradlew assembleDebug` — BUILD SUCCESSFUL. `./gradlew testDebugUnitTest` — all pass. Manual: trigger any DB error on any screen → error snackbar shows. Swipe + loading states unaffected. |
+
+### 2026-07-30 — Category screen: расход vs среднее за 3 месяца
+
+| | |
+|---|---|
+| 🔍 Root Cause | CategoryTransactionsScreen показывал только сумму за месяц. Невозможно оценить, тратится ли по категории больше или меньше обычного. |
+| 🔧 Fix | **DAO:** `getAverageMonthlyExpense(category, start, end)` — SUM/3 за 3 предыдущих месяца. **Repository + Impl:** обёртка с try/catch. **VM:** делегирует в repo. **Screen:** `LaunchedEffect` вычисляет границы 3 предыдущих месяцев (с учётом перехода года), загружает среднее. Если `avgExpense > 0` и `diff != 0` — показывает тег: `+15 000 ₽ vs сред. за 3 мес.` (красный/зелёный). Если `diff == 0` или нет данных — тег скрыт. |
+| 📡 Blast Zone | `data/TransactionDao.kt`, `data/TransactionRepository.kt`, `data/TransactionRepositoryImpl.kt`, `viewmodels/FinanceViewModel.kt`, `screens/CategoryTransactionsScreen.kt`, `res/values/strings.xml` (+category_avg_label) |
+| ⚠️ Risks | 3 предыдущих месяца считаются календарно (не 90 дней). Если у категории нет расходов в одном из 3 месяцев — среднее всё равно корректное (SUM/3). `LaunchedEffect` выполняется на каждый `(year, month, decodedName)` — при смене категории/месяца пересчитывается. |
+| ✅ How to Verify | Открыть категорию с расходами за 3+ месяца → виден тег. Открыть новую категорию без истории → тега нет. |
+
+### 2026-07-30 — ShimmerEffect: composed deprecation fix
+
+| | |
+|---|---|
+| 🔍 Root Cause | `Modifier.shimmer()` used `Modifier.composed { ... }` without the `inspectorInfo` parameter — deprecated in Compose 1.7, will break with future Compose versions. |
+| 🔧 Fix | Added `inspectorInfo = { name = "shimmer" }` parameter. Body unchanged. |
+| 📡 Blast Zone | `utils/ShimmerEffect.kt` — single function, one-line change. |
+| ⚠️ Risks | None. `inspectorInfo` is only used by Compose Layout Inspector debugging. Runtime behavior identical. |
+| ✅ How to Verify | `./gradlew compileDebugKotlin` — BUILD SUCCESSFUL, no deprecation warnings. Visually: shimmer animation unchanged. |
+
+### 2026-07-30 — Forms survive rotation: Add/Edit Category & Goal screens
+
+| | |
+|---|---|
+| 🔍 Root Cause | 4 screens (AddCategory, EditCategory, AddGoal, EditGoal) used `remember { mutableStateOf(...) }` for all form fields — rotation destroys `remember` state, user loses entered data. |
+| 🔧 Fix | Replaced `remember` with `rememberSaveable` on all form fields (19 total) across 4 files. `loaded` guard flags (2 screens) kept as `remember` — they're reloaded from DB via `LaunchedEffect`. Added `import androidx.compose.runtime.saveable.rememberSaveable` to all 4 files. |
+| 📡 Blast Zone | `screens/AddCategoryScreen.kt`, `screens/EditCategoryScreen.kt`, `screens/AddGoalScreen.kt`, `screens/EditGoalScreen.kt` — only form field initializers, no logic changes. |
+| ⚠️ Risks | `rememberSaveable` uses Bundle — limit ~1MB. 5 String/Int fields per form is negligible. No custom Savers needed for primitives. |
+| ✅ How to Verify | Open any form → fill fields → rotate device → all fields preserved. `./gradlew testDebugUnitTest` — 90 tests pass. |
+
+### 2026-07-30 — P0-P2 plan: onError sanitize, lazy count, single History query, DRY helpers, SwipeTransactionRow, Dashboard aggregator
+
+| | |
+|---|---|
+| 🔍 Root Cause | 8 issues identified in audit: 1) `e.message` leaked to UI in snackbars (P0.1). 2) CategoryTransactionsScreen used raw `categoryColor` int with no CategoriesViewModel (P0.2). 3) BackupViewModel loaded all transactions just for count — 10K+ tr → OOM (P1.1). 4) History did 2 separate DB queries for income+expense (P1.2). 5) 3 repo implementations had duplicated `.catch { _onError.tryEmit(it.message) }` with hardcoded `String` (P2.1). 6) History + SearchScreen duplicated `remember` map-building for category icons/colors (P2.2). 7) 4 screens duplicated swipe-transaction layout (SwipeButtonLayoutBase + UniversalCell with category lookup) (P2.3). 8) `buildMonthSummaries` logic inline in FinanceViewModel.combine — untestable (P2.4). |
+| 🔧 Fix | **P0.1:** All 3 repos: removed `_onError.tryEmit(e.message)` (log only). VMs removed `init { onError.collect { show message } }`. **P0.2:** CategoryTransactionsScreen takes `categoriesViewModel: CategoriesViewModel`, resolves icon/color from `availableIconsByName`/`availableColors`. NavGraph passes `categoriesViewModel`; removed `categoryColor` param. **P1.1:** New `TransactionDao.getCount(): Int` with `SELECT COUNT(*)`. Repo `getTransactionCount()`. VM uses count not `getAllTransactionsOnce().size`. SettingsScreen `LaunchedEffect(Unit) { refreshTotalCount() }`. **P1.2:** Created `PeriodSummaryDto`. DAO single query returns income+expense. Repo+VM `getPeriodSummary()`. History one `periodSummary` collect. **P2.1:** Created `data/RepositoryFlow.kt` with `catchDbErrors` extension. All repos `SharedFlow<String>` → `SharedFlow<Unit>`. All `.catch` blocks → `.catchDbErrors()`. VMs re-added `init { onError.collect { show R.string.error_load } }`. **P2.2:** Created `ui/CategoryVisuals.kt` — `@Stable CategoryVisuals` + `rememberCategoryVisuals`. Applied to History, SearchScreen. **P2.3:** Created `ui/components/SwipeTransactionRow.kt`. Applied to History, SearchScreen, CategoryTransactionsScreen, GoalTransactionsScreen. **P2.4:** Created `viewmodels/DashboardMonthAggregator.kt` — pure `buildMonthSummaries(totals, categoryTotals)` extracted from FinanceViewModel combine. Added `DashboardMonthAggregatorTest` (3 tests: empty, single month, multiple months). |
+| 📡 Blast Zone | `data/TransactionDao.kt`, `data/*Repository.kt` (3 files), `data/*RepositoryImpl.kt` (3 files), `data/RepositoryFlow.kt` (new), `data/PeriodSummaryDto.kt` (new), `ui/CategoryVisuals.kt` (new), `ui/components/SwipeTransactionRow.kt` (new), `viewmodels/DashboardMonthAggregator.kt` (new), `viewmodels/FinanceViewModel.kt`, `viewmodels/BackupViewModel.kt`, `viewmodels/CategoriesViewModel.kt`, `viewmodels/GoalsViewModel.kt`, `navigation/NavGraph.kt`, `screens/History.kt`, `screens/SearchScreen.kt`, `screens/CategoryTransactionsScreen.kt`, `screens/GoalTransactionsScreen.kt`, `screens/Dashboard.kt`, `screens/SettingsScreen.kt`, `navigation/Screen.kt`, `test/.../CategoriesViewModelTest.kt`, `test/.../GoalsViewModelTest.kt`, `test/.../BackupViewModelTest.kt`, `test/.../DashboardMonthAggregatorTest.kt` (new). |
+| ⚠️ Risks | `catchDbErrors` rethrows `CancellationException` — coroutine cancellation respected. `MutableSharedFlow<Unit>` may drop events if no subscriber — but init block subscribes immediately in VM. `onError` collected in VM re-added (P2.1) but shows static `R.string.error_load` only (no leak). `Screen.CategoryTransactions` route pattern changed (removed `categoryColor` arg) — old deep links break. `rememberCategoryVisuals` depends on `CategoriesViewModel`; CategoryTransactionsScreen and GoalTransactionsScreen build single-entry `CategoryVisuals` manually. |
+| ✅ How to Verify | `./gradlew testDebugUnitTest` — 90 tests pass (87 old + 3 new DashboardMonthAggregator). `./gradlew assembleDebug` — BUILD SUCCESSFUL. Manual: Settings → count shown. History → single summary query. Any screen with DB error → snackbar shows generic error. CategoryTransactionsScreen → correct icon+color per category. SearchScreen → correct category visuals. |
+
+### 2026-07-29 — DB errors no longer silently swallowed (SharedFlow onError)
+
+| | |
+|---|---|
+| 🔍 Root Cause | All 3 repository implementations (Transaction, Category, Goal) caught exceptions in `.catch {}` blocks and silently emitted `emptyList()` — the user never saw DB errors like "table missing" or "unique constraint violation". The error was logged but invisible in UI. |
+| 🔧 Fix | **Interfaces:** Added `val onError: SharedFlow<String>` to `TransactionRepository`, `CategoryRepository`, `GoalRepository`. **Impls:** Each Impl now has `private val _onError = MutableSharedFlow<String>()`; all `.catch {}` blocks call `_onError.tryEmit(message)` before `emit(emptyList())`. **ViewModels:** `FinanceViewModel`, `CategoriesViewModel`, `GoalsViewModel` — each has an `init` block launching a coroutine that collects `repository.onError` and calls `sendEvent(UiEvent.ShowSnackbar(message, SnackbarType.ERROR))`. **Tests:** Stubbed `onError` with `MutableSharedFlow()` in `CategoriesViewModelTest` and `GoalsViewModelTest` to fix `UncaughtExceptionsBeforeTest` from MockK's inability to mock `SharedFlow.collect`. |
+| 📡 Blast Zone | `data/TransactionRepository.kt`, `data/CategoryRepository.kt`, `data/GoalRepository.kt` (+onError property), `data/TransactionRepositoryImpl.kt`, `data/CategoryRepositoryImpl.kt`, `data/GoalRepositoryImpl.kt` (+_onError + tryEmit in catch), `viewmodels/FinanceViewModel.kt`, `viewmodels/CategoriesViewModel.kt`, `viewmodels/GoalsViewModel.kt` (+init block), `src/test/.../CategoriesViewModelTest.kt`, `src/test/.../GoalsViewModelTest.kt` (+every onError stub). |
+| ⚠️ Risks | `tryEmit()` may fail if the SharedFlow has no subscribers and `replay = 0` (default) — errors emitted before ViewModel subscribes are silently dropped. This is acceptable: ViewModel subscribes immediately in `init`, and SharedFlow is cold-started by ViewModel creation. If a repository method throws during DB initialization, the error may be lost — these are typically `db-error` level and rare. |
+| ✅ How to Verify | `./gradlew testDebugUnitTest` — 87 tests pass. `./gradlew assembleDebug` — BUILD SUCCESSFUL. To manually test: trigger a DB error (e.g., corrupt DB file) and navigate to any screen — snackbar shows error message instead of blank/empty list. |
+
+### 2026-07-29 — Migration tests + Room schema export
+
+| | |
+|---|---|
+| 🔍 Root Cause | No migration tests existed — 9 migrations (v1→v10) are untested. `exportSchema = false` prevented Room from generating schema JSONs needed by `MigrationTestHelper`. Instrumented test dependencies (kotest, turbine) were only in `testImplementation` but used in `androidTest` source set — compiling instrumented tests failed. |
+| 🔧 Fix | **FinanceDatabase.kt:** `exportSchema = false` → `true`. **build.gradle.kts:** Added KSP arg `room.schemaLocation`. Added `androidTestImplementation` for `kotest-assertions-core-jvm` and `turbine` (pre-existing missing deps). **MigrationTest.kt:** New file with 2 tests — `migration_9_to_10_adds_goals_table` (create DB at v9, migrate, verify goals table + data integrity) and `migration_8_to_9_deduplicates` (create DB at v8 with duplicate transactions, migrate, verify dedup + unique index). **schemas/:** Generated `10.json` from Room KSP. |
+| 📡 Blast Zone | `data/FinanceDatabase.kt` (exportSchema flag), `build.gradle.kts` (ksp arg + androidTest deps), `schemas/com.example.financetrackercompose.data.FinanceDatabase/10.json` (new), `androidTest/.../MigrationTest.kt` (new). |
+| ⚠️ Risks | `exportSchema = true` produces JSON build artifact — should be committed to VCS for future migration tests. `MigrationTestHelper` validation at v10 requires full schema match (triggers, indices). Manual v8→v9 test skips schema validation (no v9.json) — relies on manual assertions. |
+| ✅ How to Verify | `./gradlew compileDebugAndroidTestSources` — BUILD SUCCESSFUL. Run on emulator: `./gradlew connectedAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.example.financetrackercompose.data.MigrationTest`. |
+
+### 2026-07-29 — Hardcoded year `2026` → dynamic `LocalDate.now().year`
+
+| | |
+|---|---|
+| 🔍 Root Cause | `NavGraph.kt` used `?: 2026` as fallback for the `year` nav argument in `CategoryTransactions` route — static year means `CategoryTransactionsScreen` shows wrong data after 2026. |
+| 🔧 Fix | `?: 2026` → `?: LocalDate.now().year`. Added `import java.time.LocalDate`. |
+| 📡 Blast Zone | `navigation/NavGraph.kt:124` — single line change. No other files reference a hardcoded year. |
+| ⚠️ Risks | `LocalDate.now()` depends on system timezone — if device timezone is wrong, year may differ from expectations. Same dependency already exists in `DateUtils.kt` (`LocalDate.now()` used in 5+ functions), so no new risk. |
+| ✅ How to Verify | `./gradlew assembleDebug` — BUILD SUCCESSFUL. In 2027+, tapping a category card on Dashboard navigates to CategoryTransactionsScreen with the correct year. |
+
+### 2026-07-29 — Performance optimization: EmptyState flash, @Stable, remember, derivedStateOf
+
+| | |
+|---|---|
+| 🔍 Root Cause | **4 categories of performance issues found during audit:** 1) SearchScreen EmptyState «ничего не найдено» мелькал на 300ms при каждом поиске (`initialValue = emptyList()` без `loaded` guard). 2) 13 data classes без `@Stable` — Compose не пропускал перерисовку даже при идентичных данных. 3) `formatMoney()`, `kotlin.math.abs()`, `startOfCurrentMonth()` вызывались на каждый рекомпоз без `remember`. 4) `isPeriodDefault` вычислялся на каждый кадр без `derivedStateOf` |
+| 🔧 Fix | **Phase 1 — SearchScreen fix + @Stable:** SearchScreen — `collectAsStateWithLifecycle(initialValue = null as List<Transaction>?)` + локальная переменная `currentResults` для smart-cast; 13 data classes (`CategoryExpense`, `CategoryTotalWithCount`, `MonthCategoryDto`, `MonthTotalDto`, `Category`, `Transaction`, `Goal`, `GoalProgress`, `GoalWithProgress`, `MonthSummary`, `YearSummary`, `MonthData`, `IconOption`) помечены `@Stable`. **Phase 2 — remember/derivedStateOf:** History.kt — `isPeriodDefault` обёрнут в `derivedStateOf`. Dashboard.kt — `formatMoney(currentData.expense)` обёрнут в `remember`; MonthCategoriesList — pre-computed `categoryItems` через `remember(data)` (одна итерация на изменение данных вместо на каждый рекомпоз). **Phase 3 — пропущена** (key-scaffold реструктуризация низкоэффективна, allMonthsData caching — архитектурное изменение). |
+| 📡 Blast Zone | `screens/SearchScreen.kt` (loading guard + nullable flow), `screens/Dashboard.kt` (remember wrappers + CategoryItemDisplay helper), `screens/History.kt` (derivedStateOf), `data/CategoryExpense.kt`, `data/CategoryTotalWithCount.kt`, `data/MonthCategoryDto.kt`, `data/MonthTotalDto.kt`, `data/Category.kt`, `data/Transaction.kt`, `data/Goal.kt`, `data/GoalDao.kt`, `data/CategoryIcons.kt`, `viewmodels/GoalsViewModel.kt`, `viewmodels/FinanceViewModel.kt` (@Stable). Никаких изменений API, сигнатур или поведения. |
+| ⚠️ Risks | SearchScreen nullable flow: `searchResults` теперь `List<Transaction>?` — null = loading, emptyList = no results. Все потребители обновлены (local variable capture). `derivedStateOf` зависит от snapshot state — `startOfCurrentMonth()`/`endOfCurrentMonth()` это чистые функции, не читают компоуз-стейт. MonthCategoriesList: `forEachIndexed` → `forEach` через pre-computed `categoryItems` — идентичное поведение. |
+| ✅ How to Verify | `./gradlew assembleDebug` — BUILD SUCCESSFUL. Открыть Search → печатать → EmptyState не мелькает. Dashboard и History — скролл/переключение табов плавные, без микролагов. |
+
+### 2026-07-29 — GoalTransactionsScreen: tap goal → see matching transactions
+
+| | |
+|---|---|
+| 🔍 Root Cause | Goals screen showed only aggregate progress — no way to see which individual transactions contributed to a goal. |
+| 🔧 Fix | **TransactionDao.kt:** Added `getTransactionsByKeyword(keyword)` query (`WHERE LOWER(note) = :keyword`). **TransactionRepository.kt + Impl:** Wired with error handling. **GoalDao.kt:** Fixed progress query — `t.note = g.keyword` → `LOWER(t.note) = g.keyword` (case-insensitive matching, keywords are stored lowercased). **GoalsViewModel.kt:** Injected `TransactionRepository`, added `getTransactionsForGoal(keyword)` method. **Screen.kt:** Added `GoalTransactions(goalId)` route with pattern `"goal_transactions/{goalId}"`. **GoalTransactionsScreen.kt:** New screen — header with goal icon/name/progress bar, LazyColumn of matching transactions with swipe-to-edit/delete (like CategoryTransactionsScreen). **NavGraph.kt:** Registered route with `navArgument("goalId")`. **GoalsScreen.kt:** Added `onClick` to goal Card → navigates to `GoalTransactionsScreen`. **strings.xml:** Added `of_target` ("из %s") and `percent_completed` ("%d%% выполнено"). |
+| 📡 Blast Zone | `data/TransactionDao.kt`, `data/TransactionRepository.kt`, `data/TransactionRepositoryImpl.kt`, `data/GoalDao.kt`, `viewmodels/GoalsViewModel.kt`, `navigation/Screen.kt`, `navigation/NavGraph.kt`, `screens/GoalsScreen.kt`, `screens/GoalTransactionsScreen.kt` (new), `res/values/strings.xml`. |
+| ⚠️ Risks | `goal.keyword` is loaded via suspend `getGoalById()` in `LaunchedEffect` — race if goal is deleted during navigation (null → spinner, handled). Goal progress query now case-insensitive — may change existing progress values if notes have mixed case. SwipeButtonLayoutBase + Card onClick: horizontal drag still works, tap navigates. |
+| ✅ How to Verify | `./gradlew assembleDebug` — BUILD SUCCESSFUL. Open Goals → tap a goal card → see matching transactions with header (icon, name, total, progress). |
+
 ### 2026-07-18 — Task 6: TransactionDao instrumented tests
 
 | | |
@@ -136,7 +331,16 @@ Backlog переписан: 7 секций, ~30 пунктов, каждый с 
 - **Dark theme:** `DarkTheme` defined but **not wired** (uses `LightTheme` only)
 - **Default category:** "Доход" seeded in DB (isDefault=true), editable but not deletable
 - **Category screens:** income + expense categories merged in one list
-- **SwipeButtonLayoutBase:** `onDelete` nullable — delete button скрыт для default категорий
+- **Error handling:** `SharedFlow<Unit>` signal (onError) in all 3 repos — VM shows generic `R.string.error_load` via `catchDbErrors` helper
+- **Mutation error handling:** `safeLaunch(eventHelper, errorMsg, onFinally?)` extension on `CoroutineScope` — wraps try/catch with automatic error snackbar, used in all 4 ViewModels (12 call sites)
+- **Event system:** `EventHelper` (Channel) → `AppSnackbarHost` collects `UiEvent.ShowSnackbar` directly. No `SnackbarManager` intermediary
+- **SnackbarType enum:** defined in `UiEvent.kt` alongside `ShowSnackbar` event
+- **ShimmerEffect:** in `ui/components/` (not utils/)
+- **AddTransaction auto-category:** chip auto-highlights detected category after 500ms typing pause; manual chip pick disables auto-select (`userPickedCategory` flag)
+- **DRY helpers:** `catchDbErrors` (Flow extension), `safeLaunch` (coroutine helper), `rememberCategoryVisuals` (composable), `SwipeTransactionRow` (swipeable cell), `buildMonthSummaries` (pure function, unit tested)
+- **Category visuals:** lookup via `CategoriesViewModel` using `availableIconsByName`/`availableColors` maps
+- **Transaction count:** lazy `getCount(): Int` query (no full table scan)
+- **Period summary:** single `PeriodSummaryDto` query (not 2 separate queries)
 
 ## Known Issues & Non-Obvious Patterns
 
@@ -146,7 +350,11 @@ Backlog переписан: 7 секций, ~30 пунктов, каждый с 
 | 2 | `allMonthsData` создаёт 3N активных Room-флоу (N = число месяцев) | `FinanceViewModel.kt` | Medium | deferred |
 | 3 | LazyColumn без `contentType` — может влиять на анимацию | Множество файлов | Low | backlog |
 | 4 | 75+ hardcoded строк в .kt (нарушение AGENTS.md — `strings.xml`) | Множество файлов | Medium | deferred |
-| 5 | `test_avatar.png` — заглушка, заменить на нормальный аватар | `res/drawable/` | Low | backlog |
+| 5 | `test_avatar.png` — удалён, Avatar показывает букву fallback | `res/drawable/` | Low | removed 2026-07-14 |
+| 6 | SearchScreen empty state cosmetic issue (не в центре) | `screens/SearchScreen.kt` | Low | deferred |
+| 7 | Fixed — `onError` signal delivered reliably via channel (P2.1 + P0.1 resolved) | — | — | fixed 2026-07-30 |
+| 8 | `Screen.CategoryTransactions` route changed — old deep links broken | `navigation/Screen.kt` | Medium | documented |
+| 9 | `safeLaunch` suppresses `CancellationException` (caught by generic `Exception`) — `safeLaunch` used only in user-initiated mutations (button taps), not in lifecycle-scoped work | `viewmodels/SafeLaunch.kt` | Low | documented |
 
 ---
 

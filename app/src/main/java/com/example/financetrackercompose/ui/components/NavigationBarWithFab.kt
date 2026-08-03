@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.components
+package com.example.financetrackercompose.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -16,6 +16,8 @@ import androidx.compose.ui.unit.dp
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.navigation.Screen
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.tokens.Radius
+import com.example.financetrackercompose.ui.tokens.Spacing
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 
@@ -54,7 +56,7 @@ fun MainNavigationBar(
                         Box(
                             modifier = Modifier
                                 .size(48.dp)
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(Radius.md))
                                 .background(FinanceTheme.colors.brandDefault),
                             contentAlignment = Alignment.Center
                         ) {

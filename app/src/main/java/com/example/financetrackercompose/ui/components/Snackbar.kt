@@ -1,41 +1,50 @@
-package com.example.financetrackercompose.components
-
+package com.example.financetrackercompose.ui.components
 
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.example.financetrackercompose.ui.theme.FinanceTheme
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.example.financetrackercompose.ui.theme.FinanceTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
-import com.example.financetrackercompose.utils.SnackbarManager
+import com.example.financetrackercompose.ui.tokens.Radius
+import com.example.financetrackercompose.ui.tokens.Spacing
+import com.example.financetrackercompose.utils.EventHelper
 import com.example.financetrackercompose.utils.SnackbarType
+import com.example.financetrackercompose.utils.UiEvent
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun AppSnackbarHost(
+    eventHelper: EventHelper,
     modifier: Modifier = Modifier
 ) {
     var currentMessage by remember { mutableStateOf<String?>(null) }
     var currentType by remember { mutableStateOf(SnackbarType.INFO) }
     var isVisible by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
-        SnackbarManager.messages.collectLatest { message ->
-            currentMessage = message.message
-            currentType = message.type
-            isVisible = true
-            delay(2000)
-            isVisible = false
+    LaunchedEffect(eventHelper) {
+        eventHelper.events.collectLatest { event ->
+            if (event is UiEvent.ShowSnackbar) {
+                currentMessage = event.message
+                currentType = event.type
+                isVisible = true
+                delay(2.seconds)
+                isVisible = false
+            }
         }
     }
 
-    // Получаем цвет прямо здесь, используя when
     val containerColor = when (currentType) {
         SnackbarType.SUCCESS -> FinanceTheme.colors.successDefault
         SnackbarType.ERROR -> FinanceTheme.colors.errorDefault
@@ -54,22 +63,22 @@ fun AppSnackbarHost(
         visible = isVisible,
         enter = slideInVertically(initialOffsetY = { -it }) + fadeIn(),
         exit = slideOutVertically(targetOffsetY = { -it }) + fadeOut(),
-        modifier = modifier
+        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite }
     ) {
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(Spacing.md),
             colors = CardDefaults.cardColors(
                 containerColor = containerColor
             ),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
+            shape = RoundedCornerShape(Radius.md)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    .padding(Spacing.md),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 icon?.let {
