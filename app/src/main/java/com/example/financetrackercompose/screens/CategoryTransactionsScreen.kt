@@ -146,24 +146,32 @@ fun CategoryTransactionsScreen(
                 .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
         ) {
             // Total expense for the month
-            Text(
-                text = formatMoney(total),
-                style = FinanceTypography.h1,
-                color = FinanceTheme.colors.textDefault,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            val diff = currentAmount - comparisonBase
-            if (comparisonBase > 0 && diff != 0.0) {
-                val arrow = if (diff > 0) "↑" else "↓"
-                val absDiff = if (diff > 0) diff else -diff
-                val isBad = if (categoryType == TransactionType.EXPENSE) diff > 0 else diff < 0
-                val diffColor = if (isBad) FinanceTheme.colors.errorDefault else FinanceTheme.colors.successDefault
-                CellTag(
-                    text = "$arrow ${formatMoney(absDiff)}",
-                    color = diffColor,
-                    modifier = Modifier.padding(top = 2.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = formatMoney(total),
+                    style = FinanceTypography.h1,
+                    color = FinanceTheme.colors.textDefault
                 )
+
+                val diff = currentAmount - comparisonBase
+                if (comparisonBase > 0 && diff != 0.0) {
+                    val arrow = if (diff > 0) "↑" else "↓"
+                    val absDiff = if (diff > 0) diff else -diff
+                    val isBad = if (categoryType == TransactionType.EXPENSE) diff > 0 else diff < 0
+                    val diffColor = if (isBad) FinanceTheme.colors.errorDefault else FinanceTheme.colors.successDefault
+
+                    Spacer(modifier = Modifier.width(12.dp)) // Отступ между суммой и тегом
+
+                    CellTag(
+                        text = "$arrow ${formatMoney(absDiff)}",
+                        color = diffColor,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
+
             }
 
             Spacer(modifier = Modifier.height(2.dp))
