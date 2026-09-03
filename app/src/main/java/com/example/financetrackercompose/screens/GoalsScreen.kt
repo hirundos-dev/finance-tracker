@@ -95,7 +95,7 @@ fun GoalsScreen(
                                     currentAmount = goalWithProgress.currentAmount,
                                     targetAmount = goalWithProgress.goal.targetAmount,
                                     icon = goalIcon?.icon ?: Icons.Default.AccountBalance,
-                                    iconBackgroundColor = availableColors[goalWithProgress.goal.colorIndex]
+                                    iconBackgroundColor = availableColors.getOrNull(goalWithProgress.goal.colorIndex) ?: availableColors[0]
                                 )
                             }
                         }
