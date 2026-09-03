@@ -1,5 +1,29 @@
 # Change History
 
+### 2026-09-03 - Регрессия label под суммой (CategoryTransactionsScreen) + краш-гуард colorIndex (GoalsScreen)
+
+**Scope:** два независимых фикса из пула ревью.
+
+#### 1) CategoryTransactionsScreen: вернуть label категории под суммой
+| | |
+|---|---|
+| 🔍 Root Cause | В незакоммиченной правке Settings-рефакторинга блок суммы в CategoryTransactionsScreen получил хардкод-подпись «Всего за период» вместо имени категории — регрессия отображения: под суммой должен быть `categoryName`, а не статичный текст периода. |
+| 🔧 Fix | `screens/CategoryTransactionsScreen.kt:180` — `text = categoryName` (как в HEAD-версии). Также сумма и diff-тег («±N по категории») сведены в один Row. Один файл, 25+/17-. |
+| 📡 Blast Zone | Затронут только `screens/CategoryTransactionsScreen.kt` (блок суммы). Прочие экраны, VM, DAO, категории — не менялись. |
+| ⚠️ Risks | None identified. |
+| ✅ How to Verify | Открыть категорию на Dashboard → под суммой имя категории (не «Всего за период»); при любой категории name корректный. |
+
+#### 2) GoalsScreen: guard `colorIndex` против IndexOutOfBounds
+| | |
+|---|---|
+| 🔍 Root Cause | `screens/GoalsScreen.kt:98` обращался `availableColors[goalWithProgress.goal.colorIndex]` без проверки границ. При цели, импортированной/созданной с `colorIndex >= availableColors.size` (например, после сужения палитры), — `IndexOutOfBoundsException` и краш экрана. В CategoryTransactionsScreen.kt:72, CategoriesScreen.kt:91, CategoryVisuals.kt:31 guard уже есть. |
+| 🔧 Fix | `screens/GoalsScreen.kt:98` — `availableColors.getOrNull(colorIndex) ?: availableColors[0]` (fallback на первый цвет). |
+| 📡 Blast Zone | Затронут только `screens/GoalsScreen.kt` (строка выбора цвета). Остальные экраны уже имели guard и не менялись. |
+| ⚠️ Risks | Fallback на `availableColors[0]` — самый первый цвет вместо серого; визуально приемлемо, цвет не обязан сохраняться у повреждённых целей. |
+| ✅ How to Verify | Создать/импортировать цель с `colorIndex` вне диапазона → экран не падает, цель отображается с дефолтным цветом. |
+
+> Примечание: сборка и unit/instrumented-тесты недоступны в этой сессии — JDK (JBR Android Studio) повреждён и не чинится по решению пользователя. Фиксы статически проверены, динамические проверки отложены до восстановления JDK.
+
 ### 2026-08-03 - Экран «Настройки»: разводящая страница + под-экраны Бэкап/О приложении
 
 **Scope:** перенос UI «Управление данными» и «О приложении» из SettingsScreen в отдельные под-экраны; новый компонент ActionCard; маршруты Backup/About вне mainRoutes (bottom bar скрывается).
