@@ -21,6 +21,9 @@ sealed class Screen(val route: String, val title: String = "", val icon: ImageVe
     object AddCategory : Screen("add_category")
     object AddGoal : Screen("add_goal")
 
+    object Backup : Screen("backup")
+    object About : Screen("about")
+
     data class EditGoal(val id: Long) : Screen("edit_goal/$id") {
         companion object {
             const val routePattern = "edit_goal/{id}"

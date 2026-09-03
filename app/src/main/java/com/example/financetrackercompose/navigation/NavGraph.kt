@@ -102,9 +102,30 @@ fun FinanceTrackerNavGraph(
         }
 
         composable(Screen.Settings.route) {
-            SettingsScreen(
+            SettingsScreen(navController = navController)
+        }
+
+        composable(
+            route = Screen.Backup.route,
+            enterTransition = { forwardTransition() },
+            exitTransition = { backwardTransition() },
+            popEnterTransition = { popBackwardTransition() },
+            popExitTransition = { popForwardTransition() }
+        ) {
+            BackupScreen(
+                navController = navController,
                 backupViewModel = backupViewModel
             )
+        }
+
+        composable(
+            route = Screen.About.route,
+            enterTransition = { forwardTransition() },
+            exitTransition = { backwardTransition() },
+            popEnterTransition = { popBackwardTransition() },
+            popExitTransition = { popForwardTransition() }
+        ) {
+            AboutScreen(navController = navController)
         }
 
         composable(

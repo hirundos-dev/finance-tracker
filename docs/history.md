@@ -1,5 +1,17 @@
 # Change History
 
+### 2026-08-03 - Экран «Настройки»: разводящая страница + под-экраны Бэкап/О приложении
+
+**Scope:** перенос UI «Управление данными» и «О приложении» из SettingsScreen в отдельные под-экраны; новый компонент ActionCard; маршруты Backup/About вне mainRoutes (bottom bar скрывается).
+
+| | |
+|---|---|
+| 🔍 Root Cause | Не баг. SettingsScreen стал перегруженным: две функциональные карточки (данные + о приложении) + вся permission/export/import-логика в одном экране нижнего уровня навигации, без возможности полноценного навигационного разделения. |
+| 🔧 Fix | Новый `ui/components/ActionCard.kt` (stateless, slot-based: icon/iconBackground/trailing/chevron, дизайн-система, `@Preview`). `SettingsScreen` переписан на LazyColumn из 3 ActionCard («Бэкап» brandMuted, «Категории» infoMuted → существующий экран, «О приложении» extraMuted). Вся логика экспорта/импорта/счётчика/permission API 26–28/«Открыть папку Downloads» перенесена без изменений в `screens/BackupScreen.kt`; `screens/AboutScreen.kt` — статичный. `Screen.kt`: `Backup("backup")`, `About("about")`; `NavGraph.kt`: 2 composable со слайд-переходами; `SettingsScreen` больше не принимает `backupViewModel`. `BackupViewModel` не менялся. |
+| 📡 Blast Zone | Затронуты: `ui/components/ActionCard.kt` (новый), `screens/SettingsScreen.kt`, `screens/BackupScreen.kt` (новый), `screens/AboutScreen.kt` (новый), `navigation/Screen.kt`, `navigation/NavGraph.kt`, `res/values/strings.xml` (+4 строки). Не менялись: `BackupViewModel`, репозитории, DAO, остальные экраны, bottom bar (mainRoutes без Categories — как было). |
+| ⚠️ Risks | None identified. Перенос логики — копирование без изменений; старые строки `settings_data_management` и пр. переиспользованы. Проверка скролла/навигации на устройстве недоступна (нет adb). |
+| ✅ How to Verify | `./gradlew assembleDebug` — BUILD SUCCESSFUL. `./gradlew testDebugUnitTest` — 90/90. `./gradlew assembleDebugAndroidTest` — BUILD SUCCESSFUL. На устройстве: Настройки → 3 ячейки → Бэкап (экспорт/импорт/счётчик/папка Downloads) и О приложении; bottom bar скрыт на под-экранах; back возвращает в Настройки. |
+
 ### 2026-08-03 — History: фикс пагинации (период «Полгода» показывал только ~1,5 месяца)
 
 | | |

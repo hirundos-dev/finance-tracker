@@ -1,122 +1,39 @@
 package com.example.financetrackercompose.screens
 
-import android.Manifest
-import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.net.Uri
-import android.os.Build
-import android.os.Environment
-import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Backup
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import com.example.financetrackercompose.R
 import androidx.compose.ui.unit.dp
-import com.example.financetrackercompose.ui.components.Button
-import com.example.financetrackercompose.ui.components.ButtonSize
-import com.example.financetrackercompose.ui.components.ButtonVariant
+import androidx.navigation.NavController
+import com.example.financetrackercompose.R
+import com.example.financetrackercompose.navigation.Screen
+import com.example.financetrackercompose.ui.components.ActionCard
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
 import com.example.financetrackercompose.ui.theme.FinanceTheme
-import com.example.financetrackercompose.ui.theme.FinanceTypography
-import com.example.financetrackercompose.viewmodels.BackupViewModel
-import com.example.financetrackercompose.viewmodels.ImportMode
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import java.util.logging.Logger
-
-private val settingsLogger = Logger.getLogger("SettingsScreen")
-
-private enum class PendingExport { CSV, JSON }
+import com.example.financetrackercompose.ui.tokens.Spacing
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    backupViewModel: BackupViewModel
+    navController: NavController
 ) {
-    val context = LocalContext.current
-    val totalTransactions by backupViewModel.totalTransactions.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { backupViewModel.refreshTotalCount() }
-
-    val isExportingCSV by backupViewModel.isExportingCSV.collectAsStateWithLifecycle()
-    val isExportingJSON by backupViewModel.isExportingJSON.collectAsStateWithLifecycle()
-    val isImporting by backupViewModel.isImporting.collectAsStateWithLifecycle()
-
-    var pendingImportUri by remember { mutableStateOf<Uri?>(null) }
-    var showModeDialog by remember { mutableStateOf(false) }
-
-    var pendingExport by remember { mutableStateOf<PendingExport?>(null) }
-
-    fun runExport(kind: PendingExport) {
-        when (kind) {
-            PendingExport.CSV -> backupViewModel.exportCSV()
-            PendingExport.JSON -> backupViewModel.exportJSON()
-        }
-    }
-
-    val exportPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        pendingExport?.let { kind ->
-            if (granted) {
-                runExport(kind)
-            } else {
-                Toast.makeText(context, context.getString(R.string.settings_permission_denied), Toast.LENGTH_SHORT).show()
-            }
-        }
-        pendingExport = null
-    }
-
-    fun requestExport(kind: PendingExport) {
-        val needsPermission = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
-            context.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
-        if (needsPermission) {
-            pendingExport = kind
-            exportPermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-        } else {
-            runExport(kind)
-        }
-    }
-
-    val importLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
-    ) { uri ->
-        uri?.let {
-            pendingImportUri = it
-            showModeDialog = true
-        }
-    }
-
-    if (showModeDialog && pendingImportUri != null) {
-        AlertDialog(
-            onDismissRequest = { showModeDialog = false },
-            title = { Text(stringResource(R.string.settings_import_restore_title)) },
-            text = { Text(stringResource(R.string.settings_import_restore_msg)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    showModeDialog = false
-                    pendingImportUri?.let { uri ->
-                        backupViewModel.importFile(uri, ImportMode.RESTORE)
-                    }
-                }) { Text(stringResource(R.string.settings_import_restore)) }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    showModeDialog = false
-                    pendingImportUri?.let { uri ->
-                        backupViewModel.importFile(uri, ImportMode.IMPORT)
-                    }
-                }) { Text(stringResource(R.string.settings_import_merge)) }
-            }
-        )
-    }
-
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
         topBar = {
@@ -126,124 +43,61 @@ fun SettingsScreen(
         },
         contentWindowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Top)
     ) { paddingValues ->
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
-                .padding(16.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(paddingValues),
+            contentPadding = PaddingValues(Spacing.md),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm)
         ) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = FinanceTheme.colors.backgroundElevated01
+            item {
+                ActionCard(
+                    icon = {
+                        Icon(
+                            Icons.Default.Backup,
+                            contentDescription = null,
+                            tint = FinanceTheme.colors.brandDefault,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    },
+                    iconBackground = FinanceTheme.colors.brandMuted,
+                    title = stringResource(R.string.settings_backup),
+                    subtitle = stringResource(R.string.settings_backup_subtitle),
+                    onClick = { navController.navigate(Screen.Backup.route) }
                 )
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.settings_data_management),
-                        style = FinanceTypography.h4
-                    )
-
-                    HorizontalDivider()
-
-                    Button(
-                        onClick = { requestExport(PendingExport.CSV) },
-                        size = ButtonSize.M,
-                        variant = ButtonVariant.PRIMARY,
-                        isLoading = isExportingCSV,
-                        enabled = !isExportingCSV && !isExportingJSON && !isImporting && totalTransactions > 0
-                    ) { Text(stringResource(R.string.settings_export_csv)) }
-
-                    Button(
-                        onClick = { requestExport(PendingExport.JSON) },
-                        size = ButtonSize.M,
-                        variant = ButtonVariant.PRIMARY,
-                        containerColor = FinanceTheme.colors.extraDefault,
-                        isLoading = isExportingJSON,
-                        enabled = !isExportingCSV && !isExportingJSON && !isImporting && totalTransactions > 0
-                    ) { Text(stringResource(R.string.settings_export_json)) }
-
-                    Button(
-                        onClick = { importLauncher.launch("*/*") },
-                        size = ButtonSize.M,
-                        variant = ButtonVariant.PRIMARY,
-                        containerColor = FinanceTheme.colors.infoDefault,
-                        contentColor = FinanceTheme.colors.infoOnDefault,
-                        isLoading = isImporting,
-                        enabled = !isExportingCSV && !isExportingJSON && !isImporting
-                    ) { Text(stringResource(R.string.settings_import)) }
-
-                    Text(
-                        text = stringResource(R.string.settings_total_transactions, totalTransactions),
-                        style = FinanceTypography.caption,
-                        color = FinanceTheme.colors.textSoft,
-                        modifier = Modifier.padding(top = 8.dp)
-                    )
-
-                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-                        Button(
-                            onClick = { openDownloadsFolder(context) },
-                            size = ButtonSize.M,
-                            variant = ButtonVariant.PRIMARY,
-                            containerColor = FinanceTheme.colors.extraDefault
-                        ) { Text(stringResource(R.string.settings_open_downloads)) }
-                    }
-                }
             }
-
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = FinanceTheme.colors.backgroundElevated01
+            item {
+                ActionCard(
+                    icon = {
+                        Icon(
+                            Icons.Default.Category,
+                            contentDescription = null,
+                            tint = FinanceTheme.colors.infoDefault,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    },
+                    iconBackground = FinanceTheme.colors.infoMuted,
+                    title = stringResource(R.string.nav_categories),
+                    subtitle = stringResource(R.string.settings_categories_subtitle),
+                    onClick = { navController.navigate(Screen.Categories.route) }
                 )
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.settings_about),
-                        style = FinanceTypography.h4
-                    )
-
-                    HorizontalDivider()
-
-                    Text(stringResource(R.string.app_title))
-                    Text(stringResource(R.string.settings_version))
-                    Text(stringResource(R.string.copyright))
-                    Text(
-                        text = stringResource(R.string.settings_csv_format),
-                        style = FinanceTypography.caption,
-                        color = FinanceTheme.colors.textSoft
-                    )
-                    Text(
-                        text = stringResource(R.string.settings_save_location),
-                        style = FinanceTypography.caption,
-                        color = FinanceTheme.colors.textSoft
-                    )
-                }
+            }
+            item {
+                ActionCard(
+                    icon = {
+                        Icon(
+                            Icons.Default.Info,
+                            contentDescription = null,
+                            tint = FinanceTheme.colors.extraDefault,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    },
+                    iconBackground = FinanceTheme.colors.extraMuted,
+                    title = stringResource(R.string.settings_about),
+                    subtitle = stringResource(R.string.settings_about_subtitle),
+                    onClick = { navController.navigate(Screen.About.route) }
+                )
             }
         }
-    }
-}
-
-private fun openDownloadsFolder(context: Context) {
-    try {
-        val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-        val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(Uri.fromFile(downloadsDir), "resource/folder")
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-
-        if (intent.resolveActivity(context.packageManager) != null) {
-            context.startActivity(intent)
-        }
-    } catch (e: Exception) {
-        settingsLogger.warning("openDownloadsFolder failed: ${e.message}")
     }
 }

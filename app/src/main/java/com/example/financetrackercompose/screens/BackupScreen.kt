@@ -1,0 +1,242 @@
+package com.example.financetrackercompose.screens
+
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
+import com.example.financetrackercompose.R
+import com.example.financetrackercompose.ui.components.BackIcon
+import com.example.financetrackercompose.ui.components.Button
+import com.example.financetrackercompose.ui.components.ButtonSize
+import com.example.financetrackercompose.ui.components.ButtonVariant
+import com.example.financetrackercompose.ui.components.CustomNavigationBar
+import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTypography
+import com.example.financetrackercompose.viewmodels.BackupViewModel
+import com.example.financetrackercompose.viewmodels.ImportMode
+import java.util.logging.Logger
+
+private val backupLogger = Logger.getLogger("BackupScreen")
+
+private enum class PendingExport { CSV, JSON }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BackupScreen(
+    navController: NavController,
+    backupViewModel: BackupViewModel
+) {
+    val context = LocalContext.current
+    val totalTransactions by backupViewModel.totalTransactions.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { backupViewModel.refreshTotalCount() }
+
+    val isExportingCSV by backupViewModel.isExportingCSV.collectAsStateWithLifecycle()
+    val isExportingJSON by backupViewModel.isExportingJSON.collectAsStateWithLifecycle()
+    val isImporting by backupViewModel.isImporting.collectAsStateWithLifecycle()
+
+    var pendingImportUri by remember { mutableStateOf<Uri?>(null) }
+    var showModeDialog by remember { mutableStateOf(false) }
+
+    var pendingExport by remember { mutableStateOf<PendingExport?>(null) }
+
+    fun runExport(kind: PendingExport) {
+        when (kind) {
+            PendingExport.CSV -> backupViewModel.exportCSV()
+            PendingExport.JSON -> backupViewModel.exportJSON()
+        }
+    }
+
+    val exportPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        pendingExport?.let { kind ->
+            if (granted) {
+                runExport(kind)
+            } else {
+                Toast.makeText(context, context.getString(R.string.settings_permission_denied), Toast.LENGTH_SHORT).show()
+            }
+        }
+        pendingExport = null
+    }
+
+    fun requestExport(kind: PendingExport) {
+        val needsPermission = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+            context.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
+        if (needsPermission) {
+            pendingExport = kind
+            exportPermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        } else {
+            runExport(kind)
+        }
+    }
+
+    val importLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        uri?.let {
+            pendingImportUri = it
+            showModeDialog = true
+        }
+    }
+
+    if (showModeDialog && pendingImportUri != null) {
+        AlertDialog(
+            onDismissRequest = { showModeDialog = false },
+            title = { Text(stringResource(R.string.settings_import_restore_title)) },
+            text = { Text(stringResource(R.string.settings_import_restore_msg)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showModeDialog = false
+                    pendingImportUri?.let { uri ->
+                        backupViewModel.importFile(uri, ImportMode.RESTORE)
+                    }
+                }) { Text(stringResource(R.string.settings_import_restore)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showModeDialog = false
+                    pendingImportUri?.let { uri ->
+                        backupViewModel.importFile(uri, ImportMode.IMPORT)
+                    }
+                }) { Text(stringResource(R.string.settings_import_merge)) }
+            }
+        )
+    }
+
+    Scaffold(
+        containerColor = FinanceTheme.colors.backgroundSurface02,
+        topBar = {
+            CustomNavigationBar(
+                title = stringResource(R.string.settings_backup),
+                subtitle = stringResource(R.string.settings_data_management),
+                leftIcon = { BackIcon() },
+                leftAction = { navController.popBackStack() }
+            )
+        },
+        contentWindowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Top)
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = FinanceTheme.colors.backgroundElevated01
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_data_management),
+                        style = FinanceTypography.h4
+                    )
+
+                    HorizontalDivider()
+
+                    Button(
+                        onClick = { requestExport(PendingExport.CSV) },
+                        size = ButtonSize.M,
+                        variant = ButtonVariant.PRIMARY,
+                        isLoading = isExportingCSV,
+                        enabled = !isExportingCSV && !isExportingJSON && !isImporting && totalTransactions > 0
+                    ) { Text(stringResource(R.string.settings_export_csv)) }
+
+                    Button(
+                        onClick = { requestExport(PendingExport.JSON) },
+                        size = ButtonSize.M,
+                        variant = ButtonVariant.PRIMARY,
+                        containerColor = FinanceTheme.colors.extraDefault,
+                        isLoading = isExportingJSON,
+                        enabled = !isExportingCSV && !isExportingJSON && !isImporting && totalTransactions > 0
+                    ) { Text(stringResource(R.string.settings_export_json)) }
+
+                    Button(
+                        onClick = { importLauncher.launch("*/*") },
+                        size = ButtonSize.M,
+                        variant = ButtonVariant.PRIMARY,
+                        containerColor = FinanceTheme.colors.infoDefault,
+                        contentColor = FinanceTheme.colors.infoOnDefault,
+                        isLoading = isImporting,
+                        enabled = !isExportingCSV && !isExportingJSON && !isImporting
+                    ) { Text(stringResource(R.string.settings_import)) }
+
+                    Text(
+                        text = stringResource(R.string.settings_total_transactions, totalTransactions),
+                        style = FinanceTypography.caption,
+                        color = FinanceTheme.colors.textSoft,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
+
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                        Button(
+                            onClick = { openDownloadsFolder(context) },
+                            size = ButtonSize.M,
+                            variant = ButtonVariant.PRIMARY,
+                            containerColor = FinanceTheme.colors.extraDefault
+                        ) { Text(stringResource(R.string.settings_open_downloads)) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun openDownloadsFolder(context: Context) {
+    try {
+        val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(Uri.fromFile(downloadsDir), "resource/folder")
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+
+        if (intent.resolveActivity(context.packageManager) != null) {
+            context.startActivity(intent)
+        }
+    } catch (e: Exception) {
+        backupLogger.warning("openDownloadsFolder failed: ${e.message}")
+    }
+}
