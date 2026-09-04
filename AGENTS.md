@@ -105,6 +105,12 @@ See `docs/history.md` for past changes and `docs/backlog.md` for open issues.
 ./gradlew testDebugUnitTest            # unit-тесты
 ```
 
+## Git & Commits
+- Коммитить после каждой завершённой проверенной правки (не ждать явного запроса) — это базовая точка отката. Один логический коммит = одна цель (см. safe-fix).
+- Стиль сообщений: `fix:`/`feat:`/`refactor:`/`docs:`/`test:` + краткое описание.
+- Стейджить только свои файлы; не включать чужие/пред-существующие изменения (например `.idea/*`, deploymentTargetSelector).
+- Перед коммитом прогонять `./gradlew testDebugUnitTest` (и, где уместно, `compileDebugKotlin`) — см. раздел Testing.
+
 ## Banned Practices
 - `GlobalScope` — use `viewModelScope` or explicit `CoroutineScope` only.
 - UI state must not be stored in DB directly — always go through repository.
