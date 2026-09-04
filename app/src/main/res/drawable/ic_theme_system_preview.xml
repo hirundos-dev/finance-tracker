@@ -10,7 +10,7 @@
  />
     <!-- Dark half (right) -->
     <path
-        android:pathData="M42,0 H86 V172 H42 Z"
+        android:pathData="M42,0 H78 A8,8 0 0 1 86,8 V164 A8,8 0 0 1 78,172 H42 Z"
         android:fillColor="#211F22"
  />
     <!-- Header block -->
