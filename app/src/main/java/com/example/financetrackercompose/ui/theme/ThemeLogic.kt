@@ -18,7 +18,7 @@ fun FinanceTrackerTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    val colors = LightTheme
+    val colors = if (darkTheme) DarkTheme else LightTheme
     val elevations = LightElevations
 
     CompositionLocalProvider(

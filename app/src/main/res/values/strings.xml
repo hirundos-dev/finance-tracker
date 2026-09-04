@@ -78,6 +78,11 @@
     <string name="settings_backup_subtitle">Экспорт и импорт данных</string>
     <string name="settings_categories_subtitle">Управление категориями</string>
     <string name="settings_about_subtitle">Версия, лицензия, данные</string>
+    <string name="settings_theme">Тема</string>
+    <string name="settings_theme_subtitle">Светлая, тёмная или системная</string>
+    <string name="theme_system">Системная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
     <string name="settings_data_management">Управление данными</string>
     <string name="settings_export_csv">Экспорт в CSV</string>
     <string name="settings_export_json">Экспорт JSON (полный бэкап)</string>

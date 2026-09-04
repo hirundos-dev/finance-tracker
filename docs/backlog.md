@@ -304,3 +304,35 @@ All items follow the template from `docs/improvement.md`.
 **Текущее покрытие:** 9 unit-файлов (~90 тестов): CategoriesViewModel, GoalsViewModel, BackupViewModel, FormatUtils, DateUtils, CSVHelper, BackupManager, DashboardMonthAggregator. +6 instrumented DAO-тестов.
 
 **Ещё нужно:** Compose-тесты (createComposeRule) — deferred, без даты.
+
+---
+
+## 8. Тема (2026-09-04)
+
+### 8.1 Выбор темы — добавлена зависимость DataStore Preferences
+**Status:** done
+**Источник:** план темы (`docs/superpowers/specs/2026-09-03-theme-selector.md`)
+
+**Отклонение от «no new libraries without discussion»:** добавлены `androidx.datastore:datastore-preferences:1.1.7` (implementation) и `datastore-preferences-core` (testImplementation, для in-memory unit-тестов). Обоснование — SharedPreferences нереактивен; Room нарушает «UI state not in DB» и требует миграции. Согласовано пользователем.
+
+**Хранилище:** `data/UserPreferencesRepository.kt`, ключ `theme_mode`, enum-значение как name-строка (устойчиво к переупорядочиванию), default SYSTEM.
+
+**Тесты:** `UserPreferencesRepositoryTest`, `ThemeViewModelTest`, `ThemeModeTest` (новые, ~10 тестов).
+
+### 8.2 Цвета категорий без тёмного набора (P1)
+**Status:** deferred — нужен JDK/эмулятор для визуальной проверки контраста
+**Источник:** план темы
+
+**Проблема:** `availableColors` (CategoryIcons.kt, 22 Tailwind-500) одинаковы для обеих тем; на тёмном фоне блекнут.
+
+**Предложение:** второй набор тонов для тёмной темы или перенос в `CategoryVisuals` с учётом темы. Нужна оценка контраста на реальном рендере.
+
+**Сделано:** удалён мёртвый код `availableColorLongs` (CategoryIcons.kt:91) — не использовался.
+
+### 8.3 Тень/elevation — вероятные дефекты (P2)
+**Status:** deferred — меняет визуал без возможности проверить
+**Источник:** план темы
+
+**Проблема:** (1) `ShadowSystem.small` (`Theme.kt:128`) использует `LightElevations.large`(8.dp) — вероятная опечатка (small-уровень с большой высотой). (2) Light `backgroundElevated01..05` = 5 одинаковых `GrayWhite`.
+
+**Предложение:** исправить после визуальной проверки на устройстве/эмуляторе.

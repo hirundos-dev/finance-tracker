@@ -5,15 +5,18 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.runtime.*
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
+import com.example.financetrackercompose.ui.theme.ThemeMode
 import com.example.financetrackercompose.utils.EventHelper
 import com.example.financetrackercompose.viewmodels.BackupViewModel
 import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 import com.example.financetrackercompose.viewmodels.FinanceViewModel
 import com.example.financetrackercompose.viewmodels.GoalsViewModel
+import com.example.financetrackercompose.viewmodels.ThemeViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -33,7 +36,9 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            FinanceTrackerTheme(darkTheme = isSystemInDarkTheme()) {
+            val themeViewModel: ThemeViewModel = hiltViewModel()
+            val themeMode by themeViewModel.themeMode.collectAsState()
+            FinanceTrackerTheme(darkTheme = themeMode.isDark(isSystemInDarkTheme())) {
                 val viewModel: FinanceViewModel = hiltViewModel()
                 val categoriesViewModel: CategoriesViewModel = hiltViewModel()
                 val goalsViewModel: GoalsViewModel = hiltViewModel()

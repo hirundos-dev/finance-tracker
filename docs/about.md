@@ -38,6 +38,7 @@ Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
 - **Room** — single source of truth. DAOs return Flow or suspend functions
 - **No network layer** — fully offline app
 - **Coroutines + Flow** — async operations, reactive data propagation
+- **DataStore Preferences** — user settings (theme mode) via `UserPreferencesRepository` (`user_settings` file, key `theme_mode`)
 
 ### DI (Hilt)
 
@@ -137,6 +138,7 @@ All components in ui/components/. Slot-based API. Stateless composables.
 - FinanceTheme — custom composable theme
 - SemanticColors — 70+ semantic color tokens
 - Light/Dark themes via LightTheme / DarkTheme
+- User selection: Settings → Тема → Системная/Светлая/Тёмная (stored in DataStore via `ThemeMode` enum)
 
 ### Typography
 - FinanceTypography — Title/Body/Subtitle/Caption families

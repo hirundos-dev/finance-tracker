@@ -1,6 +1,10 @@
 package com.example.financetrackercompose.di
 
 import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import com.example.financetrackercompose.data.CategoryDao
 import com.example.financetrackercompose.data.CategoryRepository
@@ -83,5 +87,13 @@ object AppModule {
     @Singleton
     fun provideGoalRepository(goalDao: GoalDao): GoalRepository {
         return GoalRepositoryImpl(goalDao)
+    }
+
+    @Provides
+    @Singleton
+    fun provideDataStore(@ApplicationContext context: Context): DataStore<Preferences> {
+        return PreferenceDataStoreFactory.create(
+            produceFile = { context.preferencesDataStoreFile("user_settings") }
+        )
     }
 }

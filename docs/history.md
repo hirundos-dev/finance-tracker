@@ -1,5 +1,34 @@
 # Change History
 
+### 2026-09-04 — Выбор темы в настройках (Светлая/Тёмная/Системная) + включение тёмной темы P0
+
+**Scope:** P0 тёмная тема (была полностью объявлена, но никогда не применялась) + выбор темы через новый экран настроек + хранилище настройки через DataStore Preferences. P1 (перекраска цветов категорий под тёмную) и P2 (тень/elevation) — отложены (визуальный риск без билда, нужен JDK).
+
+#### 1) Баг P0: тёмная тема объявлена, но не применяется
+| | |
+|---|---|
+| 🔍 Root Cause | `ui/theme/ThemeLogic.kt` в `FinanceTrackerTheme(darkTheme, content)` игнорировал параметр `darkTheme` и всегда провайдил `LightTheme`; `DarkTheme` (Theme.kt:267) был полностью определён, но никогда не использовался. |
+| 🔧 Fix | `ThemeLogic.kt:21` — `val colors = if (darkTheme) DarkTheme else LightTheme`. Поведение не меняется ни для одного экрана (поведение не меняет визуал в светлой теме); даёт полную функциональность тёмной. |
+| 📡 Blast Zone | Только `ui/theme/ThemeLogic.kt` (одна строка). Компоненты используют `FinanceTheme.colors` — семантика та же. |
+| ⚠️ Risks | Тёмная тема не была визуально отполирована; без билда/эмулятора фактические контрасты категорий и слоёв не проверены. |
+| ✅ How to Verify | Собрать после восстановления JDK: `./gradlew testDebugUnitTest`; вручную переключить Системная(тёмная)/Тёмная — экраны рендерятся в тёмной палитре без вырванных участков. |
+
+#### 2) Feature: выбор темы в настройках
+| | |
+|---|---|
+| 🔍 Root Cause | Не баг. Пользователь запросил переключение темы (Светлая/Тёмная/Системная) в настройках. |
+| 🔧 Fix | Новый `ui/theme/ThemeMode.kt` (enum SYSTEM/LIGHT/DARK + `isDark(followSystem)`). Хранилище — **DataStore Preferences** (`data/UserPreferencesRepository.kt`, ключ `theme_mode` как name-строка, default SYSTEM) — новая зависимость `datastore-preferences:1.1.7` (отклонение от «no new libraries», согласовано пользователем). `di/AppModule.kt` — `provideDataStore` (singleton, файл `user_settings`). `viewmodels/ThemeViewModel.kt` — `themeMode: StateFlow`, `setThemeMode`. `MainActivity.kt` — реактивно применяет `themeMode.isDark(isSystemInDarkTheme())`. Навигация: `Screen.Theme.route`, composable в `NavGraph.kt` со слайд-переходами. Экран `screens/ThemeScreen.kt` — 3 RadioButton-карточки. `SettingsScreen.kt` — ActionCard «Тема» (между Категории и О приложении). strings.xml: +5 строк (`settings_theme`, `settings_theme_subtitle`, `theme_system`, `theme_light`, `theme_dark`). |
+| 📡 Blast Zone | Новые: `ThemeMode.kt`, `UserPreferencesRepository.kt`, `ThemeViewModel.kt`, `ThemeScreen.kt`. Изменены: `ThemeLogic.kt`, `MainActivity.kt`, `di/AppModule.kt`, `navigation/Screen.kt`, `navigation/NavGraph.kt`, `screens/SettingsScreen.kt`, `res/values/strings.xml`, `app/build.gradle.kts` (+DataStore), `gradle/libs.versions.toml` (+datastore). Не затронуты: DAO/схема/миграции БД, прочие VM/экраны, bottom bar. |
+| ⚠️ Risks | ThemeViewModel создаётся дважды (в MainActivity и NavGraph) через `hiltViewModel()` — отдельные инстансы в разных scopes; оба читают один DataStore-файл, рассинхрона нет (DataStore — источник истины, Flow-эмиссии обоих экземпляров совпадают). Радиокнопки — локальный стейт под-экрана; отображают выбранное на входе. |
+| ✅ How to Verify | unit: `UserPreferencesRepositoryTest` (in-memory DataStore: default SYSTEM, persist, overwrite, survive re-creation), `ThemeViewModelTest` (MockK+Turbine), `ThemeModeTest` (isDark). Ручной: Настройки → Тема → переключить → тема применяется сразу; перезапуск — выбор сохранён. |
+
+#### 3) P1/P2 — отложено (визуальный риск)
+| | |
+|---|---|
+| 🔍 | **P1:** `availableColors` (22 Tailwind-500) одинаковы для светлой/тёмной темы — на тёмном фоне блекнут. Полноценная двухнаборная палитра категорий требует визуальной проверки контраста → требует JDK/эмулятора. Удалён только мёртвый код `availableColorLongs` (CategoryIcons.kt:91, не использовался). **P2:** `ShadowSystem.small` (`Theme.kt:128`) использует `LightElevations.large`(8.dp) — вероятная опечатка; Light `backgroundElevated01..05` = 5 одинаковых `GrayWhite`. Обе правки меняют визуал всех карточек/слоёв без возможности проверить → отложены в `backlog.md`. |
+
+> Примечание: сборка и unit/instrumented-тесты недоступны в этой сессии — JDK (JBR Android Studio) повреждён и не чинится по решению пользователя. Новая логика статически проверена; динамическая проверка отложена до восстановления JDK.
+
 ### 2026-09-03 - Регрессия label под суммой (CategoryTransactionsScreen) + краш-гуард colorIndex (GoalsScreen)
 
 **Scope:** два независимых фикса из пула ревью.

@@ -12,12 +12,14 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.financetrackercompose.screens.*
 import com.example.financetrackercompose.ui.theme.FinanceTheme
 import com.example.financetrackercompose.viewmodels.BackupViewModel
 import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 import com.example.financetrackercompose.viewmodels.FinanceViewModel
 import com.example.financetrackercompose.viewmodels.GoalsViewModel
+import com.example.financetrackercompose.viewmodels.ThemeViewModel
 
 private val forwardTransition: AnimatedContentTransitionScope<*>.() -> androidx.compose.animation.EnterTransition = {
     slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(300)) + fadeIn(tween(300))
@@ -126,6 +128,20 @@ fun FinanceTrackerNavGraph(
             popExitTransition = { popForwardTransition() }
         ) {
             AboutScreen(navController = navController)
+        }
+
+        composable(
+            route = Screen.Theme.route,
+            enterTransition = { forwardTransition() },
+            exitTransition = { backwardTransition() },
+            popEnterTransition = { popBackwardTransition() },
+            popExitTransition = { popForwardTransition() }
+        ) {
+            val themeViewModel: ThemeViewModel = hiltViewModel()
+            ThemeScreen(
+                themeViewModel = themeViewModel,
+                navController = navController
+            )
         }
 
         composable(
