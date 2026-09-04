@@ -1,31 +1,46 @@
-# [Improvement Title / Short Headline]
+# Search (FTS4) — дрейф триггеров и отсутствие бэкафилла при миграции 6→7
 
 ## Context & Problem
-- **Where is the problem now?** (file/component/service)
-- **What exactly is the issue?** (performance, maintainability, duplication, risk of errors)
-- **Why is it important to fix this now?** (business impact, upcoming plans, technical debt)
+- **Where is the problem now?** `data/FinanceDatabase.kt` — `MIGRATION_6_7` (строки 90–117).
+- **What exactly is the issue?**
+  1. **Дрейф триггеров:** `MIGRATION_6_7` вручную создаёт `transactions_fts` (FTS4) и триггеры `transactions_fts_ai/ad/au`. Новая установка БД идёт через Room `@Fts4(contentEntity = Transaction::class)` (`data/TransactionFts.kt`), который генерирует собственные `room_fts_content_sync_*` триггеры (см. `app/schemas/.../10.json`, строки 166–169). Итог: fresh-install и upgraded-установка получают **разные наборы триггеров** синхронизации FTS-таблицы.
+  2. **Нет бэкафилла:** ни `MIGRATION_6_7`, ни поздние миграции не заполняют `transactions_fts` существующими строками. Пользователи, обновившиеся с ранних версий (с уже имеющимися транзакциями до появления FTS), получают пустой поисковый индекс — поиск не находит старые транзакции.
+- **Why is it important to fix now?** Обе реализации функционально корректны поддерживаемо, но риск: (а) непредсказуемое поведение поиска для upgraded-установок с большим числом старых строк; (б) усложнение любой будущей миграции схемы FTS. Разбор отложен из-за отсутствия валидного JDK (сборка/тесты недоступны) — зафиксировать проблему и решение до восстановления сборки.
 
 ## Proposed Solution
-- **Key changes** (which classes/functions will be affected, new architecture)
-- **Code example / pseudocode** (if applicable)
+- **Исправить через НОВУЮ миграцию v10→v11 с бэкафиллом**, НЕ трогая существующий `MIGRATION_6_7` (он не перезапустится для уже мигрировавших; правка его разойдётся с фактическим состоянием БД).
+- Миграция v10→v11 должна:
+  - установить корректные Room-совместимые FTS-таблицу/триггеры (`transactions_fts` как при fresh-install), или
+  - как минимум дозаполнить индекс существующими строками:
+    ```sql
+    DELETE FROM transactions_fts;
+    INSERT INTO transactions_fts(docid, category, note)
+      SELECT rowid, category, note FROM transactions;
+    ```
+  - затем bump `version = 11` и подключить миграцию в `AppModule.addMigrations`.
+- **Обязательный миграционный тест** (по протоколу проекта): `MigrationTest` — мигрировать 6→10, вставить транзакции до/после, проверить поиск по FTS; затем 10→11 и проверить бэкафилл.
 
 ## Expected Outcomes
-- **For developers:** (readability, testability, reduced coupling)
-- **For the product:** (performance, reliability, feature velocity)
+- **For developers:** единый источник правды по FTS-схеме (Room), снимается неоднозначность «какой набор триггеров актуален».
+- **For the product:** поиск находит исторические транзакции после обновления — консистентное поведение между fresh-install и upgrade.
 
 ## Considered Alternatives
-- **Option A:** (briefly) → why rejected
-- **Option B:** (briefly) → why chosen
+- **Option A: править `MIGRATION_6_7`** → отклонено: миграция уже применена к существующим установкам, переписать её нельзя; не решает upgraded-пользователей.
+- **Option B: новая миграция v10→v11 только с бэкафиллом** → выбрано: минимальное вмешательство, решает проблему старых строк, совместимо с уже замигрировавшими.
+- **Option C: полный отказ от FTS4 в пользу LIKE/`instr`** → отклонено: FTS уместна для поиска, рендер больших списков; объём изменений слишком велик.
 
 ## Risks & Trade-offs
-- **Potential implementation challenges** (data migration, backward compatibility)
-- **Trade-offs** (increased memory usage, added complexity in one area to simplify another)
+- **Backward compatibility:** версия БД растёт (10→11), требуется протестированная миграция; ошибка бэкафилла даст пустой поиск на больших базах.
+- **Trade-off:** `DELETE + INSERT` перестроит индекс — на очень больших базах однократная задержка при первом апдейте.
+- **Проверка блокирована:** нет валидного JDK (JBR Android Studio повреждён) — миграционный тест невозможно написать/прогнать до восстановления сборки. До этого правку схемы НЕ применять.
 
-## Implementation Plan (optional)
-- **Phases** (if the change requires multiple steps)
-- **Affected modules / files**
-- **Required tests** (unit, integration, performance)
+## Implementation Plan
+1. Восстановить валидный JDK/сборку (`./gradlew testDebugUnitTest` должен проходить).
+2. Написать `MigrationTest` для 6→10 (зафиксировать текущее поведение: старые строки не ищутся).
+3. Реализовать `MIGRATION_10_11` с бэкафиллом + `version = 11`, подключить в `AppModule`.
+4. Тест 10→11: поиск находит и старые, и новые транзакции.
+5. Обновить `docs/about.md` (версия схемы/миграции).
 
 ## Additional Materials
-- Links to related issues, discussions, documentation
-- Screenshots / graphs (if available)
+- `docs/history.md` — #7: рефутация валидации триггеров Room 2.6.1.
+- `app/schemas/com.example.financetrackercompose.data.FinanceDatabase/10.json` — Room-генерируемые триггеры `room_fts_content_sync_*`.
