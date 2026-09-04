@@ -1,5 +1,17 @@
 # Change History
 
+### 2026-09-04 — Тёмная тема: белёсая тень у карточек (ShadowSystem использовал neutralDefault)
+
+| | |
+|---|---|
+| 🔍 Root Cause | `ui/theme/Theme.kt` `ShadowSystem.small/medium/large` задавали цвет тени `FinanceTheme.colors.neutralDefault.copy(alpha=...)`. В тёмной теме `neutralDefault = Gray90` (#F4F4F4, почти белый) → тень у карточек становилась белёсой/светящейся вместо тёмной. В светлой теме это не проявлялось, т.к. `neutralDefault = Gray20` (тёмный). |
+| 🔧 Fix | Цвет тени элевации сделан темой-независимым: добавлен `private val ShadowColor = ColorPrimitives.GrayBlack`, все три `ShadowSystem.*` используют `ShadowColor.copy(alpha=...)` с прежними alpha (0.30/0.50, 0.10/0.14, 0.14/0.20). Тень теперь тёмная в обеих темах (Material-стандарт). |
+| 📡 Blast Zone | `ui/theme/Theme.kt` — только объект `ShadowSystem` (+ константа `ShadowColor`). Все вызывающие `elevationShadow(...)`/`ShadowSystem.*` в screens/components наследуют новое поведение; их сигнатуры не менялись. |
+| ⚠️ Risks | В светлой теме цвет/alpha тени визуально совпадают с прежними (было `neutralDefault=Gray20` #393939, стало `GrayBlack` #000000 с той же alpha) — почти идентично, чуть темнее. Динамический визуальный чек недоступен (нет эмулятора/JDK в сессии). Остался отложенный P2: `ShadowSystem.small` использует `LightElevations.large`(8.dp) вместо `small`(2.dp) — осознанно НЕ менял (это изменило бы и светлую тему без возможности проверки); зафиксировано в backlog. |
+| ✅ How to Verify | После восстановления JDK/эмулятора: тёмная тема → карточки имеют тёмную элевационную тень (без белого ореола); светлая тема → тень визуально прежняя. |
+
+> Примечание: часть этой сессии выполнялась с восстановленным JDK (`C:\Program Files\Android\Android Studio1\jbr` — полноценный JDK 21; JBR в AS повреждён). `:app:compileDebugKotlin` и unit-тесты прогонялись успешно.
+
 ### 2026-09-04 — Тёмная тема: тёмные текст/иконки в таббаре, заголовках и формах (fix P0)
 
 | | |

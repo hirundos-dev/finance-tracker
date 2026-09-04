@@ -330,10 +330,12 @@ All items follow the template from `docs/improvement.md`.
 **Сделано:** удалён мёртвый код `availableColorLongs` (CategoryIcons.kt:91) — не использовался.
 
 ### 8.3 Тень/elevation — вероятные дефекты (P2)
-**Status:** deferred — меняет визуал без возможности проверить
+**Status:** partially done (цвет тени 2026-09-04; elevation-опечатка deferred)
 **Источник:** план темы
 
-**Проблема:** (1) `ShadowSystem.small` (`Theme.kt:128`) использует `LightElevations.large`(8.dp) — вероятная опечатка (small-уровень с большой высотой). (2) Light `backgroundElevated01..05` = 5 одинаковых `GrayWhite`.
+**Сделано (2026-09-04):** `ShadowSystem.*` давали белёсую тень в тёмной теме (использовали `neutralDefault`, который в тёмной ≈ белый). Заменено на тему-независимый тёмный `ShadowColor` (GrayBlack + та же alpha). Details — `docs/history.md` (2026-09-04).
+
+**Открыто (deferred, без даты):** (1) `ShadowSystem.small` (`Theme.kt`) использует `LightElevations.large`(8.dp) — вероятная опечатка (small-уровень с большой высотой; small и large сейчас = 8.dp). Изменение затронуло бы и светлую тему без возможности визуальной проверки — отложено. (2) Light `backgroundElevated01..05` = 5 одинаковых `GrayWhite` — остаётся.
 
 **Предложение:** исправить после визуальной проверки на устройстве/эмуляторе.
 

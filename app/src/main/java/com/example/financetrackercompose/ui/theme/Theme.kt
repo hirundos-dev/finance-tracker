@@ -122,14 +122,19 @@ data class ElevationTokens(
 
 val LightElevations = ElevationTokens()
 
+// Тень элевации всегда тёмная, независимо от выбранной темы (Material-стандарт).
+// У semantic-токена neutralDefault в тёмной теме почти белый (Gray90),
+// поэтому использование его как цвета тени давало белёсую тень.
+private val ShadowColor = ColorPrimitives.GrayBlack
+
 object ShadowSystem {
     @Composable
     fun small(shape: Shape = MaterialTheme.shapes.small): Modifier = Modifier.shadow(
         elevation = LightElevations.large,
         shape = shape,
         clip = false,
-        ambientColor = FinanceTheme.colors.neutralDefault.copy(alpha = 0.30f),
-        spotColor = FinanceTheme.colors.neutralDefault.copy(alpha = 0.50f)
+        ambientColor = ShadowColor.copy(alpha = 0.30f),
+        spotColor = ShadowColor.copy(alpha = 0.50f)
     )
 
     @Composable
@@ -137,8 +142,8 @@ object ShadowSystem {
         elevation = LightElevations.medium,
         shape = shape,
         clip = false,
-        ambientColor = FinanceTheme.colors.neutralDefault.copy(alpha = 0.10f),
-        spotColor = FinanceTheme.colors.neutralDefault.copy(alpha = 0.14f)
+        ambientColor = ShadowColor.copy(alpha = 0.10f),
+        spotColor = ShadowColor.copy(alpha = 0.14f)
     )
 
     @Composable
@@ -146,8 +151,8 @@ object ShadowSystem {
         elevation = LightElevations.large,
         shape = shape,
         clip = false,
-        ambientColor = FinanceTheme.colors.neutralDefault.copy(alpha = 0.14f),
-        spotColor = FinanceTheme.colors.neutralDefault.copy(alpha = 0.20f)
+        ambientColor = ShadowColor.copy(alpha = 0.14f),
+        spotColor = ShadowColor.copy(alpha = 0.20f)
     )
 }
 
