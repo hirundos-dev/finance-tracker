@@ -88,8 +88,6 @@ val availableColors = listOf(
     Color(0xFF52525B)   // Zinc 600
 )
 
-val availableColorLongs: List<Long> = availableColors.map { it.value.toLong() }
-
 fun getCategoryIcon(name: String): ImageVector = when (name.lowercase()) {
     "продукты", "еда" -> Icons.Default.Restaurant
     "транспорт" -> Icons.Default.DirectionsCar
