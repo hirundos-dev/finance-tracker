@@ -2,6 +2,7 @@ package com.example.financetrackercompose.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -20,16 +21,19 @@ fun FinanceTrackerTheme(
 ) {
     val colors = if (darkTheme) DarkTheme else LightTheme
     val elevations = LightElevations
+    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
 
-    CompositionLocalProvider(
-        LocalTheme provides colors,
-        LocalElevations provides elevations
-    ) {
-        Surface(
-            modifier = Modifier.fillMaxSize(),
-            color = colors.backgroundSurface02
+    MaterialTheme(colorScheme = colorScheme) {
+        CompositionLocalProvider(
+            LocalTheme provides colors,
+            LocalElevations provides elevations
         ) {
-            content()
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = colors.backgroundSurface02
+            ) {
+                content()
+            }
         }
     }
 }

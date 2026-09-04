@@ -1,5 +1,17 @@
 # Change History
 
+### 2026-09-04 — Тёмная тема: тёмные текст/иконки в таббаре, заголовках и формах (fix P0)
+
+| | |
+|---|---|
+| 🔍 Root Cause | `ui/theme/ThemeLogic.kt` в `FinanceTrackerTheme` провайдил только `LocalTheme`/`LocalElevations` (bespoke токены), но **не провайдил `MaterialTheme`/`LocalContentColor`**. Из-за этого: (1) material3-компоненты (`NavigationBar`+`NavigationBarItem` — текст и иконки нижнего таббара, `OutlinedTextField` лейблы/placeholder, `AlertDialog`, material3-`RadioButton` в ThemeScreen, `Card`) используют дефолтную **светлую** `ColorScheme` Material в обеих темах → тёмные текст/иконки в тёмной теме; (2) 12 standalone `Text` в `screens/` без аргумента `color` наследуют дефолтный `LocalContentColor` (= чёрный) независимо от темы. Симптомы пользователя: заголовок «Категории» (Dashboard.kt:221) и текст таббара внизу (NavigationBarWithFab.kt:43). |
+| 🔧 Fix | **Тема:** в `ui/theme/Theme.kt` добавлены `LightColorScheme`/`DarkColorScheme` (Material3 `ColorScheme` из semantic-токенов) — главное `onSurface = textDefault`, плюс `primary`, `onSurfaceVariant`, `surface`/`background`, `surfaceContainer(High)`, `secondaryContainer`/`onSecondaryContainer`, `outline(_Variant)`, `error`. `ThemeLogic.kt`: `FinanceTrackerTheme` оборачивает контент в `MaterialTheme(colorScheme = ...)` **снаружи** существующего `CompositionLocalProvider(LocalTheme, LocalElevations)`. Это автоматически чинит 12 standalone `Text` (наследуют `onSurface`) и все material3-компоненты (таббар, TextField, AlertDialog, Card, Radio). Кастомные компоненты с явным `FinanceTheme.colors.*` не затронуты. **Статус-бар:** `MainActivity.kt` — `isAppearanceLightStatusBars = true` (хардкод) заменён на `!darkTheme`, перенесён внутрь `setContent` (реактивно к смене темы) → в тёмной теме иконки статус-бара светлые. |
+| 📡 Blast Zone | `ui/theme/Theme.kt` (+2 ColorScheme), `ui/theme/ThemeLogic.kt` (обёртка MaterialTheme), `MainActivity.kt` (статус-бар). Не менялись: кастомные компоненты (Button/Chip/Radio/Switch/Checkbox — уже токенизированы), экраны, DAO, VM, 12 standalone `Text` (чинятся автоматически через `onSurface`). |
+| ⚠️ Risks | Маппинг токенов→`ColorScheme` приблизителен для ролей, не используемых проектом; для используемых ролей точен. `contentColorFor` у material3-поверхностей становится корректным благодаря правильному `onSurface`. Динамическая проверка недоступна (нет JDK) — только статическая. |
+| ✅ How to Verify | После восстановления JDK: `./gradlew testDebugUnitTest`; вручную переключить Тёмная → проверить таббар внизу (текст+иконки), заголовок «Категории», лейблы/placeholder форм, AlertDialog, RadioButton, иконки статус-бара — везде читаемо в тёмной гамме. |
+
+> Примечание: сборка и тесты недоступны (JDK JBR повреждён). Правки статически проверены (импорты `MaterialTheme`/`lightColorScheme`/`darkColorScheme`, топ-левел `val`-инициализация схем из `LightTheme`/`DarkTheme`). Динамика — после JDK.
+
 ### 2026-09-04 — Выбор темы в настройках (Светлая/Тёмная/Системная) + включение тёмной темы P0
 
 **Scope:** P0 тёмная тема (была полностью объявлена, но никогда не применялась) + выбор темы через новый экран настроек + хранилище настройки через DataStore Preferences. P1 (перекраска цветов категорий под тёмную) и P2 (тень/elevation) — отложены (визуальный риск без билда, нужен JDK).

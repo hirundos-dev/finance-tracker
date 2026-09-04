@@ -336,3 +336,11 @@ All items follow the template from `docs/improvement.md`.
 **Проблема:** (1) `ShadowSystem.small` (`Theme.kt:128`) использует `LightElevations.large`(8.dp) — вероятная опечатка (small-уровень с большой высотой). (2) Light `backgroundElevated01..05` = 5 одинаковых `GrayWhite`.
 
 **Предложение:** исправить после визуальной проверки на устройстве/эмуляторе.
+
+### 8.4 Material3-компоненты не знали о теме (тёмный текст/иконки)
+**Status:** done (2026-09-04)
+**Источник:** пользовательский баг-репорт
+
+**Проблема:** `FinanceTrackerTheme` не провайдил `MaterialTheme`/`LocalContentColor`. material3-компоненты (`NavigationBar`/`Item`, `OutlinedTextField`, `AlertDialog`, material3-`RadioButton`, `Card`) и 12 standalone `Text` в screens/ без `color` использовали дефолтную светлую `ColorScheme` Material → тёмный текст/иконки в тёмной теме (таббар внизу, заголовок «Категории», лейблы форм, диалог, статус-бар).
+
+**Fix:** в `Theme.kt` добавлены `LightColorScheme`/`DarkColorScheme` (маппинг токенов→Material3 `ColorScheme`), `FinanceTrackerTheme` оборачивает контент в `MaterialTheme`. Статус-бар адаптирован (`isAppearanceLightStatusBars = !darkTheme`). 12 standalone `Text` чинятся автоматически через `onSurface = textDefault`. Подробности — в `docs/history.md` (2026-09-04).

@@ -1,6 +1,8 @@
 package com.example.financetrackercompose.ui.theme
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -359,4 +361,55 @@ val DarkTheme = SemanticColors(
     alphaBlackDefault = ColorPrimitives.AlphaBlack50,
     alphaBlackSoft = ColorPrimitives.AlphaBlack30,
     alphaBlackMuted = ColorPrimitives.AlphaBlack10,
+)
+
+// ==================== MATERIAL3 COLOR SCHEME (из semantic токенов) ====================
+// Согласует Material3-компоненты (NavigationBar/Item, TextField, AlertDialog, Card,
+// RadioButton и default-цвет Text) с выбранной темой приложения.
+// Главное: onSurface = textDefault, чтобы Text без явного color наследовал корректный цвет.
+private val LightColorScheme = lightColorScheme(
+    primary = ColorPrimitives.Brand40,
+    onPrimary = ColorPrimitives.GrayWhite,
+    primaryContainer = ColorPrimitives.Brand90,
+    onPrimaryContainer = ColorPrimitives.Brand10,
+
+    onSurface = LightTheme.textDefault,
+    onSurfaceVariant = LightTheme.textSoft,
+    surface = LightTheme.backgroundSurface02,
+    background = LightTheme.backgroundSurface02,
+    surfaceContainer = LightTheme.backgroundSurface01,
+    surfaceContainerHigh = LightTheme.backgroundElevated01,
+
+    secondaryContainer = LightTheme.brandMuted,
+    onSecondaryContainer = LightTheme.brandOnDefault,
+
+    outline = LightTheme.outlineDefault,
+    outlineVariant = LightTheme.outlineSoft,
+
+    error = LightTheme.errorDefault,
+    onError = LightTheme.errorOnDefault,
+)
+
+// ==================== ТЁМНАЯ MATERIAL3 COLOR SCHEME ====================
+private val DarkColorScheme = darkColorScheme(
+    primary = ColorPrimitives.Brand40,
+    onPrimary = ColorPrimitives.Gray90,
+    primaryContainer = ColorPrimitives.Brand90,
+    onPrimaryContainer = ColorPrimitives.Brand10,
+
+    onSurface = DarkTheme.textDefault,
+    onSurfaceVariant = DarkTheme.textSoft,
+    surface = DarkTheme.backgroundSurface02,
+    background = DarkTheme.backgroundSurface02,
+    surfaceContainer = DarkTheme.backgroundSurface01,
+    surfaceContainerHigh = DarkTheme.backgroundElevated01,
+
+    secondaryContainer = DarkTheme.brandMuted,
+    onSecondaryContainer = DarkTheme.brandOnDefault,
+
+    outline = DarkTheme.outlineDefault,
+    outlineVariant = DarkTheme.outlineSoft,
+
+    error = DarkTheme.errorDefault,
+    onError = DarkTheme.errorOnDefault,
 )

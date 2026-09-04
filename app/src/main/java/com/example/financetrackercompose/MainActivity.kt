@@ -30,15 +30,17 @@ class MainActivity : ComponentActivity() {
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            val insetsController = WindowCompat.getInsetsController(window, window.decorView)
-            insetsController.isAppearanceLightStatusBars = true
-        }
-
         setContent {
             val themeViewModel: ThemeViewModel = hiltViewModel()
             val themeMode by themeViewModel.themeMode.collectAsState()
-            FinanceTrackerTheme(darkTheme = themeMode.isDark(isSystemInDarkTheme())) {
+            val darkTheme = themeMode.isDark(isSystemInDarkTheme())
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                val insetsController = WindowCompat.getInsetsController(window, window.decorView)
+                insetsController.isAppearanceLightStatusBars = !darkTheme
+            }
+
+            FinanceTrackerTheme(darkTheme = darkTheme) {
                 val viewModel: FinanceViewModel = hiltViewModel()
                 val categoriesViewModel: CategoriesViewModel = hiltViewModel()
                 val goalsViewModel: GoalsViewModel = hiltViewModel()
