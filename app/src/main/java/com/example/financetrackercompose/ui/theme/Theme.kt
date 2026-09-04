@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -122,38 +123,50 @@ data class ElevationTokens(
 
 val LightElevations = ElevationTokens()
 
-// Тень элевации всегда тёмная, независимо от выбранной темы (Material-стандарт).
-// У semantic-токена neutralDefault в тёмной теме почти белый (Gray90),
-// поэтому использование его как цвета тени давало белёсую тень.
+// Тень элевации в светлой теме — тёмная (чёрная с alpha), Material-стандарт.
+// В тёмной теме тень полностью отключается: нейтральные цвета там светлые,
+// тень выглядела бы белёсой/светящейся.
 private val ShadowColor = ColorPrimitives.GrayBlack
+
+@Composable
+private fun isDarkTheme(): Boolean = MaterialTheme.colorScheme.surface.luminance() < 0.5f
 
 object ShadowSystem {
     @Composable
-    fun small(shape: Shape = MaterialTheme.shapes.small): Modifier = Modifier.shadow(
-        elevation = LightElevations.large,
-        shape = shape,
-        clip = false,
-        ambientColor = ShadowColor.copy(alpha = 0.30f),
-        spotColor = ShadowColor.copy(alpha = 0.50f)
-    )
+    fun small(shape: Shape = MaterialTheme.shapes.small): Modifier {
+        if (isDarkTheme()) return Modifier
+        return Modifier.shadow(
+            elevation = LightElevations.large,
+            shape = shape,
+            clip = false,
+            ambientColor = ShadowColor.copy(alpha = 0.30f),
+            spotColor = ShadowColor.copy(alpha = 0.50f)
+        )
+    }
 
     @Composable
-    fun medium(shape: Shape = MaterialTheme.shapes.medium): Modifier = Modifier.shadow(
-        elevation = LightElevations.medium,
-        shape = shape,
-        clip = false,
-        ambientColor = ShadowColor.copy(alpha = 0.10f),
-        spotColor = ShadowColor.copy(alpha = 0.14f)
-    )
+    fun medium(shape: Shape = MaterialTheme.shapes.medium): Modifier {
+        if (isDarkTheme()) return Modifier
+        return Modifier.shadow(
+            elevation = LightElevations.medium,
+            shape = shape,
+            clip = false,
+            ambientColor = ShadowColor.copy(alpha = 0.10f),
+            spotColor = ShadowColor.copy(alpha = 0.14f)
+        )
+    }
 
     @Composable
-    fun large(shape: Shape = MaterialTheme.shapes.large): Modifier = Modifier.shadow(
-        elevation = LightElevations.large,
-        shape = shape,
-        clip = false,
-        ambientColor = ShadowColor.copy(alpha = 0.14f),
-        spotColor = ShadowColor.copy(alpha = 0.20f)
-    )
+    fun large(shape: Shape = MaterialTheme.shapes.large): Modifier {
+        if (isDarkTheme()) return Modifier
+        return Modifier.shadow(
+            elevation = LightElevations.large,
+            shape = shape,
+            clip = false,
+            ambientColor = ShadowColor.copy(alpha = 0.14f),
+            spotColor = ShadowColor.copy(alpha = 0.20f)
+        )
+    }
 }
 
 @Composable
