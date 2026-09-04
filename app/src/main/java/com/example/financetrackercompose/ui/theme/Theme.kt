@@ -367,7 +367,7 @@ val DarkTheme = SemanticColors(
 // Согласует Material3-компоненты (NavigationBar/Item, TextField, AlertDialog, Card,
 // RadioButton и default-цвет Text) с выбранной темой приложения.
 // Главное: onSurface = textDefault, чтобы Text без явного color наследовал корректный цвет.
-private val LightColorScheme = lightColorScheme(
+val LightColorScheme = lightColorScheme(
     primary = ColorPrimitives.Brand40,
     onPrimary = ColorPrimitives.GrayWhite,
     primaryContainer = ColorPrimitives.Brand90,
@@ -391,7 +391,7 @@ private val LightColorScheme = lightColorScheme(
 )
 
 // ==================== ТЁМНАЯ MATERIAL3 COLOR SCHEME ====================
-private val DarkColorScheme = darkColorScheme(
+val DarkColorScheme = darkColorScheme(
     primary = ColorPrimitives.Brand40,
     onPrimary = ColorPrimitives.Gray90,
     primaryContainer = ColorPrimitives.Brand90,

@@ -8,6 +8,7 @@ import com.example.financetrackercompose.ui.theme.ThemeMode
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
@@ -70,12 +71,16 @@ class UserPreferencesRepositoryTest {
     @Test
     fun `persisted value survives re-creation of repository`() = runTest {
         val file = File(temporaryFolder.root, "test.preferences_pb")
-        val dataStore = PreferenceDataStoreFactory.create(
-            scope = backgroundScope,
-            produceFile = { file }
+
+        val firstScope = CoroutineScope(UnconfinedTestDispatcher())
+        val first = UserPreferencesRepository(
+            PreferenceDataStoreFactory.create(
+                scope = firstScope,
+                produceFile = { file }
+            )
         )
-        val first = UserPreferencesRepository(dataStore)
         first.setThemeMode(ThemeMode.DARK)
+        firstScope.cancel()
 
         // New repository backed by the same file
         val second = UserPreferencesRepository(

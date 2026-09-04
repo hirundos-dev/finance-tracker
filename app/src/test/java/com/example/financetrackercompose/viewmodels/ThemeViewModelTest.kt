@@ -10,8 +10,10 @@ import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -55,11 +57,14 @@ class ThemeViewModelTest {
         every { repository.themeMode } returns stateFlow
         val vm = ThemeViewModel(repository)
 
-        vm.themeMode.test {
-            vm.themeMode.value shouldBe ThemeMode.SYSTEM
-            stateFlow.value = ThemeMode.LIGHT
-            awaitItem() shouldBe ThemeMode.LIGHT
-            cancelAndIgnoreRemainingEvents()
-        }
+        val job = launch { vm.themeMode.collect { } }
+        runCurrent()
+        vm.themeMode.value shouldBe ThemeMode.SYSTEM
+
+        stateFlow.value = ThemeMode.LIGHT
+        runCurrent()
+        vm.themeMode.value shouldBe ThemeMode.LIGHT
+
+        job.cancel()
     }
 }
