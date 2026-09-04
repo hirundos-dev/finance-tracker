@@ -24,8 +24,6 @@ import com.example.financetrackercompose.ui.components.ButtonVariant
 import com.example.financetrackercompose.ui.components.EmptyState
 import com.example.financetrackercompose.ui.components.LoadingBlock
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
-import com.example.financetrackercompose.ui.components.SwipeButtonLayoutBase
-import com.example.financetrackercompose.ui.components.rememberSwipeState
 import com.example.financetrackercompose.ui.components.UniversalCell
 import com.example.financetrackercompose.data.availableColors
 import com.example.financetrackercompose.data.availableIcons
@@ -79,7 +77,6 @@ fun CategoriesScreen(
                     modifier = Modifier.weight(1f).fillMaxWidth()
                 )
             } else {
-                val swipeState = rememberSwipeState()
                 LazyColumn(
                     modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(16.dp),
@@ -99,13 +96,7 @@ fun CategoriesScreen(
                             shape = RoundedCornerShape(24.dp),
                             colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
                         ) {
-                            SwipeButtonLayoutBase(
-                                swipeKey = category.id,
-                                swipeState = swipeState,
-                                onEdit = { navController.navigate(Screen.EditCategory(category.id).route) { launchSingleTop = true } },
-                                onDelete = if (category.isDefault) null else ({ viewModel.deleteCategory(category) }),
-                            ) {
-                                UniversalCell(
+                            UniversalCell(
                                     icon = {
                                         Icon(
                                             imageVector = catIcon?.icon ?: Icons.Default.Category,
@@ -120,7 +111,6 @@ fun CategoriesScreen(
                                     value = "",
                                     onClick = { navController.navigate(Screen.EditCategory(category.id).route) { launchSingleTop = true } },
                                 )
-                            }
                         }
                     }
                 }
