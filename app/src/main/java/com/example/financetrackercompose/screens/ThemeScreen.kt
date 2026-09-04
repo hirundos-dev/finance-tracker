@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -53,30 +54,33 @@ fun ThemeScreen(
         },
         contentWindowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Top)
     ) { paddingValues ->
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(paddingValues)
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             ThemeCard(
                 label = stringResource(R.string.theme_system),
                 selected = currentMode == ThemeMode.SYSTEM,
                 onClick = { themeViewModel.setThemeMode(ThemeMode.SYSTEM) },
-                previewRes = R.drawable.ic_theme_system_preview
+                previewRes = R.drawable.ic_theme_system_preview,
+                modifier = Modifier.weight(1f)
             )
             ThemeCard(
                 label = stringResource(R.string.theme_light),
                 selected = currentMode == ThemeMode.LIGHT,
                 onClick = { themeViewModel.setThemeMode(ThemeMode.LIGHT) },
-                previewRes = R.drawable.ic_theme_light_preview
+                previewRes = R.drawable.ic_theme_light_preview,
+                modifier = Modifier.weight(1f)
             )
             ThemeCard(
                 label = stringResource(R.string.theme_dark),
                 selected = currentMode == ThemeMode.DARK,
                 onClick = { themeViewModel.setThemeMode(ThemeMode.DARK) },
-                previewRes = R.drawable.ic_theme_dark_preview
+                previewRes = R.drawable.ic_theme_dark_preview,
+                modifier = Modifier.weight(1f)
             )
         }
     }
