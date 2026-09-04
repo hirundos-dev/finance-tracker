@@ -1,22 +1,17 @@
 package com.example.financetrackercompose.screens
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -26,8 +21,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -38,17 +33,6 @@ import com.example.financetrackercompose.ui.theme.FinanceTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.ui.theme.ThemeMode
 import com.example.financetrackercompose.viewmodels.ThemeViewModel
-
-private val PreviewShape = RoundedCornerShape(12.dp)
-private val BlockShape = RoundedCornerShape(4.dp)
-
-private val LightBg = Color(0xFFF5F5F5)
-private val LightHeader = Color(0xFFE0E0E0)
-private val LightContent = Color(0xFFD0D0D0)
-private val DarkBg = Color(0xFF1A1A1A)
-private val DarkHeader = Color(0xFF2A2A2A)
-private val DarkContent = Color(0xFF3A3A3A)
-private val AccentColor = Color(0xFF8A3FFC)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -80,19 +64,19 @@ fun ThemeScreen(
                 label = stringResource(R.string.theme_system),
                 selected = currentMode == ThemeMode.SYSTEM,
                 onClick = { themeViewModel.setThemeMode(ThemeMode.SYSTEM) },
-                isDark = null
+                previewRes = R.drawable.ic_theme_system_preview
             )
             ThemeCard(
                 label = stringResource(R.string.theme_light),
                 selected = currentMode == ThemeMode.LIGHT,
                 onClick = { themeViewModel.setThemeMode(ThemeMode.LIGHT) },
-                isDark = false
+                previewRes = R.drawable.ic_theme_light_preview
             )
             ThemeCard(
                 label = stringResource(R.string.theme_dark),
                 selected = currentMode == ThemeMode.DARK,
                 onClick = { themeViewModel.setThemeMode(ThemeMode.DARK) },
-                isDark = true
+                previewRes = R.drawable.ic_theme_dark_preview
             )
         }
     }
@@ -103,18 +87,20 @@ private fun ThemeCard(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
-    isDark: Boolean?,
+    previewRes: Int,
     modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier.clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        ThemePreviewCard(
-            isDark = isDark,
+        Image(
+            painter = painterResource(previewRes),
+            contentDescription = label,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(160.dp)
+                .height(160.dp),
+            contentScale = ContentScale.Fit
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -128,119 +114,6 @@ private fun ThemeCard(
         RadioButton(
             selected = selected,
             onClick = onClick
-        )
-    }
-}
-
-@Composable
-private fun ThemePreviewCard(
-    isDark: Boolean?,
-    modifier: Modifier = Modifier
-) {
-    if (isDark == null) {
-        Box(
-            modifier = modifier
-                .clip(PreviewShape)
-                .background(LightBg)
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .fillMaxWidth(0.5f)
-                    .background(DarkBg)
-            ) {
-                PreviewMockup(
-                    headerColor = DarkHeader,
-                    contentColor = DarkContent,
-                    modifier = Modifier.padding(8.dp)
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .fillMaxWidth(0.5f)
-                    .align(Alignment.CenterEnd)
-                    .background(LightBg)
-            ) {
-                PreviewMockup(
-                    headerColor = LightHeader,
-                    contentColor = LightContent,
-                    modifier = Modifier.padding(8.dp)
-                )
-            }
-        }
-    } else {
-        val bg = if (isDark) DarkBg else LightBg
-        val header = if (isDark) DarkHeader else LightHeader
-        val content = if (isDark) DarkContent else LightContent
-
-        Box(
-            modifier = modifier
-                .clip(PreviewShape)
-                .background(bg)
-        ) {
-            PreviewMockup(
-                headerColor = header,
-                contentColor = content,
-                modifier = Modifier.padding(8.dp)
-            )
-        }
-    }
-}
-
-@Composable
-private fun PreviewMockup(
-    headerColor: Color,
-    contentColor: Color,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(18.dp)
-                .clip(BlockShape)
-                .background(headerColor)
-        )
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(0.75f)
-                .height(10.dp)
-                .clip(BlockShape)
-                .background(contentColor)
-        )
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(0.55f)
-                .height(10.dp)
-                .clip(BlockShape)
-                .background(contentColor)
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(0.85f)
-                .height(12.dp)
-                .clip(BlockShape)
-                .background(contentColor)
-        )
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(0.65f)
-                .height(12.dp)
-                .clip(BlockShape)
-                .background(contentColor)
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Box(
-            modifier = Modifier
-                .width(32.dp)
-                .height(10.dp)
-                .clip(BlockShape)
-                .background(AccentColor)
         )
     }
 }
