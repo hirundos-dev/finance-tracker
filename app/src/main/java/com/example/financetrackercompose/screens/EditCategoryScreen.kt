@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -25,6 +27,7 @@ import com.example.financetrackercompose.ui.components.ButtonBar
 import com.example.financetrackercompose.ui.components.ButtonSize
 import com.example.financetrackercompose.ui.components.ButtonVariant
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
+import com.example.financetrackercompose.data.Category
 import com.example.financetrackercompose.data.availableColors
 import com.example.financetrackercompose.data.availableIcons
 import com.example.financetrackercompose.ui.theme.FinanceTheme
@@ -42,11 +45,14 @@ fun EditCategoryScreen(
     var keywords by rememberSaveable { mutableStateOf("") }
     var selectedIconName by rememberSaveable { mutableStateOf("") }
     var selectedColorIndex by rememberSaveable { mutableStateOf(0) }
+    var currentCategory by remember { mutableStateOf<Category?>(null) }
     var loaded by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(categoryId) {
         val cat = categoriesViewModel.getCategoryById(categoryId)
         if (cat != null) {
+            currentCategory = cat
             name = cat.name
             keywords = cat.keywords
             selectedIconName = cat.iconName
@@ -58,10 +64,23 @@ fun EditCategoryScreen(
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
         topBar = {
+            val cat = currentCategory
             CustomNavigationBar(
                 title = stringResource(R.string.category_edit),
                 leftIcon = { BackIcon() },
-                leftAction = { navController.popBackStack() }
+                leftAction = { navController.popBackStack() },
+                rightIcon1 = if (cat != null && !cat.isDefault) {
+                    {
+                        Icon(
+                            Icons.Default.Delete,
+                            contentDescription = stringResource(R.string.delete),
+                            tint = FinanceTheme.colors.errorDefault
+                        )
+                    }
+                } else {
+                    null
+                },
+                rightAction1 = { showDeleteDialog = true }
             )
         },
         bottomBar = {
@@ -185,5 +204,30 @@ fun EditCategoryScreen(
             )
 
         }
+    }
+
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text(stringResource(R.string.category_delete_dialog_title)) },
+            text = { Text(stringResource(R.string.category_delete_dialog_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteDialog = false
+                        val cat = currentCategory
+                        if (cat != null) {
+                            categoriesViewModel.deleteCategory(cat)
+                        }
+                        navController.popBackStack()
+                    }
+                ) { Text(stringResource(R.string.delete)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteDialog = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        )
     }
 }

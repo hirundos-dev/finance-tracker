@@ -118,6 +118,7 @@ fun CategoriesScreen(
                                     title = category.name,
                                     subtitle = category.keywords.takeIf { it.isNotBlank() },
                                     value = "",
+                                    onClick = { navController.navigate(Screen.EditCategory(category.id).route) { launchSingleTop = true } },
                                 )
                             }
                         }

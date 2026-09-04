@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-04 — Категории: тап по карточке открывает редактирование; красная иконка удаления в навбаре
+
+| | |
+|---|---|
+| 🔍 Root Cause | 1) В `CategoriesScreen` карточка категории открывала редактирование только свайпом влево (`SwipeButtonLayoutBase.onEdit`), обычный тап ничего не делал. 2) В `EditCategoryScreen` навбар имел только стрелку назад — удалить категорию с экрана редактирования было нельзя (только свайпом со списка). |
+| 🔧 Fix | 1) `CategoriesScreen`: в `UniversalCell` добавлен `onClick` → `navController.navigate(Screen.EditCategory(category.id))`. 2) `EditCategoryScreen`: загруженная категория хранится в state (`currentCategory`); для не-default категорий в навбаре добавлена красная иконка `Delete` (`FinanceTheme.colors.errorDefault`), по нажатию — `AlertDialog` подтверждения → `deleteCategory(cat)` + `popBackStack()`. Для `isDefault` категорий иконка скрыта (удаление ими блокируется в VM). |
+| 📡 Blast Zone | `screens/CategoriesScreen.kt`, `screens/EditCategoryScreen.kt`, `res/values/strings.xml` (+2 строки). Роут `EditCategory` и `deleteCategory` существовали; данные/репозиторий/БД не менялись. |
+| ⚠️ Risks | Тап (`clickable` в `UniversalCell`) сосуществует с горизонтальным драг-жестом `SwipeButtonLayoutBase` (Compose различает тап и драг), но это не проверено на реальном устройстве (нет эмулятора в сессии). Удаление со списка (свайп) и из навбара ведут себя одинаково (общий `deleteCategory`). |
+| ✅ How to Verify | На устройстве: тап по карточке открывает редактирование; на экране редактирования не-default категории справа красная иконка «удалить», по ней — диалог подтверждения; базовые категории — иконки нет. |
+
 ### 2026-09-04 — Тёмная тема: тень карточек полностью отключена (заменяет «белёсая тень»)
 
 | | |
