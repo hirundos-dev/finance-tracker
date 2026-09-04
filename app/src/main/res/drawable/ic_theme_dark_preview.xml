@@ -39,7 +39,7 @@
  />
     <!-- Accent element -->
     <path
-        android:pathData="M8,126w32h10v-10h-32z"
+        android:pathData="M8,126h32h10v-10h-32z"
         android:fillColor="#8A3FFC"
  />
 </vector>

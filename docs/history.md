@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-04 — Фикс краша: невалидная команда `w` в pathData векторных превью тем
+
+| | |
+|---|---|
+| 🔍 Root Cause | В векторных drawable-превью тем (`ic_theme_light_preview.xml`, `ic_theme_dark_preview.xml`, `ic_theme_system_preview.xml`) в pathData акцентного элемента была опечатка командой `w` (например `M8,126w32h10v-10h-32z`). `w` не является командой SVG path — при загрузке через `painterResource` парсер Compose бросал `IllegalArgumentException: Unknown command for: w` → краш при открытии «Тема оформления» (`ThemeScreen.kt:98`). |
+| 🔧 Fix | Заменена невалидная `w` → `h` (horizontal-to) в 4 вхождениях: по одному в light/dark (line 42) и два в system (lines 43, 75). Паттерн теперь корректно рисует акцентный прямоугольник. |
+| 📡 Blast Zone | Только 3 файла `res/drawable/ic_theme_*_preview.xml`. `ThemeScreen.kt` ссылается на них через `painterResource` без изменений подписи; остальной код (тема, ViewModel, навигация) не затронут. |
+| ⚠️ Risks | Минимальные: замена одной буквы в pathData. Phenotype прежний: прямоугольник акцента той же геометрии. Визуально на устройстве в сессии не проверялось (нет эмулятора) — подтверждена компиляцией. |
+| ✅ How to Verify | 1) `:app:compileDebugKotlin` — BUILD SUCCESSFUL (проверено). 2) На устройстве: открыть «Настройки → Тема оформления» — три варианта с мокапами рендерятся без краша. |
+
 ### 2026-09-04 — Экран «Тема оформления»: визуальные превью-мокапы
 
 | | |
