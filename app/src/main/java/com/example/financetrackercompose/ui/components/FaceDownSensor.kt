@@ -7,7 +7,6 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -15,37 +14,24 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import kotlinx.coroutines.delay
 
 object FaceDownDetector {
     const val HIDE_THRESHOLD_Z = -8f
     const val SHOW_THRESHOLD_Z = -6f
-    const val SHOW_DELAY_MS = 1000L
 
     fun nextHidden(z: Float, currentlyHidden: Boolean): Boolean =
         if (currentlyHidden) z < SHOW_THRESHOLD_Z else z < HIDE_THRESHOLD_Z
 }
 
 @Composable
-fun rememberIsFacingDown(enabled: Boolean): State<Boolean> {
+fun rememberPrivacyHidden(enabled: Boolean): State<Boolean> {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    val raw = remember { mutableStateOf(false) }
-    val announced = remember { mutableStateOf(false) }
-
-    LaunchedEffect(raw.value) {
-        if (raw.value) {
-            announced.value = true
-        } else {
-            delay(FaceDownDetector.SHOW_DELAY_MS)
-            announced.value = false
-        }
-    }
+    val privacyHidden = remember { mutableStateOf(false) }
 
     DisposableEffect(enabled, lifecycleOwner) {
         if (!enabled) {
-            raw.value = false
-            announced.value = false
+            privacyHidden.value = false
             return@DisposableEffect onDispose { }
         }
 
@@ -55,10 +41,17 @@ fun rememberIsFacingDown(enabled: Boolean): State<Boolean> {
             return@DisposableEffect onDispose { }
         }
 
+        var lastHidden = false
+        var initialized = false
+
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
-                val z = event.values[2]
-                raw.value = FaceDownDetector.nextHidden(z, raw.value)
+                val newHidden = FaceDownDetector.nextHidden(event.values[2], lastHidden)
+                if (initialized && !lastHidden && newHidden) {
+                    privacyHidden.value = !privacyHidden.value
+                }
+                lastHidden = newHidden
+                initialized = true
             }
 
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
@@ -86,5 +79,5 @@ fun rememberIsFacingDown(enabled: Boolean): State<Boolean> {
         }
     }
 
-    return announced
+    return privacyHidden
 }
