@@ -94,4 +94,75 @@ class UserPreferencesRepositoryTest {
             cancelAndIgnoreRemainingEvents()
         }
     }
+
+    @Test
+    fun `privacy flags default to disabled`() = runTest {
+        val (_, repository) = createRepository(backgroundScope)
+        repository.privacyHideEnabled.test {
+            awaitItem() shouldBe false
+            cancelAndIgnoreRemainingEvents()
+        }
+        repository.privacyHintNever.test {
+            awaitItem() shouldBe false
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `setPrivacyHideEnabled persists and emits value`() = runTest {
+        val (_, repository) = createRepository(backgroundScope)
+        repository.privacyHideEnabled.test {
+            awaitItem() shouldBe false
+
+            repository.setPrivacyHideEnabled(true)
+            awaitItem() shouldBe true
+
+            repository.setPrivacyHideEnabled(false)
+            awaitItem() shouldBe false
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `setPrivacyHintNever persists and emits true`() = runTest {
+        val (_, repository) = createRepository(backgroundScope)
+        repository.privacyHintNever.test {
+            awaitItem() shouldBe false
+
+            repository.setPrivacyHintNever()
+            awaitItem() shouldBe true
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `privacy flags survive re-creation of repository`() = runTest {
+        val file = File(temporaryFolder.root, "test.preferences_pb")
+
+        val firstScope = CoroutineScope(UnconfinedTestDispatcher())
+        val first = UserPreferencesRepository(
+            PreferenceDataStoreFactory.create(
+                scope = firstScope,
+                produceFile = { file }
+            )
+        )
+        first.setPrivacyHideEnabled(true)
+        first.setPrivacyHintNever()
+        firstScope.cancel()
+
+        val second = UserPreferencesRepository(
+            PreferenceDataStoreFactory.create(
+                scope = backgroundScope,
+                produceFile = { file }
+            )
+        )
+        second.privacyHideEnabled.test {
+            awaitItem() shouldBe true
+            cancelAndIgnoreRemainingEvents()
+        }
+        second.privacyHintNever.test {
+            awaitItem() shouldBe true
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
 }

@@ -2,6 +2,7 @@ package com.example.financetrackercompose.data
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.example.financetrackercompose.ui.theme.ThemeMode
@@ -16,6 +17,8 @@ class UserPreferencesRepository @Inject constructor(
 ) {
     private object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val PRIVACY_HIDE_ENABLED = booleanPreferencesKey("privacy_hide_enabled")
+        val PRIVACY_HINT_NEVER = booleanPreferencesKey("privacy_hint_never")
     }
 
     val themeMode: Flow<ThemeMode> = dataStore.data.map { preferences ->
@@ -24,9 +27,29 @@ class UserPreferencesRepository @Inject constructor(
         } ?: ThemeMode.SYSTEM
     }
 
+    val privacyHideEnabled: Flow<Boolean> = dataStore.data.map { preferences ->
+        preferences[Keys.PRIVACY_HIDE_ENABLED] ?: false
+    }
+
+    val privacyHintNever: Flow<Boolean> = dataStore.data.map { preferences ->
+        preferences[Keys.PRIVACY_HINT_NEVER] ?: false
+    }
+
     suspend fun setThemeMode(mode: ThemeMode) {
         dataStore.edit { preferences ->
             preferences[Keys.THEME_MODE] = mode.name
+        }
+    }
+
+    suspend fun setPrivacyHideEnabled(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[Keys.PRIVACY_HIDE_ENABLED] = enabled
+        }
+    }
+
+    suspend fun setPrivacyHintNever() {
+        dataStore.edit { preferences ->
+            preferences[Keys.PRIVACY_HINT_NEVER] = true
         }
     }
 }

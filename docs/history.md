@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-04 — Скрытие сумм поворотом экрана (face-down) + подсказка + настройка
+
+| | |
+|---|---|
+| 🔍 Root Cause | Конфиденциальность: при показе сумм на Обзоре посторонний мог увидеть цифры с экрана. Фичи не было — её нужно было спроектировать целиком: сенсор, маскировка, первый-run подсказка и переключатель в настройках. |
+| 🔧 Fix | 1) `UserPreferencesRepository`: флаги `privacy_hide_enabled` (default false) и `privacy_hint_never`. 2) `SettingsViewModel` (@HiltViewModel) + тумблер в `SettingsScreen` через `ActionCard.trailing + Switch`. 3) `FaceDownSensor.kt`: чистый детектор `FaceDownDetector.nextHidden(z, hidden)` (гистерезис: скрыть при `z<-8`, показать при `z>=-6`) + `rememberIsFacingDown` (TYPE_GRAVITY, регистрация по lifecycle START/STOP, возврат с задержкой 1с против мигания). 4) `FlyingFlies.kt` — Canvas-маска «мухи» (адаптивный цвет к теме, движение `withFrameNanos`). 5) `UniversalCell` — слот `valueContent` (default null). 6) `Dashboard` — при включённой фиче и face-down: мухи вместо h1 и значений категорий; при первой активации скрытия — `PrivacyHintDialog` («Понятно» — скрыть на сессию, «Больше не показывать» — DataStore-флаг навсегда). 7) strings.xml (+7 строк, в т.ч. a11y «Сумма скрыта»). VM прокинут через MainActivity → App → NavGraph. |
+| 📡 Blast Zone | `Dashboard.kt`, `SettingsScreen.kt`, `Navigation/NavGraph.kt`, `FinanceTrackerApp.kt`, `MainActivity.kt`, `UniversalCell.kt`, `UserPreferencesRepository.kt`; новые: `FaceDownSensor.kt`, `FlyingFlies.kt`, `PrivacyHintDialog.kt`, `SettingsViewModel.kt`. Вызовы Dashboard/SettingsScreen — только в NavGraph; обновлены. Другие экраны не тронуты. |
+| ⚠️ Risks | Сенсор не проверяется на эмуляторе — логика детектора покрыта юнит-тестами (гистерезис), поведение на устройстве требует визуальной проверки. Цвет мух = `textDefault` темы — на светлой тёмные, на тёмной светлые. Подсказка показывается при каждом новом «процессе», пока не нажато «Больше не показывать» (по решению пользователя). |
+| ✅ How to Verify | 1) `:app:testDebugUnitTest` + `:app:compileDebugKotlin` — успешно (113 тестов). 2) На устройстве: Настройки → включить «Скрывать суммы…» → на Обзоре перевернуть экран вниз → суммы скрыты мухами и показана подсказка; вернуть экран → через ~1с суммы обратно. |
+
 ### 2026-09-04 — Бэклог: раздел идей (9.1–9.18)
 
 | | |

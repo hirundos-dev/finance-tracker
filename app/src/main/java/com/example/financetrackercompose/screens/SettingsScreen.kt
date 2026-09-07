@@ -15,25 +15,31 @@ import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.navigation.Screen
 import com.example.financetrackercompose.ui.components.ActionCard
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
+import com.example.financetrackercompose.ui.components.Switch
 import com.example.financetrackercompose.ui.theme.FinanceTheme
 import com.example.financetrackercompose.ui.tokens.Spacing
+import com.example.financetrackercompose.viewmodels.SettingsViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    navController: NavController
+    navController: NavController,
+    settingsViewModel: SettingsViewModel
 ) {
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
@@ -113,6 +119,29 @@ fun SettingsScreen(
                     title = stringResource(R.string.settings_about),
                     subtitle = stringResource(R.string.settings_about_subtitle),
                     onClick = { navController.navigate(Screen.About.route) }
+                )
+            }
+            item {
+                val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
+                ActionCard(
+                    icon = {
+                        Icon(
+                            Icons.Default.VisibilityOff,
+                            contentDescription = null,
+                            tint = FinanceTheme.colors.infoDefault,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    },
+                    iconBackground = FinanceTheme.colors.infoMuted,
+                    title = stringResource(R.string.settings_privacy_hide),
+                    subtitle = stringResource(R.string.settings_privacy_hide_subtitle),
+                    showChevron = false,
+                    trailing = {
+                        Switch(
+                            checked = privacyHideEnabled,
+                            onClick = { settingsViewModel.setPrivacyHideEnabled(!privacyHideEnabled) }
+                        )
+                    }
                 )
             }
         }

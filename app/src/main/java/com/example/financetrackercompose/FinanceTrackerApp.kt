@@ -16,6 +16,7 @@ import com.example.financetrackercompose.viewmodels.BackupViewModel
 import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 import com.example.financetrackercompose.viewmodels.FinanceViewModel
 import com.example.financetrackercompose.viewmodels.GoalsViewModel
+import com.example.financetrackercompose.viewmodels.SettingsViewModel
 
 @Composable
 fun FinanceTrackerApp(
@@ -23,6 +24,7 @@ fun FinanceTrackerApp(
     categoriesViewModel: CategoriesViewModel,
     goalsViewModel: GoalsViewModel,
     backupViewModel: BackupViewModel,
+    settingsViewModel: SettingsViewModel,
     eventHelper: EventHelper
 ) {
     val navController = rememberNavController()
@@ -60,7 +62,8 @@ fun FinanceTrackerApp(
                 viewModel = viewModel,
                 categoriesViewModel = categoriesViewModel,
                 goalsViewModel = goalsViewModel,
-                backupViewModel = backupViewModel
+                backupViewModel = backupViewModel,
+                settingsViewModel = settingsViewModel
             )
 
             AppSnackbarHost(

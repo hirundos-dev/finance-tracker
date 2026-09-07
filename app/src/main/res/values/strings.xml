@@ -80,6 +80,13 @@
     <string name="settings_about_subtitle">Версия, лицензия, данные</string>
     <string name="settings_theme">Тема</string>
     <string name="settings_theme_subtitle">Светлая, тёмная или системная</string>
+    <string name="settings_privacy_hide">Скрывать суммы поворотом экрана</string>
+    <string name="settings_privacy_hide_subtitle">Поверните телефон экраном вниз на обзоре — суммы скроются</string>
+    <string name="privacy_hint_title">Суммы скрыты</string>
+    <string name="privacy_hint_message">Когда экран повёрнут вниз, на обзоре вместо сумм появляются мухи.\nВерните телефон в обычное положение — суммы появятся снова.</string>
+    <string name="privacy_hint_got_it">Понятно</string>
+    <string name="privacy_hint_never">Больше не показывать</string>
+    <string name="privacy_sum_hidden">Сумма скрыта</string>
     <string name="theme_system">Системная</string>
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>

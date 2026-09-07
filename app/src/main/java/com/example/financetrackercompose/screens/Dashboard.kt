@@ -20,12 +20,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.compose.ui.res.painterResource
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.components.EmptyState
+import com.example.financetrackercompose.ui.components.FlyingFlies
 import com.example.financetrackercompose.ui.components.LoadingBlock
+import com.example.financetrackercompose.ui.components.PrivacyHintDialog
+import com.example.financetrackercompose.ui.components.rememberIsFacingDown
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
@@ -41,6 +46,7 @@ import com.example.financetrackercompose.ui.theme.elevationShadow
 import com.example.financetrackercompose.utils.formatMoney
 import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 import com.example.financetrackercompose.viewmodels.FinanceViewModel
+import com.example.financetrackercompose.viewmodels.SettingsViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.Stable
 import com.example.financetrackercompose.navigation.Screen
@@ -68,6 +74,7 @@ private data class CategoryItemDisplay(
 fun Dashboard(
     viewModel: FinanceViewModel,
     categoriesViewModel: CategoriesViewModel,
+    settingsViewModel: SettingsViewModel,
     navController: NavController
 ) {
     val monthSummaryList by viewModel.allMonthsData.collectAsStateWithLifecycle()
@@ -75,6 +82,19 @@ fun Dashboard(
     val expenseCategories by categoriesViewModel.expenseCategories.collectAsStateWithLifecycle()
     val incomeCategories by categoriesViewModel.incomeCategories.collectAsStateWithLifecycle()
     val allCategories = remember(expenseCategories, incomeCategories) { expenseCategories.orEmpty() + incomeCategories.orEmpty() }
+
+    val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
+    val privacyHintNever by settingsViewModel.privacyHintNever.collectAsStateWithLifecycle()
+    val isFacingDown = rememberIsFacingDown(enabled = privacyHideEnabled).value
+    val masked = privacyHideEnabled && isFacingDown
+
+    var showPrivacyHint by remember { mutableStateOf(false) }
+    var hintDismissedThisSession by remember { mutableStateOf(false) }
+    LaunchedEffect(masked) {
+        if (masked && !privacyHintNever && !hintDismissedThisSession) {
+            showPrivacyHint = true
+        }
+    }
 
     val categoryColorMap = remember(allCategories) {
         allCategories.associate {
@@ -169,12 +189,22 @@ fun Dashboard(
                 val formattedExpense = remember(currentData.expense) { formatMoney(currentData.expense) }
 
                 // Total expense for the month
-                Text(
-                    text = formattedExpense,
-                    style = FinanceTypography.h1,
-                    color = FinanceTheme.colors.textDefault,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                if (masked) {
+                    val sumHiddenDescription = stringResource(R.string.privacy_sum_hidden)
+                    FlyingFlies(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(38.dp)
+                            .semantics { contentDescription = sumHiddenDescription }
+                    )
+                } else {
+                    Text(
+                        text = formattedExpense,
+                        style = FinanceTypography.h1,
+                        color = FinanceTheme.colors.textDefault,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(2.dp))
 
@@ -228,17 +258,33 @@ fun Dashboard(
 
                 MonthCategoriesList(
                     data = currentData,
+                    masked = masked,
                     navController = navController
                 )
             }
         }
     }
     }
+
+    if (showPrivacyHint) {
+        PrivacyHintDialog(
+            onGotIt = {
+                showPrivacyHint = false
+                hintDismissedThisSession = true
+            },
+            onNeverAgain = {
+                showPrivacyHint = false
+                hintDismissedThisSession = true
+                settingsViewModel.setPrivacyHintNever()
+            }
+        )
+    }
 }
 
 @Composable
 private fun MonthCategoriesList(
     data: MonthData,
+    masked: Boolean,
     navController: NavController
 ) {
     val categories = data.categories
@@ -274,6 +320,15 @@ private fun MonthCategoriesList(
                     }
 
                     categoryItems.forEach { item ->
+                        val flyMask = @Composable {
+                            val sumHiddenDescription = stringResource(R.string.privacy_sum_hidden)
+                            FlyingFlies(
+                                modifier = Modifier
+                                    .width(64.dp)
+                                    .height(18.dp)
+                                    .semantics { contentDescription = sumHiddenDescription }
+                            )
+                        }
                         UniversalCell(
                             icon = {
                                 Icon(
@@ -289,6 +344,7 @@ private fun MonthCategoriesList(
                             value = item.formattedValue,
                             valueColor = if (item.cat.amount >= 0) FinanceTheme.colors.successDefault
                                 else FinanceTheme.colors.textDefault,
+                            valueContent = if (masked) flyMask else null,
                             onClick = {
                                 navController.navigate(Screen.CategoryTransactions(
                                     name = Uri.encode(item.cat.name),

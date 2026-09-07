@@ -19,6 +19,7 @@ import com.example.financetrackercompose.viewmodels.BackupViewModel
 import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 import com.example.financetrackercompose.viewmodels.FinanceViewModel
 import com.example.financetrackercompose.viewmodels.GoalsViewModel
+import com.example.financetrackercompose.viewmodels.SettingsViewModel
 import com.example.financetrackercompose.viewmodels.ThemeViewModel
 
 private val forwardTransition: AnimatedContentTransitionScope<*>.() -> androidx.compose.animation.EnterTransition = {
@@ -44,7 +45,8 @@ fun FinanceTrackerNavGraph(
     viewModel: FinanceViewModel,
     categoriesViewModel: CategoriesViewModel,
     goalsViewModel: GoalsViewModel,
-    backupViewModel: BackupViewModel
+    backupViewModel: BackupViewModel,
+    settingsViewModel: SettingsViewModel
 ) {
     NavHost(
         navController = navController,
@@ -55,6 +57,7 @@ fun FinanceTrackerNavGraph(
             Dashboard(
                 viewModel = viewModel,
                 categoriesViewModel = categoriesViewModel,
+                settingsViewModel = settingsViewModel,
                 navController = navController
             )
         }
@@ -104,7 +107,10 @@ fun FinanceTrackerNavGraph(
         }
 
         composable(Screen.Settings.route) {
-            SettingsScreen(navController = navController)
+            SettingsScreen(
+                navController = navController,
+                settingsViewModel = settingsViewModel
+            )
         }
 
         composable(

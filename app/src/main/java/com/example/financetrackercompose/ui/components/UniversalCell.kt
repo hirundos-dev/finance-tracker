@@ -33,6 +33,7 @@ fun UniversalCell(
     subtitle: String? = null,
     value: String,
     valueColor: Color = FinanceTheme.colors.textDefault,
+    valueContent: (@Composable () -> Unit)? = null,
     tagText: String? = null,
     tagColor: Color = FinanceTheme.colors.warningDefault,
     onClick: (() -> Unit)? = null,
@@ -109,11 +110,15 @@ fun UniversalCell(
                     horizontalAlignment = Alignment.End,
                     verticalArrangement = Arrangement.spacedBy(Spacing.xs)
                 ) {
-                    Text(
-                        text = value,
-                        style = FinanceTypography.label1_strong,
-                        color = valueColor
-                    )
+                    if (valueContent != null) {
+                        valueContent()
+                    } else {
+                        Text(
+                            text = value,
+                            style = FinanceTypography.label1_strong,
+                            color = valueColor
+                        )
+                    }
                     if (tagText != null) {
                         CellTag(text = tagText, color = tagColor)
                     }

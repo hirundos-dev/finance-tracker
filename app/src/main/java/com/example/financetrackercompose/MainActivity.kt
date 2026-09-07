@@ -16,6 +16,7 @@ import com.example.financetrackercompose.viewmodels.BackupViewModel
 import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 import com.example.financetrackercompose.viewmodels.FinanceViewModel
 import com.example.financetrackercompose.viewmodels.GoalsViewModel
+import com.example.financetrackercompose.viewmodels.SettingsViewModel
 import com.example.financetrackercompose.viewmodels.ThemeViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -45,11 +46,13 @@ class MainActivity : ComponentActivity() {
                 val categoriesViewModel: CategoriesViewModel = hiltViewModel()
                 val goalsViewModel: GoalsViewModel = hiltViewModel()
                 val backupViewModel: BackupViewModel = hiltViewModel()
+                val settingsViewModel: SettingsViewModel = hiltViewModel()
                 FinanceTrackerApp(
                     viewModel = viewModel,
                     categoriesViewModel = categoriesViewModel,
                     goalsViewModel = goalsViewModel,
                     backupViewModel = backupViewModel,
+                    settingsViewModel = settingsViewModel,
                     eventHelper = eventHelper
                 )
             }
