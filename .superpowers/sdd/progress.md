@@ -8,3 +8,12 @@
 | 4 | DONE | 1ddadaf | - |
 | 5 | DONE | cd167d8 | - |
 | 6 | DONE | 1ddadaf, cd167d8 | - |
+
+## Plan: category-donut (2026-09-08, master)
+
+| Task | Status | Commits | Review |
+|------|--------|---------|--------|
+| 1 | DONE | c951ee8..6db53b4 | approved (Important #1/#2 adjudicated as false positive: группа по lowercase(trim) ⟹ длины внутри группы всегда равны, правило «longest wins» вакуумно; ти-брейк «первая встреченная» покрыт тестом) |
+| 2 | DONE | 6db53b4..390551d | approved (Minor: нет trailing newline в DonutChart.kt; неиспользуемые импорты в Dashboard.kt) |
+| 3 | DONE | 390551d..2c957fc | approved (Important NaN-totalAbs==0 plan-mandated, недостижим: агрегатор отдаёт emptyList при нулевом знаменателе; Minor: paletteIndex-идиома; emulator-чек не выполнялся — нет эмулятора, зафиксировать в риски/history) |
+| fix-wave | DONE | 2c957fc..0230077 | final-review items: a11y clearAndSetSemantics, sizing 180/180, NoteBucket.isOther, trailing newline, dead imports, +4 теста. Итог: 129 тестов, 0 падений (проверено по XML). Emulator-чек нет — риск зафиксирован. |
