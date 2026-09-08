@@ -33,4 +33,5 @@
 | Task | Status | Commits | Review |
 |------|--------|---------|--------|
 | 1 | DONE | 947f1ce | approved (clean; Minor: pre-existing unused `sp` import + orphan blank lines в imports CategoryTransactionsScreen — к final-review) |
-| 2 | DONE | b568b07 | - |
+| 2 | DONE | b568b07..c600955 | approved (clean, exact spec; 2-commit split justification ok) |
+| final-review | DONE | 6964a52..c600955 | APPROVE: 0 critical/important. Minors adjudicated = оставить (pre-existing unused `sp` import; orphan blank lines в imports) — отдельный cleanup. 132 теста/0 падений (16 suites, XML). Визуально не проверено → backlog 9.19; NaN-риск устранён удалением DonutCard → backlog 9.20 closed. |
