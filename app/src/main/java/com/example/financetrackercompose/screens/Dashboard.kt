@@ -32,6 +32,7 @@ import com.example.financetrackercompose.ui.components.LoadingBlock
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
+import com.example.financetrackercompose.ui.components.DonutChart
 import com.example.financetrackercompose.ui.components.SegmentedControl
 import com.example.financetrackercompose.ui.components.UniversalCell
 import com.example.financetrackercompose.data.CategoryExpense
@@ -220,10 +221,13 @@ fun Dashboard(
                 ) { page ->
                     val data = activeData[page]
                     if (data.income > 0 || data.expense > 0) {
-                        AllCategoriesPieChart(
+                        DonutChart(
                             label = data.label,
-                            categories = data.categories,
-                            total = data.income + data.expense,
+                            slices = remember(data) {
+                                data.categories
+                                    .filter { it.amount != 0.0 }
+                                    .map { Color(it.color) to (kotlin.math.abs(it.amount) / (data.income + data.expense)).toFloat() }
+                            },
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -339,63 +343,6 @@ private fun MonthCategoriesList(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun AllCategoriesPieChart(
-    label: String,
-    categories: List<CategoryExpense>,
-    total: Double,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-            .height(180.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Canvas(modifier = Modifier.size(200.dp).padding(8.dp)) {
-            val strokeWidth = 72f
-            val diameter = size.minDimension - strokeWidth * 1.5f
-            val topLeft = Offset(
-                (size.width - diameter) / 2f,
-                (size.height - diameter) / 2f
-            )
-            val gapAngle = 2f
-            val nonZeroCategories = categories.filter { it.amount != 0.0 }
-            val numSegments = nonZeroCategories.size
-            val availableSweep = (360f - numSegments * gapAngle).coerceAtLeast(0f)
-            var startAngle = -90f
-
-            nonZeroCategories.forEach { cat ->
-                val fullSweep = if (total > 0) {
-                    (kotlin.math.abs(cat.amount) / total * availableSweep).toFloat()
-                } else 0f
-
-                val currentSweep = fullSweep
-
-                if (currentSweep > 0f) {
-                    drawArc(
-                        color = Color(cat.color),
-                        startAngle = startAngle,
-                        sweepAngle = currentSweep,
-                        useCenter = false,
-                        topLeft = topLeft,
-                        size = Size(diameter, diameter),
-                        style = Stroke(width = strokeWidth)
-                    )
-                }
-                startAngle += fullSweep + gapAngle
-            }
-        }
-
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = label,
-                style = FinanceTypography.h4,
-                color = FinanceTheme.colors.textDefault
-            )
         }
     }
 }

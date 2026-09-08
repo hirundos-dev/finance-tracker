@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-08 — refactor: вынести `DonutChart` из `AllCategoriesPieChart` (Dashboard без изменения поведения)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Чистый рефакторинг: приватный pie-chart внутри `Dashboard.kt` не переиспользуется; будущим экранам (пончик «по примечаниям») нужен общий компонент. |
+| 🔧 Fix | Новый `ui/components/DonutChart.kt` — переиспользуемый кольцевой график (`label`, `slices: List<Pair<Color, Float>>`, кастомные `containerHeight`/`canvasSize`/`strokeWidth`/`gapAngle`). Вся математика рендера перенесена дословно: `strokeWidth=72f` по умолчанию, `gapAngle=2f`, старт `-90°`, `diameter = size.minDimension - strokeWidth * 1.5f`, отбрасывание нулевых долей, `availableSweep = (360 - n*gap).coerceAtLeast(0)`, `sweep = share * availableSweep`. В `Dashboard.kt` вызов заменён на `DonutChart` с теми же долями `|amount|/(income+expense)`; приватная `AllCategoriesPieChart` удалена. Плюс экспортированные `DonutSegmentPalette` (7 цветов) и `DonutNeutralColor` — для Задачи 3. |
+| 📡 Blast Zone | Только `Dashboard.kt` (один вызов в `HorizontalPager`). `DonutChart.kt` — новый файл; никуда не подключается, кроме Dashboard. Поведение идентично: та же высота 180dp, размер канвы 200dp, те же формулы доли и промежутков. |
+| ⚠️ Risks | Микроразличие округления `Float`: в старом коде `.toFloat()` применялся к `abs/total*availableSweep`, в новом — к доле `abs/total` до умножения на `availableSweep`. Относительная разница < 1e-7, визуально и функционально незначима. Избыточные импорты `Canvas`/`Offset`/`Size`/`Stroke` в Dashboard оставлены (warnings, не ошибки) — как в плане. |
+| ✅ How to Verify | 1) `:app:compileDebugKotlin` — BUILD SUCCESSFUL. 2) `:app:testDebugUnitTest` — 125 тестов, 0 падений. 3) Эмулятор: на Обзоре диаграмма «доход/расход» по месяцам/годам выглядит как раньше (те же цвета, промежутки, подпись по центру). |
+
 ### 2026-09-08 — feat: пончик «по примечаниям» — агрегатор `NoteBuckets`
 
 | | |
