@@ -1,5 +1,6 @@
 package com.example.financetrackercompose.viewmodels
 
+import android.content.Context
 import com.example.financetrackercompose.data.UserPreferencesRepository
 import io.kotest.matchers.shouldBe
 import io.mockk.coVerify
@@ -23,6 +24,7 @@ class SettingsViewModelTest {
 
     private val testDispatcher = UnconfinedTestDispatcher()
     private lateinit var repository: UserPreferencesRepository
+    private lateinit var context: Context
     private lateinit var viewModel: SettingsViewModel
 
     @Before
@@ -31,7 +33,9 @@ class SettingsViewModelTest {
         repository = mockk(relaxed = true)
         every { repository.privacyHideEnabled } returns MutableStateFlow(false)
         every { repository.privacyHintNever } returns MutableStateFlow(false)
-        viewModel = SettingsViewModel(repository)
+        context = mockk(relaxed = true)
+        every { context.getSystemService(Context.SENSOR_SERVICE) } returns null
+        viewModel = SettingsViewModel(repository, context)
     }
 
     @After
@@ -43,6 +47,7 @@ class SettingsViewModelTest {
     fun `privacy flags default to disabled`() {
         viewModel.privacyHideEnabled.value shouldBe false
         viewModel.privacyHintNever.value shouldBe false
+        viewModel.privacyHidden.value shouldBe false
     }
 
     @Test
@@ -61,7 +66,7 @@ class SettingsViewModelTest {
     fun `privacyHideEnabled reflects repository state`() = runTest {
         val stateFlow = MutableStateFlow(false)
         every { repository.privacyHideEnabled } returns stateFlow
-        val vm = SettingsViewModel(repository)
+        val vm = SettingsViewModel(repository, context)
 
         val job = launch { vm.privacyHideEnabled.collect { } }
         runCurrent()
@@ -72,5 +77,19 @@ class SettingsViewModelTest {
         vm.privacyHideEnabled.value shouldBe true
 
         job.cancel()
+    }
+
+    @Test
+    fun `privacyHidden stays false without a sensor`() = runTest {
+        viewModel.setPrivacyHideEnabled(true)
+        runCurrent()
+        viewModel.privacyHidden.value shouldBe false
+    }
+
+    @Test
+    fun `background and foreground without a sensor are no-op`() = runTest {
+        viewModel.onAppBackgrounded()
+        viewModel.onAppForegrounded()
+        viewModel.privacyHidden.value shouldBe false
     }
 }

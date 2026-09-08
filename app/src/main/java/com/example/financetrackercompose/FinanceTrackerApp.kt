@@ -6,8 +6,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.financetrackercompose.ui.components.AppSnackbarHost
 import com.example.financetrackercompose.ui.components.MainNavigationBar
+import com.example.financetrackercompose.ui.components.PrivacyHintDialog
 import com.example.financetrackercompose.navigation.FinanceTrackerNavGraph
 import com.example.financetrackercompose.navigation.Screen
 import com.example.financetrackercompose.utils.EventHelper
@@ -31,6 +33,16 @@ fun FinanceTrackerApp(
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+
+    val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
+    val privacyHintNever by settingsViewModel.privacyHintNever.collectAsStateWithLifecycle()
+    var hintDismissedThisSession by remember { mutableStateOf(false) }
+    var showPrivacyHint by remember { mutableStateOf(false) }
+    LaunchedEffect(privacyHidden) {
+        if (privacyHidden && !privacyHintNever && !hintDismissedThisSession) {
+            showPrivacyHint = true
+        }
+    }
 
     val mainRoutes = setOf(
         Screen.Overview.route,
@@ -71,5 +83,19 @@ fun FinanceTrackerApp(
                 modifier = Modifier
             )
         }
+    }
+
+    if (showPrivacyHint) {
+        PrivacyHintDialog(
+            onGotIt = {
+                showPrivacyHint = false
+                hintDismissedThisSession = true
+            },
+            onNeverAgain = {
+                showPrivacyHint = false
+                hintDismissedThisSession = true
+                settingsViewModel.setPrivacyHintNever()
+            }
+        )
     }
 }

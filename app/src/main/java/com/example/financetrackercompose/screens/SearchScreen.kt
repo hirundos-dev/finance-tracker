@@ -35,9 +35,10 @@ import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.ui.theme.elevationShadow
 import com.example.financetrackercompose.utils.formatMoney
 import com.example.financetrackercompose.utils.toHistoryDateLabel
-import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 import com.example.financetrackercompose.navigation.Screen
+import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 import com.example.financetrackercompose.viewmodels.FinanceViewModel
+import com.example.financetrackercompose.viewmodels.SettingsViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 
@@ -45,8 +46,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 fun SearchScreen(
     navController: NavController,
     viewModel: FinanceViewModel,
-    categoriesViewModel: CategoriesViewModel
+    categoriesViewModel: CategoriesViewModel,
+    settingsViewModel: SettingsViewModel
 ) {
+    val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
+    val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
+    val masked = privacyHideEnabled && privacyHidden
+
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var debouncedQuery by remember { mutableStateOf("") }
 
@@ -160,6 +166,7 @@ fun SearchScreen(
                                                 swipeState = swipeState,
                                                 categoryVisuals = visuals,
                                                 iconSize = 22.dp,
+                                                masked = masked,
                                                 onEdit = { navController.navigate(Screen.EditTransaction(transaction.id).route) { launchSingleTop = true } },
                                                 onDelete = { viewModel.deleteTransaction(transaction) }
                                             )

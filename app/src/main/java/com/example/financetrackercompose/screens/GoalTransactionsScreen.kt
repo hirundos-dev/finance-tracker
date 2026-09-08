@@ -27,6 +27,7 @@ import com.example.financetrackercompose.navigation.Screen
 import com.example.financetrackercompose.ui.components.BackIcon
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
 import com.example.financetrackercompose.ui.components.EmptyState
+import com.example.financetrackercompose.ui.components.MaskedAmountText
 import com.example.financetrackercompose.ui.components.SwipeTransactionRow
 import com.example.financetrackercompose.ui.components.LoadingBlock
 import kotlinx.coroutines.flow.drop
@@ -39,6 +40,7 @@ import com.example.financetrackercompose.utils.formatDateTime
 import com.example.financetrackercompose.utils.formatMoney
 import com.example.financetrackercompose.viewmodels.FinanceViewModel
 import com.example.financetrackercompose.viewmodels.GoalsViewModel
+import com.example.financetrackercompose.viewmodels.SettingsViewModel
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -48,7 +50,8 @@ fun GoalTransactionsScreen(
     goalId: Long,
     goalsViewModel: GoalsViewModel,
     financeViewModel: FinanceViewModel,
-    navController: NavController
+    navController: NavController,
+    settingsViewModel: SettingsViewModel
 ) {
     var goal by remember { mutableStateOf<Goal?>(null) }
     LaunchedEffect(goalId) { goal = goalsViewModel.getGoalById(goalId) }
@@ -58,6 +61,10 @@ fun GoalTransactionsScreen(
         LoadingBlock(modifier = Modifier.fillMaxSize())
         return
     }
+
+    val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
+    val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
+    val masked = privacyHideEnabled && privacyHidden
 
     val txFlow = remember(g.keyword) { goalsViewModel.getTransactionsForGoal(g.keyword) }
     val transactions by txFlow.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -129,13 +136,15 @@ fun GoalTransactionsScreen(
                         color = FinanceTheme.colors.textDefault
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
+                        MaskedAmountText(
                             text = formatMoney(total),
+                            masked = masked,
                             style = FinanceTypography.label1_strong,
                             color = if (total >= 0) FinanceTheme.colors.successDefault else FinanceTheme.colors.errorDefault
                         )
-                        Text(
+                        MaskedAmountText(
                             text = stringResource(R.string.of_target, formatMoney(g.targetAmount)),
+                            masked = masked,
                             style = FinanceTypography.label1,
                             color = FinanceTheme.colors.textSoft
                         )
@@ -178,6 +187,7 @@ fun GoalTransactionsScreen(
                                 subtitle = formatDateTime(transaction.date),
                                 valueColorOverride = FinanceTheme.colors.textDefault,
                                 contentDescription = null,
+                                masked = masked,
                                 onEdit = { navController.navigate(Screen.EditTransaction(transaction.id).route) { launchSingleTop = true } },
                                 onDelete = { financeViewModel.deleteTransaction(transaction) }
                             )

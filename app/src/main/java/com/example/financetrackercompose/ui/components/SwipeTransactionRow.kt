@@ -14,6 +14,7 @@ import com.example.financetrackercompose.data.Transaction
 import com.example.financetrackercompose.data.TransactionType
 import com.example.financetrackercompose.ui.CategoryVisuals
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.utils.formatMoney
 
 @Composable
@@ -26,7 +27,8 @@ fun SwipeTransactionRow(
     iconSize: Dp = 24.dp,
     subtitle: String? = null,
     valueColorOverride: Color? = null,
-    contentDescription: String? = null
+    contentDescription: String? = null,
+    masked: Boolean = false
 ) {
     val amountColor = valueColorOverride
         ?: if (transaction.type == TransactionType.INCOME) FinanceTheme.colors.successDefault
@@ -62,6 +64,17 @@ fun SwipeTransactionRow(
             subtitle = cellSubtitle,
             value = formattedValue,
             valueColor = amountColor,
+            valueContent = if (masked) {
+                {
+                    MaskedAmountText(
+                        text = formattedValue,
+                        masked = true,
+                        style = FinanceTypography.label1_strong,
+                        color = amountColor,
+                        blurRadius = 8.dp
+                    )
+                }
+            } else null,
             startPadding = 16.dp,
             endPadding = 16.dp
         )

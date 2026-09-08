@@ -66,7 +66,8 @@ fun FinanceTrackerNavGraph(
             History(
                 viewModel = viewModel,
                 navController = navController,
-                categoriesViewModel = categoriesViewModel
+                categoriesViewModel = categoriesViewModel,
+                settingsViewModel = settingsViewModel
             )
         }
 
@@ -95,7 +96,8 @@ fun FinanceTrackerNavGraph(
             SearchScreen(
                 navController = navController,
                 viewModel = viewModel,
-                categoriesViewModel = categoriesViewModel
+                categoriesViewModel = categoriesViewModel,
+                settingsViewModel = settingsViewModel
             )
         }
 
@@ -171,7 +173,8 @@ fun FinanceTrackerNavGraph(
                 month = month,
                 viewModel = viewModel,
                 categoriesViewModel = categoriesViewModel,
-                navController = navController
+                navController = navController,
+                settingsViewModel = settingsViewModel
             )
         }
 
@@ -263,7 +266,8 @@ fun FinanceTrackerNavGraph(
                 goalId = goalId,
                 goalsViewModel = goalsViewModel,
                 financeViewModel = viewModel,
-                navController = navController
+                navController = navController,
+                settingsViewModel = settingsViewModel
             )
         }
     }

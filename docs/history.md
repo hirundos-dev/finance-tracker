@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-08 — Приватность face-down: маскировка на всех экранах, состояние в VM, подсказка на корне
+
+| | |
+|---|---|
+| 🔍 Root Cause | 1) Состояние скрытия (`privacyHidden`) держалось в `remember { mutableStateOf }` внутри composable `Dashboard` — при навигации Dashboard выходил из композиции, сенсор отписывался, а маска сбрасывалась на «показано». 2) Логика маскировки была зашита только в `Dashboard.kt` — экраны История, операции по категории, Поиск и по целям рисовали суммы (`formatMoney`, `SwipeTransactionRow`) без учёта face-down. |
+| 🔧 Fix | 1) Сенсор и состояние переехали в `SettingsViewModel` (activity-скоп, переживает навигацию): `privacyHidden: MutableStateFlow`; чистая логика `FaceDownToggleGate.onGravity(z)` (rising edge с гистерезисом, `initialized`-базовая линия, `reset()`) вместо composable `rememberPrivacyHidden`; регистрация сенсора по `privacyHideEnabled`, пауза по ON_STOP/ON_START (`MainActivity` → `onAppBackgrounded/onAppForegrounded`), unregister в `onCleared`. 2) Новый `MaskedAmountText` (blur + a11y «Сумма скрыта») и параметр `masked` в `SwipeTransactionRow` (value → `valueContent`); маскируются: Dashboard (как было), History (доход/расход), CategoryTransactions (итог h1 + дельта «↑/↓ •••» через `privacy_amount_placeholder`), Search и GoalTransactions (итог + «из цели»). Экран Categories без сумм — без изменений. 3) Подсказка перенесена на корень `FinanceTrackerApp` (`LaunchedEffect(privacyHidden)` + флаг «до конца сессии») — показывается при первой активации с любого экрана. 4) Строки обновлены под новое поведение: убраны упоминания «обзора» и «мух». |
+| 📡 Blast Zone | `FaceDownSensor.kt` (детектор сохранён, composable удалён; единственный вызов был в Dashboard), `SettingsViewModel` (+конструктор `@ApplicationContext`, тесты обновлены), `MainActivity`, `FinanceTrackerApp`, `Dashboard`, `History`, `CategoryTransactionsScreen`, `SearchScreen`, `GoalTransactionsScreen`, `NavGraph` (4 новых прокидывания), `SwipeTransactionRow`, `UniversalCell` (без изменений), `MaskedAmountText` (новый). Все вызовы экранов — только в NavGraph; конструкторы обновлены. `CategoriesScreen` без сумм — не тронут. |
+| ⚠️ Risks | 1) `blur` на API < 31 — software fallback: при подтверждённом жабе фолбэк «•••» в `MaskedAmountText` (записано в backlog 9.4). 2) Смерть процесса сбрасывает маску (принято, как в банковских приложениях). 3) Пауза сенсора в фоне: первое чтение после возобновления — базовая линия без тогла (`gate.reset()`). 4) SensorManager в юнит-тестах закрыт guard'ом (null sensor → no-op). |
+| ✅ How to Verify | 1) `:app:testDebugUnitTest` — 119 тестов, 0 падений (FaceDownToggleGateTest +4, SettingsViewModelTest +2). 2) На эмуляторе/устройстве: включить фичу; перевернуть телефон с любого экрана → суммы размыты везде (Обзор→История→экран категории→Поиск); навигация не сбрасывает маску; подсказка появляется при первой активации; второй переворот и выключение в настройках возвращают суммы. 3) Свернуть приложение в фон и развернуть — переворот снова работает без сюрпризов. |
+
 ### 2026-09-04 — Приватность face-down v2: переключатель вместо автовозврата, маска — размытие
 
 | | |

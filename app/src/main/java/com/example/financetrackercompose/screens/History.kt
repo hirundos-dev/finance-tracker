@@ -37,6 +37,7 @@ import com.example.financetrackercompose.ui.theme.elevationShadow
 import com.example.financetrackercompose.utils.*
 import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 import com.example.financetrackercompose.viewmodels.FinanceViewModel
+import com.example.financetrackercompose.viewmodels.SettingsViewModel
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.example.financetrackercompose.ui.theme.ElevationLevel
@@ -62,9 +63,14 @@ private data class DayGroup(
 fun History(
     viewModel: FinanceViewModel,
     navController: NavController,
-    categoriesViewModel: CategoriesViewModel
+    categoriesViewModel: CategoriesViewModel,
+    settingsViewModel: SettingsViewModel
 ) {
     val colors = FinanceTheme.colors
+
+    val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
+    val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
+    val masked = privacyHideEnabled && privacyHidden
 
     // ===== СОСТОЯНИЯ ФИЛЬТРОВ =====
     var selectedType by rememberSaveable(stateSaver = transactionTypeSaver) { mutableStateOf<TransactionType?>(null) }
@@ -186,8 +192,9 @@ fun History(
                             color = FinanceTheme.colors.neutralOnDefault
                         )
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text(
+                        MaskedAmountText(
                             text = formatMoney(periodSummary.income),
+                            masked = masked,
                             style = FinanceTypography.h3,
                             color = FinanceTheme.colors.neutralOnDefault
                         )
@@ -202,8 +209,9 @@ fun History(
                             color = FinanceTheme.colors.neutralOnDefault
                         )
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text(
+                        MaskedAmountText(
                             text = formatMoney(periodSummary.expense),
+                            masked = masked,
                             style = FinanceTypography.h3,
                             color = FinanceTheme.colors.neutralOnDefault
                         )
@@ -310,7 +318,8 @@ fun History(
                                             swipeState = swipeState,
                                             categoryVisuals = visuals,
                                             onEdit = { navController.navigate(Screen.EditTransaction(transaction.id).route) { launchSingleTop = true } },
-                                            onDelete = { viewModel.deleteTransaction(transaction) }
+                                            onDelete = { viewModel.deleteTransaction(transaction) },
+                                            masked = masked
                                         )
                                     }
                                 }

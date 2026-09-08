@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import com.example.financetrackercompose.ui.components.BackIcon
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
 import com.example.financetrackercompose.ui.components.EmptyState
+import com.example.financetrackercompose.ui.components.MaskedAmountText
 import com.example.financetrackercompose.ui.components.SwipeTransactionRow
 import com.example.financetrackercompose.ui.components.rememberSwipeState
 import com.example.financetrackercompose.ui.components.CellTag
@@ -37,6 +38,7 @@ import com.example.financetrackercompose.ui.theme.elevationShadow
 import com.example.financetrackercompose.utils.formatMoney
 import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 import com.example.financetrackercompose.viewmodels.FinanceViewModel
+import com.example.financetrackercompose.viewmodels.SettingsViewModel
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
 import com.example.financetrackercompose.R
@@ -57,9 +59,14 @@ fun CategoryTransactionsScreen(
     month: Int,
     viewModel: FinanceViewModel,
     categoriesViewModel: CategoriesViewModel,
-    navController: NavController
+    navController: NavController,
+    settingsViewModel: SettingsViewModel
 ) {
     val decodedName = categoryName
+
+    val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
+    val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
+    val masked = privacyHideEnabled && privacyHidden
 
     val expenseCats by categoriesViewModel.expenseCategories.collectAsStateWithLifecycle()
     val incomeCats by categoriesViewModel.incomeCategories.collectAsStateWithLifecycle()
@@ -150,10 +157,12 @@ fun CategoryTransactionsScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                MaskedAmountText(
                     text = formatMoney(total),
+                    masked = masked,
                     style = FinanceTypography.h1,
-                    color = FinanceTheme.colors.textDefault
+                    color = FinanceTheme.colors.textDefault,
+                    blurRadius = 12.dp
                 )
 
                 val diff = currentAmount - comparisonBase
@@ -166,7 +175,7 @@ fun CategoryTransactionsScreen(
                     Spacer(modifier = Modifier.width(12.dp)) // Отступ между суммой и тегом
 
                     CellTag(
-                        text = "$arrow ${formatMoney(absDiff)}",
+                        text = if (masked) "$arrow ${stringResource(R.string.privacy_amount_placeholder)}" else "$arrow ${formatMoney(absDiff)}",
                         color = diffColor,
                         modifier = Modifier.padding(top = 2.dp)
                     )
@@ -218,6 +227,7 @@ fun CategoryTransactionsScreen(
                                         subtitle = formatDateTime(transaction.date),
                                         valueColorOverride = FinanceTheme.colors.textDefault,
                                         contentDescription = null,
+                                        masked = masked,
                                         onEdit = {
                                             navController.navigate(
                                                 Screen.EditTransaction(transaction.id).route

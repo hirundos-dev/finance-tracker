@@ -29,8 +29,6 @@ import androidx.compose.ui.res.painterResource
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.components.EmptyState
 import com.example.financetrackercompose.ui.components.LoadingBlock
-import com.example.financetrackercompose.ui.components.PrivacyHintDialog
-import com.example.financetrackercompose.ui.components.rememberPrivacyHidden
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
@@ -84,17 +82,8 @@ fun Dashboard(
     val allCategories = remember(expenseCategories, incomeCategories) { expenseCategories.orEmpty() + incomeCategories.orEmpty() }
 
     val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
-    val privacyHintNever by settingsViewModel.privacyHintNever.collectAsStateWithLifecycle()
-    val privacyHidden = rememberPrivacyHidden(enabled = privacyHideEnabled).value
+    val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
     val masked = privacyHideEnabled && privacyHidden
-
-    var showPrivacyHint by remember { mutableStateOf(false) }
-    var hintDismissedThisSession by remember { mutableStateOf(false) }
-    LaunchedEffect(masked) {
-        if (masked && !privacyHintNever && !hintDismissedThisSession) {
-            showPrivacyHint = true
-        }
-    }
 
     val categoryColorMap = remember(allCategories) {
         allCategories.associate {
@@ -267,20 +256,6 @@ fun Dashboard(
             }
         }
     }
-    }
-
-    if (showPrivacyHint) {
-        PrivacyHintDialog(
-            onGotIt = {
-                showPrivacyHint = false
-                hintDismissedThisSession = true
-            },
-            onNeverAgain = {
-                showPrivacyHint = false
-                hintDismissedThisSession = true
-                settingsViewModel.setPrivacyHintNever()
-            }
-        )
     }
 }
 
