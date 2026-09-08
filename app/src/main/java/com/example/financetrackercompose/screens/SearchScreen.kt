@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -55,6 +56,12 @@ fun SearchScreen(
 
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var debouncedQuery by remember { mutableStateOf("") }
+    val searchFocusRequester = remember { FocusRequester() }
+
+    LaunchedEffect(Unit) {
+        delay(150)
+        searchFocusRequester.requestFocus()
+    }
 
     LaunchedEffect(searchQuery) {
         delay(300.milliseconds)
@@ -78,7 +85,8 @@ fun SearchScreen(
                 query = searchQuery,
                 onQueryChange = { searchQuery = it },
                 onBack = { navController.popBackStack() },
-                placeholder = stringResource(R.string.search_placeholder)
+                placeholder = stringResource(R.string.search_placeholder),
+                focusRequester = searchFocusRequester
             )
         }
     ) { paddingValues ->
