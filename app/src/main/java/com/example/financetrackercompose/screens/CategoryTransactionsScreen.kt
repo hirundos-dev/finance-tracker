@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 
 package com.example.financetrackercompose.screens
 
@@ -308,19 +308,27 @@ private fun DonutCard(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            rows.forEach { row ->
-                DonutLegendRow(row)
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                rows.forEach { row ->
+                    DonutLegendChip(row)
+                }
             }
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DonutLegendRow(row: DonutLegendRowData) {
+private fun DonutLegendChip(row: DonutLegendRowData) {
     Row(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp)
+            .clip(RoundedCornerShape(50))
+            .background(FinanceTheme.colors.backgroundElevated02)
+            .padding(horizontal = 10.dp, vertical = 6.dp)
             .clearAndSetSemantics { contentDescription = "${row.label}, ${formatMoney(row.amount)}" },
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -336,8 +344,7 @@ private fun DonutLegendRow(row: DonutLegendRowData) {
             style = FinanceTypography.label2,
             color = FinanceTheme.colors.textDefault,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
+            overflow = TextOverflow.Ellipsis
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
