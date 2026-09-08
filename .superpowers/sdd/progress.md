@@ -24,4 +24,6 @@
 |------|--------|---------|--------|
 | 1 | DONE | db70aac..d98cac2 | approved (clean; Minor: двойная токенизация в keyOf-фильтре otherAmount и labelFor — negligible, в точку финальному ревью) |
 | 2 | DONE | d98cac2..6012c73 | approved (Minor: избыточный function-level @OptIn на DonutLegendChip при file-level @file:OptIn — в точку финальному ревью) |
+| 3 | DONE | 6012c73..f7561ea | approved (docs; след-коммит 7a427b5 заменил placeholder-SHA) |
+| final-review | DONE | db70aac..7a427b5 | APPROVE: 0 critical/important. Minors (все optional): M1 keyOf re-токенизация otherAmount; M2 labelFor O(keys×notes); M3 redundant @OptIn DonutLegendChip:54; M4 2 doc-коммита Task3. 132 теста/0 падений (16 suites, XML). Emulator-чек нет → backlog 9.19; totalAbs==0→NaN share → backlog 9.20. |
 | 3 | DONE | 6012c73..f7561ea | - |
