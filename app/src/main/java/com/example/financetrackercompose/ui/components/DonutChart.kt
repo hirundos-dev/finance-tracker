@@ -19,18 +19,6 @@ import androidx.compose.ui.unit.dp
 import com.example.financetrackercompose.ui.theme.FinanceTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 
-val DonutSegmentPalette = listOf(
-    Color(0xFFEF4444),  // Red 500
-    Color(0xFF22C55E),  // Green 500
-    Color(0xFF0EA5E9),  // Sky 500
-    Color(0xFF6366F1),  // Indigo 500
-    Color(0xFFF59E0B),  // Amber 500
-    Color(0xFFD946EF),  // Fuchsia 500
-    Color(0xFF06B6D4)   // Cyan 500
-)
-
-val DonutNeutralColor = Color(0xFF9E9E9E)
-
 @Composable
 fun DonutChart(
     label: String?,
