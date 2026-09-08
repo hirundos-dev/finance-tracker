@@ -24,4 +24,4 @@
 |------|--------|---------|--------|
 | 1 | DONE | db70aac..d98cac2 | approved (clean; Minor: двойная токенизация в keyOf-фильтре otherAmount и labelFor — negligible, в точку финальному ревью) |
 | 2 | DONE | d98cac2..6012c73 | approved (Minor: избыточный function-level @OptIn на DonutLegendChip при file-level @file:OptIn — в точку финальному ревью) |
-| 3 | DONE | 6012c73..<your http commit> | - |
+| 3 | DONE | 6012c73..f7561ea | - |
