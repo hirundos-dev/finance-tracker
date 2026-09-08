@@ -21,7 +21,94 @@ class NoteBucketsTest {
     }
 
     @Test
-    fun `top five buckets plus other in descending order`() {
+    fun `frequent word groups repeated merchant with extra words`() {
+        val buckets = aggregateNoteBuckets(
+            listOf(tx("рынок суббота", 1000.0), tx("рынок", 500.0))
+        )
+
+        buckets.map { it.label } shouldBe listOf("рынок")
+        buckets.single().amount shouldBe 1500.0
+    }
+
+    @Test
+    fun `word order does not affect grouping`() {
+        val buckets = aggregateNoteBuckets(
+            listOf(tx("суббота рынок", 400.0), tx("рынок", 600.0))
+        )
+
+        buckets.map { it.label } shouldBe listOf("рынок")
+        buckets.single().amount shouldBe 1000.0
+    }
+
+    @Test
+    fun `stop word is not used as bucket key`() {
+        val buckets = aggregateNoteBuckets(
+            listOf(tx("оплата рынок", 300.0), tx("рынок", 700.0))
+        )
+
+        buckets.map { it.label } shouldBe listOf("рынок")
+        buckets.single().amount shouldBe 1000.0
+    }
+
+    @Test
+    fun `stop-only and blank notes go to other`() {
+        val buckets = aggregateNoteBuckets(
+            listOf(tx("оплата", 200.0), tx("", 100.0), tx("рынок", 700.0))
+        )
+
+        buckets.size shouldBe 2
+        buckets[0].label shouldBe "рынок"
+        buckets[0].amount shouldBe 700.0
+        buckets[1].label shouldBe "Другое"
+        buckets[1].amount shouldBe 300.0
+        buckets[1].isOther shouldBe true
+    }
+
+    @Test
+    fun `higher corpus frequency wins the key`() {
+        val buckets = aggregateNoteBuckets(
+            listOf(
+                tx("магнит кофе", 100.0),
+                tx("кофе", 200.0),
+                tx("кофе", 300.0),
+                tx("магнит", 50.0)
+            )
+        )
+
+        // "кофе" встречается 3 раза, "магнит" — 2: «магнит кофе» группируется по "кофе".
+        buckets.map { it.label } shouldBe listOf("кофе", "магнит")
+        buckets[0].amount shouldBe 600.0
+        buckets[1].amount shouldBe 50.0
+    }
+
+    @Test
+    fun `tie break picks token that appears first in the note`() {
+        val buckets = aggregateNoteBuckets(
+            listOf(
+                tx("магнит пятёрочка", 100.0),
+                tx("пятёрочка", 200.0),
+                tx("магнит", 50.0)
+            )
+        )
+
+        // Частоты равны (по 2). «магнит пятёрочка» присоединяется к группе "магнит" (первый в примечании).
+        buckets.map { it.label } shouldBe listOf("пятёрочка", "магнит")
+        buckets[0].amount shouldBe 200.0
+        buckets[1].amount shouldBe 150.0
+    }
+
+    @Test
+    fun `label uses original casing of first occurrence`() {
+        val buckets = aggregateNoteBuckets(
+            listOf(tx("МАГНИТ", 400.0), tx("магнит", 600.0))
+        )
+
+        buckets.map { it.label } shouldBe listOf("МАГНИТ")
+        buckets.single().amount shouldBe 1000.0
+    }
+
+    @Test
+    fun `top five buckets plus other with isOther flags`() {
         val list = listOf(
             tx("Магнит", 1000.0),
             tx("магнит", 500.0),
@@ -38,38 +125,11 @@ class NoteBucketsTest {
         buckets.size shouldBe 6
         buckets[0].label shouldBe "Магнит"
         buckets[0].amount shouldBe 1500.0
-        buckets[0].percent shouldBe 61
+        buckets[0].isOther shouldBe false
         buckets[1].label shouldBe "Пятёрочка"
-        buckets[1].percent shouldBe 12
         buckets.last().label shouldBe "Другое"
         buckets.last().amount shouldBe 310.0
-        buckets.last().percent shouldBe 13
-    }
-
-    @Test
-    fun `blank notes go to other and never to top`() {
-        val blanks = (1..15).map { tx("", 10.0) }
-        val top = listOf(tx("Своё", 500.0), tx("Аренда", 300.0))
-
-        val buckets = aggregateNoteBuckets(blanks + top)
-
-        buckets.size shouldBe 3
-        buckets[0].label shouldBe "Своё"
-        buckets[1].label shouldBe "Аренда"
-        buckets[2].label shouldBe "Другое"
-        buckets[2].amount shouldBe 150.0
-    }
-
-    @Test
-    fun `case-insensitive notes merge into one bucket with original casing label`() {
-        val buckets = aggregateNoteBuckets(
-            listOf(tx("Магнит", 400.0), tx("магнит", 600.0))
-        )
-
-        buckets.size shouldBe 1
-        buckets[0].label shouldBe "Магнит"
-        buckets[0].amount shouldBe 1000.0
-        buckets[0].percent shouldBe 100
+        buckets.last().isOther shouldBe true
     }
 
     @Test
@@ -79,6 +139,7 @@ class NoteBucketsTest {
         )
 
         buckets.map { it.label } shouldBe listOf("Пятёрочка", "Магнит")
+        buckets.none { it.isOther } shouldBe true
     }
 
     @Test
@@ -93,18 +154,6 @@ class NoteBucketsTest {
     }
 
     @Test
-    fun `notes with surrounding whitespace merge into the same bucket`() {
-        val buckets = aggregateNoteBuckets(
-            listOf(tx("Магнит", 400.0), tx("  магнит ", 600.0))
-        )
-
-        buckets.single().apply {
-            label shouldBe "Магнит"
-            amount shouldBe 1000.0
-        }
-    }
-
-    @Test
     fun `equal sum ties keep insertion order`() {
         val buckets = aggregateNoteBuckets(
             listOf(tx("А", 500.0), tx("Б", 500.0))
@@ -114,21 +163,12 @@ class NoteBucketsTest {
     }
 
     @Test
-    fun `percent integer rounding may not sum to 100`() {
+    fun `notes surrounded by whitespace and punctuation tokenize correctly`() {
         val buckets = aggregateNoteBuckets(
-            listOf(tx("Один", 1.0), tx("Два", 1.0), tx("Три", 1.0))
+            listOf(tx("  рынок, мама ", 400.0), tx("рынок", 600.0))
         )
 
-        buckets.map { it.percent } shouldBe listOf(33, 33, 33)
-    }
-
-    @Test
-    fun `real note matching other label is not treated as other bucket`() {
-        val buckets = aggregateNoteBuckets(
-            listOf(tx("Другое", 1000.0), tx("Кофе", 200.0), tx("", 50.0))
-        )
-
-        buckets.map { it.isOther } shouldBe listOf(false, false, true)
-        buckets.filter { it.isOther }.single().amount shouldBe 50.0
+        buckets.map { it.label } shouldBe listOf("рынок")
+        buckets.single().amount shouldBe 1000.0
     }
 }

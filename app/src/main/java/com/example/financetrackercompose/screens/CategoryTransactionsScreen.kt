@@ -291,7 +291,7 @@ private fun DonutCard(
                     DonutLegendRowData(
                         color = color,
                         label = bucket.label,
-                        percent = bucket.percent,
+                        amount = bucket.amount,
                         share = (abs(bucket.amount) / totalAbs).toFloat()
                     )
                 }
@@ -321,7 +321,7 @@ private fun DonutLegendRow(row: DonutLegendRowData) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp)
-            .clearAndSetSemantics { contentDescription = "${row.label}, ${row.percent}%" },
+            .clearAndSetSemantics { contentDescription = "${row.label}, ${formatMoney(row.amount)}" },
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
@@ -341,7 +341,7 @@ private fun DonutLegendRow(row: DonutLegendRowData) {
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
-            text = stringResource(R.string.donut_percent, row.percent),
+            text = formatMoney(row.amount),
             style = FinanceTypography.label2_strong,
             color = FinanceTheme.colors.textSoft
         )
@@ -351,6 +351,6 @@ private fun DonutLegendRow(row: DonutLegendRowData) {
 private data class DonutLegendRowData(
     val color: Color,
     val label: String,
-    val percent: Int,
+    val amount: Double,
     val share: Float
 )

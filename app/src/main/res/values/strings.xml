@@ -89,7 +89,6 @@
     <string name="privacy_sum_hidden">Сумма скрыта</string>
     <string name="privacy_amount_placeholder">•••</string>
     <string name="donut_other">Другое</string>
-    <string name="donut_percent">%1$d %%</string>
     <string name="theme_system">Системная</string>
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>
