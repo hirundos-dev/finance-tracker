@@ -27,3 +27,10 @@
 | 3 | DONE | 6012c73..f7561ea | approved (docs; след-коммит 7a427b5 заменил placeholder-SHA) |
 | final-review | DONE | db70aac..7a427b5 | APPROVE: 0 critical/important. Minors (все optional): M1 keyOf re-токенизация otherAmount; M2 labelFor O(keys×notes); M3 redundant @OptIn DonutLegendChip:54; M4 2 doc-коммита Task3. 132 теста/0 падений (16 suites, XML). Emulator-чек нет → backlog 9.19; totalAbs==0→NaN share → backlog 9.20. |
 | 3 | DONE | 6012c73..f7561ea | - |
+
+## Plan: donut-to-leaderboard (2026-09-08, master)
+
+| Task | Status | Commits | Review |
+|------|--------|---------|--------|
+| 1 | DONE | 947f1ce | approved (clean; Minor: pre-existing unused `sp` import + orphan blank lines в imports CategoryTransactionsScreen — к final-review) |
+| 2 | DONE | b568b07 | - |
