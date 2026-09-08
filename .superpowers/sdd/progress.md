@@ -17,3 +17,11 @@
 | 2 | DONE | 6db53b4..390551d | approved (Minor: нет trailing newline в DonutChart.kt; неиспользуемые импорты в Dashboard.kt) |
 | 3 | DONE | 390551d..2c957fc | approved (Important NaN-totalAbs==0 plan-mandated, недостижим: агрегатор отдаёт emptyList при нулевом знаменателе; Minor: paletteIndex-идиома; emulator-чек не выполнялся — нет эмулятора, зафиксировать в риски/history) |
 | fix-wave | DONE | 2c957fc..0230077 | final-review items: a11y clearAndSetSemantics, sizing 180/180, NoteBucket.isOther, trailing newline, dead imports, +4 теста. Итог: 129 тестов, 0 падений (проверено по XML). Emulator-чек нет — риск зафиксирован. |
+
+## Plan: donut-v2 (2026-09-08, master)
+
+| Task | Status | Commits | Review |
+|------|--------|---------|--------|
+| 1 | DONE | db70aac..d98cac2 | approved (clean; Minor: двойная токенизация в keyOf-фильтре otherAmount и labelFor — negligible, в точку финальному ревью) |
+| 2 | DONE | d98cac2..6012c73 | approved (Minor: избыточный function-level @OptIn на DonutLegendChip при file-level @file:OptIn — в точку финальному ревью) |
+| 3 | DONE | 6012c73..<your http commit> | - |

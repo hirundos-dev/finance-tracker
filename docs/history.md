@@ -986,3 +986,9 @@ Backlog переписан: 7 секций, ~30 пунктов, каждый с 
   - `Dashboard.kt:125-136` — удалён `leftAvatar = { Avatar(...) }` (аватар отключён)
   - `History.kt:233` — `remember(pagedTransactions.itemCount)` → `remember(pagedTransactions.itemSnapshotList)` (точный пересчёт dayGroups)
 - **Risks:** Avatar показывает букву "U" вместо изображения (стандартный fallback)
+
+## Пончик v2 — суммы и частотная группировка (2026-09-08)
+
+- Частотный ключ примечания (стоп-слова, тай-брейк по порядку); percent удалён из NoteBucket и строк donut_percent.
+- Легенда — чипы FlowRow: точка + label + formatMoney(amount); маска и условия показа без изменений.
+- NoteBucketsTest переписан (13 кейсов). Визуальная проверка чипов на устройстве не выполнялась (нет эмулятора) — остаточный риск в тёмной теме.
