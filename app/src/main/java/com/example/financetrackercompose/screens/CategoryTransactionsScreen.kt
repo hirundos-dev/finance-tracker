@@ -11,12 +11,16 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.compose.foundation.background
 import kotlinx.coroutines.flow.drop
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import com.example.financetrackercompose.ui.components.BackIcon
@@ -28,6 +32,9 @@ import com.example.financetrackercompose.ui.components.rememberSwipeState
 import com.example.financetrackercompose.ui.components.CellTag
 import com.example.financetrackercompose.ui.components.LoadingBlock
 import com.example.financetrackercompose.ui.components.UniversalCell
+import com.example.financetrackercompose.ui.components.DonutChart
+import com.example.financetrackercompose.ui.components.DonutSegmentPalette
+import com.example.financetrackercompose.ui.components.DonutNeutralColor
 import com.example.financetrackercompose.data.Transaction
 import com.example.financetrackercompose.data.TransactionType
 import com.example.financetrackercompose.data.availableIconsByName
@@ -36,6 +43,8 @@ import com.example.financetrackercompose.ui.theme.FinanceTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.ui.theme.elevationShadow
 import com.example.financetrackercompose.utils.formatMoney
+import com.example.financetrackercompose.utils.NoteBucket
+import com.example.financetrackercompose.utils.aggregateNoteBuckets
 import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 import com.example.financetrackercompose.viewmodels.FinanceViewModel
 import com.example.financetrackercompose.viewmodels.SettingsViewModel
@@ -51,6 +60,7 @@ import com.example.financetrackercompose.utils.startOfYear
 import com.example.financetrackercompose.utils.endOfYear
 import com.example.financetrackercompose.data.Category
 import com.example.financetrackercompose.data.availableColors
+import kotlin.math.abs
 
 @Composable
 fun CategoryTransactionsScreen(
@@ -112,6 +122,11 @@ fun CategoryTransactionsScreen(
 
     val currentAmount = remember(transactions, categoryType) {
         transactions.filter { it.type == categoryType }.sumOf { it.amount }
+    }
+
+    val otherLabel = stringResource(R.string.donut_other)
+    val buckets = remember(transactions, otherLabel) {
+        aggregateNoteBuckets(transactions, otherLabel = otherLabel)
     }
 
     var comparisonBase by remember { mutableStateOf(0.0) }
@@ -203,6 +218,14 @@ fun CategoryTransactionsScreen(
                     modifier = Modifier.fillMaxSize()
                 )
             } else {
+                if (!masked && buckets.size >= 2) {
+                    DonutCard(
+                        buckets = buckets,
+                        otherLabel = otherLabel,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
                 val swipeState = rememberSwipeState()
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -246,3 +269,88 @@ fun CategoryTransactionsScreen(
 
 }
     }
+
+@Composable
+private fun DonutCard(
+    buckets: List<NoteBucket>,
+    otherLabel: String,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier.elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            val totalAbs = buckets.sumOf { abs(it.amount) }
+            var paletteIndex = 0
+            val rows = remember(buckets, otherLabel) {
+                buckets.map { bucket ->
+                    val color = if (bucket.label == otherLabel) DonutNeutralColor
+                    else DonutSegmentPalette[paletteIndex++]
+                    DonutLegendRowData(
+                        color = color,
+                        label = bucket.label,
+                        percent = bucket.percent,
+                        share = (abs(bucket.amount) / totalAbs).toFloat()
+                    )
+                }
+            }
+
+            DonutChart(
+                label = null,
+                slices = rows.map { it.color to it.share },
+                modifier = Modifier.fillMaxWidth(),
+                containerHeight = 160.dp,
+                canvasSize = 180.dp,
+                strokeWidth = 64f
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            rows.forEach { row ->
+                DonutLegendRow(row)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DonutLegendRow(row: DonutLegendRowData) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .semantics { contentDescription = "${row.label}, ${row.percent}%" },
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(10.dp)
+                .clip(CircleShape)
+                .background(row.color)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = row.label,
+            style = FinanceTypography.label2,
+            color = FinanceTheme.colors.textDefault,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = stringResource(R.string.donut_percent, row.percent),
+            style = FinanceTypography.label2_strong,
+            color = FinanceTheme.colors.textSoft
+        )
+    }
+}
+
+private data class DonutLegendRowData(
+    val color: Color,
+    val label: String,
+    val percent: Int,
+    val share: Float
+)

@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-08 — feat: пончик «по примечаниям» в экране категории (top-5 + Другое, легенда без сумм, скрыт при маске)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Новая функциональность: разбивка операций по категории на примечания (`NoteBuckets` из Задачи 1) визуализируется кольцевой диаграммой (`DonutChart` из Задачи 2) между шапкой категории и списком операций. |
+| 🔧 Fix | `CategoryTransactionsScreen.kt`: новый приватный `DonutCard` — карточка с пончиком и легендой (top-5 сегментов + серый «Другое», без сумм: только label + проценты). Вставлен в ветку `else` (список не пуст) сразу перед `rememberSwipeState()`; скрыт при `masked` (face-down) или когда бакетов < 2. `strings.xml`: +2 строки `donut_other`, `donut_percent`. Внутри `DonutCard`: `share = |amount|/Σ|amount|`, палитра `DonutSegmentPalette`/`DonutNeutralColor`, `DonutChart(label=null, ...)`, легенда `DonutLegendRow` с `TextOverflow.Ellipsis` и a11y `contentDescription`. |
+| 📡 Blast Zone | Только `CategoryTransactionsScreen.kt` + `strings.xml`. `NoteBuckets.kt`/`DonutChart.kt`/Dashboard/тесты не менялись. Импорты пополнены недостающим `contentDescription` (компиляция этого требовала). |
+| ⚠️ Risks | Визуал на устройстве не проверен (нет эмулятора/adb в сессии) — подтверждено компиляцией, полным прогоном тестов и сборкой APK. |
+| ✅ How to Verify | 1) `:app:compileDebugKotlin` — BUILD SUCCESSFUL. 2) `:app:testDebugUnitTest` — 125 тестов, 0 падений. 3) `:app:assembleDebug` — BUILD SUCCESSFUL. 4) На устройстве: категория с разными примечаниями — пончик с легендой; 1 примечание — пончика нет; face-down — пончик скрыт. |
+
 ### 2026-09-08 — refactor: вынести `DonutChart` из `AllCategoriesPieChart` (Dashboard без изменения поведения)
 
 | | |
