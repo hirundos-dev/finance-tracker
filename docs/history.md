@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-08 — feat: пончик «по примечаниям» — агрегатор `NoteBuckets`
+
+| | |
+|---|---|
+| 🔍 Root Cause | Новая функциональность: чистая функция агрегации транзакций по примечаниям для будущего пончика «по примечаниям». |
+| 🔧 Fix | `NoteBuckets.kt`: `data class NoteBucket(label, amount, percent)` + `aggregateNoteBuckets()` — группировка по `note.trim().lowercase`, топ-N по `|amount|` + «Другое» для остальных (включая пустые), case-insensitive слияние с лексикографическим выбором label. |
+| 📡 Blast Zone | Новый файл `utils/NoteBuckets.kt`, новый тест `NoteBucketsTest.kt` (6 тестов). Существующий код не затронут. |
+| ⚠️ Risks | None identified. |
+| ✅ How to Verify | 1) `:app:testDebugUnitTest --tests "com.example.financetrackercompose.utils.NoteBucketsTest"` — 6/6 pass. 2) Полный прогон `:app:testDebugUnitTest` — все тесты зелёные. |
+
 ### 2026-09-08 — Поиск: автофокус поля и клавиатура при открытии
 
 | | |
