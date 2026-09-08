@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@file:OptIn(ExperimentalMaterial3Api::class)
 
 package com.example.financetrackercompose.screens
 
@@ -17,12 +17,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import androidx.compose.foundation.background
+
 import kotlinx.coroutines.flow.drop
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
+
 import com.example.financetrackercompose.ui.components.BackIcon
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
 import com.example.financetrackercompose.ui.components.EmptyState
@@ -32,9 +30,7 @@ import com.example.financetrackercompose.ui.components.rememberSwipeState
 import com.example.financetrackercompose.ui.components.CellTag
 import com.example.financetrackercompose.ui.components.LoadingBlock
 import com.example.financetrackercompose.ui.components.UniversalCell
-import com.example.financetrackercompose.ui.components.DonutChart
-import com.example.financetrackercompose.ui.components.DonutSegmentPalette
-import com.example.financetrackercompose.ui.components.DonutNeutralColor
+
 import com.example.financetrackercompose.data.Transaction
 import com.example.financetrackercompose.data.TransactionType
 import com.example.financetrackercompose.data.availableIconsByName
@@ -60,7 +56,7 @@ import com.example.financetrackercompose.utils.startOfYear
 import com.example.financetrackercompose.utils.endOfYear
 import com.example.financetrackercompose.data.Category
 import com.example.financetrackercompose.data.availableColors
-import kotlin.math.abs
+
 
 @Composable
 fun CategoryTransactionsScreen(
@@ -219,7 +215,7 @@ fun CategoryTransactionsScreen(
                 )
             } else {
                 if (!masked && buckets.size >= 2) {
-                    DonutCard(
+                    LeaderboardCard(
                         buckets = buckets,
                         otherLabel = otherLabel,
                         modifier = Modifier.fillMaxWidth()
@@ -271,7 +267,7 @@ fun CategoryTransactionsScreen(
     }
 
 @Composable
-private fun DonutCard(
+private fun LeaderboardCard(
     buckets: List<NoteBucket>,
     otherLabel: String,
     modifier: Modifier = Modifier
@@ -282,69 +278,55 @@ private fun DonutCard(
         colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
     ) {
         Column(Modifier.padding(16.dp)) {
-            val totalAbs = buckets.sumOf { abs(it.amount) }
-            var paletteIndex = 0
             val rows = remember(buckets, otherLabel) {
-                buckets.map { bucket ->
-                    val color = if (bucket.isOther) DonutNeutralColor
-                    else DonutSegmentPalette[paletteIndex++]
-                    DonutLegendRowData(
-                        color = color,
+                buckets.mapIndexed { index, bucket ->
+                    LeaderboardRowData(
+                        rank = if (bucket.isOther) null else index + 1,
                         label = bucket.label,
-                        amount = bucket.amount,
-                        share = (abs(bucket.amount) / totalAbs).toFloat()
+                        amount = bucket.amount
                     )
                 }
             }
-
-            DonutChart(
-                label = null,
-                slices = rows.map { it.color to it.share },
-                modifier = Modifier.fillMaxWidth(),
-                containerHeight = 180.dp,
-                canvasSize = 180.dp,
-                strokeWidth = 64f
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                rows.forEach { row ->
-                    DonutLegendChip(row)
-                }
+            rows.forEach { row ->
+                LeaderboardRow(row)
             }
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DonutLegendChip(row: DonutLegendRowData) {
+private fun LeaderboardRow(row: LeaderboardRowData) {
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(FinanceTheme.colors.backgroundElevated02)
-            .padding(horizontal = 10.dp, vertical = 6.dp)
-            .clearAndSetSemantics { contentDescription = "${row.label}, ${formatMoney(row.amount)}" },
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .clearAndSetSemantics {
+                contentDescription = buildString {
+                    row.rank?.let { append(it).append(", ") }
+                    append(row.label).append(", ").append(formatMoney(row.amount))
+                }
+            },
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(10.dp)
-                .clip(CircleShape)
-                .background(row.color)
-        )
+        if (row.rank != null) {
+            Text(
+                text = row.rank.toString(),
+                style = FinanceTypography.label2_strong,
+                color = FinanceTheme.colors.textSoft,
+                maxLines = 1,
+                modifier = Modifier.width(24.dp)
+            )
+        } else {
+            Spacer(modifier = Modifier.width(24.dp))
+        }
         Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = row.label,
             style = FinanceTypography.label2,
             color = FinanceTheme.colors.textDefault,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
@@ -355,9 +337,8 @@ private fun DonutLegendChip(row: DonutLegendRowData) {
     }
 }
 
-private data class DonutLegendRowData(
-    val color: Color,
+private data class LeaderboardRowData(
+    val rank: Int?,
     val label: String,
-    val amount: Double,
-    val share: Float
+    val amount: Double
 )
