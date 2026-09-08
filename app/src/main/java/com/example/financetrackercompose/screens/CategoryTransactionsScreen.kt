@@ -11,7 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -286,7 +286,7 @@ private fun DonutCard(
             var paletteIndex = 0
             val rows = remember(buckets, otherLabel) {
                 buckets.map { bucket ->
-                    val color = if (bucket.label == otherLabel) DonutNeutralColor
+                    val color = if (bucket.isOther) DonutNeutralColor
                     else DonutSegmentPalette[paletteIndex++]
                     DonutLegendRowData(
                         color = color,
@@ -301,7 +301,7 @@ private fun DonutCard(
                 label = null,
                 slices = rows.map { it.color to it.share },
                 modifier = Modifier.fillMaxWidth(),
-                containerHeight = 160.dp,
+                containerHeight = 180.dp,
                 canvasSize = 180.dp,
                 strokeWidth = 64f
             )
@@ -321,7 +321,7 @@ private fun DonutLegendRow(row: DonutLegendRowData) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp)
-            .semantics { contentDescription = "${row.label}, ${row.percent}%" },
+            .clearAndSetSemantics { contentDescription = "${row.label}, ${row.percent}%" },
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(

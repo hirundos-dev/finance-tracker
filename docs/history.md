@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-08 — fix: ревью-финдинги пончика — a11y-дубликат легенды, sizing кольца, isOther вместо label-коллизии, мертвые импорты, тесты
+
+| | |
+|---|---|
+| 🔍 Root Cause | Целевое ревью-ревизия: a11y-дублирование в легенде, canvas clamped в контейнере, label «Другое» коллизия, незакреплённый trailing newline, неиспользуемые импорты Dashboard, недостающие unit-тесты. |
+| 🔧 Fix | 1) `CategoryTransactionsScreen.kt`: `.semantics` → `.clearAndSetSemantics` в `DonutLegendRow` (TalkBack announcement only). 2) `DonutCard`: `containerHeight = 180.dp` (was 160). 3) `NoteBucket`: +`isOther: Boolean = false`; `aggregateNoteBuckets`: `NoteBucket(otherLabel, restAmount, 0, isOther = true)`; `DonutCard`: `if (bucket.isOther) DonutNeutralColor else DonutSegmentPalette[paletteIndex++]`. 4) `DonutChart.kt`: trailing newline. 5) `Dashboard.kt`: removed `Canvas`, `Offset`, `Size`, `Stroke`, `StrokeCap`. 6) `NoteBucketsTest.kt`: +4 tests (whitespace merge, tie insertion order, rounding sum, real-note-is-not-other). |
+| 📡 Blast Zone | `CategoryTransactionsScreen.kt`, `NoteBuckets.kt`, `DonutChart.kt`, `Dashboard.kt`, `NoteBucketsTest.kt`. Всё локальное; сигнатуры не менялись. |
+| ⚠️ Risks | None identified. |
+| ✅ How to Verify | 1) `:app:testDebugUnitTest --tests "com.example.financetrackercompose.utils.NoteBucketsTest"` — 10/10. 2) `:app:compileDebugKotlin` — BUILD SUCCESSFUL. 3) `:app:testDebugUnitTest` — all green (~125). |
+
 ### 2026-09-08 — feat: пончик «по примечаниям» в экране категории (top-5 + Другое, легенда без сумм, скрыт при маске)
 
 | | |

@@ -91,4 +91,44 @@ class NoteBucketsTest {
         buckets.last().label shouldBe "Без примечаний"
         buckets.last().amount shouldBe 300.0
     }
+
+    @Test
+    fun `notes with surrounding whitespace merge into the same bucket`() {
+        val buckets = aggregateNoteBuckets(
+            listOf(tx("Магнит", 400.0), tx("  магнит ", 600.0))
+        )
+
+        buckets.single().apply {
+            label shouldBe "Магнит"
+            amount shouldBe 1000.0
+        }
+    }
+
+    @Test
+    fun `equal sum ties keep insertion order`() {
+        val buckets = aggregateNoteBuckets(
+            listOf(tx("А", 500.0), tx("Б", 500.0))
+        )
+
+        buckets.map { it.label } shouldBe listOf("А", "Б")
+    }
+
+    @Test
+    fun `percent integer rounding may not sum to 100`() {
+        val buckets = aggregateNoteBuckets(
+            listOf(tx("Один", 1.0), tx("Два", 1.0), tx("Три", 1.0))
+        )
+
+        buckets.map { it.percent } shouldBe listOf(33, 33, 33)
+    }
+
+    @Test
+    fun `real note matching other label is not treated as other bucket`() {
+        val buckets = aggregateNoteBuckets(
+            listOf(tx("Другое", 1000.0), tx("Кофе", 200.0), tx("", 50.0))
+        )
+
+        buckets.map { it.isOther } shouldBe listOf(false, false, true)
+        buckets.filter { it.isOther }.single().amount shouldBe 50.0
+    }
 }

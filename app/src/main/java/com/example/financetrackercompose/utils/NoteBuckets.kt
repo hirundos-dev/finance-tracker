@@ -8,7 +8,8 @@ import kotlin.math.round
 data class NoteBucket(
     val label: String,
     val amount: Double,
-    val percent: Int
+    val percent: Int,
+    val isOther: Boolean = false
 )
 
 fun aggregateNoteBuckets(
@@ -39,7 +40,7 @@ fun aggregateNoteBuckets(
     }.toMutableList()
 
     if (restAmount != 0.0) {
-        buckets += NoteBucket(otherLabel, restAmount, 0)
+        buckets += NoteBucket(otherLabel, restAmount, 0, isOther = true)
     }
 
     val denominator = buckets.sumOf { abs(it.amount) }
