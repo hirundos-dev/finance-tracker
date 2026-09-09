@@ -34,6 +34,7 @@ import com.example.financetrackercompose.ui.components.BackIcon
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
 import com.example.financetrackercompose.ui.components.EmptyState
 import com.example.financetrackercompose.ui.components.MaskedAmountText
+import com.example.financetrackercompose.ui.components.AccordionItem
 import com.example.financetrackercompose.ui.components.SwipeTransactionRow
 import com.example.financetrackercompose.ui.components.rememberSwipeState
 import com.example.financetrackercompose.ui.components.CellTag
@@ -236,8 +237,6 @@ fun CategoryTransactionsScreen(
                         item(key = "leaderboard") {
                             LeaderboardCard(
                                 buckets = buckets,
-                                catIcon = catIcon,
-                                catColor = catColor,
                                 catVisuals = catVisuals,
                                 otherLabel = otherLabel,
                                 masked = masked,
@@ -258,8 +257,6 @@ fun CategoryTransactionsScreen(
 @Composable
 private fun LeaderboardCard(
     buckets: List<NoteBucket>,
-    catIcon: ImageVector,
-    catColor: Color,
     catVisuals: CategoryVisuals,
     otherLabel: String,
     masked: Boolean,
@@ -286,128 +283,35 @@ private fun LeaderboardCard(
             buckets.forEach { bucket ->
                 val key = if (bucket.isOther) "other:$otherLabel" else bucket.label
                 val expanded = key in expandedKeys
-                AccordionRow(
-                    bucket = bucket,
-                    catIcon = catIcon,
-                    catColor = catColor,
-                    catVisuals = catVisuals,
-                    expanded = expanded,
+                AccordionItem(
+                    title = bucket.label,
+                    value = formatMoney(bucket.amount),
                     masked = masked,
+                    expanded = expanded,
                     onToggle = {
                         if (expanded) expandedKeys.remove(key) else expandedKeys.add(key)
                     },
                     expandDesc = expandDesc,
-                    collapseDesc = collapseDesc,
-                    swipeState = swipeState,
-                    onEdit = onEdit,
-                    onDelete = onDelete
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun AccordionRow(
-    bucket: NoteBucket,
-    catIcon: ImageVector,
-    catColor: Color,
-    catVisuals: CategoryVisuals,
-    expanded: Boolean,
-    masked: Boolean,
-    onToggle: () -> Unit,
-    expandDesc: String,
-    collapseDesc: String,
-    swipeState: SwipeState,
-    onEdit: (Long) -> Unit,
-    onDelete: (Transaction) -> Unit
-) {
-    val maskedPlaceholder = stringResource(R.string.privacy_amount_placeholder)
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(Radius.lg))
-                .toggleable(
-                    value = expanded,
-                    role = Role.Button,
-                    onValueChange = { onToggle() }
-                )
-                .semantics {
-                    contentDescription = buildString {
-                        append(bucket.label).append(", ")
-                        append(
-                            if (masked) maskedPlaceholder
-                            else formatMoney(bucket.amount)
+                    collapseDesc = collapseDesc
+                ) {
+                    bucket.transactions.forEach { transaction ->
+                        SwipeTransactionRow(
+                            transaction = transaction,
+                            swipeState = swipeState,
+                            categoryVisuals = catVisuals,
+                            subtitle = formatDateTime(transaction.date),
+                            valueColorOverride = FinanceTheme.colors.textDefault,
+                            contentDescription = null,
+                            masked = masked,
+                            showIcon = false,
+                            horizontalPadding = 0.dp,
+                            onEdit = { onEdit(transaction.id) },
+                            onDelete = { onDelete(transaction) }
                         )
                     }
-                    stateDescription = if (expanded) collapseDesc else expandDesc
-                }
-                .padding(vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(Radius.lg))
-                    .background(catColor),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = catIcon,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(
-                    text = bucket.label,
-                    style = FinanceTypography.h4,
-                    color = FinanceTheme.colors.textDefault,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                MaskedAmountText(
-                    text = formatMoney(bucket.amount),
-                    masked = masked,
-                    style = FinanceTypography.h3,
-                    color = FinanceTheme.colors.textDefault
-                )
-            }
-            Spacer(modifier = Modifier.width(8.dp))
-            Icon(
-                imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                contentDescription = null,
-                tint = FinanceTheme.colors.textSoft
-            )
-        }
-
-        if (expanded) {
-            Column(
-                modifier = Modifier.padding(start = 16.dp, top = 4.dp, bottom = 4.dp)
-            ) {
-                bucket.transactions.forEach { transaction ->
-                    SwipeTransactionRow(
-                        transaction = transaction,
-                        swipeState = swipeState,
-                        categoryVisuals = catVisuals,
-                        subtitle = formatDateTime(transaction.date),
-                        valueColorOverride = FinanceTheme.colors.textDefault,
-                        contentDescription = null,
-                        masked = masked,
-                        onEdit = { onEdit(transaction.id) },
-                        onDelete = { onDelete(transaction) }
-                    )
                 }
             }
         }
     }
 }
+
