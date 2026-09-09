@@ -346,7 +346,7 @@ private fun AccordionRow(
                     }
                     stateDescription = if (expanded) collapseDesc else expandDesc
                 }
-                .padding(vertical = 4.dp),
+                .padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
@@ -363,22 +363,25 @@ private fun AccordionRow(
                     modifier = Modifier.size(24.dp)
                 )
             }
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = bucket.label,
-                style = FinanceTypography.label2,
-                color = FinanceTheme.colors.textDefault,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(
                 modifier = Modifier.weight(1f)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            MaskedAmountText(
-                text = formatMoney(bucket.amount),
-                masked = masked,
-                style = FinanceTypography.label2_strong,
-                color = FinanceTheme.colors.textSoft
-            )
+            ) {
+                Text(
+                    text = bucket.label,
+                    style = FinanceTypography.h4,
+                    color = FinanceTheme.colors.textDefault,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                MaskedAmountText(
+                    text = formatMoney(bucket.amount),
+                    masked = masked,
+                    style = FinanceTypography.h3,
+                    color = FinanceTheme.colors.textDefault
+                )
+            }
             Spacer(modifier = Modifier.width(8.dp))
             Icon(
                 imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
@@ -389,7 +392,7 @@ private fun AccordionRow(
 
         if (expanded) {
             Column(
-                modifier = Modifier.padding(start = 56.dp, top = 4.dp, bottom = 4.dp)
+                modifier = Modifier.padding(start = 16.dp, top = 4.dp, bottom = 4.dp)
             ) {
                 bucket.transactions.forEach { transaction ->
                     SwipeTransactionRow(
