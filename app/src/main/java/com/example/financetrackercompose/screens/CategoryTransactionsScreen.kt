@@ -4,9 +4,8 @@ package com.example.financetrackercompose.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -228,22 +227,28 @@ fun CategoryTransactionsScreen(
                 )
             } else {
                 if (buckets.isNotEmpty()) {
-                    LeaderboardCard(
-                        buckets = buckets,
-                        catIcon = catIcon,
-                        catColor = catColor,
-                        catVisuals = catVisuals,
-                        otherLabel = otherLabel,
-                        masked = masked,
-                        onEdit = { id ->
-                            navController.navigate(Screen.EditTransaction(id).route) { launchSingleTop = true }
-                        },
-                        onDelete = { transaction -> viewModel.deleteTransaction(transaction) },
+                    LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .weight(1f)
-                            .verticalScroll(rememberScrollState())
-                    )
+                            .weight(1f),
+                        contentPadding = PaddingValues(vertical = 8.dp)
+                    ) {
+                        item(key = "leaderboard") {
+                            LeaderboardCard(
+                                buckets = buckets,
+                                catIcon = catIcon,
+                                catColor = catColor,
+                                catVisuals = catVisuals,
+                                otherLabel = otherLabel,
+                                masked = masked,
+                                onEdit = { id ->
+                                    navController.navigate(Screen.EditTransaction(id).route) { launchSingleTop = true }
+                                },
+                                onDelete = { transaction -> viewModel.deleteTransaction(transaction) },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
                 }
             }
         }
