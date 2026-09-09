@@ -83,7 +83,7 @@ fun UniversalCell(
             }
 
             Column(
-                modifier = if (icon != null) Modifier.weight(1f) else Modifier,
+                modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(Spacing.xs)
             ) {
                 Text(

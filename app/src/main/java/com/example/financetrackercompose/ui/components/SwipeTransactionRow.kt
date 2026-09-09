@@ -28,7 +28,9 @@ fun SwipeTransactionRow(
     subtitle: String? = null,
     valueColorOverride: Color? = null,
     contentDescription: String? = null,
-    masked: Boolean = false
+    masked: Boolean = false,
+    showIcon: Boolean = true,
+    horizontalPadding: Dp = 16.dp
 ) {
     val amountColor = valueColorOverride
         ?: if (transaction.type == TransactionType.INCOME) FinanceTheme.colors.successDefault
@@ -49,15 +51,17 @@ fun SwipeTransactionRow(
         onDelete = onDelete
     ) {
         UniversalCell(
-            icon = {
-                Icon(
-                    imageVector = categoryVisuals.iconMap[transaction.category]
-                        ?: com.example.financetrackercompose.data.getCategoryIcon(transaction.category),
-                    contentDescription = cellContentDescription,
-                    tint = Color.White,
-                    modifier = Modifier.size(iconSize)
-                )
-            },
+            icon = if (showIcon) {
+                {
+                    Icon(
+                        imageVector = categoryVisuals.iconMap[transaction.category]
+                            ?: com.example.financetrackercompose.data.getCategoryIcon(transaction.category),
+                        contentDescription = cellContentDescription,
+                        tint = Color.White,
+                        modifier = Modifier.size(iconSize)
+                    )
+                }
+            } else null,
             iconBackground = categoryVisuals.colorMap[transaction.category]
                 ?: FinanceTheme.colors.brandMuted,
             title = if (transaction.note.isNotEmpty()) transaction.note else transaction.category,
@@ -75,8 +79,8 @@ fun SwipeTransactionRow(
                     )
                 }
             } else null,
-            startPadding = 16.dp,
-            endPadding = 16.dp
+            startPadding = horizontalPadding,
+            endPadding = horizontalPadding
         )
     }
 }
