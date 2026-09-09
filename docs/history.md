@@ -1,5 +1,11 @@
 # Change History
 
+### 2026-09-09 — Лидерборд: универсальный аккордеон AccordionItem
+
+- Приватный `AccordionRow` заменён на generic stateless `ui/components/AccordionItem.kt`: заголовок (title h4 + сумма h3 через MaskedAmountText, маска приватности) + шеврон, контент — через слот. Состояние раскрытости — по-прежнему `expandedKeys` + `listSaver` в `LeaderboardCard` (несколько раскрытых одновременно, переживают ротацию).
+- Иконка категории убрана из заголовка (`catIcon`/`catColor` из `LeaderboardCard`), т.к. вся группа — одна категория. В строках операций внутри аккордеона иконка и боковые отступы скрыты (`SwipeTransactionRow` получил `showIcon`/`horizontalPadding`); поиск/цель/история — без изменений (дефолты). `UniversalCell`: колонка заголовка всегда `weight(1f)` — значение при скрытой иконке остаётся в правом крае.
+- Дизайн: docs/superpowers/specs/2026-09-09-universal-accordion-item-design.md. Проверено: compileDebugKotlin OK, 136/136 unit-тестов. Визуальная проверка на устройстве — пользователем (backlog 9.19).
+
 ### 2026-09-08 — fix: ревью-финдинги пончика — a11y-дубликат легенды, sizing кольца, isOther вместо label-коллизии, мертвые импорты, тесты
 
 | | |
