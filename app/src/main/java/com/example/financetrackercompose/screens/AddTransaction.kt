@@ -45,6 +45,7 @@ import com.example.financetrackercompose.data.Transaction
 import com.example.financetrackercompose.data.TransactionType
 import com.example.financetrackercompose.ui.theme.FinanceTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
+import com.example.financetrackercompose.utils.parseKeywords
 import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 import androidx.compose.ui.res.stringResource
 import com.example.financetrackercompose.R
@@ -318,10 +319,8 @@ private fun detectCategoryFromKeywords(
     if (normalizedInput.isBlank()) return null
 
     val matches = categories.filter { category ->
-        category.keywords
-            .split(',', ';', '\n')
-            .map { it.trim().lowercase() }
-            .filter { it.isNotBlank() }
+        parseKeywords(category.keywords)
+            .map { it.lowercase() }
             .any { keyword -> normalizedInput.contains(keyword) }
     }
 
