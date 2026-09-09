@@ -171,4 +171,44 @@ class NoteBucketsTest {
     fun `parseKeywords drops empties`() {
         parseKeywords(",,\n ;   ") shouldBe emptyList()
     }
+
+    @Test
+    fun `groups carry their own transactions in original order`() {
+        val t1 = tx("рынок суббота", 1000.0)
+        val t2 = tx("рынок", 500.0)
+        val t3 = tx("такси", 300.0)
+        val buckets = aggregateNoteBuckets(
+            listOf(t1, t2, t3),
+            keywords = "рынок"
+        )
+
+        buckets.size shouldBe 2
+        buckets[0].label shouldBe "рынок"
+        buckets[0].transactions shouldBe listOf(t1, t2)
+        buckets[1].label shouldBe "такси"
+        buckets[1].transactions shouldBe listOf(t3)
+    }
+
+    @Test
+    fun `other bucket carries blank notes and top five tail transactions`() {
+        val list = listOf(
+            tx("Магнит", 1000.0),
+            tx("Пятёрочка", 300.0),
+            tx("АЗС", 150.0),
+            tx("Интернет", 100.0),
+            tx("Кино", 90.0),
+            tx("Такси", 80.0),
+            tx("Кофе", 30.0),
+            tx("", 200.0)
+        )
+        val buckets = aggregateNoteBuckets(list, keywords = "")
+
+        buckets.last().isOther shouldBe true
+        buckets.last().transactions shouldBe listOf(tx("", 200.0), tx("Такси", 80.0), tx("Кофе", 30.0))
+    }
+
+    @Test
+    fun `note bucket transactions default to empty list`() {
+        NoteBucket("x", 1.0).transactions shouldBe emptyList<Transaction>()
+    }
 }

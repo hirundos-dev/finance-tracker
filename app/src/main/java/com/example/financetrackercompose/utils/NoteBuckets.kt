@@ -7,7 +7,8 @@ import kotlin.math.abs
 data class NoteBucket(
     val label: String,
     val amount: Double,
-    val isOther: Boolean = false
+    val isOther: Boolean = false,
+    val transactions: List<Transaction> = emptyList()
 )
 
 fun parseKeywords(raw: String): List<String> =
@@ -25,7 +26,8 @@ fun aggregateNoteBuckets(
 
     val amounts = linkedMapOf<String, Double>()
     val labels = linkedMapOf<String, String>()
-    var otherAmount = 0.0
+    val groupedTx = linkedMapOf<String, MutableList<Transaction>>()
+    val otherTx = mutableListOf<Transaction>()
 
     for (tx in transactions) {
         val noteLower = tx.note.trim().lowercase(Locale.ROOT)
@@ -34,21 +36,29 @@ fun aggregateNoteBuckets(
             match != null -> {
                 amounts[match.second] = (amounts[match.second] ?: 0.0) + tx.amount
                 labels.putIfAbsent(match.second, match.first)
+                groupedTx.getOrPut(match.second) { mutableListOf() }.add(tx)
             }
             noteLower.isNotEmpty() -> {
                 amounts[noteLower] = (amounts[noteLower] ?: 0.0) + tx.amount
                 labels.putIfAbsent(noteLower, tx.note.trim())
+                groupedTx.getOrPut(noteLower) { mutableListOf() }.add(tx)
             }
-            else -> otherAmount += tx.amount
+            else -> otherTx.add(tx)
         }
     }
 
     val ordered = amounts.entries.sortedByDescending { abs(it.value) }
     val topEntries = ordered.take(top)
-    val buckets = topEntries.map { (key, amount) -> NoteBucket(labels.getValue(key), amount) }.toMutableList()
+    val buckets = topEntries.map { (key, amount) ->
+        NoteBucket(labels.getValue(key), amount, transactions = groupedTx.getValue(key))
+    }.toMutableList()
 
-    val tailAmount = ordered.drop(top).sumOf { it.value }
-    val otherTotal = otherAmount + tailAmount
-    if (otherTotal != 0.0) buckets += NoteBucket(otherLabel, otherTotal, isOther = true)
+    val tailEntries = ordered.drop(top)
+    val tailTx = tailEntries.flatMap { (key, _) -> groupedTx.getValue(key) }
+    val tailAmount = tailEntries.sumOf { it.value }
+    val otherTotal = otherTx.sumOf { it.amount } + tailAmount
+    if (otherTotal != 0.0) {
+        buckets += NoteBucket(otherLabel, otherTotal, isOther = true, transactions = otherTx + tailTx)
+    }
     return buckets
 }
