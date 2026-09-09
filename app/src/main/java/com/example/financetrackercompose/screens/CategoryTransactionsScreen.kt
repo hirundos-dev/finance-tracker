@@ -121,8 +121,8 @@ fun CategoryTransactionsScreen(
     }
 
     val otherLabel = stringResource(R.string.donut_other)
-    val buckets = remember(transactions, otherLabel) {
-        aggregateNoteBuckets(transactions, otherLabel = otherLabel)
+    val buckets = remember(transactions, otherLabel, category?.keywords) {
+        aggregateNoteBuckets(transactions, keywords = category?.keywords.orEmpty(), otherLabel = otherLabel)
     }
 
     var comparisonBase by remember { mutableStateOf(0.0) }
