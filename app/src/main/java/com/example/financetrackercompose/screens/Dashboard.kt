@@ -136,7 +136,7 @@ fun Dashboard(
             pageCount = { activeData.size }
         )
 
-        var autoScrolled by remember { mutableStateOf(false) }
+        var autoScrolled by rememberSaveable { mutableStateOf(false) }
         LaunchedEffect(activeData) {
             if (!autoScrolled && activeData.isNotEmpty()) {
                 pagerState.scrollToPage(activeData.size - 1)
