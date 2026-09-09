@@ -13,7 +13,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -297,7 +299,12 @@ private fun LeaderboardCard(
 ) {
     val expandDesc = stringResource(R.string.leaderboard_expand)
     val collapseDesc = stringResource(R.string.leaderboard_collapse)
-    val expandedKeys = rememberSaveable { mutableStateListOf<String>() }
+    val expandedKeys = rememberSaveable(
+        saver = listSaver<SnapshotStateList<String>, String>(
+            save = { it.toList() },
+            restore = { it.toMutableStateList() }
+        )
+    ) { mutableStateListOf() }
     val swipeState = rememberSwipeState()
 
     Card(

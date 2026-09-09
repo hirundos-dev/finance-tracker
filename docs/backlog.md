@@ -507,3 +507,11 @@ All items follow the template from `docs/improvement.md`.
 **Проблема:** `CategoryTransactionsScreen.kt:104-109` — `loaded` ставится только на второй эмиссии `snapshotFlow { transactions }.drop(1)`. Если Room вернёт `emptyList()` (пустой период), состояние не изменится (`emptyList == emptyList`), `snapshotFlow` не переэмитит → вместо EmptyState вечный спиннер.
 
 **Решение (варианты):** ставить `loaded` по факту прихода первого значения `txFlow` (не через `drop(1)`), либо маркер-флаг «поток завершил первый эмит». Затронет только логику загрузки, не рендер.
+
+### 10.2 Лидерборд — краш `SnapshotStateList cannot be saved` на устройстве
+**Status:** done (2026-09-09)
+**Источник:** пользовательский краш-репорт на устройстве
+
+**Проблема:** `rememberSaveable { mutableStateListOf<String>() }` в `LeaderboardCard` падал при отрисовке (`IllegalArgumentException: SnapshotStateList cannot be saved … requireCanBeSaved`). `SnapshotStateList` не Bundle-тип; допущение о сериализуемости AutoSaver'ом из плана аккордеона оказалось неверным. Компиляция и unit-тесты не ловили — только устройство.
+
+**Fix:** `listSaver<SnapshotStateList<String>, String>` (`save { it.toList() }`, `restore { it.toMutableStateList() }`) в `CategoryTransactionsScreen.kt`. Восстановление при ротации — по сохранённому плоскому списку. Итог: 136 тестов / 0 падений.

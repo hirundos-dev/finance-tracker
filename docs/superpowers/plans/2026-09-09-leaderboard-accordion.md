@@ -422,6 +422,8 @@ private fun AccordionRow(
 
 Проверить после замены: `rememberSaveable { mutableStateListOf<String>() }` — расширение `mutableStateListOf(String)` из `androidx.compose.runtime` (уже покрыто `import androidx.compose.runtime.*`); `mutableStateListOf` нужен, потому что `Set` не сериализуется AutoSaver, а список — сериализуется.
 
+**Correction (2026-09-09, устройство):** это допущение неверно — `SnapshotStateList` НЕ сохраняется дефолтным `SaveableStateRegistry` (краш `SnapshotStateList cannot be saved` при первом составе экрана). Рабочая форма: `rememberSaveable(saver = listSaver<SnapshotStateList<String>, String>(save = { it.toList() }, restore = { it.toMutableStateList() })) { mutableStateListOf() }` + `import androidx.compose.runtime.snapshots.SnapshotStateList`. Детали — `docs/history.md` (2026-09-09) и backlog 10.2.
+
 - [ ] **Step 5: Скомпилировать и прогнать suite**
 
 Run: `$env:JAVA_HOME="C:\Program Files\Android\Android Studio1\jbr"; .\gradlew.bat :app:compileDebugKotlin`
