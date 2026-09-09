@@ -5,13 +5,12 @@ package com.example.financetrackercompose.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -127,6 +126,7 @@ fun CategoryTransactionsScreen(
     }
 
     val otherLabel = stringResource(R.string.donut_other)
+    val swipeState = rememberSwipeState()
     val buckets = remember(transactions, otherLabel, category?.keywords) {
         aggregateNoteBuckets(transactions, keywords = category?.keywords.orEmpty(), otherLabel = otherLabel)
     }
@@ -225,14 +225,18 @@ fun CategoryTransactionsScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f),
-                        contentPadding = PaddingValues(vertical = 8.dp)
+                        contentPadding = PaddingValues(vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        item(key = "leaderboard") {
+                        items(
+                            items = buckets,
+                            key = { if (it.isOther) "other:$otherLabel" else it.label }
+                        ) { bucket ->
                             LeaderboardCard(
-                                buckets = buckets,
+                                bucket = bucket,
                                 catVisuals = catVisuals,
-                                otherLabel = otherLabel,
                                 masked = masked,
+                                swipeState = swipeState,
                                 onEdit = { id ->
                                     navController.navigate(Screen.EditTransaction(id).route) { launchSingleTop = true }
                                 },
@@ -249,23 +253,17 @@ fun CategoryTransactionsScreen(
 
 @Composable
 private fun LeaderboardCard(
-    buckets: List<NoteBucket>,
+    bucket: NoteBucket,
     catVisuals: CategoryVisuals,
-    otherLabel: String,
     masked: Boolean,
+    swipeState: SwipeState,
     onEdit: (Long) -> Unit,
     onDelete: (Transaction) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val expandDesc = stringResource(R.string.leaderboard_expand)
     val collapseDesc = stringResource(R.string.leaderboard_collapse)
-    val expandedKeys = rememberSaveable(
-        saver = listSaver<SnapshotStateList<String>, String>(
-            save = { it.toList() },
-            restore = { it.toMutableStateList() }
-        )
-    ) { mutableStateListOf() }
-    val swipeState = rememberSwipeState()
+    var expanded by rememberSaveable { mutableStateOf(false) }
 
     Card(
         modifier = modifier.elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
@@ -273,35 +271,29 @@ private fun LeaderboardCard(
         colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
     ) {
         Column(Modifier.padding(16.dp)) {
-            buckets.forEach { bucket ->
-                val key = if (bucket.isOther) "other:$otherLabel" else bucket.label
-                val expanded = key in expandedKeys
-                AccordionItem(
-                    title = bucket.label,
-                    value = formatMoney(bucket.amount),
-                    masked = masked,
-                    expanded = expanded,
-                    onToggle = {
-                        if (expanded) expandedKeys.remove(key) else expandedKeys.add(key)
-                    },
-                    expandDesc = expandDesc,
-                    collapseDesc = collapseDesc
-                ) {
-                    bucket.transactions.forEach { transaction ->
-                        SwipeTransactionRow(
-                            transaction = transaction,
-                            swipeState = swipeState,
-                            categoryVisuals = catVisuals,
-                            subtitle = formatDateTime(transaction.date),
-                            valueColorOverride = FinanceTheme.colors.textDefault,
-                            contentDescription = null,
-                            masked = masked,
-                            showIcon = false,
-                            horizontalPadding = 0.dp,
-                            onEdit = { onEdit(transaction.id) },
-                            onDelete = { onDelete(transaction) }
-                        )
-                    }
+            AccordionItem(
+                title = bucket.label,
+                value = formatMoney(bucket.amount),
+                masked = masked,
+                expanded = expanded,
+                onToggle = { expanded = !expanded },
+                expandDesc = expandDesc,
+                collapseDesc = collapseDesc
+            ) {
+                bucket.transactions.forEach { transaction ->
+                    SwipeTransactionRow(
+                        transaction = transaction,
+                        swipeState = swipeState,
+                        categoryVisuals = catVisuals,
+                        subtitle = formatDateTime(transaction.date),
+                        valueColorOverride = FinanceTheme.colors.textDefault,
+                        contentDescription = null,
+                        masked = masked,
+                        showIcon = false,
+                        horizontalPadding = 0.dp,
+                        onEdit = { onEdit(transaction.id) },
+                        onDelete = { onDelete(transaction) }
+                    )
                 }
             }
         }
