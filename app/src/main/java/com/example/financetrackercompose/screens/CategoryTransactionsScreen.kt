@@ -2,13 +2,11 @@
 
 package com.example.financetrackercompose.screens
 
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -19,7 +17,6 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -230,61 +227,28 @@ fun CategoryTransactionsScreen(
                     modifier = Modifier.fillMaxSize()
                 )
             } else {
-                if (!masked && buckets.size >= 2) {
+                if (buckets.isNotEmpty()) {
                     LeaderboardCard(
                         buckets = buckets,
                         catIcon = catIcon,
                         catColor = catColor,
                         catVisuals = catVisuals,
                         otherLabel = otherLabel,
+                        masked = masked,
                         onEdit = { id ->
                             navController.navigate(Screen.EditTransaction(id).route) { launchSingleTop = true }
                         },
                         onDelete = { transaction -> viewModel.deleteTransaction(transaction) },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .verticalScroll(rememberScrollState())
                     )
-                    Spacer(modifier = Modifier.height(12.dp))
                 }
-                val swipeState = rememberSwipeState()
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(transactions, key = { it.id }, contentType = { "transaction" }) { transaction ->
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
-                            shape = RoundedCornerShape(24.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = FinanceTheme.colors.backgroundElevated01
-                            )
-                        ) {
-                            SwipeTransactionRow(
-                                transaction = transaction,
-                                swipeState = swipeState,
-                                categoryVisuals = catVisuals,
-                                subtitle = formatDateTime(transaction.date),
-                                valueColorOverride = FinanceTheme.colors.textDefault,
-                                contentDescription = null,
-                                masked = masked,
-                                onEdit = {
-                                    navController.navigate(
-                                        Screen.EditTransaction(transaction.id).route
-                                    ) { launchSingleTop = true }
-                                },
-                                onDelete = { viewModel.deleteTransaction(transaction) }
-                            )
-                        }
-                    }
-                }
+            }
         }
     }
-
-
 }
-    }
 
 @Composable
 private fun LeaderboardCard(
@@ -293,6 +257,7 @@ private fun LeaderboardCard(
     catColor: Color,
     catVisuals: CategoryVisuals,
     otherLabel: String,
+    masked: Boolean,
     onEdit: (Long) -> Unit,
     onDelete: (Transaction) -> Unit,
     modifier: Modifier = Modifier
@@ -322,6 +287,7 @@ private fun LeaderboardCard(
                     catColor = catColor,
                     catVisuals = catVisuals,
                     expanded = expanded,
+                    masked = masked,
                     onToggle = {
                         if (expanded) expandedKeys.remove(key) else expandedKeys.add(key)
                     },
@@ -343,6 +309,7 @@ private fun AccordionRow(
     catColor: Color,
     catVisuals: CategoryVisuals,
     expanded: Boolean,
+    masked: Boolean,
     onToggle: () -> Unit,
     expandDesc: String,
     collapseDesc: String,
@@ -350,15 +317,10 @@ private fun AccordionRow(
     onEdit: (Long) -> Unit,
     onDelete: (Transaction) -> Unit
 ) {
-    val chevronRotation by animateFloatAsState(
-        targetValue = if (expanded) 180f else 0f,
-        label = "leaderboardChevron"
-    )
-
+    val maskedPlaceholder = stringResource(R.string.privacy_amount_placeholder)
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .animateContentSize()
     ) {
         Row(
             modifier = Modifier
@@ -371,7 +333,11 @@ private fun AccordionRow(
                 )
                 .semantics {
                     contentDescription = buildString {
-                        append(bucket.label).append(", ").append(formatMoney(bucket.amount))
+                        append(bucket.label).append(", ")
+                        append(
+                            if (masked) maskedPlaceholder
+                            else formatMoney(bucket.amount)
+                        )
                     }
                     stateDescription = if (expanded) collapseDesc else expandDesc
                 }
@@ -402,16 +368,16 @@ private fun AccordionRow(
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.width(8.dp))
-            Text(
+            MaskedAmountText(
                 text = formatMoney(bucket.amount),
+                masked = masked,
                 style = FinanceTypography.label2_strong,
                 color = FinanceTheme.colors.textSoft
             )
             Spacer(modifier = Modifier.width(8.dp))
             Icon(
-                imageVector = Icons.Default.ExpandMore,
+                imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                 contentDescription = null,
-                modifier = Modifier.rotate(chevronRotation),
                 tint = FinanceTheme.colors.textSoft
             )
         }
@@ -428,7 +394,7 @@ private fun AccordionRow(
                         subtitle = formatDateTime(transaction.date),
                         valueColorOverride = FinanceTheme.colors.textDefault,
                         contentDescription = null,
-                        masked = false,
+                        masked = masked,
                         onEdit = { onEdit(transaction.id) },
                         onDelete = { onDelete(transaction) }
                     )
