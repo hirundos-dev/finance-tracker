@@ -2,18 +2,28 @@
 
 package com.example.financetrackercompose.screens
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -31,6 +41,9 @@ import com.example.financetrackercompose.ui.components.rememberSwipeState
 import com.example.financetrackercompose.ui.components.CellTag
 import com.example.financetrackercompose.ui.components.LoadingBlock
 import com.example.financetrackercompose.ui.components.UniversalCell
+import com.example.financetrackercompose.ui.components.SwipeState
+import com.example.financetrackercompose.ui.CategoryVisuals
+import com.example.financetrackercompose.ui.tokens.Radius
 
 import com.example.financetrackercompose.data.Transaction
 import com.example.financetrackercompose.data.TransactionType
@@ -218,7 +231,14 @@ fun CategoryTransactionsScreen(
                 if (!masked && buckets.size >= 2) {
                     LeaderboardCard(
                         buckets = buckets,
+                        catIcon = catIcon,
+                        catColor = catColor,
+                        catVisuals = catVisuals,
                         otherLabel = otherLabel,
+                        onEdit = { id ->
+                            navController.navigate(Screen.EditTransaction(id).route) { launchSingleTop = true }
+                        },
+                        onDelete = { transaction -> viewModel.deleteTransaction(transaction) },
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(modifier = Modifier.height(12.dp))
@@ -267,76 +287,146 @@ fun CategoryTransactionsScreen(
 @Composable
 private fun LeaderboardCard(
     buckets: List<NoteBucket>,
+    catIcon: ImageVector,
+    catColor: Color,
+    catVisuals: CategoryVisuals,
     otherLabel: String,
+    onEdit: (Long) -> Unit,
+    onDelete: (Transaction) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val expandDesc = stringResource(R.string.leaderboard_expand)
+    val collapseDesc = stringResource(R.string.leaderboard_collapse)
+    val expandedKeys = rememberSaveable { mutableStateListOf<String>() }
+    val swipeState = rememberSwipeState()
+
     Card(
         modifier = modifier.elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
     ) {
         Column(Modifier.padding(16.dp)) {
-            val rows = remember(buckets, otherLabel) {
-                buckets.mapIndexed { index, bucket ->
-                    LeaderboardRowData(
-                        rank = if (bucket.isOther) null else index + 1,
-                        label = bucket.label,
-                        amount = bucket.amount
-                    )
-                }
-            }
-            rows.forEach { row ->
-                LeaderboardRow(row)
+            buckets.forEach { bucket ->
+                val key = if (bucket.isOther) "other:$otherLabel" else bucket.label
+                val expanded = key in expandedKeys
+                AccordionRow(
+                    bucket = bucket,
+                    catIcon = catIcon,
+                    catColor = catColor,
+                    catVisuals = catVisuals,
+                    expanded = expanded,
+                    onToggle = {
+                        if (expanded) expandedKeys.remove(key) else expandedKeys.add(key)
+                    },
+                    expandDesc = expandDesc,
+                    collapseDesc = collapseDesc,
+                    swipeState = swipeState,
+                    onEdit = onEdit,
+                    onDelete = onDelete
+                )
             }
         }
     }
 }
 
 @Composable
-private fun LeaderboardRow(row: LeaderboardRowData) {
-    Row(
+private fun AccordionRow(
+    bucket: NoteBucket,
+    catIcon: ImageVector,
+    catColor: Color,
+    catVisuals: CategoryVisuals,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    expandDesc: String,
+    collapseDesc: String,
+    swipeState: SwipeState,
+    onEdit: (Long) -> Unit,
+    onDelete: (Transaction) -> Unit
+) {
+    val chevronRotation by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        label = "leaderboardChevron"
+    )
+
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp)
-            .clearAndSetSemantics {
-                contentDescription = buildString {
-                    row.rank?.let { append(it).append(", ") }
-                    append(row.label).append(", ").append(formatMoney(row.amount))
-                }
-            },
-        verticalAlignment = Alignment.CenterVertically
+            .animateContentSize()
     ) {
-        if (row.rank != null) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(Radius.lg))
+                .toggleable(
+                    value = expanded,
+                    role = Role.Button,
+                    onValueChange = { onToggle() }
+                )
+                .semantics {
+                    contentDescription = buildString {
+                        append(bucket.label).append(", ").append(formatMoney(bucket.amount))
+                    }
+                    stateDescription = if (expanded) collapseDesc else expandDesc
+                }
+                .padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(Radius.lg))
+                    .background(catColor),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = catIcon,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = row.rank.toString(),
-                style = FinanceTypography.label2_strong,
-                color = FinanceTheme.colors.textSoft,
+                text = bucket.label,
+                style = FinanceTypography.label2,
+                color = FinanceTheme.colors.textDefault,
                 maxLines = 1,
-                modifier = Modifier.width(24.dp)
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
-        } else {
-            Spacer(modifier = Modifier.width(24.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = formatMoney(bucket.amount),
+                style = FinanceTypography.label2_strong,
+                color = FinanceTheme.colors.textSoft
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Icon(
+                imageVector = Icons.Default.ExpandMore,
+                contentDescription = null,
+                modifier = Modifier.rotate(chevronRotation),
+                tint = FinanceTheme.colors.textSoft
+            )
         }
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(
-            text = row.label,
-            style = FinanceTypography.label2,
-            color = FinanceTheme.colors.textDefault,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(
-            text = formatMoney(row.amount),
-            style = FinanceTypography.label2_strong,
-            color = FinanceTheme.colors.textSoft
-        )
+
+        if (expanded) {
+            Column(
+                modifier = Modifier.padding(start = 56.dp, top = 4.dp, bottom = 4.dp)
+            ) {
+                bucket.transactions.forEach { transaction ->
+                    SwipeTransactionRow(
+                        transaction = transaction,
+                        swipeState = swipeState,
+                        categoryVisuals = catVisuals,
+                        subtitle = formatDateTime(transaction.date),
+                        valueColorOverride = FinanceTheme.colors.textDefault,
+                        contentDescription = null,
+                        masked = false,
+                        onEdit = { onEdit(transaction.id) },
+                        onDelete = { onDelete(transaction) }
+                    )
+                }
+            }
+        }
     }
 }
-
-private data class LeaderboardRowData(
-    val rank: Int?,
-    val label: String,
-    val amount: Double
-)
