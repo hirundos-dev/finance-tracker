@@ -1028,3 +1028,9 @@ Backlog переписан: 7 секций, ~30 пунктов, каждый с 
 - Раскрытие группы мгновенное: убраны `animateContentSize` и поворот шеврона — замена `ExpandMore`/`ExpandLess`. Крэш-фикс `listSaver` из `d76635f` сохранён.
 - Приватность: `masked` больше не скрывает карточку, а маскирует содержимое — суммы заголовков через `MaskedAmountText`, строки операций `masked = masked`, TalkBack-описание суммы подменяется `privacy_amount_placeholder`.
 - Порог показа: `buckets.isNotEmpty()` (в т.ч. одна группа, в т.ч. при активной защите). Визуальная проверка на устройстве — пользователем (backlog 9.19).
+
+## Лидерборд: фикс скролла и свайп-кнопок — LazyColumn вместо verticalScroll (2026-09-09)
+
+- На устройстве раскрытая группа показала «свайп-действия висят, не скроллится». Корень: `LeaderboardCard` был обёрнут в `verticalScroll` внутри `Column` — `SwipeButtonLayoutBase` использует `fillMaxHeight()` для кнопок Edit/Delete (строка 98), а при неограниченной высоте контента кнопки распухают и уезжают вниз; заодно `verticalScroll` + `weight(1f)` дают несжимаемый контент → скролл мёртв.
+- Fix (`CategoryTransactionsScreen.kt`): общий `LazyColumn(weight(1f), contentPadding = PaddingValues(vertical = 8.dp))` + `item(key = "leaderboard") { LeaderboardCard(modifier = Modifier.fillMaxWidth()) }` — та же схема, что в Goals/History (bounded высота строки), свайп-кнопки и скролл работают. Мёртвые импорты `verticalScroll`/`rememberScrollState` удалены, добавлен `foundation.lazy.LazyColumn`.
+- Проверено: `compileDebugKotlin` OK, 136/136 unit-тестов. Визуальная проверка на устройстве — пользователем (backlog 9.19).
