@@ -4,6 +4,7 @@ package com.example.financetrackercompose.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -225,9 +226,10 @@ fun CategoryTransactionsScreen(
                 val swipeState = rememberSwipeState()
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(vertical = 8.dp)
+                    contentPadding = PaddingValues(vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    item {
+                    items(transactions, key = { it.id }, contentType = { "transaction" }) { transaction ->
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -237,25 +239,21 @@ fun CategoryTransactionsScreen(
                                 containerColor = FinanceTheme.colors.backgroundElevated01
                             )
                         ) {
-                            Column {
-                                transactions.forEach { transaction ->
-                                    SwipeTransactionRow(
-                                        transaction = transaction,
-                                        swipeState = swipeState,
-                                        categoryVisuals = catVisuals,
-                                        subtitle = formatDateTime(transaction.date),
-                                        valueColorOverride = FinanceTheme.colors.textDefault,
-                                        contentDescription = null,
-                                        masked = masked,
-                                        onEdit = {
-                                            navController.navigate(
-                                                Screen.EditTransaction(transaction.id).route
-                                            ) { launchSingleTop = true }
-                                        },
-                                        onDelete = { viewModel.deleteTransaction(transaction) }
-                                    )
-                                }
-                            }
+                            SwipeTransactionRow(
+                                transaction = transaction,
+                                swipeState = swipeState,
+                                categoryVisuals = catVisuals,
+                                subtitle = formatDateTime(transaction.date),
+                                valueColorOverride = FinanceTheme.colors.textDefault,
+                                contentDescription = null,
+                                masked = masked,
+                                onEdit = {
+                                    navController.navigate(
+                                        Screen.EditTransaction(transaction.id).route
+                                    ) { launchSingleTop = true }
+                                },
+                                onDelete = { viewModel.deleteTransaction(transaction) }
+                            )
                         }
                     }
                 }
