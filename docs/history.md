@@ -1034,3 +1034,9 @@ Backlog переписан: 7 секций, ~30 пунктов, каждый с 
 - На устройстве раскрытая группа показала «свайп-действия висят, не скроллится». Корень: `LeaderboardCard` был обёрнут в `verticalScroll` внутри `Column` — `SwipeButtonLayoutBase` использует `fillMaxHeight()` для кнопок Edit/Delete (строка 98), а при неограниченной высоте контента кнопки распухают и уезжают вниз; заодно `verticalScroll` + `weight(1f)` дают несжимаемый контент → скролл мёртв.
 - Fix (`CategoryTransactionsScreen.kt`): общий `LazyColumn(weight(1f), contentPadding = PaddingValues(vertical = 8.dp))` + `item(key = "leaderboard") { LeaderboardCard(modifier = Modifier.fillMaxWidth()) }` — та же схема, что в Goals/History (bounded высота строки), свайп-кнопки и скролл работают. Мёртвые импорты `verticalScroll`/`rememberScrollState` удалены, добавлен `foundation.lazy.LazyColumn`.
 - Проверено: `compileDebugKotlin` OK, 136/136 unit-тестов. Визуальная проверка на устройстве — пользователем (backlog 9.19).
+
+## Лидерборд: крупная строка-заголовок аккордеона (2026-09-09)
+
+- Строка-заголовок групп перевёрстана по референсу product-card (mi.accordionProductItemHeading): вместо мелкого инлайна `[иконка][название][сумма][шеврон]` — **иконка 48dp слева, справа от неё столбец: заголовок `h4` (16sp SemiBold) и под ним сумма группы `h3` (22sp SemiBold, через `MaskedAmountText` — маска приватности сохранена), один шеврон с правой стороны**. Вертикальный отступ строки `4→8.dp`.
+- Независимая правка рабочего дерева (внесена пользователем в IDE, не моя): отступ раскрытых операций `start 56→16.dp` — строки выравниваются по левому краю карточки, а не под иконку. Сохранена без изменений.
+- Проверено: `compileDebugKotlin` OK, 136/136 unit-тестов. Визуальная проверка на устройстве — пользователем (backlog 9.19).
