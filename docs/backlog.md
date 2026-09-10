@@ -134,10 +134,12 @@ All items follow the template from `docs/improvement.md`.
 ## 3. Code Quality & Dead Code
 
 ### 3.1 Hardcoded strings (75+)
-**Status:** wontfix — **данные неверны**
+**Status:** wontfix — **данные НЕ полностью верны**
 **Источник:** code-review, architect-review, kotlin-review
 
-**Реальность (ревизия 2026-07-16):** в production-коде 0 хардкод-строк. Все 75+ уже в strings.xml. Осталось 22 строки в `@Preview`-функциях (`ComponentPreview.kt`, `AppImage.kt`, `EmptyState.kt`) — не влияют на production, локализация превью не требуется.
+**Реальность (ревизия 2026-07-16):** в production-коде 0 хардкод-строк в screens-файлах. Осталось 22 строки в `@Preview`-функциях (`ComponentPreview.kt`, `AppImage.kt`, `EmptyState.kt`) — не влияют на production.
+
+**Уточнение (слепой аудит 2026-09-09, T4-MI-4):** «0 хардкодов в production» — завышено. Пользователю показываются: навигационные лейблы `navigation/Screen.kt:13-19` (рендер `NavigationBarWithFab.kt:42-43`); названия месяцев + «Сегодня»/«Вчера» в `DateUtils.kt:14-18,28-30,101-102,167-168`; «опер.» `FormatUtils.kt:6`; данные БД «Доход» `FinanceDatabase.kt:21`, «Без категории» `TransactionDao.kt:179`; дефолт «Другое» `NoteBuckets.kt:21` (на экране переопределяется `stringResource`). Приложение сейчас русскоязычное одно-локальное, поэтому wontfix сохраняется — зафиксировано как 11.7.
 
 ---
 
@@ -302,7 +304,7 @@ All items follow the template from `docs/improvement.md`.
 **Status:** done (2026-07-30)
 **Источник:** все ревью
 
-**Текущее покрытие:** 9 unit-файлов (~90 тестов): CategoriesViewModel, GoalsViewModel, BackupViewModel, FormatUtils, DateUtils, CSVHelper, BackupManager, DashboardMonthAggregator. +6 instrumented DAO-тестов.
+**Текущее покрытие:** 16 unit-файлов (136 тестов): FormatUtils, DateUtils, CSVHelper, BackupManager, CategoriesViewModel, GoalsViewModel, DashboardMonthAggregator, UserPreferencesRepository, BackupViewModel, SettingsViewModel, ThemeViewModel, NoteBuckets, ThemeMode, FaceDown* и др. +6 instrumented-файлов (37 тестов: TransactionDao, CategoryDao, GoalDao, MigrationTest, TestDatabase, ExampleInstrumentedTest).
 
 **Ещё нужно:** Compose-тесты (createComposeRule) — deferred, без даты.
 
@@ -365,9 +367,10 @@ All items follow the template from `docs/improvement.md`.
 ---
 
 ### 9.3 Search: автофокус + клавиатура
-**Status:** idea (потенциально quick-fix)
+**Status:** done (2026-09-08)
+**Источник:** идея → реализовано (подтверждено аудитом 2026-09-09)
 
-**Идея:** при переходе на экран поиска сразу поднимать клавиатуру и делать строку поиска активной — без лишнего тапа.
+**Реализовано:** `FocusRequester` + `LaunchedEffect` + `requestFocus`, `focusRequester` в `NavBarSearch.kt` + IME `Done` (`SearchScreen.kt:59-63,89`).
 
 ---
 
@@ -502,9 +505,9 @@ All items follow the template from `docs/improvement.md`.
 
 ### 10.1 Экран категории — вечный LoadingBlock при пустом периоде
 **Status:** open
-**Источник:** диагностика «долгая загрузка» экрана категории (2026-09-08)
+**Источник:** диагностика «долгая загрузка» экрана категории (2026-09-08); подтверждён слепым аудитом 2026-09-09 (обнаружен второй файл)
 
-**Проблема:** `CategoryTransactionsScreen.kt:104-109` — `loaded` ставится только на второй эмиссии `snapshotFlow { transactions }.drop(1)`. Если Room вернёт `emptyList()` (пустой период), состояние не изменится (`emptyList == emptyList`), `snapshotFlow` не переэмитит → вместо EmptyState вечный спиннер.
+**Проблема:** `CategoryTransactionsScreen.kt:109-114` и `GoalTransactionsScreen.kt:71-76` — `loaded` ставится только на второй эмиссии `snapshotFlow { transactions }.drop(1)`. Если Room вернёт `emptyList()` (пустой период), состояние не изменится (`emptyList == emptyList`), `snapshotFlow` не переэмитит → вместо EmptyState вечный спиннер.
 
 **Решение (варианты):** ставить `loaded` по факту прихода первого значения `txFlow` (не через `drop(1)`), либо маркер-флаг «поток завершил первый эмит». Затронет только логику загрузки, не рендер.
 
@@ -515,3 +518,142 @@ All items follow the template from `docs/improvement.md`.
 **Проблема:** `rememberSaveable { mutableStateListOf<String>() }` в `LeaderboardCard` падал при отрисовке (`IllegalArgumentException: SnapshotStateList cannot be saved … requireCanBeSaved`). `SnapshotStateList` не Bundle-тип; допущение о сериализуемости AutoSaver'ом из плана аккордеона оказалось неверным. Компиляция и unit-тесты не ловили — только устройство.
 
 **Fix:** `listSaver<SnapshotStateList<String>, String>` (`save { it.toList() }`, `restore { it.toMutableStateList() }`) в `CategoryTransactionsScreen.kt`. Восстановление при ротации — по сохранённому плоскому списку. Итог: 136 тестов / 0 падений.
+
+**Замечание (аудит 2026-09-09):** описание фикса устарело — этот `listSaver` был промежуточной итерацией; в v7 пер-кардного дизайна используется один `var expanded by rememberSaveable { mutableStateOf(false) }` на карточку (`CategoryTransactionsScreen.kt:266`). Пункт остаётся done.
+
+## 11. Слепой аудит (2026-09-09)
+
+Источник: `docs/audit/2026-09-09-code-audit.md` (полные детали + evidence в `.superpowers/audit/t0..t4-*.md`, gitignored). Статусы: **open** — баг/риск в коде; **deferred** — нужен девайс/отдельный заход; clean-пункты не включены (см. раздела отчёта «Verified»).
+
+### 11.1 CR — Swipe-actions недоступны TalkBack/клавиатуре (5 экранов)
+**Status:** open
+**Файл:** `ui/components/SwipeButtonLayoutBase.kt:158-179`; `History:316`, `Search:172`, `GoalTransactions:183`, `CategoryTransactions:288`, `Goals:86` (T4-CR-1)
+**Fix:** `semantics { customActions }` + `Role.Button` на row или long-press-меню; визуальный свайп оставить. Проверить на устройстве.
+
+### 11.2 CR — SearchScreen рендерит весь результат не-лениво
+**Status:** open
+**Файл:** `screens/SearchScreen.kt:139-187`; строит `word*`-префиксы на слово (`TransactionRepositoryImpl.kt:70-73`)
+**Fix:** PagingSource по FTS или плоский LazyColumn `key = id` + sticky-заголовки.
+
+### 11.3 IM — Backup round-trip теряет время → IMPORT дублирует
+**Status:** open
+**Файлы:** `BackupManager.kt:56-60,145`, `CSVHelper.kt:189-202,243-253`, `BackupViewModel.kt:209-221`
+**Fix:** полный timestamp (JSON raw millis, CSV до секунд) либо дедуп по date-normalized ключу. Runtime-dependent на время суток транзакций.
+
+### 11.4 IM — CSV-импорт молча подменяет битые даты «сейчас» / суммы на 0
+**Status:** open
+**Файл:** `CSVHelper.kt:195-201` (`parseDate`→`currentTimeMillis`), `:208-214` (`parseAmount`→0.0)
+**Fix:** валидировать + падать loud с отчётом об ошибках.
+
+### 11.5 IM — История: день в одном не-ленивом item
+**Status:** open
+**Файл:** `screens/History.kt:307-326` — `Column { group.transactions.forEach { SwipeTransactionRow } }`
+**Fix:** транзакция = свой keyed item, день = header-item.
+
+### 11.6 IM — Dashboard пересобирает все месяцы/годы в композиции
+**Status:** open
+**Файл:** `screens/Dashboard.kt:98-128`
+**Fix:** лениво на видимую страницу или агрегация в VM (Dispatchers.Default).
+
+### 11.7 IM — Backup импорт/восстановление построчными insert
+**Status:** open
+**Файлы:** `BackupViewModel.kt:158-169,209-221`; `insertAllOrIgnore` (`TransactionDao.kt:19-21`) не используется
+**Fix:** пакетная вставка (RESTORE) + bulk-дедуп (IMPORT).
+
+### 11.8 IM — Мёртвый вертикальный срез «произвольный период»
+**Status:** open (ради удаления)
+**Файлы:** `FinanceViewModel.kt:125,140,143` → `TransactionRepository[Impl].kt:18-19,89,93` → `TransactionDao.kt:94,106` (0 prod-вызовов; `getSumByTypeAndPeriod` жив только DAO-тестом `TransactionDaoTest.kt:107`)
+**Fix:** удалить срез вместе с orphans-тестом.
+
+### 11.9 IM — Кастомные Switch/Checkbox/RadioButton не отдают checked/selected
+**Status:** open
+**Файлы:** `ui/components/Switch.kt:63`, `Checkbox.kt:68`, `RadioButton.kt:56` (эталон: `AccordionItem.kt:54-64`)
+**Fix:** `toggleable(role)` или `stateDescription`. Проверить на устройстве.
+
+### 11.10 IM — Chip: role на Row, clickable на Text, reset 16dp, нет selected
+**Status:** open
+**Файл:** `ui/components/Chip.kt` (55,69,80-86,111,131,140-146)
+**Fix:** `toggleable`+`selected` на узле с действием; reset → IconButton ≥ 48dp.
+
+### 11.11 IM — SegmentedControl без selected-семантики
+**Status:** open
+**Файл:** `ui/components/SegmentedControl.kt:86`
+**Fix:** `selectable(selected, role = Role.Tab)`.
+
+### 11.12 Minor — Dashboard `autoScrolled` срабатывает раз за сессию
+**Status:** open
+**Файл:** `Dashboard.kt:139-145`
+**Что:** после первого показа переключение сегмента/повторный вход открывают pager на старейшем месяце (page 0). Ротация ок.
+**Fix:** сброс `autoScrolled = false` при смене сегмента (`key(selectedTab)`).
+
+### 11.13 Minor — Поиск: проскакивают результаты предыдущего запроса
+**Status:** open
+**Файл:** `SearchScreen.kt:66-72,119`
+**Fix:** guard показывать ввод целиком (сбрасывать `searchResults` при смене `searchQuery`).
+
+### 11.14 Minor — Snackbar-события теряются (trySend игнорируется + collectLatest)
+**Status:** open
+**Файлы:** `EventHelper.kt:14-16`, `Snackbar.kt:36-46`
+**Fix:** считать `trySend` (очередь сообщений) или `conflict`-стратегия.
+
+### 11.15 Minor — swipeKey в `pointerInput(Unit)` устаревает при reuse слота
+**Status:** open (medium confidence)
+**Файл:** `SwipeButtonLayoutBase.kt:157-179`
+**Fix:** `pointerInput(swipeKey)` или актуальное значение из состояния в жесте.
+
+### 11.16 Minor — Дубликаты имён категорий: визуалы и lookup конфликтуют
+**Status:** open (runtime-dependent)
+**Файлы:** `CategoryDao` (нет unique/conflict), `CategoryVisuals.kt:24-33`, `Dashboard.kt:84-94`, `CategoryTransactionsScreen.kt:85-87`
+**Fix:** unique-индекс `name` + разрешение конфликта при rename/insert.
+
+### 11.17 Minor — Прогресс цели считает только точное равенство note==keyword
+**Status:** open (runtime-dependent)
+**Файлы:** `GoalDao.kt:44`, `GoalsViewModel.kt:46-60`
+**Fix:** матч-режим как у категорий (`contains` / нормализованный) — согласовать продуктово.
+
+### 11.18 Minor — CSV-экспорт на Android < Q не пишет GOALS
+**Status:** open
+**Файл:** `CSVHelper.kt:151` (`saveToDownloadsOld`)
+**Fix:** передать goals в `writeContent`.
+
+### 11.19 Minor — Мёртвые хелперы: formatCount/formatNumber/formatPercent/DEFAULT_UNIT
+**Status:** open (ради удаления вместе с тестами)
+**Файл:** `FormatUtils.kt:6,71,88,118`
+
+### 11.20 Minor — Мёртвый компонент Icon (самописная обёртка)
+**Status:** open (ради удаления)
+**Файл:** `ui/components/Icon.kt` — 0 импортов; все `Icon(` → material3.
+
+### 11.21 Minor — Мёртвый компонент Informer + InformerType
+**Status:** open (ради удаления)
+**Файл:** `ui/components/Informer.kt` — только свои `@Preview`.
+
+### 11.22 Minor — 8 неиспользуемых строк
+**Status:** open (ради удаления после проверки BackupManager)
+**Файл:** `strings.xml` — `settings_export_progress`, `settings_import_progress`, `settings_import_all_duplicates`, `error_unknown`, `expenses_label`, `transactions_count`, `category_total`, `goals_placeholder`.
+
+### 11.23 Minor — 8 шаблонных цветов + 2 xml (backup rules) без ссылок
+**Status:** deferred (сначала `./gradlew lint` — AAPT-merge/values-night)
+**Файлы:** `res/values/colors.xml:3-9`, `res/xml/backup_rules.xml`, `res/xml/data_extraction_rules.xml`
+
+### 11.24 Minor — `java.util.logging` молчит на Android
+**Status:** open (candidate, не runtime-проверен)
+**Файлы:** `RepositoryFlow.kt:7-8,17`, репо-impl, `BackupManager.kt:20`, `CSVHelper.kt:18`, `BackupViewModel.kt:27`, `BackupScreen.kt:54`
+**Fix:** `android.util.Log` или настроенный handler.
+
+### 11.25 Minor — Перформанс-находки (History keys/перегруппировка, DateUtils, elevationShadow, regex, cachedIn, авто-детект, «Другое» не-лениво)
+**Status:** open
+**Файлы:** `History.kt:292,247-280`; `DateUtils.kt:162-176`; `Theme.kt:131-184`; `EditTransactionScreen.kt:145`, `AddTransaction.kt:61,123`, `TransactionRepositoryImpl.kt:71-72`; `FinanceViewModel.kt:149-157`; `AddTransaction.kt:160-168`; `CategoryTransactionsScreen.kt:278-302` (детали — отчёт T3, пункты p5-p12)
+
+### 11.26 Minor — A11y-мелочи (progress/donut семантика, тач-таргеты 36-40dp, KeyboardType.Text в сумме)
+**Status:** open
+**Файлы:** `ProgressBar.kt:37-50`, `DonutChart.kt:36-62`, `UniversalCell.kt:130`, `Avatar.kt:38,85-87`, `EmptyState.kt:79`, `AddTransaction.kt:272-275`
+
+### 11.27 Minor — Контраст: warning-тег в тёмной ≈2.3:1, avatar ≈3.8:1
+**Status:** deferred — нужен девайс/рендер
+**Файлы:** `UniversalCell.kt:122-124`, `Avatar.kt:40` (Theme.kt `Warning30`/`brandDefault`)
+
+### 11.28 Документация — 15 расхождений AGENTS.md/about.md/backlog с кодом
+**Status:** open
+**Суть:** AGENTS.md: BaseViewModel/DataStore/one-VM-per-screen/29 компонентов/цифры тестов — противоречат коду; about.md: навигация (8 роутов/`dashboard`/`{categoryId}`), шрифт NunitoSans, 22 компонента, тесты ~52, «Deferred: forms rotation» — устарело; backlog 9.3 (см. секцию 9), 3.1 (см. выше), 10.2 (см. выше) — обновлены
+**Fix:** правки документов (см. F1-F15 в отчёте). Отклонение DataStore зафиксировано в AGENTS.md (согласовано с 8.1).
