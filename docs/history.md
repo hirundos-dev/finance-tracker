@@ -17,7 +17,7 @@
 2. **Новый документ `docs/figma-mcp.md` (задача 3).** Описана связка Figma ↔ OpenCode через
    локальный MCP-сервер `figma-opencode-mcp` (v0.2.2): архитектура (MCP stdio → WS `ws://localhost:3845`
    → плагин → Figma API), конфигурация в `opencode.json`, состав (dist/index.js, plugin/manifest.json,
-   ui.html), 8 инструментов, реальные рабочие примеры (Page 2, Слайд 6, спека `mi.accordionProductItemHeading`),
+   ui.html), 8 инструментов,
    типичные проблемы (valid URL вместо IP-литерала в `allowedDomains`, рестарт сессии
    после правки конфига), воркфлоу «показать компонент дизайн-системы → перенести в код» (задача 5).
 
