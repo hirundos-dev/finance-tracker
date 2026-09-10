@@ -3,6 +3,9 @@
 Personal finance tracking app (income/expenses) for Android.
 Stack: Kotlin, Jetpack Compose, Room, Coroutines, Flow, Hilt.
 
+> См. также: `docs/backlog.md` (открытые пункты), `docs/history.md` (лог изменений),
+> `docs/figma-mcp.md` (как показывать макеты/спеки из Figma через MCP), `docs/safe-fix.md`.
+
 ## App Overview
 
 | Parameter | Value |
@@ -19,16 +22,16 @@ Stack: Kotlin, Jetpack Compose, Room, Coroutines, Flow, Hilt.
 
 ## Architecture
 
-MVVM with unidirectional data flow (UDF). One ViewModel per screen.
+MVVM with unidirectional data flow (UDF). Состав: 6 ViewModels на 17 экранов (класса `UiState` нет).
 
 ```
 Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
      ^                          |
-     +---- UiEvent (Channel) ---+
+     +---- UiEvent -> EventHelper -> AppSnackbarHost ---+
 ```
 
-- **ViewModel** exposes single StateFlow, collected via collectAsStateWithLifecycle()
-- **UI events** via sealed interface UiEvent, backed by Channel in BaseViewModel
+- **ViewModel** exposes one or more `StateFlow`, collected via `collectAsStateWithLifecycle()` (2 исключения: `MainActivity.kt`, `ThemeScreen.kt` — `collectAsState()`)
+- **UI events** via sealed interface `UiEvent`, singleton `EventHelper` (`utils/EventHelper.kt`, `Channel`), коллект в `ui/components/Snackbar.kt` (`AppSnackbarHost`)
 - **Navigation** via Compose Navigation, routes in sealed class Screen
 - **Business logic** lives in ViewModels directly (no use cases layer)
 
@@ -49,15 +52,15 @@ Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
 
 ## Navigation
 
-8 routes in sealed class Screen, 13 screens total:
+17 routes in sealed class Screen, 17 screen composables (файлы в `screens/`).
 
 | Screen | ViewModel | Route |
 |--------|-----------|-------|
-| DashboardScreen | FinanceViewModel | dashboard |
+| DashboardScreen | FinanceViewModel | overview |
 | HistoryScreen | FinanceViewModel | history |
 | SearchScreen | FinanceViewModel | search |
 | CategoriesScreen | CategoriesViewModel | categories |
-| CategoryTransactionsScreen | FinanceViewModel | category_transactions/{categoryId} |
+| CategoryTransactionsScreen | FinanceViewModel | category_transactions/{name}/{year}/{month} |
 | GoalsScreen | GoalsViewModel | goals |
 | AddTransactionScreen | FinanceViewModel | add_transaction |
 | EditTransactionScreen | FinanceViewModel | edit_transaction/{transactionId} |
@@ -65,13 +68,18 @@ Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
 | EditCategoryScreen | CategoriesViewModel | edit_category/{categoryId} |
 | AddGoalScreen | GoalsViewModel | add_goal |
 | EditGoalScreen | GoalsViewModel | edit_goal/{goalId} |
-| SettingsScreen | BackupViewModel | settings |
+| GoalTransactionsScreen | FinanceViewModel | goal_transactions/{goalId} |
+| SettingsScreen | SettingsViewModel | settings |
+| BackupScreen | BackupViewModel | backup |
+| AboutScreen | — (статичный) | about |
+| ThemeScreen | ThemeViewModel | theme |
 
-Navigation bar: Overview / History / Goals / Settings + FAB (AddTransaction)
+Navigation bar: Overview / History / Goals / Settings + FAB (AddTransaction).
+Backup / About / Theme — под-экраны Настроек (bottom bar скрыт).
 
 ## UI Components
 
-All components in ui/components/. Slot-based API. Stateless composables.
+35 reusable components in ui/components/ (все файлы фолдера). Slot-based API. Stateless composables.
 
 ### Layout
 | Component | Description |
@@ -88,12 +96,17 @@ All components in ui/components/. Slot-based API. Stateless composables.
 | RadioButton | With semantics role |
 | Switch | With semantics role |
 | SegmentedControl | Tab-like selection |
+| AccordionItem | Generic accordion (title + value + chevron, content slot) |
+| ShimmerEffect | Loading shimmer modifier |
+| MaskedAmountText | Сумма со скрытием (blur/•••) для private mode |
+| ActionCard | Настройка-карточка с иконкой/trailing (SettingsScreen) |
+| DonutChart | Кольцевая диаграмма |
 
 ### Feedback
 | Component | Description |
 |-----------|-------------|
 | ErrorBlock | Error message + retry button |
-| Informer | Info/warning message block |
+| Informer | Info/warning message block *(мёртвый — удаляется, backlog 11.21)* |
 | LoadingBlock | Loading spinner |
 | ModalCard | Bottom-sheet modal card |
 | Snackbar | Global message bus (AppSnackbarHost) |
@@ -102,7 +115,7 @@ All components in ui/components/. Slot-based API. Stateless composables.
 | Component | Description |
 |-----------|-------------|
 | Chip | Filter chips (ChipItem, ChipFlow, ChipBar) |
-| Icon | Icon wrapper |
+| Icon | Icon wrapper *(мёртвый — удаляется, backlog 11.20)* |
 | ProgressBar | Linear progress indicator |
 
 ### Navigation
@@ -124,6 +137,7 @@ All components in ui/components/. Slot-based API. Stateless composables.
 | Component | Description |
 |-----------|-------------|
 | SwipeButtonLayoutBase | Swipe-to-action |
+| SwipeTransactionRow | Готовая строка транзакции со свайпом |
 | BottomSheet | Bottom sheet |
 | PullToRefresh | Pull-to-refresh |
 
@@ -132,21 +146,27 @@ All components in ui/components/. Slot-based API. Stateless composables.
 |-----------|-------------|
 | EmptyState | Empty list placeholder |
 
+### Прочее
+| Component | Description |
+|-----------|-------------|
+| PrivacyHintDialog | Диалог-подсказка приватности face-down |
+| FaceDownSensor | Детектор переворота (face-down) |
+
 ## Design System
 
 ### Theme
 - FinanceTheme — custom composable theme
-- SemanticColors — 70+ semantic color tokens
+- SemanticColors — 65 semantic color tokens
 - Light/Dark themes via LightTheme / DarkTheme
 - User selection: Settings → Тема → Системная/Светлая/Тёмная (stored in DataStore via `ThemeMode` enum)
 
 ### Typography
 - FinanceTypography — Title/Body/Subtitle/Caption families
-- Font: NunitoSans (regular, semibold, bold)
+- Font: Onest (regular, semibold, bold)
 
 ### Tokens
-**Spacing:** xs / sm / md / lg / xl
-**Radius:** sm / md / lg / xl / full
+**Spacing:** xs / sm / ms / md / lg / xl
+**Radius:** sm / md / lg / btn / xl / full
 **Shadow:** small / medium / large via ShadowSystem
 
 ### Critical Conventions
@@ -184,8 +204,8 @@ Current version: **10**. 9 migrations (v1 to v10).
 
 | Type | Count | Framework |
 |------|-------|-----------|
-| Unit | ~52 | JUnit4 + Kotest + Turbine + MockK |
-| Instrumented | ~30 | Room DAO tests |
+| Unit | 136 (16 файлов) | JUnit4 + Kotest + Turbine + MockK |
+| Instrumented | 37 (6 файлов) | Room DAO tests, MigrationTest |
 
 Run: ./gradlew testDebugUnitTest
 
@@ -203,7 +223,9 @@ Run: ./gradlew testDebugUnitTest
 | Blocked | AGP 9 + Hilt (kapt banned, KSP incompatible) |
 | Blocked | Kotlin 2.4+ + KSP 2.3.x (bytecode issues) |
 | Blocked | Room 2.7+ + AGP 9 (requires new KSP format) |
-| Deferred | rememberSaveable for form state (rotation) |
+
+Формы переживают rotation (`rememberSaveable` — backlog 5.1 done). Полный список открытых
+пунктов — в `docs/backlog.md`.
 
 ## File Structure
 
@@ -212,13 +234,13 @@ app/src/main/java/.../
 +-- data/              # Room DAOs, Repository, entities, converters
 +-- di/                # Hilt DI modules
 +-- navigation/        # Screen routes, NavGraph
-+-- screens/           # 13 screen composables
++-- screens/           # 17 screen composables
 +-- ui/
-|   +-- components/    # 22 reusable components
+|   +-- components/    # 35 reusable components
 |   +-- tokens/        # Spacing, Radius
 +-- ui/theme/          # Theme, Primitives, Typography
 +-- utils/             # FormatUtils, DateUtils, CSVHelper, etc.
-+-- viewmodels/        # FinanceVM, CategoriesVM, GoalsVM, BackupVM
++-- viewmodels/        # FinanceVM, CategoriesVM, GoalsVM, BackupVM, SettingsVM, ThemeVM
 +-- FinanceTrackerApp.kt
 +-- FinanceTrackerApplication.kt
 +-- MainActivity.kt

@@ -9,6 +9,13 @@
   "skills": {
     "paths": [".opencode/skills"]
   },
+  "mcp": {
+    "figma": {
+      "type": "local",
+      "command": ["node", "C:/Users/User/tools/figma-opencode-mcp/dist/index.js"],
+      "enabled": true
+    }
+  },
 
   "permission": {
     "mcp_*": "ask"

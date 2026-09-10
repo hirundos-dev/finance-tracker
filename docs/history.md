@@ -1,5 +1,49 @@
 # Change History
 
+### 2026-09-10 — docs: FigMCP-документация + актуализация AGENTS.md/about.md/backlog (5 задач)
+
+**Scope:** документационный заход по 5 задачам — без изменения кода приложения.
+
+1. **Сверка backlog с аудитом (задачи 1–2).** Раздел 11 backlog сопоставлен с
+   `docs/audit/2026-09-09-code-audit.md` построчно: все findings (CR-1,2; IM-1..11; m5-m12;
+   p5-p12; MI-1..6; d1-d8; F1-F15) покрыты без пропусков (карта соответствия добавлена в
+   секцию 11). Статусы open-пунктов проверены в коде: 10.1 (`drop(1)` в
+   `CategoryTransactionsScreen.kt:112` и `GoalTransactionsScreen.kt:74`), 11.2
+   (`transactions.forEach` в `SearchScreen.kt:171`), 11.8 (мёртвый срез
+   `getCategoryTotalsForPeriod`/`getPeriodIncome`/`getPeriodExpense` в `FinanceViewModel.kt:125-143`),
+   11.20/11.21 (Icon.kt/Informer.kt — 0 импортов). Все подтверждены как открытые; код в этой
+   сессии не менялся.
+
+2. **Новый документ `docs/figma-mcp.md` (задача 3).** Описана связка Figma ↔ OpenCode через
+   локальный MCP-сервер `figma-opencode-mcp` (v0.2.2): архитектура (MCP stdio → WS `ws://localhost:3845`
+   → плагин → Figma API), конфигурация в `opencode.json`, состав (dist/index.js, plugin/manifest.json,
+   ui.html), 8 инструментов, реальные рабочие примеры (Page 2, Слайд 6, спека `mi.accordionProductItemHeading`),
+   типичные проблемы (valid URL вместо IP-литерала в `allowedDomains`, рестарт сессии
+   после правки конфига), воркфлоу «показать компонент дизайн-системы → перенести в код» (задача 5).
+
+3. **Актуализация `AGENTS.md` (F1–F6, F14):** архитектура — 6 VM на 17 экранов, мульти-`StateFlow`,
+   класс `UiState` отсутствует, события через синглтон `EventHelper` + `AppSnackbarHost`
+   (`ui/components/Snackbar.kt`), 2 исключения `collectAsState()` (MainActivity/ThemeScreen);
+   DataStore Preferences подтверждён в Data Layer; компонентов 35; тесты 136/16 (+37/6);
+   пример расширения — `Modifier.elevationShadow`.
+
+4. **Актуализация `docs/about.md` (F7–F11, F15):** навигация — 17 роутов/17 экранов (route
+   `overview`, `category_transactions/{name}/{year}/{month}`, добавлены Backup/About/Theme/GoalTransactions,
+   ViewModels Settings/Theme/Backup); шрифт Onest (не NunitoSans); 35 компонентов; тесты 136/37;
+   SemanticColors 65; Spacing `ms` (12dp), Radius `btn` (20dp); раздел Known Issues — stale-строка
+   про rotation убрана (формы уже на `rememberSaveable`, backlog 5.1); компоненты-таблица дополнена
+   (AccordionItem, ActionCard, DonutChart, MaskedAmountText, ShimmerEffect, SwipeTransactionRow,
+   PrivacyHintDialog/FaceDownSensor); Icon/Informer помечены мёртвыми (backlog 11.20/11.21).
+
+5. **backlog:** пункт 11.28 → done (F1-F15 внесены), в секцию 11 добавлена карта соответствия
+   отчёт↔backlog и подтверждение статусов.
+
+**Проверено:** git diff прочитан; факты (35 компонентов, 17 экранов, 6 VM, 136/16 + 37/6 тестов,
+`onest.ttf`, 65 SemanticColors, DataStore, `overview`-роут, `Spacing.ms`/`Radius.btn`) сверены с кодом
+и ресурсами; приложений-тестов нет (правки только в `docs/` + `AGENTS.md`). Раннер-тест не требуется.
+
+---
+
 ### 2026-09-09 — Лидерборд: каждый бакет — отдельная карточка
 
 - Общий `item("leaderboard")` с единым `Card` заменён на `items(buckets, key = label|other:otherLabel)`: каждый бакет — самостоятельная карточка `LeaderboardCard` (тот же стиль: 24dp, backgroundElevated01, тень SMALL, паддинг 16dp); зазор между карточками `Arrangement.spacedBy(12.dp)`.

@@ -44,9 +44,9 @@ See `docs/history.md` for past changes and `docs/backlog.md` for open issues.
 - `data/` — Room DAOs, Repository, entities
 - `di/` — Hilt DI модули
 - `navigation/` — Screen routes, NavGraph
-- `viewmodels/` — ViewModels (одна на экран)
+- `viewmodels/` — ViewModels (6 штук на 17 экранов)
 - `screens/` — Compose экраны
-- `ui/components/` — переиспользуемые компоненты (29 файлов)
+- `ui/components/` — переиспользуемые компоненты (35 файлов)
 - `ui/tokens/` — Spacing, Radius токены
 - `ui/theme/` — Theme, Primitives, Typography
 - `utils/` — утилиты (DateUtils, FormatUtils, CSVHelper)
@@ -54,15 +54,15 @@ See `docs/history.md` for past changes and `docs/backlog.md` for open issues.
 - `docs/` — документация (about.md — полный справочник проекта)
 
 ## Architecture
-- MVVM with unidirectional data flow (UDF) — one ViewModel per screen.
-- ViewModel exposes a single `StateFlow<UiState>` per screen, collected via `collectAsStateWithLifecycle()`.
-- UI events are sent through `sealed interface UiEvent` (backed by `Channel<UiEvent>` in `BaseViewModel`), collected in `FinanceTrackerApp.kt` via `LaunchedEffect + collect`.
+- MVVM with unidirectional data flow (UDF). Состав: 6 ViewModels на 17 экранов.
+- ViewModel exposes one or more `StateFlow`, collected via `collectAsStateWithLifecycle()` (2 исключения: `MainActivity`, `ThemeScreen` — `collectAsState()`). Класса `UiState` нет.
+- UI events are sent via `UiEvent` (sealed interface) through singleton `EventHelper` (`utils/EventHelper.kt`, `Channel<UiEvent>`), collected in `ui/components/Snackbar.kt` (`AppSnackbarHost`, `collectLatest`).
 - Business logic lives in ViewModels directly (no use cases layer).
 
 ### Data Layer
 - **Repository pattern** — each domain has an interface + implementation (`TransactionRepository`, `CategoryRepository`, `GoalRepository`).
 - **Room** — single source of truth for all local data (transactions, categories, goals). DAOs return `Flow<List<Entity>>` or `suspend` functions.
-- **No network layer** — fully offline app. No Retrofit, OkHttp, or DataStore.
+- **No network layer** — fully offline app. No Retrofit or OkHttp. DataStore Preferences используется для пользовательских настроек (`UserPreferencesRepository`, ключ `theme_mode`, файл `user_settings`) — согласовано, см. backlog 8.1.
 - **Coroutines + Flow** — async operations and reactive data propagation from Room → Repository → ViewModel → UI.
 
 ## Coding Conventions
@@ -71,7 +71,7 @@ See `docs/history.md` for past changes and `docs/backlog.md` for open issues.
 - Follow official Kotlin Coding Conventions strictly.
 - Use `data class` for state, `sealed interface` for events.
 - Identifiers are auto-increment `Long` from Room.
-- Extensions go in dedicated files (e.g. `CurrencyExtensions.kt`).
+- Extensions go in dedicated files (e.g. `Modifier.elevationShadow` in `ui/theme/Theme.kt`).
 - All user-visible strings in `res/values/strings.xml`, no hardcoding.
 - Date/time via `java.time.*` or wrappers in `DateUtils`.
 
@@ -94,8 +94,8 @@ See `docs/history.md` for past changes and `docs/backlog.md` for open issues.
 - Hilt code generation via KSP (not kapt).
 
 ### Testing
-- Unit tests: FormatUtils, DateUtils, CSVHelper, BackupManager, CategoriesViewModel, GoalsViewModel, DashboardMonthAggregator (90 тестов, 9 наборов).
-- Instrumented tests: TransactionDao, CategoryDao, GoalDao (~30 tests).
+- Unit tests: FormatUtils, DateUtils, CSVHelper, BackupManager, CategoriesViewModel, GoalsViewModel, DashboardMonthAggregator (136 тестов, 16 файлов).
+- Instrumented tests: TransactionDao, CategoryDao, GoalDao, MigrationTest (37 тестов, 6 файлов).
 - New code should be covered with unit tests (JUnit4 + Kotest assertions, Turbine for Flow, MockK for ViewModel mocking) and instrumented tests for DAOs where feasible.
 - Run `./gradlew testDebugUnitTest` before committing.
 

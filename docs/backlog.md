@@ -525,6 +525,14 @@ All items follow the template from `docs/improvement.md`.
 
 Источник: `docs/audit/2026-09-09-code-audit.md` (полные детали + evidence в `.superpowers/audit/t0..t4-*.md`, gitignored). Статусы: **open** — баг/риск в коде; **deferred** — нужен девайс/отдельный заход; clean-пункты не включены (см. раздела отчёта «Verified»).
 
+> Сверка 2026-09-10 (сессия «5 задач»): раздел 11 покрывает ВСЕ findings отчёта без пропусков
+> (CR-1,2 → 11.1-11.2; IM-1..11 → 10.1 + 11.3-11.8 + 11.28; m5-m12 → 11.12-11.18 за вычетом
+> m11=дубль 3.8; p5-p12 → 11.25; MI-1..6 → 11.26-11.27 (MI-4 → 3.1); d1-d8 → 11.19-11.24;
+> F1-F15 → 11.28). Статусы против кода подтверждены выборочно: 10.1 (`drop(1)` ×2 файла),
+> 11.2 (`forEach` SearchScreen), 11.8 (мёртвый срез VM), 11.20/11.21 (Icon/Informer без импортов) —
+> открыты как описано; готовые пункты 1.x/8.x/9.20/6.5 подтверждены отчётом. Единственное
+> изменение после отчёта — документы (this session), пункты раздела 11 кода не трогали.
+
 ### 11.1 CR — Swipe-actions недоступны TalkBack/клавиатуре (5 экранов)
 **Status:** open
 **Файл:** `ui/components/SwipeButtonLayoutBase.kt:158-179`; `History:316`, `Search:172`, `GoalTransactions:183`, `CategoryTransactions:288`, `Goals:86` (T4-CR-1)
@@ -654,6 +662,6 @@ All items follow the template from `docs/improvement.md`.
 **Файлы:** `UniversalCell.kt:122-124`, `Avatar.kt:40` (Theme.kt `Warning30`/`brandDefault`)
 
 ### 11.28 Документация — 15 расхождений AGENTS.md/about.md/backlog с кодом
-**Status:** open
+**Status:** done (2026-09-10)
 **Суть:** AGENTS.md: BaseViewModel/DataStore/one-VM-per-screen/29 компонентов/цифры тестов — противоречат коду; about.md: навигация (8 роутов/`dashboard`/`{categoryId}`), шрифт NunitoSans, 22 компонента, тесты ~52, «Deferred: forms rotation» — устарело; backlog 9.3 (см. секцию 9), 3.1 (см. выше), 10.2 (см. выше) — обновлены
-**Fix:** правки документов (см. F1-F15 в отчёте). Отклонение DataStore зафиксировано в AGENTS.md (согласовано с 8.1).
+**Fix:** правки документов (F1–F15 в отчёте) внесены: AGENTS.md — EventHelper/6 VM на 17 экранов/DataStore/35 компонентов/136+37 тестов/`elevationShadow`; about.md — 17 роутов (`overview`, `{name}/{year}/{month}`), Onest, 35 компонентов, 136+37 тестов, 65 SemanticColors, Spacing `ms`, Radius `btn`, F10/F11. Применено 2026-09-10 вместе с `docs/figma-mcp.md`. Отклонение DataStore зафиксировано в AGENTS.md (согласовано с 8.1).
