@@ -407,9 +407,9 @@ All items follow the template from `docs/improvement.md`.
 ---
 
 ### 9.8 Экран загрузки
-**Status:** idea
+**Status:** done
 
-**Идея:** сделать более приятным. Сейчас просто логотип в плохом разрешении; хочется красивого, учитывающего тему приложения.
+**Реализовано (2026-09-12):** Compose-splash с анимированным лоадером «4 точки» из `loading.svg` (волна слева направо, период 1432 мс, stagger 20%, цвета из токенов темы). Показывается на старте в `MainActivity` поверх `FinanceTrackerApp`, скрывается при готовности `allMonthsData` (мин. 600 мс, fade). Системный splash API 31+ — чистый цвет без иконки (`values-v31/themes.xml`). Файлы: `LoaderDots.kt`, `SplashScreen.kt`. Детали — history.md.
 
 ---
 

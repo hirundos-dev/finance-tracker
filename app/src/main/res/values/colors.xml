@@ -11,4 +11,5 @@
     <color name="launcher_norm_bg">#ADD8FB</color>
     <color name="launcher_sad_bg">#EDDFD6</color>
     <color name="launcher_default_bg">#EDDFD6</color>
+    <color name="splash_background">#FAFAFA</color>
 </resources>

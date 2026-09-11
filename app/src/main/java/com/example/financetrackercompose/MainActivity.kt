@@ -5,9 +5,12 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -17,6 +20,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.financetrackercompose.data.TransactionRepository
 import com.example.financetrackercompose.data.TransactionType
+import com.example.financetrackercompose.ui.components.AppStartSplash
 import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.ThemeMode
 import com.example.financetrackercompose.utils.EventHelper
@@ -101,14 +105,20 @@ class MainActivity : ComponentActivity() {
                     lifecycleOwner.lifecycle.addObserver(observer)
                     onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
                 }
-                FinanceTrackerApp(
-                    viewModel = viewModel,
-                    categoriesViewModel = categoriesViewModel,
-                    goalsViewModel = goalsViewModel,
-                    backupViewModel = backupViewModel,
-                    settingsViewModel = settingsViewModel,
-                    eventHelper = eventHelper
-                )
+                Box(modifier = Modifier.fillMaxSize()) {
+                    FinanceTrackerApp(
+                        viewModel = viewModel,
+                        categoriesViewModel = categoriesViewModel,
+                        goalsViewModel = goalsViewModel,
+                        backupViewModel = backupViewModel,
+                        settingsViewModel = settingsViewModel,
+                        eventHelper = eventHelper
+                    )
+                    AppStartSplash(
+                        viewModel = viewModel,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
             }
         }
     }

@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-12 — feat: splash с анимированным лоадером «4 точки» на старте приложения
+
+| | |
+|---|---|
+| 🔍 Root Cause | На старте системный splash (API 31+) показывал лаунчер-иконку («странное лого»), затем Dashboard держал `LoadingBlock` до готовности данных (`monthSummaryList == null`). Отдельного сплash-экрана не было — `MainActivity` сразу рендерил `FinanceTrackerApp`. |
+| 🔧 Fix | Создан `LoaderDots` — stateless-компонент (пилюля `backgroundSurface02`, 4 точки, волна слева направо, период 1432 мс, stagger 20%, активная `brandDefault`/пассивные `textSoft`). `SplashScreen` — полноэкранный фон `backgroundSurface02` + `LoaderDots` по центру. `AppStartSplash` в `MainActivity` поверх `FinanceTrackerApp` скрывается через `AnimatedVisibility` (fade 300 мс) при `allMonthsData != null` AND ≥ 600 мс. Системный splash API 31+: `values-v31/themes.xml` — фон `@color/splash_background` (#FAFAFA, Gray98), иконка — прозрачный vector. Строка `loading`. |
+| 📡 Blast Zone | Новые: `LoaderDots.kt`, `SplashScreen.kt`, `values-v31/themes.xml`, `ic_splash_transparent.xml`; изменены: `MainActivity.kt` (обёртка Box + сплash), `colors.xml`, `strings.xml`. Не тронуты: `LoadingBlock`, прочие экраны, навигация, ViewModels (кроме чтения), Hilt-граф. `compileDebugKotlin` — BUILD SUCCESSFUL; `testDebugUnitTest` — BUILD SUCCESSFUL (151 тест, 0 failures). |
+| ⚠️ Risks | 1) Системный splash (первый кадр API 31+) фиксированный светлый — пользователь тёмной темы увидит светлый фон <1 с (компромисс без `core-splashscreen`). 2) Живого рендера на устройстве нет — анимация/цвета проверены только сборкой; нужен запуск на API 26 и 31+. 3) `android:postSplashScreenTheme` недоступен без `core-splashscreen` (resource link error) — опущен, система сама возвращается к теме активности. |
+| ✅ How to Verify | 1) `compileDebugKotlin` + `testDebugUnitTest` — BUILD SUCCESSFUL (151/0). 2) Запуск на API 26–30: Compose-сплash с точками сразу, потом данные без `LoadingBlock`. 3) Запуск на API 31+: системный splash — чистый цвет без иконки, затем точки. 4) Обе темы: точки видны, фон адаптивен. |
+
 ### 2026-09-11 — fix: не открывается приложение после `c39d30e` (динамическая иконка)
 
 | | |
