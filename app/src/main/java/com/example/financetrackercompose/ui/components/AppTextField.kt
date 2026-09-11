@@ -120,9 +120,7 @@ fun AppTextField(
                         }
                     } else {
                         Modifier.drawBehind {
-                            if (readOnly && !focused) {
-                                drawRect(color = colors.backgroundSurface03)
-                            }
+                            if (readOnly && !focused) return@drawBehind
                             drawLine(
                                 color = lineColor,
                                 start = Offset(0f, size.height - 1.dp.toPx()),
