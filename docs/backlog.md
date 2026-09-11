@@ -504,7 +504,7 @@ All items follow the template from `docs/improvement.md`.
 ---
 
 ### 10.1 Экран категории — вечный LoadingBlock при пустом периоде
-**Status:** open
+**Status:** done (2026-09-11)
 **Источник:** диагностика «долгая загрузка» экрана категории (2026-09-08); подтверждён слепым аудитом 2026-09-09 (обнаружен второй файл)
 
 **Проблема:** `CategoryTransactionsScreen.kt:109-114` и `GoalTransactionsScreen.kt:71-76` — `loaded` ставится только на второй эмиссии `snapshotFlow { transactions }.drop(1)`. Если Room вернёт `emptyList()` (пустой период), состояние не изменится (`emptyList == emptyList`), `snapshotFlow` не переэмитит → вместо EmptyState вечный спиннер.
@@ -569,7 +569,7 @@ All items follow the template from `docs/improvement.md`.
 **Fix:** пакетная вставка (RESTORE) + bulk-дедуп (IMPORT).
 
 ### 11.8 IM — Мёртвый вертикальный срез «произвольный период»
-**Status:** open (ради удаления)
+**Status:** done (2026-09-11)
 **Файлы:** `FinanceViewModel.kt:125,140,143` → `TransactionRepository[Impl].kt:18-19,89,93` → `TransactionDao.kt:94,106` (0 prod-вызовов; `getSumByTypeAndPeriod` жив только DAO-тестом `TransactionDaoTest.kt:107`)
 **Fix:** удалить срез вместе с orphans-тестом.
 
@@ -625,7 +625,7 @@ All items follow the template from `docs/improvement.md`.
 **Fix:** передать goals в `writeContent`.
 
 ### 11.19 Minor — Мёртвые хелперы: formatCount/formatNumber/formatPercent/DEFAULT_UNIT
-**Status:** open (ради удаления вместе с тестами)
+**Status:** done (2026-09-11)
 **Файл:** `FormatUtils.kt:6,71,88,118`
 
 ### 11.20 Minor — Мёртвый компонент Icon (самописная обёртка)
@@ -637,7 +637,7 @@ All items follow the template from `docs/improvement.md`.
 **Файл:** `ui/components/Informer.kt` — только свои `@Preview`.
 
 ### 11.22 Minor — 8 неиспользуемых строк
-**Status:** open (ради удаления после проверки BackupManager)
+**Status:** done (2026-09-11)
 **Файл:** `strings.xml` — `settings_export_progress`, `settings_import_progress`, `settings_import_all_duplicates`, `error_unknown`, `expenses_label`, `transactions_count`, `category_total`, `goals_placeholder`.
 
 ### 11.23 Minor — 8 шаблонных цветов + 2 xml (backup rules) без ссылок
