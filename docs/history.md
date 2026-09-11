@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-11 — feat: собственные поля ввода AppTextField/AppDateField на экранах транзакций
+
+| | |
+|---|---|
+| 🔍 Root Cause | Новая функциональность (Tasks 2–5 плана AppTextField/AppDateField): собственное поле `AppTextField` (UNDERLINE/BOX) поверх `BasicTextField` и поле даты `AppDateField` (маска «дд.ММ.гггг» + кнопка календаря) вместо системного `OutlinedTextField`/`BasicTextField` на экранах транзакций, поверх собственного `DateMask` (Task 1) для маскирования и строгого парсинга даты. |
+| 🔧 Fix | `AppTextField.kt` (ui/components): единая отрисовка на `BasicTextField` — плавающая метка, линия (UNDERLINE)/обводка (BOX), состояние ошибки, supportingText, слоты иконок, кнопка очистки, `readOnly`-ветки (BOX — заливка `backgroundSurface03`, UNDERLINE — «голый»). `AppDateField.kt`: тонкая обёртка над `AppTextField` — маска через `DateMask`, круглая кнопка-календарь 40×40 справа. `AddTransactionScreen` — подключены поля суммы, примечания и даты (замена `OutlinedTextField`). `EditTransactionScreen` — `AppTextField` для суммы/примечания + `AppDateField` для даты с маской, календарём и сохранением времени суток при выборе даты в календаре. |
+| 📡 Blast Zone | Новые компоненты `AppTextField`/`AppDateField` (`ui/components`) и экраны Add/EditTransaction (подключение только там, прочие экраны не затронуты). `compileDebugKotlin` — BUILD SUCCESSFUL; `testDebugUnitTest` — 153 теста (17 suites), 0 failures, включая новый `DateMaskTest` (17 тестов). Детальные записи по `DateMask`, readOnly-линии UNDERLINE и синхронизации `dateText` зафиксированы отдельными записями ниже — здесь не дублируются. |
+| ⚠️ Risks | Визуальная проверка на устройстве не выполнена (в среде нет эмулятора) — по конвенции backlog 9.19 остаётся отложенной; фокус/плавающая метка в readOnly подтверждены ментальным проходом. |
+| ✅ How to Verify | 1) `compileDebugKotlin` — BUILD SUCCESSFUL. 2) `testDebugUnitTest` — BUILD SUCCESSFUL, 153 теста, 0 failures. 3) На устройстве: поля на Add/EditTransaction, работа маски даты (ручной ввод и выбор через календарь), сохранение времени суток. |
+
 ### 2026-09-11 — fix: EditTransaction — синхронизация dateText после выбора даты в календаре
 
 | | |
