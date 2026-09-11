@@ -269,7 +269,11 @@ private fun LeaderboardCard(
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
     ) {
-        Column(Modifier.padding(16.dp)) {
+        Column(
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .padding(vertical = 8.dp)
+        ) {
             AccordionItem(
                 title = bucket.label,
                 value = formatMoney(bucket.amount),
