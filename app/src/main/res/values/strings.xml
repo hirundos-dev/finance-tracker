@@ -177,4 +177,7 @@
     <string name="goal_completed">Цель выполнена!</string>
     <string name="of_target">из %s</string>
     <string name="percent_completed">%d%% выполнено</string>
+
+    <!-- Поля ввода -->
+    <string name="clear_input">Очистить</string>
 </resources>
