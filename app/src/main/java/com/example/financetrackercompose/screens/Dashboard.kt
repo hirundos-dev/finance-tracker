@@ -28,6 +28,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
 import com.example.financetrackercompose.ui.components.DonutChart
+import com.example.financetrackercompose.ui.components.Segment
 import com.example.financetrackercompose.ui.components.SegmentedControl
 import com.example.financetrackercompose.ui.components.UniversalCell
 import com.example.financetrackercompose.data.CategoryExpense
@@ -231,7 +232,10 @@ fun Dashboard(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 SegmentedControl(
-                    options = listOf(stringResource(R.string.tab_months), stringResource(R.string.tab_years)),
+                    segments = listOf(
+                        Segment(label = stringResource(R.string.tab_months)),
+                        Segment(label = stringResource(R.string.tab_years))
+                    ),
                     selectedIndex = selectedTab,
                     onSelect = { selectedTab = it }
                 )
