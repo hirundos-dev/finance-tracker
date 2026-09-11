@@ -14,11 +14,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -204,16 +205,16 @@ fun AppTextField(
             if (showClear || trailingIcon != null) {
                 Row(
                     modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(end = 8.dp),
+                        .align(Alignment.CenterEnd),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (showClear) {
                         IconButton(onClick = { onValueChange("") }) {
                             Icon(
-                                Icons.Default.Clear,
+                                Icons.Default.Close,
                                 contentDescription = stringResource(R.string.clear_input),
-                                tint = colors.textSoft
+                                tint = colors.textSoft,
+                                modifier = Modifier.size(16.dp)
                             )
                         }
                     }

@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-11 — fix: AppTextField — крестик close_small и убран правый отступ
+
+| | |
+|---|---|
+| 🔍 Root Cause | Крестик очистки использовал `Icons.Filled.Clear` (24dp Material, крупный) и `Row` trailing-области имел `padding(end = 8.dp)` — лишний отступ у правого края поля. |
+| 🔧 Fix | Иконка заменена на `Icons.Filled.Close` (тонкий крестик, аналог `close_small`), размер 16dp. Убран `padding(end = 8.dp)` у `Row` — иконки вплотную к правому краю. Обновлены импорты (`Close` вместо `Clear`, добавлен `size`). |
+| 📡 Blast Zone | Только `AppTextField.kt`. `compileDebugKotlin` — BUILD SUCCESSFUL; `testDebugUnitTest` — BUILD SUCCESSFUL. |
+| ⚠️ Risks | Крестик 16dp остаётся внутри `IconButton` (тач-таргет 48dp по Material) — визуально мал, область нажатия большая. `close_small` из Material Symbols заменён ближайшим аналогом из material-icons-extended. |
+| ✅ How to Verify | 1) `compileDebugKotlin` — успешно. 2) `testDebugUnitTest` — успешно. 3) На устройстве: маленький тонкий крестик у правого края без лишнего отступа. |
+
 ### 2026-09-11 — fix: AppTextField — визуал по Figma (метрики, крестик, боковые отступы)
 
 | | |
