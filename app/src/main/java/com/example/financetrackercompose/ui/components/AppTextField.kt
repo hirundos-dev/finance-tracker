@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -37,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.theme.FinanceTheme
 import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
@@ -75,12 +77,12 @@ fun AppTextField(
     val hasTrailingIcon = trailingIcon != null || showClear
 
     val textTopPadding by animateDpAsState(
-        targetValue = if (labelFloating) 26.dp else 20.dp,
+        targetValue = if (labelFloating) 32.dp else 20.dp,
         animationSpec = tween(LabelAnimationMs),
         label = "textTopPadding"
     )
     val labelOffsetY by animateDpAsState(
-        targetValue = if (labelFloating) 10.dp else 20.dp,
+        targetValue = if (labelFloating) 8.dp else 20.dp,
         animationSpec = tween(LabelAnimationMs),
         label = "labelOffsetY"
     )
@@ -98,8 +100,12 @@ fun AppTextField(
         focused -> colors.brandDefault
         else -> colors.outlineDefault
     }
-    val leadingPadding = if (hasLeadingIcon) 48.dp else 16.dp
-    val trailingPadding = if (hasTrailingIcon) 48.dp else 16.dp
+    val leadingPadding = if (hasLeadingIcon) 48.dp else 0.dp
+    val trailingPadding = when {
+        trailingIcon != null && showClear -> 96.dp
+        hasTrailingIcon -> 48.dp
+        else -> 0.dp
+    }
 
     Column(modifier = modifier.fillMaxWidth()) {
         Box(
@@ -141,12 +147,12 @@ fun AppTextField(
                         start = leadingPadding,
                         top = textTopPadding,
                         end = trailingPadding,
-                        bottom = 12.dp
+                        bottom = 8.dp
                     ),
                 textStyle = TextStyle(
                     color = valueColor,
                     fontSize = FinanceTypography.body2.fontSize,
-                    lineHeight = FinanceTypography.body2.lineHeight,
+                    lineHeight = 24.sp,
                     fontFamily = FinanceTypography.body2.fontFamily,
                     fontWeight = FinanceTypography.body2.fontWeight
                 ),
@@ -175,7 +181,7 @@ fun AppTextField(
             Text(
                 text = label,
                 style = if (labelFloating) {
-                    FinanceTypography.caption.copy(color = labelColor)
+                    FinanceTypography.caption.copy(color = labelColor, lineHeight = 20.sp)
                 } else {
                     FinanceTypography.label2.copy(color = labelColor)
                 },
@@ -195,27 +201,25 @@ fun AppTextField(
                     leadingIcon?.invoke()
                 }
             }
-            if (showClear) {
-                Box(
+            if (showClear || trailingIcon != null) {
+                Row(
                     modifier = Modifier
                         .align(Alignment.CenterEnd)
-                        .padding(end = 8.dp)
+                        .padding(end = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = { onValueChange("") }) {
-                        Icon(
-                            Icons.Default.Clear,
-                            contentDescription = stringResource(R.string.clear_input),
-                            tint = colors.textSoft
-                        )
+                    if (showClear) {
+                        IconButton(onClick = { onValueChange("") }) {
+                            Icon(
+                                Icons.Default.Clear,
+                                contentDescription = stringResource(R.string.clear_input),
+                                tint = colors.textSoft
+                            )
+                        }
                     }
-                }
-            } else if (trailingIcon != null) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(end = 8.dp)
-                ) {
-                    trailingIcon.invoke()
+                    if (trailingIcon != null) {
+                        trailingIcon.invoke()
+                    }
                 }
             }
         }

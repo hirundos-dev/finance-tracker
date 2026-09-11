@@ -152,6 +152,7 @@ fun EditTransactionScreen(
                 },
                 label = stringResource(R.string.transaction_amount_label),
                 modifier = Modifier.fillMaxWidth(),
+                isClearable = true,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Decimal,
                     imeAction = ImeAction.Next
@@ -187,6 +188,7 @@ fun EditTransactionScreen(
                 isError = dateError,
                 supportingText = if (dateError) stringResource(R.string.transaction_date_invalid) else null,
                 modifier = Modifier.fillMaxWidth(),
+                isClearable = true,
                 onCalendarClick = { showDatePicker = true }
             )
 
@@ -196,7 +198,8 @@ fun EditTransactionScreen(
                 value = note,
                 onValueChange = { note = it },
                 label = stringResource(R.string.transaction_note_label),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                isClearable = true
             )
 
             Spacer(modifier = Modifier.height(16.dp))

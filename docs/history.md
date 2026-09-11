@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-11 — fix: AppTextField — визуал по Figma (метрики, крестик, боковые отступы)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Предыдущая реализация компонента `AppTextField` содержала четыре визуальных отклонения от эталона Figma: 1) плавающая метка позиционировалась на `y=10` с `lh=18sp`, а текст на `top=26dp` — метка и текст перекрывались (gap = −2px); 2) нижняя линия отстояла от текста на ~15px вместо 7px; 3) боковые отступы 16dp без иконок — по Figma текст вплотную к линии; 4) кнопка крестика (`isClearable`) не включена ни на одном экране. |
+| 🔧 Fix | Вертикальная геометрия выровнена под эталон Figma: `labelOffsetY` floating = 8dp, `textTopPadding` floating = 32dp (8+20+4), `bottom` = 8dp; label `lineHeight = 20sp`, value `lineHeight = 24sp`; итого 8+20+4+24+7+1 = 64dp. Боковые `leadingPadding`/`trailingPadding` = 0dp без иконок. Trailing-область переписана на `Row`: крестик + календарь отображаются одновременно (trailing 96dp). `isClearable = true` передан на все поля AddTransaction и EditTransactionScreen. `AppDateField` получил публичный `isClearable`. |
+| 📡 Blast Zone | `AppTextField.kt` (метрики, Row для trailing), `AppDateField.kt` (+ isClearable), `AddTransaction.kt` (+ isClearable), `EditTransactionScreen.kt` (+ isClearable на 3 поля). `compileDebugKotlin` — BUILD SUCCESSFUL; `testDebugUnitTest` — 154 теста, 0 failures. |
+| ⚠️ Risks | Перепозиционирование floating-label и lineHeight (20/24 вместо 18/22) визуально изменит внешний вид полей — проверка на устройстве обязательна. Крестик + календарь на одном поле даты — Row с двумя иконками занимает 96dp; при узком экране возможен визуальный перекос. |
+| ✅ How to Verify | 1) `testDebugUnitTest` — 154/0. 2) `compileDebugKotlin` — BUILD SUCCESSFUL. 3) На устройстве: метка плавает без перекрытия текста, линия в 7px от текста, крестик появляется при вводе, на поле даты крестик и календарь рядом. |
+
 ### 2026-09-11 — fix: гигиена после финального ревью фичи AppTextField/AppDateField (dead import, FQ, строка, leap-тест)
 
 | | |

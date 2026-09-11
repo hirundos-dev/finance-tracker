@@ -267,6 +267,7 @@ fun AddTransaction(
                 supportingText = if (showError) stringResource(R.string.transaction_validation_error) else null,
                 isError = showError,
                 singleLine = false,
+                isClearable = true,
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(focusRequester),

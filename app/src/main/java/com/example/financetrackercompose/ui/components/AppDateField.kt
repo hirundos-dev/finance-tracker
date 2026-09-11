@@ -31,6 +31,7 @@ fun AppDateField(
     supportingText: String? = null,
     enabled: Boolean = true,
     readOnly: Boolean = false,
+    isClearable: Boolean = false,
     onCalendarClick: () -> Unit
 ) {
     AppTextField(
@@ -45,6 +46,7 @@ fun AppDateField(
         supportingText = supportingText,
         enabled = enabled,
         readOnly = readOnly,
+        isClearable = isClearable,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         trailingIcon = {
             if (enabled && !readOnly) {
