@@ -181,5 +181,5 @@
     <!-- Поля ввода -->
     <string name="clear_input">Очистить</string>
     <string name="transaction_date_picker">Открыть календарь</string>
-    <string name="transaction_date_invalid">Введите дату в формате дд.мм.гггг</string>
+    <string name="transaction_date_invalid">Введите дату в формате дд.ММ.гггг</string>
 </resources>

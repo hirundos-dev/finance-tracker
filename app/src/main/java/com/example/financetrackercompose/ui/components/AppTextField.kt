@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -29,6 +28,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.Fill
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.stringResource
@@ -112,9 +113,9 @@ fun AppTextField(
                                 color = if (readOnly && !focused) colors.backgroundSurface03 else lineColor,
                                 cornerRadius = CornerRadius(24.dp.toPx()),
                                 style = if (readOnly && !focused) {
-                                    androidx.compose.ui.graphics.drawscope.Fill
+                                    Fill
                                 } else {
-                                    androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
+                                    Stroke(width = 1.dp.toPx())
                                 }
                             )
                         }

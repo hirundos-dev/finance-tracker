@@ -76,6 +76,11 @@ class DateMaskTest {
     }
 
     @Test
+    fun `isValid accepts leap day`() {
+        DateMask.isValid("29.02.2024") shouldBe true
+    }
+
+    @Test
     fun `isValid rejects empty`() {
         DateMask.isValid("") shouldBe false
     }

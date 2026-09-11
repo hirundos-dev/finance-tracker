@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-11 — fix: гигиена после финального ревью фичи AppTextField/AppDateField (dead import, FQ, строка, leap-тест)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Финальное whole-branch ревью (все 6 задач плана) выявило: 1) неиспользуемый импорт `RoundedCornerShape` в `AppTextField.kt`; 2) fully-qualified `androidx.compose.ui.graphics.drawscope.Fill/Stroke` вместо импорта (несоответствие стилю проекта); 3) в строке `transaction_date_invalid` паттерн «дд.мм.гггг» (нижний регистр) противоречит маске «дд.ММ.гггг»; 4) отсутствует тест на валидный високосный день — ключевое поведение перехода на `ResolverStyle.STRICT`. |
+| 🔧 Fix | `AppTextField.kt`: удалён неиспользуемый импорт, `Fill`/`Stroke` импортированы и используются короткими именами. `strings.xml`: `transaction_date_invalid` → «Введите дату в формате дд.ММ.гггг». `DateMaskTest`: добавлен тест `isValid("29.02.2024") shouldBe true`. |
+| 📡 Blast Zone | Затронуты только `AppTextField.kt` (импорты, без изменения логики), `strings.xml` (одна строка), `DateMaskTest.kt` (+1 тест). `compileDebugKotlin` — BUILD SUCCESSFUL; `testDebugUnitTest` — 154 теста (18 suites — DateMaskTest 18), 0 failures. |
+| ⚠️ Risks | Не выявлены. |
+| ✅ How to Verify | 1) `testDebugUnitTest` — BUILD SUCCESSFUL, 154 теста, 0 failures. 2) `compileDebugKotlin` — BUILD SUCCESSFUL. 3) На устройстве: ошибка формата даты показывает «дд.ММ.гггг»; также високосный день 29.02.2024 принимается. |
+
 ### 2026-09-11 — feat: собственные поля ввода AppTextField/AppDateField на экранах транзакций
 
 | | |
