@@ -13,9 +13,17 @@ import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.example.financetrackercompose.data.TransactionRepository
+import com.example.financetrackercompose.data.TransactionType
 import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.ThemeMode
 import com.example.financetrackercompose.utils.EventHelper
+import com.example.financetrackercompose.utils.endOfCurrentMonth
+import com.example.financetrackercompose.utils.startOfCurrentMonth
+import com.example.financetrackercompose.utils.LauncherIconController
+import com.example.financetrackercompose.utils.LauncherIconState
 import com.example.financetrackercompose.viewmodels.BackupViewModel
 import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 import com.example.financetrackercompose.viewmodels.FinanceViewModel
@@ -24,16 +32,32 @@ import com.example.financetrackercompose.viewmodels.SettingsViewModel
 import com.example.financetrackercompose.viewmodels.ThemeViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
     @Inject lateinit var eventHelper: EventHelper
+    @Inject lateinit var transactionRepository: TransactionRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                val start = startOfCurrentMonth()
+                val end = endOfCurrentMonth()
+                transactionRepository.getPeriodSummary(start, end, TransactionType.INCOME, TransactionType.EXPENSE)
+                    .distinctUntilChanged()
+                    .collect { summary ->
+                        val delta = summary.income - summary.expense
+                        LauncherIconController.apply(this@MainActivity, LauncherIconState.fromDelta(delta))
+                    }
+            }
+        }
 
         setContent {
             val themeViewModel: ThemeViewModel = hiltViewModel()
