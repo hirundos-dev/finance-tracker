@@ -109,7 +109,6 @@ fun CategoryTransactionsScreen(
     var loaded by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         snapshotFlow { transactions }
-            .drop(1)
             .collect { loaded = true }
     }
 

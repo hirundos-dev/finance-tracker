@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-11 — fix: экраны категории/цели — вечный LoadingBlock при пустом периоде
+
+| | |
+|---|---|
+| 🔍 Root Cause | `CategoryTransactionsScreen.kt` и `GoalTransactionsScreen.kt` ставили `loaded = true` только на второй эмиссии `snapshotFlow { transactions }.drop(1)`. При пустом периоде Room возвращает `emptyList()`, который равен `initialValue = emptyList()` — `snapshotFlow` не переэмитит (значение не изменилось), `loaded` остаётся false, вместо EmptyState показывается вечный спиннер. |
+| 🔧 Fix | Убран `.drop(1)`: `snapshotFlow { transactions }.collect { loaded = true }` — первое вычисление эмитится всегда (даже при совпадении с initial), `loaded` корректно ставится на пустых данных. |
+| 📡 Blast Zone | `CategoryTransactionsScreen.kt:109-113`, `GoalTransactionsScreen.kt:70-75`. Отдельно: `CategoryTransactionsScreen.kt` содержит чужую незакоммиченную правку (padding лидерборда, строки 270-274) — не тронута и не включена в коммит. `compileDebugKotlin` — BUILD SUCCESSFUL; `testDebugUnitTest` — BUILD SUCCESSFUL (161 тест, 0 failures). |
+| ⚠️ Risks | None identified. |
+| ✅ How to Verify | 1) Тесты/компиляция. 2) На устройстве: открыть категорию за пустой месяц → EmptyState вместо спиннера; за месяц с данными — список не мигает. |
+
 ### 2026-09-11 — fix: launcher icon — `Activity class ...LauncherAliasHappy does not exist` при запуске
 
 | | |
