@@ -1,13 +1,11 @@
 package com.example.financetrackercompose.screens
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,7 +33,9 @@ import com.example.financetrackercompose.ui.theme.FinanceTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.utils.formatAmountEdit
 import com.example.financetrackercompose.utils.parseAmountEdit
-import com.example.financetrackercompose.utils.toHistoryDateLabel
+import com.example.financetrackercompose.utils.DateMask
+import com.example.financetrackercompose.ui.components.AppDateField
+import com.example.financetrackercompose.ui.components.AppTextField
 import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 import com.example.financetrackercompose.viewmodels.FinanceViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -66,6 +66,8 @@ fun EditTransactionScreen(
     var category by rememberSaveable { mutableStateOf("") }
     var selectedDate by rememberSaveable { mutableStateOf(System.currentTimeMillis()) }
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
+    var dateText by rememberSaveable { mutableStateOf("") }
+    var dateError by rememberSaveable { mutableStateOf(false) }
     var loaded by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(transactionId) {
@@ -76,6 +78,7 @@ fun EditTransactionScreen(
             note = t.note
             category = t.category
             selectedDate = t.date
+            dateText = DateMask.formatMillis(t.date)
             loaded = true
         }
     }
@@ -97,7 +100,8 @@ fun EditTransactionScreen(
                         Button(
                             onClick = {
                                 val amountValue = parseAmountEdit(amount)
-                                if (amountValue != null && amountValue > 0 && category.isNotEmpty()) {
+                                dateError = !DateMask.isValid(dateText)
+                                if (amountValue != null && amountValue > 0 && category.isNotEmpty() && DateMask.isValid(dateText)) {
                                     transaction?.let { t ->
                                         val transactionType = if (category in incomeCategoryNames)
                                             TransactionType.INCOME
@@ -139,14 +143,14 @@ fun EditTransactionScreen(
                 .padding(16.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-            OutlinedTextField(
+            AppTextField(
                 value = amount,
                 onValueChange = {
                     if (it.isEmpty() || it.matches(Regex("^[\\d\\s.,]*$"))) {
                         amount = it
                     }
                 },
-                label = { Text(stringResource(R.string.transaction_amount_label)) },
+                label = stringResource(R.string.transaction_amount_label),
                 modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Decimal,
@@ -172,32 +176,26 @@ fun EditTransactionScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { showDatePicker = true }
-            ) {
-                OutlinedTextField(
-                    value = toHistoryDateLabel(selectedDate),
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text(stringResource(R.string.transaction_date_label)) },
-                    modifier = Modifier.fillMaxWidth(),
-                    trailingIcon = {
-                        Icon(
-                            Icons.Default.DateRange,
-                            contentDescription = null
-                        )
-                    }
-                )
-            }
+            AppDateField(
+                value = dateText,
+                onValueChange = { newValue ->
+                    dateText = newValue
+                    dateError = false
+                    DateMask.toEpochMillisOrNull(newValue, selectedDate)?.let { selectedDate = it }
+                },
+                label = stringResource(R.string.transaction_date_label),
+                isError = dateError,
+                supportingText = if (dateError) stringResource(R.string.transaction_date_invalid) else null,
+                modifier = Modifier.fillMaxWidth(),
+                onCalendarClick = { showDatePicker = true }
+            )
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            OutlinedTextField(
+            AppTextField(
                 value = note,
                 onValueChange = { note = it },
-                label = { Text(stringResource(R.string.transaction_note_label)) },
+                label = stringResource(R.string.transaction_note_label),
                 modifier = Modifier.fillMaxWidth()
             )
 
