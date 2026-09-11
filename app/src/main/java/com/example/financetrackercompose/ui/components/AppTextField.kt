@@ -214,7 +214,7 @@ fun AppTextField(
                                 Icons.Default.Close,
                                 contentDescription = stringResource(R.string.clear_input),
                                 tint = colors.textSoft,
-                                modifier = Modifier.size(16.dp)
+                                modifier = Modifier.size(24.dp)
                             )
                         }
                     }

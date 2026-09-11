@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-11 — fix: AppTextField — крестик close_small 24dp
+
+| | |
+|---|---|
+| 🔍 Root Cause | Крестик очистки рендерился в 16dp — мельче, чем спецификация Material Symbols `close_small` (рендер 24px при opsz=24). |
+| 🔧 Fix | Размер иконки `Icons.Filled.Close` в контейнере крестика заменён с `16.dp` на `24.dp` — соответствует `close_small`. |
+| 📡 Blast Zone | Только `AppTextField.kt` (одна строка). `compileDebugKotlin` — BUILD SUCCESSFUL; `testDebugUnitTest` — BUILD SUCCESSFUL. |
+| ⚠️ Risks | Не выявлены. |
+| ✅ How to Verify | 1) `compileDebugKotlin` — успешно. 2) `testDebugUnitTest` — успешно. 3) На устройстве: крестик 24px у правого края поля, без лишнего отступа. |
+
 ### 2026-09-11 — fix: AppTextField — крестик close_small и убран правый отступ
 
 | | |
