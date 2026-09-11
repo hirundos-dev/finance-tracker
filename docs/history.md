@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-11 — chore: удалены мёртвые хелперы FormatUtils + их тесты
+
+| | |
+|---|---|
+| 🔍 Root Cause | Backlog 11.19: `DEFAULT_UNIT` (:6), `formatNumber` (:71), `formatPercent` (:88), `formatCount` (:118) — 0 prod-вызовов; живы только в `FormatUtilsTest.kt` (10 тестов) и self-KDoc. Служебные `numberFormat` (:20) нужен был только `formatNumber`; `currencyFormat` (:15) — 0 вызовов вовсе (мёртв и раньше). |
+| 🔧 Fix | Удалены все 4 функции + `DEFAULT_UNIT`, `numberFormat`, `currencyFormat`. Остались: `formatMoney` (живой — экраны), `formatAmountEdit`/`parseAmountEdit` (живые — EditTransaction), `moneyFormat`/`ruLocale` (нужны им). Из `FormatUtilsTest.kt` удалены formatNumber ×2, formatPercent ×5, formatCount ×3. |
+| 📡 Blast Zone | `FormatUtils.kt`, `FormatUtilsTest.kt`. Grep по `app/src` подтвердил: до удаления упоминания хелперов — только сами определения и тесты. `compileDebugKotlin` — BUILD SUCCESSFUL; `testDebugUnitTest` — BUILD SUCCESSFUL (151 тест — минус 10). |
+| ⚠️ Risks | None identified. |
+| ✅ How to Verify | 1) `testDebugUnitTest` — 151/0. 2) `compileDebugKotlin` успешен. 3) Grep по `formatNumber|formatPercent|formatCount|DEFAULT_UNIT` — 0 совпадений в main. |
+
 ### 2026-09-11 — chore: удалены 8 неиспользуемых строк strings.xml
 
 | | |
