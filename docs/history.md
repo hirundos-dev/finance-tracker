@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-11 — fix: launcher icon — переключение в foreground выбивало из приложения
+
+| | |
+|---|---|
+| 🔍 Root Cause | `LauncherIconController.apply()` вызывался на каждую эмиссию `getPeriodSummary` Flow (live). При смене состояния `setComponentEnabledSetting(DISABLED)` на текущем `activity-alias` во время foreground заставлял лаунчер/систему завершить task — пользователь вылетал из приложения. |
+| 🔧 Fix | Разделение сборки данных и применения: Flow только обновляет `desiredIconState` (без побочных эффектов). Реальное `LauncherIconController.apply()` выполняется в Activity-level lifecycle observer: `ON_START` (при входе в foreground — безопасно) и `ON_STOP` (при уходе в фон — безопасно). Thus `setComponentEnabledSetting` никогда не вызывается при видимом UI. |
+| 📡 Blast Zone | Только `MainActivity.kt` — изменена логика lifecycle observer (icon) и перенесён вызов `apply` из flow-collect в lifecycle events. Compose-side `settingsViewModel` observer не тронут. `compileDebugKotlin` — BUILD SUCCESSFUL; `testDebugUnitTest` — BUILD SUCCESSFUL (161 тест, 0 failures). |
+| ⚠️ Risks | Иконка обновится при возврате в приложение (ON_START), а не мгновенно при правке транзакции — осознанно, price of safety. |
+| ✅ How to Verify | 1) `testDebugUnitTest` — 161/0. 2) `compileDebugKotlin` — BUILD SUCCESSFUL. 3) На устройстве: добавить/удалить транзакцию → приложение НЕ вылетает; иконка обновляется при сворачивании/возврате. |
+
 ### 2026-09-11 — feat: динамический логотип приложения (sad/norm/happy) по дельте текущего месяца
 
 | | |
