@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-11 — chore: удалены 8 неиспользуемых строк strings.xml
+
+| | |
+|---|---|
+| 🔍 Root Cause | Backlog 11.22: `settings_export_progress`, `settings_import_progress`, `settings_import_all_duplicates`, `error_unknown`, `expenses_label`, `transactions_count`, `category_total`, `goals_placeholder` — 0 ссылок в коде (`app/src/main` + `app/src/test` + `app/src/androidTest`). |
+| 🔧 Fix | Удалены 8 `<string>` из `res/values/strings.xml`. `transactions_count_percent` (plurals) не тронут — используется в `Dashboard.kt:323`. |
+| 📡 Blast Zone | Только `strings.xml`. Grep по `app/src` подтвердил: совпадения — только у `transactions_count_percent` (живой). `compileDebugKotlin` — BUILD SUCCESSFUL. |
+| ⚠️ Risks | None identified. |
+| ✅ How to Verify | 1) `compileDebugKotlin` успешен. 2) Grep по каждому имени — 0 совпадений в Java/Kotlin. |
+
 ### 2026-09-11 — fix: экраны категории/цели — вечный LoadingBlock при пустом периоде
 
 | | |

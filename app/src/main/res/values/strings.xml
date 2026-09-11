@@ -97,9 +97,7 @@
     <string name="settings_data_management">Управление данными</string>
     <string name="settings_export_csv">Экспорт в CSV</string>
     <string name="settings_export_json">Экспорт JSON (полный бэкап)</string>
-    <string name="settings_export_progress">Экспорт…</string>
     <string name="settings_import">Импорт</string>
-    <string name="settings_import_progress">Импорт…</string>
     <string name="settings_total_transactions">Всего транзакций: %d</string>
     <string name="settings_open_downloads">Открыть папку Downloads</string>
     <string name="settings_about">О приложении</string>
@@ -115,7 +113,6 @@
     <string name="settings_import_merge">Добавить к существующим</string>
     <string name="settings_import_restore_success">Восстановлено: %1$d транзакций, %2$d категорий, %3$d целей</string>
     <string name="settings_import_success">Добавлено: %1$d транзакций, %2$d категорий, %3$d целей (пропущено дублей: %4$d)</string>
-    <string name="settings_import_all_duplicates">Все %d транзакций уже существуют</string>
     <string name="settings_import_error">Ошибка импорта</string>
 
     <!-- Поиск -->
@@ -123,17 +120,14 @@
 
     <!-- Ошибки -->
     <string name="error_load">Ошибка загрузки</string>
-    <string name="error_unknown">Неизвестная ошибка</string>
     <string name="categories_title">Категории</string>
     <string name="app_title">Finance Tracker Compose</string>
     <string name="copyright">© 2025</string>
 
     <!-- Дашборд -->
-    <string name="expenses_label">Расходы: %s</string>
     <string name="expenses_title">Расходы</string>
     <string name="tab_months">Месяцы</string>
     <string name="tab_years">Годы</string>
-    <string name="transactions_count">%d транзакций</string>
     <plurals name="transactions_count_percent">
         <item quantity="one">%d операция • %d%%</item>
         <item quantity="few">%d операции • %d%%</item>
@@ -149,7 +143,6 @@
     <string name="transaction_update_error">Ошибка обновления</string>
     <string name="category_added">Категория добавлена</string>
     <string name="category_updated">Категория изменена</string>
-    <string name="category_total">Итого: %s</string>
     <string name="category_cannot_delete_base">Базовые категории нельзя удалить</string>
     <string name="category_deleted">Категория удалена</string>
     <string name="category_delete_error">Ошибка удаления</string>
@@ -159,7 +152,6 @@
 
     <!-- Финансы (цели и долги) -->
     <string name="goals_title">Финансы</string>
-    <string name="goals_placeholder">Цели и долги</string>
     <string name="goal_new">Новая цель</string>
     <string name="goal_name_label">Название</string>
     <string name="goal_keyword_label">Ключевое слово</string>
