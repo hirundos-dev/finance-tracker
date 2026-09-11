@@ -2,7 +2,6 @@ package com.example.financetrackercompose.ui.components
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
@@ -15,13 +14,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -103,9 +102,8 @@ fun AppTextField(
     }
     val leadingPadding = if (hasLeadingIcon) 48.dp else 0.dp
     val trailingPadding = when {
-        trailingIcon != null && showClear -> 72.dp
-        trailingIcon != null -> 48.dp
-        showClear -> 32.dp
+        trailingIcon != null && showClear -> 96.dp
+        hasTrailingIcon -> 48.dp
         else -> 0.dp
     }
 
@@ -206,25 +204,16 @@ fun AppTextField(
             if (showClear || trailingIcon != null) {
                 Row(
                     modifier = Modifier
-                        .align(Alignment.CenterEnd),
+                        .align(Alignment.CenterEnd)
+                        .padding(end = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (showClear) {
-                        Box(
-                            modifier = Modifier
-                                .size(28.dp)
-                                .clickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = null
-                                ) { onValueChange("") }
-                        ) {
+                        IconButton(onClick = { onValueChange("") }) {
                             Icon(
                                 Icons.Default.Clear,
                                 contentDescription = stringResource(R.string.clear_input),
-                                tint = colors.textSoft,
-                                modifier = Modifier
-                                    .size(16.dp)
-                                    .align(Alignment.Center)
+                                tint = colors.textSoft
                             )
                         }
                     }

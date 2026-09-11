@@ -1,15 +1,5 @@
 # Change History
 
-### 2026-09-11 — fix: AppTextField — маленький крестик и убран правый отступ
-
-| | |
-|---|---|
-| 🔍 Root Cause | Крестик очистки отображался через `IconButton` — Material-кнопка с внутренним padding (~12dp) и иконкой 24dp, визуально слишком крупный для поля. `Row` trailing-области имел `padding(end = 8.dp)`, а сам крестик упирался в правый край — на экране выглядело как лишний правый отступ. |
-| 🔧 Fix | Крестик заменён с `IconButton` на контейнер `Box` 28×28dp (`clickable`, без ripple) с иконкой `Clear` 16dp по центру. Убран `padding(end = 8.dp)` у `Row`. `trailingPadding` пересчитан под фактические размеры: крестик 32dp, календарь 48dp, оба — 72dp. Убран импорт `IconButton`. |
-| 📡 Blast Zone | Только `AppTextField.kt` (trailing-область и паддинги). `compileDebugKotlin` — BUILD SUCCESSFUL; `testDebugUnitTest` — BUILD SUCCESSFUL. |
-| ⚠️ Risks | Крестик 28dp меньше рекомендуемого 48dp тач-таргета — осознанное отклонение по запросу (визуально маленький, часть поля внутри большого Box поля). Ripple убран — на крестике нет индикации нажатия. |
-| ✅ How to Verify | 1) `compileDebugKotlin` — успешно. 2) `testDebugUnitTest` — успешно. 3) На устройстве: крестик маленький (16dp), касается правого края поля без лишнего отступа. |
-
 ### 2026-09-11 — fix: AppTextField — визуал по Figma (метрики, крестик, боковые отступы)
 
 | | |
