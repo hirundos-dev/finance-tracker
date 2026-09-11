@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-11 — fix: AppTextField — в readOnly у UNDERLINE убрать линию и заливку (по дизайну)
+
+| | |
+|---|---|
+| 🔍 Root Cause | В UNDERLINE-ветке `drawBehind` поля `AppTextField` при `readOnly && !focused` рисовались и заливка `backgroundSurface03`, и нижняя линия. По дизайн-глобалке UNDERLINE в readOnly должен быть «голым»: без линии и без заливки (заполнение — только у BOX readOnly). |
+| 🔧 Fix | UNDERLINE-ветка: при `readOnly && !focused` — `return@drawBehind` (ничего не рисуется); иначе линия как раньше (1dp, 2dp при фокусе). BOX-ветка не тронута. |
+| 📡 Blast Zone | Только UNDERLINE-ветка `drawBehind` в `AppTextField.kt`. Остальные состояния (фокус, error, disabled, BOX readOnly, clear-кнопка, floating label) не затронуты. `compileDebugKotlin` и полный прогон `testDebugUnitTest` — BUILD SUCCESSFUL. |
+| ⚠️ Risks | Визуал readOnly+focused (линия `brandDefault` при фокусе) не проверен на устройстве. Ментальный проход: `focused` сбрасывается, когда readOnly-поле потеряет фокус → линия гаснет, поле остаётся голым. |
+| ✅ How to Verify | 1) `compileDebugKotlin` — успешно. 2) `testDebugUnitTest` — успешно, без регрессий. 3) На устройстве: readOnly UNDERLINE без фокуса — нет линии и заливки; при фокусе — линия появляется. |
+
 ### 2026-09-11 — feat: DateMask — утилита маски даты «дд.ММ.гггг» и парсинг (Task 1 AppDateField)
 
 | | |
