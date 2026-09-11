@@ -240,6 +240,7 @@ fun EditTransactionScreen(
                                 selectedDate = newDate.atTime(oldTime)
                                     .atZone(ZoneId.systemDefault())
                                     .toInstant().toEpochMilli()
+                                dateText = DateMask.formatMillis(selectedDate)
                             }
                             showDatePicker = false
                         },
