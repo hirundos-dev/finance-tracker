@@ -15,8 +15,6 @@ interface TransactionRepository {
     fun searchByAmount(amount: Double): Flow<List<Transaction>>
     fun getTransactionsByKeyword(keyword: String): Flow<List<Transaction>>
     suspend fun getTransactionById(id: Long): Transaction?
-    fun getCategoryTotalsWithCountForPeriod(type: TransactionType, startDate: Long, endDate: Long): Flow<List<CategoryTotalWithCount>>
-    fun getSumByTypeAndPeriod(type: TransactionType, startDate: Long, endDate: Long): Flow<Double>
     fun getPeriodSummary(startDate: Long, endDate: Long, incomeType: TransactionType, expenseType: TransactionType): Flow<PeriodSummaryDto>
     fun getMonthTotals(): Flow<List<MonthTotalDto>>
     fun getMonthCategoryTotals(): Flow<List<MonthCategoryDto>>

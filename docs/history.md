@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-11 — chore: удалён мёртвый срез произвольного периода + orphan DAO-тест
+
+| | |
+|---|---|
+| 🔍 Root Cause | Backlog 11.8: цепочка `FinanceViewModel.getCategoryTotalsForPeriod/getPeriodIncome/getPeriodExpense` → `TransactionRepository.getCategoryTotalsWithCountForPeriod/getSumByTypeAndPeriod` → `TransactionDao` (2 запроса) — 0 prod-вызовов на всём срезе. Единственный референс `getSumByTypeAndPeriod` — orphan DAO-тест `getTotalByType_sums_correctly` (`TransactionDaoTest.kt:107`). `CategoryTotalWithCount` (класс) жив — используется в `DashboardMonthAggregator` и сводках `FinanceViewModel`, не удалён. |
+| 🔧 Fix | Удалены: 3 метода из `FinanceViewModel` (`getCategoryTotalsForPeriod`, `getPeriodIncome`, `getPeriodExpense`), 2 метода из `TransactionRepository`/`TransactionRepositoryImpl`, 2 DAO-запроса. Orphan-тест переписан: вместо мёртвого `getSumByTypeAndPeriod` проверяет живой `getPeriodSummary`. |
+| 📡 Blast Zone | `FinanceViewModel.kt`, `TransactionRepository.kt`, `TransactionRepositoryImpl.kt`, `TransactionDao.kt`, `TransactionDaoTest.kt`. `CategoryTotalWithCount.kt` и `DashboardMonthAggregator` не тронуты. `compileDebugKotlin` — BUILD SUCCESSFUL; `testDebugUnitTest` — BUILD SUCCESSFUL (151 тест, 0 failures). |
+| ⚠️ Risks | None identified. |
+| ✅ How to Verify | 1) `testDebugUnitTest` — 151/0. 2) `compileDebugKotlin` — BUILD SUCCESSFUL. 3) Grep по `getCategoryTotalsForPeriod\|getPeriodIncome\|getPeriodExpense\|getCategoryTotalsWithCountForPeriod\|getSumByTypeAndPeriod` — 0 совпадений в main. |
+
 ### 2026-09-11 — chore: удалены мёртвые хелперы FormatUtils + их тесты
 
 | | |

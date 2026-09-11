@@ -82,17 +82,6 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE amount = :amount ORDER BY date DESC")
     fun searchByAmount(amount: Double): Flow<List<Transaction>>
 
-    @Query(
-        """
-        SELECT category, SUM(amount) AS totalAmount, COUNT(*) AS count
-        FROM transactions
-        WHERE type = :type AND date BETWEEN :startDate AND :endDate
-        GROUP BY category
-        ORDER BY totalAmount DESC
-        """
-    )
-    fun getCategoryTotalsWithCountForPeriod(type: TransactionType, startDate: Long, endDate: Long): Flow<List<CategoryTotalWithCount>>
-
     // 7.3 ПОЛУЧИТЬ СВОДКУ доходов/расходов за период (один запрос)
     @Query("""
         SELECT COALESCE(SUM(CASE WHEN type = :incomeType THEN amount ELSE 0 END), 0) AS income,
@@ -100,10 +89,6 @@ interface TransactionDao {
         FROM transactions WHERE date BETWEEN :startDate AND :endDate
     """)
     fun getPeriodSummary(startDate: Long, endDate: Long, incomeType: TransactionType, expenseType: TransactionType): Flow<PeriodSummaryDto>
-
-    // 8. ПОЛУЧИТЬ СУММУ по типу за период (для History)
-    @Query("SELECT COALESCE(SUM(amount), 0) FROM transactions WHERE type = :type AND date BETWEEN :startDate AND :endDate")
-    fun getSumByTypeAndPeriod(type: TransactionType, startDate: Long, endDate: Long): Flow<Double>
 
     // 9. ОБНОВИТЬ название категории у всех транзакций (при переименовании)
     @Query("UPDATE transactions SET category = :newName WHERE category = :oldName")

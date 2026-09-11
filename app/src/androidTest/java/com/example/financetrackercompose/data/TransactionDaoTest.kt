@@ -104,8 +104,10 @@ class TransactionDaoTest {
         dao.insert(tx(amount = 200.0, type = TransactionType.EXPENSE))
         dao.insert(tx(amount = 500.0, type = TransactionType.INCOME))
 
-        dao.getSumByTypeAndPeriod(TransactionType.EXPENSE, 0L, Long.MAX_VALUE).test {
-            awaitItem() shouldBe 300.0
+        dao.getPeriodSummary(0L, Long.MAX_VALUE, TransactionType.INCOME, TransactionType.EXPENSE).test {
+            val summary = awaitItem()
+            summary.income shouldBe 500.0
+            summary.expense shouldBe 300.0
             cancelAndIgnoreRemainingEvents()
         }
     }

@@ -86,14 +86,6 @@ class TransactionRepositoryImpl(
     override suspend fun getTransactionById(id: Long): Transaction? =
         transactionDao.getTransactionById(id)
 
-    override fun getCategoryTotalsWithCountForPeriod(type: TransactionType, startDate: Long, endDate: Long): Flow<List<CategoryTotalWithCount>> =
-        transactionDao.getCategoryTotalsWithCountForPeriod(type, startDate, endDate)
-            .catchDbErrors(logger, "getCategoryTotalsWithCountForPeriod", emptyList(), _onError)
-
-    override fun getSumByTypeAndPeriod(type: TransactionType, startDate: Long, endDate: Long): Flow<Double> =
-        transactionDao.getSumByTypeAndPeriod(type, startDate, endDate)
-            .catchDbErrors(logger, "getSumByTypeAndPeriod", 0.0, _onError)
-
     override fun getPeriodSummary(startDate: Long, endDate: Long, incomeType: TransactionType, expenseType: TransactionType): Flow<PeriodSummaryDto> =
         transactionDao.getPeriodSummary(startDate, endDate, incomeType, expenseType)
             .catchDbErrors(logger, "getPeriodSummary", PeriodSummaryDto(0.0, 0.0), _onError)

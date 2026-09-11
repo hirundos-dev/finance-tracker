@@ -122,12 +122,6 @@ class FinanceViewModel @Inject constructor(
         return repository.getTransactionsByCategoryAndDate(category, startDate, endDate)
     }
 
-    fun getCategoryTotalsForPeriod(startDate: Long, endDate: Long): Flow<Pair<List<CategoryTotalWithCount>, List<CategoryTotalWithCount>>> =
-        combine(
-            repository.getCategoryTotalsWithCountForPeriod(TransactionType.EXPENSE, startDate, endDate),
-            repository.getCategoryTotalsWithCountForPeriod(TransactionType.INCOME, startDate, endDate)
-        ) { expenses, incomes -> expenses to incomes }
-
     fun getPeriodSummary(startDate: Long, endDate: Long): Flow<PeriodSummaryDto> =
         repository.getPeriodSummary(startDate, endDate, TransactionType.INCOME, TransactionType.EXPENSE)
 
@@ -136,12 +130,6 @@ class FinanceViewModel @Inject constructor(
 
     suspend fun getCategorySumByTypeAndPeriod(category: String, type: TransactionType, startDate: Long, endDate: Long): Double =
         repository.getCategorySumByTypeAndPeriod(category, type, startDate, endDate)
-
-    fun getPeriodIncome(startDate: Long, endDate: Long): Flow<Double> =
-        repository.getSumByTypeAndPeriod(TransactionType.INCOME, startDate, endDate)
-
-    fun getPeriodExpense(startDate: Long, endDate: Long): Flow<Double> =
-        repository.getSumByTypeAndPeriod(TransactionType.EXPENSE, startDate, endDate)
 
     fun searchTransactions(query: String): Flow<List<Transaction>> =
         repository.searchTransactions(query)
