@@ -584,9 +584,9 @@ All items follow the template from `docs/improvement.md`.
 **Fix:** `toggleable`+`selected` на узле с действием; reset → IconButton ≥ 48dp.
 
 ### 11.11 IM — SegmentedControl без selected-семантики
-**Status:** open
-**Файл:** `ui/components/SegmentedControl.kt:86`
-**Fix:** `selectable(selected, role = Role.Tab)`.
+**Status:** done
+**Файл:** `ui/components/SegmentedControl.kt` (semantics: `role = Tab`, `selected = isSelected`, `disabled()`)
+**Fix:** Закрыто 2026-09-11 вместе с приведением компонента к спеке (`feat: SegmentedControl spec-aligned`).
 
 ### 11.12 Minor — Dashboard `autoScrolled` срабатывает раз за сессию
 **Status:** open
