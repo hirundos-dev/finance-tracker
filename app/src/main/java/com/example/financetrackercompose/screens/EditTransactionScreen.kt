@@ -188,7 +188,6 @@ fun EditTransactionScreen(
                 isError = dateError,
                 supportingText = if (dateError) stringResource(R.string.transaction_date_invalid) else null,
                 modifier = Modifier.fillMaxWidth(),
-                isClearable = true,
                 onCalendarClick = { showDatePicker = true }
             )
 
