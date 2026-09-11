@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-11 — fix: не открывается приложение после `c39d30e` (динамическая иконка)
+
+| | |
+|---|---|
+| 🔍 Root Cause | `LauncherIconController.apply` дизаблит сам `MainActivity`: `LauncherIconState.HAPPY("MainActivity")` попадает в `entries`, и при переходе в NORM/SAD `setComponentEnabledSetting(COMPONENT_ENABLED_STATE_DISABLED)` ставится на target-activity включённых алиасов `LauncherAliasNorm/Sad` (`manifest targetActivity=".MainActivity"`). Система считает задизейбленный компонент несуществующим → `Activity class MainActivity does not exist` → приложение не открывается из лаунчера/recents. |
+| 🔧 Fix | Возвращена классическая 3-алиасная схема из дизайн-дока: `MainActivity` без launcher-фильтра (`exported="true"` — учтён баг API 31+ из `c39d30e`), в лаунчер иконки выносят ровно один из трёх `activity-alias` (happy/norm/sad, `exported="true"`); `LauncherIconState.HAPPY("LauncherAliasHappy")` — контроллер теперь трогает только алиасы, `MainActivity` никогда не дизейблится. Иконки переведены с PNG на VectorDrawable (SVG пользователя → `drawable/ic_launcher_{happy,norm,sad,default}.xml`, `minSdk=26` → адаптивные `<adaptive-icon>` с foreground-вектором и background-цветом). `default` — иконка `MainActivity`. |
+| 📡 Blast Zone | `AndroidManifest.xml`, `LauncherIconState.kt` (одно значение), `colors.xml`, `drawable/ic_launcher_*.xml` (новые), `mipmap-anydpi/ic_launcher*` (happy/norm/sad + round), удалены `drawable-nodpi/*.png`. `LauncherIconController.kt` и `LauncherIconStateTest.kt` не менялись. `compileDebugKotlin` — BUILD SUCCESSFUL; `testDebugUnitTest` — BUILD SUCCESSFUL (151 тест, 0 failures). |
+| ⚠️ Risks | 1) У пользователей со старыми установками, где иконка переключалась на NORM/SAD (MainActivity уже задизейблена), понадобится повторная установка/очистка данных для восстановления запуска. 2) VectorDrawable в лаунчер-иконках проверяется только сборкой, не рендером на устройстве. |
+| ✅ How to Verify | 1) `testDebugUnitTest` — 151/0, `compileDebugKotlin` — BUILD SUCCESSFUL. 2) Установка APK на API 26+: приложение открывается из лаунчера. 3) При положительном доходе → HAPPY, отрицательном → SAD, иконка меняется, запуск не ломается. |
+
 ### 2026-09-11 — chore: удалён мёртвый срез произвольного периода + orphan DAO-тест
 
 | | |

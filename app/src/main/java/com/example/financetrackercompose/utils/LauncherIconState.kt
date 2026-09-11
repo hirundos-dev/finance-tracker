@@ -1,7 +1,7 @@
 package com.example.financetrackercompose.utils
 
 enum class LauncherIconState(val componentName: String) {
-    HAPPY("MainActivity"),
+    HAPPY("LauncherAliasHappy"),
     NORM("LauncherAliasNorm"),
     SAD("LauncherAliasSad");
 

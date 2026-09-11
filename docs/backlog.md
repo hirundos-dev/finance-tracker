@@ -418,6 +418,8 @@ All items follow the template from `docs/improvement.md`.
 
 **Реализовано:** три `activity-alias` на `MainActivity` с adaptive-icon (PNG-сцены 1024² как background), `PackageManager.setComponentEnabledSetting` по дельте текущего месяца (`income − expense`): `delta < 0 → sad`, `0..15000 → norm`, `>15000 → happy`. Manifest-дефолт = happy, runtime переключает при запуске и при изменении данных. Файлы: `LauncherIconState.kt`, `LauncherIconController.kt`, `LauncherIconStateTest.kt` (7 тестов). Зелёная иконка удалена. Проверено: 161 тест, 0 failures.
 
+**Регрессия и фикс (2026-09-11):** `fix: c39d30e` сломал запуск — контроллер дизаблил сам `MainActivity` при NORM/SAD (`"Activity class MainActivity does not exist"`). Возвращена классическая схема: `MainActivity` без launcher-фильтра (`exported="true"`), лаунчер отдаёт ровно одному `activity-alias` (happy/norm/sad), `HAPPY` указывает на `LauncherAliasHappy`; `MainActivity` больше не дизейблится. Иконки: PNG → VectorDrawable из SVG пользователя (foreground), фоновые цвета в `colors.xml`. Детали — history.md.
+
 ---
 
 ### 9.10 Голосовой ввод (low)
