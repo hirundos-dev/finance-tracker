@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-11 — feat: DateMask — утилита маски даты «дд.ММ.гггг» и парсинг (Task 1 AppDateField)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Новая функциональность (Task 1 плана AppTextField/AppDateField): чистый объект `DateMask` для маскирования ввода даты, форматирования millis и строгой валидации/парсинга. Кратность брифу: в брифе formatter был `dd.MM.yyyy` без resolver — это не проходит тесты: дефолтный `ResolverStyle.SMART` молча нормализует `31.02.2026` вместо отбрасывания, а `yyyy`+`STRICT` требует отсутствующее поле era. |
+| 🔧 Fix | `DateMask.kt` (utils/, без Compose и Android-контекста): `format(digits)` — маска 8 цифр с разделителями (макс. 8 цифр, лишние отбрасываются); `formatMillis` — «дд.ММ.гггг» с нулями; `isValid` — regex `\d{2}\.\d{2}\.\d{4}` + строгий парс; `toLocalDateOrNull`; `toEpochMillisOrNull(value, baseMillis)` — сохраняет время суток из `baseMillis`. **Отклонение от брифа:** formatter `DateTimeFormatter.ofPattern("dd.MM.uuuu").withResolverStyle(ResolverStyle.STRICT)` — `uuuu` (proleptic YEAR) + `STRICT` дают строгую отбраковку `31.02.2026` и валидный парс `15.05.2026`; формат вывода идентичен `yyyy` для положительных лет. Тест-файл — дословно из брифа (17 тестов). |
+| 📡 Blast Zone | Только новые файлы `utils/DateMask.kt` и `test/.../utils/DateMaskTest.kt`. Ничего не потребляется в коде (Task 3/5 подключат позже). Существующие 136 unit-тестов не тронуты. |
+| ⚠️ Risks | Утилита пока никем не используется; контракт приёмки реализован через тесты брифа. Отклонение `yyyy`→`uuuu`+`STRICT`: для годов ≥ 1 н.э. формат идентичен; для отрицательных лет `uuuu` печатает знак (не актуально — ввод ограничен 4 цифрами). |
+| ✅ How to Verify | 1) `:app:testDebugUnitTest --tests "com.example.financetrackercompose.utils.DateMaskTest"` — 17/17 PASS. 2) Полный прогон `:app:testDebugUnitTest` — 153 теста (17 suites), 0 failures. |
+
 ### 2026-09-10 — docs: FigMCP-документация + актуализация AGENTS.md/about.md/backlog (5 задач)
 
 **Scope:** документационный заход по 5 задачам — без изменения кода приложения.
