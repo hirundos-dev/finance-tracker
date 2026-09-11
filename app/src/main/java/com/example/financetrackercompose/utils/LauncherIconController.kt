@@ -9,7 +9,7 @@ object LauncherIconController {
     fun apply(context: Context, state: LauncherIconState) {
         val packageManager = context.packageManager
         LauncherIconState.entries.forEach { candidate ->
-            val component = ComponentName(context, "${context.packageName}.${candidate.aliasName}")
+            val component = ComponentName(context.packageName, "${context.packageName}.${candidate.componentName}")
             packageManager.setComponentEnabledSetting(
                 component,
                 if (candidate == state) {

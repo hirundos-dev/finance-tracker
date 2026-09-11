@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-11 — fix: launcher icon — `Activity class ...LauncherAliasHappy does not exist` при запуске
+
+| | |
+|---|---|
+| 🔍 Root Cause | В предыдущем фиксе все три состояния жили в `activity-alias` (по одному на state), у `MainActivity` был `exported=false` и не было launcher-filter. При старте лаунчер резолвил intent на enabled alias (happy), но цель alias — `MainActivity` с `exported=false` — не резолвилась системой на API 31+, что давало `ActivityNotFoundException` с именем алиаса `LauncherAliasHappy`. |
+| 🔧 Fix | Возврат к классическому Duolingo-паттерну: `MainActivity` снова `exported=true` с MAIN/LAUNCHER-фильтром и `@mipmap/ic_launcher` (happy) — базовое состояние иконки живёт в реальной активности, а не в alias. Алиасы остались только для двух альтернативных состояний — `LauncherAliasNorm` и `LauncherAliasSad` (оба `enabled=false`). `LauncherIconState` переработан: `componentName` вместо `aliasName` — `HAPPY("MainActivity")`, `NORM("LauncherAliasNorm")`, `SAD("LauncherAliasSad")`. `LauncherIconController.apply` перебирает все состояния: включает компонент целевого состояния, отключает остальные (в т.ч. переключает сам `MainActivity`, когда переходит в norm/sad). `fromDelta`/порог не менялись. |
+| 📡 Blast Zone | `AndroidManifest.xml` (MainActivity + фильтр + icon, только norm/sad aliases, удалён `LauncherAliasHappy`), `LauncherIconState.kt` (componentName вместо aliasName), `LauncherIconController.kt` (итерация enabled/disabled по всем состояниям включая MainActivity). `MainActivity.kt` не менялся (desiredIconState=HAPPY и ON_START/ON_STOP-применение уже корректны). `LauncherIconStateTest` не менялся — `fromDelta` не затронут. `compileDebugKotlin` — BUILD SUCCESSFUL; `testDebugUnitTest` — 161 тест, 0 failures. |
+| ⚠️ Risks | 1) Переключение в состояние norm/sad отключает сам `MainActivity` — рабочий таск остаётся в foreground (DONT_KILL_APP), но при последующем запуске лаунчер пойдёт через alias; это штатный Duolingo-паттерн. 2) На API 33+ и кастомных лаунчерах — задержка применения иконки (platform limitation, не чиним). 3) При переключении главного компонента возможна пауза через несколько секунд на ряде устройств — нужно подтвердить на устройстве. |
+| ✅ How to Verify | 1) `testDebugUnitTest` — 161/0. 2) `compileDebugKotlin` — BUILD SUCCESSFUL. 3) Чистая установка APK → приложение стартует без `ActivityNotFoundException`, иконка happy. 4) Изменение дельты месяца → переключение happy↔norm↔sad без вылета, иконка обновляется при ON_START/ON_STOP. |
+
 ### 2026-09-11 — fix: launcher icon — переключение в foreground выбивало из приложения
 
 | | |
