@@ -18,7 +18,7 @@ import com.example.financetrackercompose.ui.components.ButtonBar
 import com.example.financetrackercompose.ui.components.ButtonSize
 import com.example.financetrackercompose.ui.components.ButtonVariant
 import com.example.financetrackercompose.ui.components.ChipFlow
-import androidx.compose.material3.OutlinedTextField
+import com.example.financetrackercompose.ui.components.AppTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,7 +36,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.financetrackercompose.ui.components.BackIcon
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
@@ -256,24 +256,25 @@ fun AddTransaction(
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            OutlinedTextField(
+            AppTextField(
                 value = inputText,
                 onValueChange = {
                     inputText = it
                     showError = false
                 },
-                label = { Text(stringResource(R.string.transaction_amount_label)) },
-                placeholder = { Text(stringResource(R.string.transaction_amount_placeholder)) },
+                label = stringResource(R.string.transaction_amount_label),
+                placeholder = stringResource(R.string.transaction_amount_placeholder),
+                supportingText = if (showError) stringResource(R.string.transaction_validation_error) else null,
+                isError = showError,
+                singleLine = false,
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(focusRequester),
-                isError = showError,
-                singleLine = false,
                 keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Text, // ← Символьная клавиатура (буквы + цифры)
+                    keyboardType = KeyboardType.Text,
                     imeAction = ImeAction.Done
                 ),
-                keyboardActions = androidx.compose.foundation.text.KeyboardActions(
+                keyboardActions = KeyboardActions(
                     onDone = { keyboardController?.hide() }
                 )
             )
@@ -298,15 +299,6 @@ fun AddTransaction(
             )
 
             Spacer(modifier = Modifier.height(32.dp))
-
-            if (showError) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = stringResource(R.string.transaction_validation_error),
-                    color = FinanceTheme.colors.errorDefault,
-                    fontSize = 12.sp
-                )
-            }
         }
     }
 }
