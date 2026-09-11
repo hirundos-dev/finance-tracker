@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-11 — feat: динамический логотип приложения (sad/norm/happy) по дельте текущего месяца
+
+| | |
+|---|---|
+| 🔍 Root Cause | Новая функциональность (backlog 9.9, Duolingo-паттерн): adaptive-icon на рабочем столе меняется по дельте текущего месяца `income − expense` — sad (delta < 0), norm (0..15000), happy (>15000). |
+| 🔧 Fix | Три `activity-alias` на `MainActivity` (по одному на состояние), у каждого свой `@mipmap`-adaptive-icon (фон = PNG-сцена 1024² из `drawable-nodpi`, без foreground). Зелёная иконка удалена; базовый `ic_launcher.xml` переключён на happy. `MainActivity` получает `TransactionRepository` через Hilt, в `lifecycleScope + repeatOnLifecycle(STARTED)` слушает `getPeriodSummary(startOfCurrentMonth(), endOfCurrentMonth())` → чистый маппер `LauncherIconState.fromDelta(delta)` → `LauncherIconController.apply(context, state)` (setEnabled/Disabled через PackageManager, `DONT_KILL_APP`). Флоу реактивен: правки транзакций в сессии переключают иконку; каждый ON_START пересчитывает границы месяца. |
+| 📡 Blast Zone | Новые: `utils/LauncherIconState.kt`, `utils/LauncherIconController.kt`, `utils/LauncherIconStateTest.kt` (7 тестов), `res/drawable-nodpi/ic_launcher_{happy,norm,sad}.png`, `res/mipmap-anydpi/ic_launcher_{happy,norm,sad}.xml`. Затронуты: `MainActivity.kt` (+inject repository, lifecycle-коллекция), `AndroidManifest.xml` (3 alias, MainActivity без launcher-filter), `ic_launcher.xml`/`ic_launcher_round.xml` (happy вместо зелёной). Удалены: `ic_launcher_background.xml`, `ic_launcher_foreground.png`. `testDebugUnitTest` — 161 тест (18 suites), 0 failures; `compileDebugKotlin` — BUILD SUCCESSFUL. |
+| ⚠️ Risks | 1) На API 33+ и ряде кастомных лаунчеров смена иконки применяется с задержкой (platform limitation — не чиним). 2) Сцены-квадраты: углы обрезаются маской adaptive-icon (ожидаемо по дизайну). 3) Базовый manifest-дефолт = happy; при первом запуске (delta=0) логика переключит на norm — осознанно. |
+| ✅ How to Verify | 1) `testDebugUnitTest` — 161 тест, 0 failures. 2) `compileDebugKotlin` — BUILD SUCCESSFUL. 3) `assembleDebug` — BUILD SUCCESSFUL. 4) На устройстве: свежая установка → happy; добавить расход > доходов → sad; доходы−расходы > 15000 → happy; вернуть дельту в 0..15000 → norm; перезапуск приложения сохраняет состояние. |
+
 ### 2026-09-11 — fix: AppTextField — крестик close_small 24dp
 
 | | |
