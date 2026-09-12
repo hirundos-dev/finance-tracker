@@ -59,7 +59,7 @@ class MainActivity : ComponentActivity() {
                 transactionRepository.getPeriodSummary(start, end, TransactionType.INCOME, TransactionType.EXPENSE)
                     .distinctUntilChanged()
                     .collect { summary ->
-                        desiredIconState = LauncherIconState.fromDelta(summary.income - summary.expense)
+                        desiredIconState = LauncherIconState.fromSummary(summary.income, summary.expense)
                     }
             }
         }
