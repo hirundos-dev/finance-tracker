@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-12 — fix: приложение закрывается при старте через Norm-алиас (фикс динамической иконки)
+
+| | |
+|---|---|
+| 🔍 Root Cause | `MainActivity.kt:48` ставил `desiredIconState = HAPPY` при старте; ветка `ON_START` (строка 70) вызывала `LauncherIconController.apply(HAPPY)` → лаунчер-алиас `LauncherAliasNorm`, через который активность была запущена, становился `DISABLED` → система закрывала активность. Процесс жив (DONT_KILL_APP) → нет FATAL/exit-info/ANR, только CLOSE transition. Подтверждено контрольными запусками: `.MainActivity` (не алиас) и `.LauncherAliasHappy` (остаётся enabled) — окно держится; `.LauncherAliasNorm` (дизейблится при apply(HAPPY)) — закрывается. Аналогичный баг уже чинился в `f2859c6`. |
+| 🔧 Fix | `desiredIconState: LauncherIconState? = null`; `HAPPY` больше не форсируется на старте (активность никогда не запускается с неправильной иконкой). `ON_START`-ветка удалена — контроллер применяет состояние только на `ON_STOP` (`desiredIconState?.let { LauncherIconController.apply(this@MainActivity, it) }`), когда активность уже в фоне и отключение её launch-алиаса безопасно. |
+| 📡 Blast Zone | Только `MainActivity.kt` (12 строк). `LauncherIconController.kt`, `LauncherIconState.kt`, `AndroidManifest.xml`, тесты не менялись. Проверено на эмуляторе: запуск через `.LauncherAliasNorm` — активность остаётся ResumedActivity (не лаунчер); после HOME `enabledComponents={Norm}`, `disabledComponents={Sad, Happy}`. `clean` + `:app:assembleDebug` — BUILD SUCCESSFUL; APK установлен. |
+| ⚠️ Risks | 1) Иконка теперь обновляется только после ухода в фон (ON_STOP) — между первым запуском и первым HOME может показываться состояние с прошлой сессии. 2) `adb install -r` сохраняет runtime-состояние алиасов — после обновления иконка может остаться с прошлой сессии (Norm, а не дефолт). |
+| ✅ How to Verify | 1) `adb shell am force-stop` → `am start -W -n .../.LauncherAliasNorm` → окно приложения остаётся (dumpsys: ResumedActivity = приложение). 2) HOME → dumpsys package: enabledComponents={Norm}. 3) `testDebugUnitTest` — 151/0. |
+
 ### 2026-09-12 — feat: splash с анимированным лоадером «4 точки» на старте приложения
 
 | | |

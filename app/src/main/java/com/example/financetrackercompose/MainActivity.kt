@@ -45,7 +45,7 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var eventHelper: EventHelper
     @Inject lateinit var transactionRepository: TransactionRepository
 
-    private var desiredIconState: LauncherIconState = LauncherIconState.HAPPY
+    private var desiredIconState: LauncherIconState? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -65,14 +65,8 @@ class MainActivity : ComponentActivity() {
         }
 
         val iconObserver = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_START -> {
-                    LauncherIconController.apply(this@MainActivity, desiredIconState)
-                }
-                Lifecycle.Event.ON_STOP -> {
-                    LauncherIconController.apply(this@MainActivity, desiredIconState)
-                }
-                else -> Unit
+            if (event == Lifecycle.Event.ON_STOP) {
+                desiredIconState?.let { LauncherIconController.apply(this@MainActivity, it) }
             }
         }
         lifecycle.addObserver(iconObserver)
