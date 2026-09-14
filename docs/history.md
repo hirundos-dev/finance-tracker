@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-14 — fix: Switch/Checkbox/RadioButton отдают checked/selected семантику (11.9)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Кастомные `Switch`/`Checkbox`/`RadioButton` (`Switch.kt:63`, `Checkbox.kt:68`, `RadioButton.kt:56`) ставили только `role` через `semantics { role = ... }` + `clickable`. TalkBack озвучивал их как кнопки без состояния: `checked`/`selected` отсутствовали — незрячий пользователь не знал, включён ли переключатель. |
+| 🔧 Fix | Вместо `clickable`+`role`-блока: Switch/Checkbox → `Modifier.toggleable(value, enabled, role, onValueChange = { onClick() })` — отдаёт `ToggleableState` (On/Off) и `disabled()`; RadioButton → `Modifier.selectable(selected, enabled, role, onClick)` — отдаёт `Selected`. Ripple не добавляем (в компонентах его не было — «плоские» переключатели), поведение onClick сохранено. |
+| 📡 Blast Zone | Три компонента (`Switch.kt`, `Checkbox.kt`, `RadioButton.kt`); сигнатуры/SDK не менялись → callers не затронуты (Настройки, фильтры истории, формы). Новый `ToggleSemanticsAccessibilityTest` (4 теста: role+ToggleableState On/Off для switch и checkbox, Selected true/false для двух radio) — 4/4 PASS на Pixel_9_Pro. `compileDebugKotlin` + `testDebugUnitTest` — BUILD SUCCESSFUL (152/0). |
+| ⚠️ Risks | 1) `toggleable` наследует параметр value — если родитель управляет состоянием не в такт (например, ожидает переключение в onClick), повторный тап по уже включённому switch снова вызовет onClick, но сематика уже On — поведение как у material. 2) Для switch/checkbox отдаётся `ToggleableState`, а не `Selected` — это и есть стандарт material3. |
+| ✅ How to Verify | 1) `testDebugUnitTest` — 152/0. 2) `connectedDebugAndroidTest` с классом `ToggleSemanticsAccessibilityTest` — 4/4 PASS. 3) Ручной TalkBack-проход: switch озвучивает «вкл/выкл», radio — «выбрано/не выбрано». |
+
 ### 2026-09-14 — Dashboard: месяцы — сценарии 11.12 проверены, фикс уже реализован (verified)
 
 | | |

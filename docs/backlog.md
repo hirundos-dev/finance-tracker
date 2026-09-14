@@ -577,9 +577,10 @@ All items follow the template from `docs/improvement.md`.
 **Fix:** удалить срез вместе с orphans-тестом.
 
 ### 11.9 IM — Кастомные Switch/Checkbox/RadioButton не отдают checked/selected
-**Status:** open
+**Status:** done (2026-09-14)
 **Файлы:** `ui/components/Switch.kt:63`, `Checkbox.kt:68`, `RadioButton.kt:56` (эталон: `AccordionItem.kt:54-64`)
 **Fix:** `toggleable(role)` или `stateDescription`. Проверить на устройстве.
+**Реализовано:** `clickable` + `semantics{role}` → Switch/Checkbox: `Modifier.toggleable(value, enabled, role, onValueChange={onClick()})` (отдаёт `ToggleableState` On/Off + `disabled()`); RadioButton: `Modifier.selectable(selected, enabled, role, onClick)` (отдаёт `Selected`). Ripple по-прежнему отсутствует (компоненты «плоские»). Новый `ToggleSemanticsAccessibilityTest` (4 теста) — PASS на Pixel_9_Pro.
 
 ### 11.10 IM — Chip: role на Row, clickable на Text, reset 16dp, нет selected
 **Status:** open
