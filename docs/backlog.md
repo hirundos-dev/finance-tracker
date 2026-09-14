@@ -592,10 +592,11 @@ All items follow the template from `docs/improvement.md`.
 **Fix:** Закрыто 2026-09-11 вместе с приведением компонента к спеке (`feat: SegmentedControl spec-aligned`).
 
 ### 11.12 Minor — Dashboard `autoScrolled` срабатывает раз за сессию
-**Status:** open
+**Status:** done (2026-09-14, verified без изменений кода)
 **Файл:** `Dashboard.kt:139-145`
 **Что:** после первого показа переключение сегмента/повторный вход открывают pager на старейшем месяце (page 0). Ротация ок.
 **Fix:** сброс `autoScrolled = false` при смене сегмента (`key(selectedTab)`).
+**Реализовано:** предложенный фикс уже есть в дереве (`key(selectedTab)` + `rememberSaveable` + `LaunchedEffect(activeData)` scroll — коммит `bd4e9ee`). Проверено на Pixel_9_Pro: первый вход → «Сентябрь» (новейший), сегмент «Годы»→«Месяцы» → снова «Сентябрь», уход в «Историю» и возврат → «Сентябрь» сохранён. Правок не потребовалось.
 
 ### 11.13 Minor — Поиск: проскакивают результаты предыдущего запроса
 **Status:** done (2026-09-14)
