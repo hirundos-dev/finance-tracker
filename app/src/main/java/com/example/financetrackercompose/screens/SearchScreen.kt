@@ -71,6 +71,12 @@ fun SearchScreen(
     val searchFlow = remember(debouncedQuery) { viewModel.searchTransactions(debouncedQuery) }
     val searchResults by searchFlow.collectAsStateWithLifecycle(initialValue = null as List<Transaction>?)
 
+    var resultsQuery by remember { mutableStateOf("") }
+    LaunchedEffect(searchResults) {
+        if (searchResults != null) resultsQuery = debouncedQuery
+    }
+    val currentResults = if (searchResults != null && resultsQuery == debouncedQuery) searchResults else null
+
     val groupedResults = remember(searchResults) {
         if (searchResults != null) groupTransactionsByDate(searchResults!!) else emptyList()
     }
@@ -95,8 +101,6 @@ fun SearchScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-
-            val currentResults = searchResults
 
             when {
                 searchQuery.isBlank() -> {

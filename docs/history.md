@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-14 — fix: поиск — старые результаты больше не проскакивают при смене запроса (11.13)
+
+| | |
+|---|---|
+| 🔍 Root Cause | `SearchScreen.kt:72` — `collectAsStateWithLifecycle(initialValue = null)`: при смене `searchFlow` (`remember(debouncedQuery)`) стейт **не** сбрасывается на `initialValue`, а удерживает прошлое значение до первой эмиссии нового потока. На один кадр после смены `debouncedQuery`, когда `searchQuery == debouncedQuery` уже равно (guard `searchQuery != debouncedQuery` пропущен), рендерились результаты предыдущего запроса. |
+| 🔧 Fix | Добавлен гейт: `resultsQuery` (`remember`) фиксирует квери, для которой пришли результаты (`LaunchedEffect`); `currentResults` = результаты только если `resultsQuery == debouncedQuery`, иначе `null` → спиннер. Показ списка теперь жёстко привязан к текущему запросу. |
+| 📡 Blast Zone | `SearchScreen.kt` (searchFlow-блок, `when`-блок). Guard `searchQuery != debouncedQuery` и EmptyState-ветки не менялись. `compileDebugKotlin` + `testDebugUnitTest` — BUILD SUCCESSFUL (152/0). |
+| ⚠️ Risks | 1) Ротация: `resultsQuery` — plain remember → сброс, до первой эмиссии покажется спиннер (короткий, допустимо). 2) Два подряд идентичных запроса: resultsQuery совпадает с debouncedQuery — показ без спиннера (результаты те же). |
+| ✅ How to Verify | 1) `testDebugUnitTest` — 152/0. 2) Поле поиска: ввести «а» → дождаться результата → дописать «аб» — старые результаты не мелькают, сразу спиннер, потом новые. |
+
 ### 2026-09-14 — fix: Snackbar-очередь вместо collectLatest (могли теряться сообщения) (11.14)
 
 | | |

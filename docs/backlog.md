@@ -598,9 +598,10 @@ All items follow the template from `docs/improvement.md`.
 **Fix:** сброс `autoScrolled = false` при смене сегмента (`key(selectedTab)`).
 
 ### 11.13 Minor — Поиск: проскакивают результаты предыдущего запроса
-**Status:** open
+**Status:** done (2026-09-14)
 **Файл:** `SearchScreen.kt:66-72,119`
 **Fix:** guard показывать ввод целиком (сбрасывать `searchResults` при смене `searchQuery`).
+**Реализовано:** `collectAsStateWithLifecycle` при смене потока держит старое значение до первой эмиссии нового — старые результаты на кадр проскакивали. Добавлен гейт `resultsQuery` (квери, для которой пришли результаты) + `currentResults = if (searchResults != null && resultsQuery == debouncedQuery) searchResults else null` — при смене запроса список показывается только когда он принадлежит текущему `debouncedQuery`.
 
 ### 11.14 Minor — Snackbar-события теряются (trySend игнорируется + collectLatest)
 **Status:** done (2026-09-14)
