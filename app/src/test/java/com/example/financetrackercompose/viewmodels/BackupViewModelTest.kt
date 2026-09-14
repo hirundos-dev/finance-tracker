@@ -148,7 +148,7 @@ class BackupViewModelTest {
         coVerify { categoryRepository.clearAll() }
         coVerify { goalRepository.clearAll() }
         coVerify { categoryRepository.addCategory(testCategory) }
-        coVerify { repository.addTransaction(testTransaction) }
+        coVerify { repository.insertAllOrIgnore(listOf(testTransaction)) }
         coVerify { goalRepository.addGoal(testGoal) }
     }
 
@@ -164,11 +164,12 @@ class BackupViewModelTest {
             ByteArrayInputStream("#FINANCETRACKER BACKUP".toByteArray())
         coEvery { categoryRepository.getAllOnce() } returns listOf(testCategory)
         coEvery { goalRepository.getAllGoalsOnce() } returns listOf(testGoal)
-        coEvery { repository.countByUnique(any(), any(), any(), any()) } returns 1
+        coEvery { repository.insertAllOrIgnore(any()) } returns listOf(-1L)
 
         val uri = mockk<Uri>()
         viewModel.importFile(uri, ImportMode.IMPORT)
 
+        coVerify { repository.insertAllOrIgnore(listOf(testTransaction)) }
         coVerify(exactly = 0) { repository.addTransaction(any()) }
         coVerify(exactly = 0) { categoryRepository.addCategory(any()) }
         coVerify(exactly = 0) { goalRepository.addGoal(any()) }

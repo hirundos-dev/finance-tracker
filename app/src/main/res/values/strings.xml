@@ -114,6 +114,7 @@
     <string name="settings_import_restore_success">Восстановлено: %1$d транзакций, %2$d категорий, %3$d целей</string>
     <string name="settings_import_success">Добавлено: %1$d транзакций, %2$d категорий, %3$d целей (пропущено дублей: %4$d)</string>
     <string name="settings_import_error">Ошибка импорта</string>
+    <string name="settings_import_skipped">Пропущено строк с ошибками формата: %1$d</string>
 
     <!-- Поиск -->
     <string name="search_placeholder">Поиск по категориям, заметкам…</string>

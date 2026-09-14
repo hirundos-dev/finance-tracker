@@ -122,6 +122,9 @@ class BackupViewModel @Inject constructor(
                     ImportMode.IMPORT -> context.getString(R.string.settings_import_success, result.transactionsCount, result.categoriesCount, result.goalsCount, result.duplicates)
                 }
                 eventHelper.sendEvent(UiEvent.ShowSnackbar(msg, SnackbarType.SUCCESS))
+                if (result.skippedRows > 0) {
+                    eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_import_skipped, result.skippedRows), SnackbarType.WARNING))
+                }
             }
         }
     }
@@ -155,18 +158,9 @@ class BackupViewModel @Inject constructor(
             } catch (_: Exception) { }
         }
 
-        var insertedTransactions = 0
-        var duplicates = 0
-        for (tx in data.transactions) {
-            try {
-                repository.addTransaction(tx)
-                insertedTransactions++
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                duplicates++
-            }
-        }
+        val insertedIds = repository.insertAllOrIgnore(data.transactions)
+        val insertedTransactions = insertedIds.count { it != -1L }
+        val duplicates = data.transactions.size - insertedTransactions
 
         var insertedGoals = 0
         for (goal in data.goals) {
@@ -182,7 +176,8 @@ class BackupViewModel @Inject constructor(
             categoriesCount = insertedCategories,
             transactionsCount = insertedTransactions,
             goalsCount = insertedGoals,
-            duplicates = duplicates
+            duplicates = duplicates,
+            skippedRows = data.errors.size
         )
     }
 
@@ -204,21 +199,9 @@ class BackupViewModel @Inject constructor(
             } catch (_: Exception) { }
         }
 
-        var insertedTransactions = 0
-        var duplicates = 0
-        for (tx in data.transactions) {
-            val exists = repository.countByUnique(tx.date, tx.amount, tx.category, tx.note)
-            if (exists > 0) {
-                duplicates++
-                continue
-            }
-            try {
-                repository.addTransaction(tx)
-                insertedTransactions++
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) { }
-        }
+        val insertedIds = repository.insertAllOrIgnore(data.transactions)
+        val insertedTransactions = insertedIds.count { it != -1L }
+        val duplicates = data.transactions.size - insertedTransactions
 
         var insertedGoals = 0
         var skippedGoals = 0
@@ -242,7 +225,8 @@ class BackupViewModel @Inject constructor(
             transactionsCount = insertedTransactions,
             goalsCount = insertedGoals,
             duplicates = duplicates,
-            categorySkipped = skippedCategories
+            categorySkipped = skippedCategories,
+            skippedRows = data.errors.size
         )
     }
 
@@ -252,6 +236,7 @@ class BackupViewModel @Inject constructor(
         val goalsCount: Int = 0,
         val duplicates: Int = 0,
         val categorySkipped: Int = 0,
+        val skippedRows: Int = 0,
         val error: String? = null
     )
 }

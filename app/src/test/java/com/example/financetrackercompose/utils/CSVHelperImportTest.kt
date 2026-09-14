@@ -158,4 +158,61 @@ class CSVHelperImportTest {
 
         result.transactions[0].amount shouldBe 1234.56
     }
+
+    @Test
+    fun `import CSV with invalid date records error and skips row`() {
+        val csv = """
+            #FINANCETRACKER BACKUP v1
+            #CATEGORIES
+            name;type;keywords;iconName;colorIndex
+            #TRANSACTIONS
+            date;type;category;amount;note
+            invalid-date;EXPENSE;Еда;100.00;кофе
+            17.07.2026 12:00;EXPENSE;Еда;200.00;обед
+        """.trimIndent().toInputStream()
+
+        val result = CSVHelper.importFromCSV(csv)
+
+        result.transactions shouldHaveSize 1
+        result.transactions[0].amount shouldBe 200.00
+        result.errors shouldHaveSize 1
+    }
+
+    @Test
+    fun `import CSV with invalid amount records error and skips row`() {
+        val csv = """
+            #FINANCETRACKER BACKUP v1
+            #CATEGORIES
+            name;type;keywords;iconName;colorIndex
+            #TRANSACTIONS
+            date;type;category;amount;note
+            17.07.2026 12:00;EXPENSE;Еда;abc;кофе
+            17.07.2026 12:00;EXPENSE;Еда;300.00;обед
+        """.trimIndent().toInputStream()
+
+        val result = CSVHelper.importFromCSV(csv)
+
+        result.transactions shouldHaveSize 1
+        result.transactions[0].amount shouldBe 300.00
+        result.errors shouldHaveSize 1
+    }
+
+    @Test
+    fun `import CSV with seconds precision keeps full timestamp`() {
+        val csv = """
+            #FINANCETRACKER BACKUP v1
+            #CATEGORIES
+            name;type;keywords;iconName;colorIndex
+            #TRANSACTIONS
+            date;type;category;amount;note
+            17.07.2026 14:30:45;EXPENSE;Еда;100.00;кофе
+        """.trimIndent().toInputStream()
+
+        val result = CSVHelper.importFromCSV(csv)
+
+        result.transactions shouldHaveSize 1
+        result.transactions[0].date shouldBe java.time.LocalDateTime
+            .parse("17.07.2026 14:30:45", java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss"))
+            .atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+    }
 }

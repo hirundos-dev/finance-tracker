@@ -142,7 +142,7 @@ object BackupManager {
                     amount = obj.getDouble("amount"),
                     category = obj.getString("category"),
                     type = if (obj.getString("type") == "INCOME") TransactionType.INCOME else TransactionType.EXPENSE,
-                    date = if (obj.has("dateFormatted")) parseDate(obj.getString("dateFormatted")) else obj.getLong("date"),
+                    date = if (obj.has("date")) obj.getLong("date") else parseDate(obj.getString("dateFormatted")),
                     note = obj.optString("note", "")
                 )
                 transactions.add(transaction)

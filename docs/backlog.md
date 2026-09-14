@@ -547,14 +547,16 @@ All items follow the template from `docs/improvement.md`.
 **Fix:** PagingSource по FTS или плоский LazyColumn `key = id` + sticky-заголовки.
 
 ### 11.3 IM — Backup round-trip теряет время → IMPORT дублирует
-**Status:** open
+**Status:** done (2026-09-14)
 **Файлы:** `BackupManager.kt:56-60,145`, `CSVHelper.kt:189-202,243-253`, `BackupViewModel.kt:209-221`
 **Fix:** полный timestamp (JSON raw millis, CSV до секунд) либо дедуп по date-normalized ключу. Runtime-dependent на время суток транзакций.
+**Реализовано:** CSV — `formatDate`/`parseDate` на формат `dd.MM.yyyy HH:mm:ss` (секунды сохранны), legacy-парсинг `dd.MM.yyyy HH:mm` оставлен для старых файлов. JSON — импорт предпочитает raw millis (`obj.getLong("date")`), `dateFormatted` — только fallback для старых версий. Новый тест `import CSV with seconds precision keeps full timestamp`.
 
 ### 11.4 IM — CSV-импорт молча подменяет битые даты «сейчас» / суммы на 0
-**Status:** open
+**Status:** done (2026-09-14)
 **Файл:** `CSVHelper.kt:195-201` (`parseDate`→`currentTimeMillis`), `:208-214` (`parseAmount`→0.0)
 **Fix:** валидировать + падать loud с отчётом об ошибках.
+**Реализовано:** `parseDate`/`parseAmount` теперь кидают (`DateTimeParseException`/`NumberFormatException`), битая строка записывается в `BackupData.errors`, пакет продолжает импорт. `BackupViewModel.importFile` показывает WARNING-снакбар «Пропущено строк с ошибками формата: %1$d» (новая строка `settings_import_skipped`). Тесты: `import CSV with invalid date records error and skips row`, `import CSV with invalid amount records error and skips row`.
 
 ### 11.5 IM — История: день в одном не-ленивом item
 **Status:** open
@@ -567,9 +569,10 @@ All items follow the template from `docs/improvement.md`.
 **Fix:** лениво на видимую страницу или агрегация в VM (Dispatchers.Default).
 
 ### 11.7 IM — Backup импорт/восстановление построчными insert
-**Status:** open
+**Status:** done (2026-09-14)
 **Файлы:** `BackupViewModel.kt:158-169,209-221`; `insertAllOrIgnore` (`TransactionDao.kt:19-21`) не используется
 **Fix:** пакетная вставка (RESTORE) + bulk-дедуп (IMPORT).
+**Реализовано:** RESTORE и IMPORT теперь вставляют транзакции одним батчем через `repository.insertAllOrIgnore` (возвращает rowId или -1); `inserted = count(!= -1)`, `duplicates = size - inserted`. Расширен `ImportResult.skippedRows` (из `BackupData.errors`). Тесты `BackupViewModelTest` обновлены: батч через `insertAllOrIgnore`, дедуп по вернувшимся -1.
 
 ### 11.8 IM — Мёртвый вертикальный срез «произвольный период»
 **Status:** done (2026-09-11)
@@ -636,7 +639,7 @@ All items follow the template from `docs/improvement.md`.
 **Fix (не принят):** матч-режим как у категорий (`contains` / нормализованный) — согласовать продуктово.
 
 ### 11.18 Minor — CSV-экспорт на Android < Q не пишет GOALS
-**Status:** open
+**Status:** done (2026-09-14)
 **Файл:** `CSVHelper.kt:151` (`saveToDownloadsOld`)
 **Fix:** передать goals в `writeContent`.
 

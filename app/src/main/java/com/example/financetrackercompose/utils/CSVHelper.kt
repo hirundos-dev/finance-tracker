@@ -20,13 +20,15 @@ import java.util.logging.Logger
 data class BackupData(
     val categories: List<Category> = emptyList(),
     val transactions: List<Transaction> = emptyList(),
-    val goals: List<Goal> = emptyList()
+    val goals: List<Goal> = emptyList(),
+    val errors: List<String> = emptyList()
 )
 
 object CSVHelper {
 
     private val logger = Logger.getLogger(CSVHelper::class.java.name)
-    private val dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
+    private val dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss")
+    private val legacyDateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
 
     private const val BOM = "\uFEFF"
     private const val HEADER = "#FINANCETRACKER BACKUP v1"
@@ -58,6 +60,7 @@ object CSVHelper {
         val categories = mutableListOf<Category>()
         val transactions = mutableListOf<Transaction>()
         val goals = mutableListOf<Goal>()
+        val errors = mutableListOf<String>()
 
         try {
             inputStream.bufferedReader().use { reader ->
@@ -87,7 +90,7 @@ object CSVHelper {
                         }
                         "transactions" -> {
                             if (!headerSkipped) { headerSkipped = true; continue }
-                            val transaction = parseTransactionRow(trimmed)
+                            val transaction = parseTransactionRow(trimmed, errors)
                             if (transaction != null) transactions.add(transaction)
                         }
                         "goals" -> {
@@ -103,7 +106,7 @@ object CSVHelper {
             throw e
         }
 
-        return BackupData(categories, transactions, goals)
+        return BackupData(categories, transactions, goals, errors)
     }
 
     private fun saveToMediaStore(
@@ -148,7 +151,7 @@ object CSVHelper {
 
         val file = File(downloadsDir, fileName)
         file.printWriter().use { writer ->
-            writeContent(writer, categories, transactions)
+            writeContent(writer, categories, transactions, goals)
         }
     }
 
@@ -193,12 +196,12 @@ object CSVHelper {
     }
 
     private fun parseDate(dateStr: String): Long {
-        return try {
-            val localDateTime = java.time.LocalDateTime.parse(dateStr, dateFormatter)
-            localDateTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        } catch (e: Exception) {
-            System.currentTimeMillis()
+        val localDateTime = try {
+            java.time.LocalDateTime.parse(dateStr, dateFormatter)
+        } catch (e: java.time.format.DateTimeParseException) {
+            java.time.LocalDateTime.parse(dateStr, legacyDateFormatter)
         }
+        return localDateTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
     }
 
     private fun formatAmount(amount: Double): String {
@@ -206,11 +209,7 @@ object CSVHelper {
     }
 
     private fun parseAmount(amountStr: String): Double {
-        return try {
-            amountStr.replace(',', '.').toDouble()
-        } catch (e: NumberFormatException) {
-            0.0
-        }
+        return amountStr.replace(',', '.').toDouble()
     }
 
     private fun formatCategoryRow(category: Category): String {
@@ -252,7 +251,7 @@ object CSVHelper {
                 "${csvEscape(transaction.note)}\n"
     }
 
-    private fun parseTransactionRow(row: String): Transaction? {
+    private fun parseTransactionRow(row: String, errors: MutableList<String>): Transaction? {
         return try {
             val parts = parseCsvRow(row)
             if (parts.size < 5) return null
@@ -267,6 +266,7 @@ object CSVHelper {
             )
         } catch (e: Exception) {
             logger.log(Level.WARNING, "Failed to parse transaction row: $row", e)
+            errors.add(row)
             null
         }
     }
