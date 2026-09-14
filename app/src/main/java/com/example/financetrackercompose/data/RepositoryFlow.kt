@@ -4,11 +4,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.catch
-import java.util.logging.Level
-import java.util.logging.Logger
+import com.example.financetrackercompose.utils.AndroidLogger
+import com.example.financetrackercompose.utils.Level
 
 internal fun <T> Flow<T>.catchDbErrors(
-    logger: Logger,
+    logger: AndroidLogger,
     tag: String,
     default: T,
     onError: MutableSharedFlow<Unit>? = null

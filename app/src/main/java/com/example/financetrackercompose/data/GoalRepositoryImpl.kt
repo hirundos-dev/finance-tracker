@@ -4,14 +4,14 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import java.util.logging.Level
-import java.util.logging.Logger
+import com.example.financetrackercompose.utils.AndroidLogger
+import com.example.financetrackercompose.utils.Level
 
 class GoalRepositoryImpl(
     private val goalDao: GoalDao
 ) : GoalRepository {
 
-    private val logger = Logger.getLogger(GoalRepositoryImpl::class.java.name)
+    private val logger = AndroidLogger.getLogger(GoalRepositoryImpl::class.java.name)
 
     private val _onError = MutableSharedFlow<Unit>(extraBufferCapacity = 64)
     override val onError: SharedFlow<Unit> = _onError.asSharedFlow()

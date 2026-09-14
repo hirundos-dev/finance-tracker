@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
-import java.util.logging.Logger
+import com.example.financetrackercompose.utils.AndroidLogger
 import javax.inject.Inject
 
 enum class ImportMode { RESTORE, IMPORT }
@@ -40,7 +40,7 @@ class BackupViewModel @Inject constructor(
 
     val events: Flow<UiEvent> = eventHelper.events
 
-    private val logger = Logger.getLogger(BackupViewModel::class.java.name)
+    private val logger = AndroidLogger.getLogger(BackupViewModel::class.java.name)
 
     private val _totalTransactions = MutableStateFlow(0)
     val totalTransactions: StateFlow<Int> = _totalTransactions.asStateFlow()

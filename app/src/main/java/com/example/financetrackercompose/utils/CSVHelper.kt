@@ -14,8 +14,6 @@ import java.io.InputStream
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.logging.Level
-import java.util.logging.Logger
 
 data class BackupData(
     val categories: List<Category> = emptyList(),
@@ -26,7 +24,7 @@ data class BackupData(
 
 object CSVHelper {
 
-    private val logger = Logger.getLogger(CSVHelper::class.java.name)
+    private val logger = AndroidLogger.getLogger(CSVHelper::class.java.name)
     private val dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss")
     private val legacyDateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
 

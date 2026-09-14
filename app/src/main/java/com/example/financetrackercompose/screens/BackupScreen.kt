@@ -51,9 +51,9 @@ import com.example.financetrackercompose.ui.theme.FinanceTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.viewmodels.BackupViewModel
 import com.example.financetrackercompose.viewmodels.ImportMode
-import java.util.logging.Logger
+import com.example.financetrackercompose.utils.AndroidLogger
 
-private val backupLogger = Logger.getLogger("BackupScreen")
+private val backupLogger = AndroidLogger.getLogger("BackupScreen")
 
 private enum class PendingExport { CSV, JSON }
 

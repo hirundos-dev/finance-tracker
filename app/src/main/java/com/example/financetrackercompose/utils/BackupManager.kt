@@ -16,12 +16,10 @@ import java.io.InputStream
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.util.logging.Level
-import java.util.logging.Logger
 
 object BackupManager {
 
-    private val logger = Logger.getLogger(BackupManager::class.java.name)
+    private val logger = AndroidLogger.getLogger(BackupManager::class.java.name)
     private const val FORMAT_VERSION = 2
 
     fun exportToJSON(context: Context, categories: List<Category>, transactions: List<Transaction>, goals: List<Goal> = emptyList()): String? {
