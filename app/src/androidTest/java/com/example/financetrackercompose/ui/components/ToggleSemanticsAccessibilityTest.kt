@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -64,5 +65,31 @@ class ToggleSemanticsAccessibilityTest {
             .fetchSemanticsNode()
         assertTrue(selectedNode.config[SemanticsProperties.Selected])
         assertTrue(!unselectedNode.config[SemanticsProperties.Selected])
+    }
+
+    @Test
+    fun chip_exposes_checkboxRole_and_checkedState() {
+        rule.setContent {
+            Chip(text = "Продукты", selected = true, onClick = {})
+        }
+
+        val node = rule.onNode(roleMatcher(Role.Checkbox)).fetchSemanticsNode()
+        assertEquals(ToggleableState.On, node.config[SemanticsProperties.ToggleableState])
+    }
+
+    @Test
+    fun chip_reset_target_is_at_least_48dp() {
+        rule.setContent {
+            Chip(text = "Продукты", selected = true, onClick = {}, onReset = {})
+        }
+
+        val context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+        val resetLabel = context.getString(com.example.financetrackercompose.R.string.reset)
+        val node = rule.onNode(hasContentDescription(resetLabel)).fetchSemanticsNode()
+        val minPx = (48 * context.resources.displayMetrics.density).toInt()
+        assertTrue(
+            "reset target too small: ${node.size.width}x${node.size.height} px (need $minPx)",
+            node.size.width >= minPx && node.size.height >= minPx
+        )
     }
 }

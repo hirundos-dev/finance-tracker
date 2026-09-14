@@ -583,9 +583,10 @@ All items follow the template from `docs/improvement.md`.
 **Реализовано:** `clickable` + `semantics{role}` → Switch/Checkbox: `Modifier.toggleable(value, enabled, role, onValueChange={onClick()})` (отдаёт `ToggleableState` On/Off + `disabled()`); RadioButton: `Modifier.selectable(selected, enabled, role, onClick)` (отдаёт `Selected`). Ripple по-прежнему отсутствует (компоненты «плоские»). Новый `ToggleSemanticsAccessibilityTest` (4 теста) — PASS на Pixel_9_Pro.
 
 ### 11.10 IM — Chip: role на Row, clickable на Text, reset 16dp, нет selected
-**Status:** open
+**Status:** done (2026-09-14)
 **Файл:** `ui/components/Chip.kt` (55,69,80-86,111,131,140-146)
 **Fix:** `toggleable`+`selected` на узле с действием; reset → IconButton ≥ 48dp.
+**Реализовано:** Row → `toggleable(value=selected, role=Role.Checkbox, interactionSource, indication=null)` (отдаёт `ToggleableState` + `disabled()`; отдельный `clickable` на Text удалён — кликабельна вся строка). Reset-иконка: Box `size(48.dp)` → тач-таргет ≥ 48dp (минимум `minimumInteractiveComponentSize` не сработал в 1.7 — узел оставался 16dp, поэтому явный размер). Сохранено: press-scale анимация, guard «selected+reset → row не онбордит», два варианта (Chip/ChipItem). New tests: `chip_exposes_checkboxRole_and_checkedState`, `chip_reset_target_is_at_least_48dp` — PASS на Pixel_9_Pro (6/6 в классе).
 
 ### 11.11 IM — SegmentedControl без selected-семантики
 **Status:** done

@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-14 — fix: Chip — selected-семантика + reset-таргет 48dp (11.10)
+
+| | |
+|---|---|
+| 🔍 Root Cause | `Chip.kt`: role стоял на Row, но clickable — только на Text (кликабелен был лишь лейбл, TalkBack видел «кнопку» без selected); reset-иконка 16dp — недостижимая цель для сенсора и TalkBack-фокуса (незрячий аудит CR, фильтры истории/FiltersSheet). |
+| 🔧 Fix | Chip/ChipItem: `.semantics{role}`+`clickable` → `Modifier.toggleable(value=selected, role=Role.Checkbox, interactionSource, indication=null)` на всю строку (отдаёт `ToggleableState` On/Off + `disabled()`; отдельный clickable на Text удалён). Reset-иконка: Box `size(48.dp)` + clickable → тач-таргет ≥ 48dp. Пришлось отказаться от `minimumInteractiveComponentSize()` — в compose 1.7 узел не расширялся (замер 16dp), поэтому явный размер 48dp. Press-scale анимация и guard «selected+showReset → row не триггерит onClick» сохранены. |
+| 📡 Blast Zone | Только `Chip.kt` (Chip + ChipItem; ChipFlow/ChipBar через ChipItem, сигнатуры не менялись). Callers: History.kt (период/тип, FiltersSheet), Add/EditTransaction (ChipFlow категорий). Новые тесты в `ToggleSemanticsAccessibilityTest` (6 тестов всего): chip role Checkbox + On; reset-таргет ≥ 48dp (проверка размера ноды) — 6/6 PASS на Pixel_9_Pro. `testDebugUnitTest` — 152/0. |
+| ⚠️ Risks | 1) Выбранный чип с reset стал выше (~48dp + паддинги) — видимый рост фильтр-чипов в History/FiltersSheet (компромисс ради а11y-таргета). 2) Тап по выбранному чипу с reset теперь: row → без действия (guard сохранён), иконка → onReset. 3) `selected` чип при повторном тапе по нему — onClick отрабатывает (как FilterChip material); семантика checked обновляется родителем. |
+| ✅ How to Verify | 1) `testDebugUnitTest` — 152/0. 2) `connectedDebugAndroidTest` `ToggleSemanticsAccessibilityTest` — 6/6 PASS. 3) История: выбрать период → фильтр-чип озвучивает «вкл» и reset-зона ≥ 48dp; снять фильтр через иконку. |
+
 ### 2026-09-14 — fix: Switch/Checkbox/RadioButton отдают checked/selected семантику (11.9)
 
 | | |

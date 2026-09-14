@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -22,8 +23,6 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.financetrackercompose.R
@@ -52,11 +51,17 @@ fun Chip(
 
     Row(
         modifier = modifier
-            .semantics { role = Role.Button }
             .scale(scale)
             .clip(RoundedCornerShape(Radius.full))
             .background(
                 color = if (selected) FinanceTheme.colors.brandDefault else FinanceTheme.colors.backgroundSurface03
+            )
+            .toggleable(
+                value = selected,
+                role = Role.Checkbox,
+                interactionSource = interactionSource,
+                indication = null,
+                onValueChange = { onClick() }
             )
             .padding(horizontal = Spacing.md, vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
@@ -65,25 +70,26 @@ fun Chip(
         Text(
             text = text,
             style = if (selected) FinanceTypography.caption_strong else FinanceTypography.caption,
-            color = if (selected) FinanceTheme.colors.brandOnDefault else FinanceTheme.colors.textDefault,
-            modifier = Modifier.clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null
-            ) { onClick() }
+            color = if (selected) FinanceTheme.colors.brandOnDefault else FinanceTheme.colors.textDefault
         )
 
         if (selected && onReset != null) {
-            Icon(
-                imageVector = Icons.Default.Close,
-                contentDescription = stringResource(R.string.reset),
-                tint = Color.White.copy(alpha = 0.7f),
+            Box(
                 modifier = Modifier
-                    .size(16.dp)
+                    .size(48.dp)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null
-                    ) { onReset() }
-            )
+                    ) { onReset() },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = stringResource(R.string.reset),
+                    tint = Color.White.copy(alpha = 0.7f),
+                    modifier = Modifier.size(16.dp)
+                )
+            }
         }
     }
 }
@@ -108,20 +114,18 @@ private fun ChipItem(
 
     Row(
         modifier = modifier
-            .semantics { role = Role.Button }
             .scale(scale)
             .clip(RoundedCornerShape(Radius.full))
             .background(
                 color = if (selected) FinanceTheme.colors.brandDefault else FinanceTheme.colors.backgroundSurface03
             )
-            .clickable(
+            .toggleable(
+                value = selected,
+                role = Role.Checkbox,
                 interactionSource = interactionSource,
-                indication = null
-            ) {
-                if (!selected || !showResetIcon) {
-                    onClick()
-                }
-            }
+                indication = null,
+                onValueChange = { if (!selected || !showResetIcon) onClick() }
+            )
             .padding(horizontal = Spacing.md, vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
@@ -133,17 +137,22 @@ private fun ChipItem(
         )
 
         if (selected && showResetIcon && onReset != null) {
-            Icon(
-                imageVector = Icons.Default.Close,
-                contentDescription = stringResource(R.string.reset),
-                tint = Color.White.copy(alpha = 0.8f),
+            Box(
                 modifier = Modifier
-                    .size(16.dp)
+                    .size(48.dp)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null
-                    ) { onReset() }
-            )
+                    ) { onReset() },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = stringResource(R.string.reset),
+                    tint = Color.White.copy(alpha = 0.8f),
+                    modifier = Modifier.size(16.dp)
+                )
+            }
         }
     }
 }
