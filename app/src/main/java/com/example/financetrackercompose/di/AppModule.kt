@@ -19,6 +19,7 @@ import com.example.financetrackercompose.data.FinanceDatabase.Companion.MIGRATIO
 import com.example.financetrackercompose.data.FinanceDatabase.Companion.MIGRATION_7_8
 import com.example.financetrackercompose.data.FinanceDatabase.Companion.MIGRATION_8_9
 import com.example.financetrackercompose.data.FinanceDatabase.Companion.MIGRATION_9_10
+import com.example.financetrackercompose.data.FinanceDatabase.Companion.MIGRATION_10_11
 import com.example.financetrackercompose.data.FinanceDatabase.Companion.seedDefaultCategory
 import com.example.financetrackercompose.data.GoalDao
 import com.example.financetrackercompose.data.GoalRepository
@@ -46,7 +47,7 @@ object AppModule {
             "finance_database"
         )
             .addCallback(seedDefaultCategory)
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
             .build()
     }
 

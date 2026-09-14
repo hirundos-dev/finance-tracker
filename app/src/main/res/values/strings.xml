@@ -147,6 +147,7 @@
     <string name="category_deleted">Категория удалена</string>
     <string name="category_delete_error">Ошибка удаления</string>
     <string name="category_save_error">Ошибка сохранения категории</string>
+    <string name="category_exists">Категория с таким названием уже есть. Измените название</string>
     <string name="category_delete_dialog_title">Удалить категорию?</string>
     <string name="category_delete_dialog_message">Категория будет удалена. Существующие записи останутся, но без категории.</string>
 

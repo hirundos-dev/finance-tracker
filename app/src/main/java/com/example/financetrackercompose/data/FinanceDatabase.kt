@@ -8,7 +8,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [Transaction::class, Category::class, TransactionFts::class, Goal::class],
-    version = 10,
+    version = 11,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -138,6 +138,21 @@ abstract class FinanceDatabase : RoomDatabase() {
                         colorIndex INTEGER NOT NULL DEFAULT 0
                     )
                     """.trimIndent()
+                )
+            }
+        }
+
+        val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // дедупликация имён: сохраняем первую (MIN id) категорию на имя,
+                // транзакции ссылаются на имя (TEXT) — они остаются валидными
+                db.execSQL("""
+                    DELETE FROM categories WHERE id NOT IN (
+                        SELECT MIN(id) FROM categories GROUP BY name
+                    )
+                """.trimIndent())
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_categories_name` ON `categories` (`name`)"
                 )
             }
         }

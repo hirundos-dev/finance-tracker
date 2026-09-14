@@ -63,7 +63,7 @@ class MigrationTest {
         }
 
         val db = helper.runMigrationsAndValidate(
-            TEST_DB, 10, true,
+            TEST_DB, 11, true,
             FinanceDatabase.MIGRATION_1_2,
             FinanceDatabase.MIGRATION_2_3,
             FinanceDatabase.MIGRATION_3_4,
@@ -72,7 +72,8 @@ class MigrationTest {
             FinanceDatabase.MIGRATION_6_7,
             FinanceDatabase.MIGRATION_7_8,
             FinanceDatabase.MIGRATION_8_9,
-            FinanceDatabase.MIGRATION_9_10
+            FinanceDatabase.MIGRATION_9_10,
+            FinanceDatabase.MIGRATION_10_11
         )
 
         val catCursor = db.query("SELECT name FROM sqlite_master WHERE type='table' AND name='categories'")
@@ -83,6 +84,59 @@ class MigrationTest {
         txCursor.moveToFirst()
         txCursor.getLong(0) shouldBe 1
         txCursor.close()
+
+        db.close()
+    }
+
+    @Test
+    fun migration_10_to_11_deduplicates_names_and_adds_unique_index() {
+        helper.createDatabase(TEST_DB, 10).apply {
+            execSQL("CREATE TABLE IF NOT EXISTS `transactions` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `amount` REAL NOT NULL, `category` TEXT NOT NULL, `type` TEXT NOT NULL, `date` INTEGER NOT NULL, `note` TEXT NOT NULL)")
+            execSQL("CREATE INDEX IF NOT EXISTS `index_transactions_date` ON `transactions` (`date`)")
+            execSQL("CREATE INDEX IF NOT EXISTS `index_transactions_type` ON `transactions` (`type`)")
+            execSQL("CREATE INDEX IF NOT EXISTS `index_transactions_category` ON `transactions` (`category`)")
+            execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_transactions_date_amount_category_note` ON `transactions` (`date`, `amount`, `category`, `note`)")
+            execSQL("CREATE TABLE IF NOT EXISTS `categories` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `keywords` TEXT NOT NULL, `type` TEXT NOT NULL, `isDefault` INTEGER NOT NULL, `iconName` TEXT NOT NULL, `colorIndex` INTEGER NOT NULL)")
+            execSQL("CREATE VIRTUAL TABLE IF NOT EXISTS `transactions_fts` USING FTS4(`category` TEXT NOT NULL, `note` TEXT NOT NULL, tokenize=`unicode61`, content=`transactions`)")
+            execSQL("CREATE TRIGGER IF NOT EXISTS `room_fts_content_sync_transactions_fts_BEFORE_UPDATE` BEFORE UPDATE ON `transactions` BEGIN DELETE FROM `transactions_fts` WHERE `docid`=OLD.`rowid`; END")
+            execSQL("CREATE TRIGGER IF NOT EXISTS `room_fts_content_sync_transactions_fts_BEFORE_DELETE` BEFORE DELETE ON `transactions` BEGIN DELETE FROM `transactions_fts` WHERE `docid`=OLD.`rowid`; END")
+            execSQL("CREATE TRIGGER IF NOT EXISTS `room_fts_content_sync_transactions_fts_AFTER_UPDATE` AFTER UPDATE ON `transactions` BEGIN INSERT INTO `transactions_fts`(`docid`, `category`, `note`) VALUES (NEW.`rowid`, NEW.`category`, NEW.`note`); END")
+            execSQL("CREATE TRIGGER IF NOT EXISTS `room_fts_content_sync_transactions_fts_AFTER_INSERT` AFTER INSERT ON `transactions` BEGIN INSERT INTO `transactions_fts`(`docid`, `category`, `note`) VALUES (NEW.`rowid`, NEW.`category`, NEW.`note`); END")
+            execSQL("CREATE TABLE IF NOT EXISTS `goals` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `keyword` TEXT NOT NULL, `targetAmount` REAL NOT NULL, `iconName` TEXT NOT NULL, `colorIndex` INTEGER NOT NULL)")
+            execSQL("INSERT INTO `categories` (`name`, `keywords`, `type`, `isDefault`, `iconName`, `colorIndex`) VALUES ('Еда', '', 'EXPENSE', 0, '', 0)")
+            execSQL("INSERT INTO `categories` (`name`, `keywords`, `type`, `isDefault`, `iconName`, `colorIndex`) VALUES ('Еда', '', 'EXPENSE', 0, '', 0)")
+            execSQL("INSERT INTO `categories` (`name`, `keywords`, `type`, `isDefault`, `iconName`, `colorIndex`) VALUES ('Доход', '', 'INCOME', 1, 'TrendingUp', 0)")
+            execSQL("INSERT INTO `transactions` (`amount`, `category`, `type`, `date`, `note`) VALUES (100.0, 'Еда', 'EXPENSE', 1000, 'обед')")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 11, true, FinanceDatabase.MIGRATION_10_11)
+
+        val catCursor = db.query("SELECT COUNT(*) FROM categories")
+        catCursor.moveToFirst()
+        catCursor.getLong(0) shouldBe 2
+        catCursor.close()
+
+        val dupCursor = db.query("SELECT COUNT(*) FROM categories WHERE name='Еда'")
+        dupCursor.moveToFirst()
+        dupCursor.getLong(0) shouldBe 1
+        dupCursor.close()
+
+        val txCursor = db.query("SELECT COUNT(*) FROM transactions WHERE category='Еда'")
+        txCursor.moveToFirst()
+        txCursor.getLong(0) shouldBe 1
+        txCursor.close()
+
+        val idxCursor = db.query("PRAGMA index_list('categories')")
+        var foundUniqueName = false
+        while (idxCursor.moveToNext()) {
+            if (idxCursor.getString(1) == "index_categories_name" && idxCursor.getInt(2) == 1) {
+                foundUniqueName = true
+                break
+            }
+        }
+        idxCursor.close()
+        foundUniqueName shouldBe true
 
         db.close()
     }

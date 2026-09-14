@@ -619,9 +619,16 @@ All items follow the template from `docs/improvement.md`.
 **Реализовано:** `.pointerInput(Unit)` → `.pointerInput(swipeKey, totalButtonsWidthPx, thresholdPx)` — жест пересоздаётся при смене ключа строки/ширины панели в reused-слоте LazyColumn (столые `swipeKey`/`threshold` больше не применяются к новой строке).
 
 ### 11.16 Minor — Дубликаты имён категорий: визуалы и lookup конфликтуют
-**Status:** open (runtime-dependent)
-**Файлы:** `CategoryDao` (нет unique/conflict), `CategoryVisuals.kt:24-33`, `Dashboard.kt:84-94`, `CategoryTransactionsScreen.kt:85-87`
+**Status:** done (2026-09-14)
+**Файлы:** `CategoryDao`, `CategoryVisuals.kt:24-33`, `Dashboard.kt:84-94`, `CategoryTransactionsScreen.kt:85-87`
 **Fix:** unique-индекс `name` + разрешение конфликта при rename/insert.
+**Реализовано:** Room v10→11: `@Entity(indexes=[Index("name", unique)])` + `MIGRATION_10_11` (дедуп по `MIN(id)` перед созданием индекса — существующие дубли сжимаются без потери транзакций, т.к. они ссылаются на имя, а не на id). `CategoriesViewModel.addCategory/updateCategory`: предпроверка по `getAllOnce()` + WARNING-снакбар «Категория с таким названием уже есть...» до записи; БД-констрейнт остаётся backstop. См. 11.16.1 для инфра-заметки о тестах миграций.
+**Тесты:** новый `migration_10_to_11_deduplicates_names_and_adds_unique_index` — PASS.
+
+#### 11.16.1 Infra — MigrationTest не может найти исторические schema (1.json/8.json/9.json)
+**Status:** open (pre-existing, диагностировано 2026-09-14 при 11.16)
+**Причина:** `MigrationTestHelper.createDatabase(version)` в этой версии Room читает экспортируемый schema-JSON стартовой версии из assets. В репо лежит только `10.json` (позже добавлен `11.json`); 1/8/9 никогда не экспортировались. Потому `migration_8_to_9`, `migration_1_to_10_full_chain`, `migration_9_to_10` падали до правок 11.16 и падают сейчас (FileNotFoundException). Фикс 11.16 подключил `schemas/` в androidTest assets (sourceSet в `app/build.gradle.kts`) — это оживило `migration_10_to_11`.
+**Fix (предложение):** сгенерировать/уточнить недостающие 1.json/8.json/9.json либо отказаться от валидации стартовых версий. Отдельная задача, не в scope 11.16.
 
 ### 11.17 Minor — Прогресс цели считает только точное равенство note==keyword
 **Status:** declined (2026-09-14) — продуктовое решение: паритет с категориями (contains) «излишне», exact match оставлен. Правок нет. 

@@ -53,8 +53,14 @@ class CategoriesViewModel @Inject constructor(
 
     fun addCategory(name: String, type: TransactionType, keywords: String = "", iconName: String = "", colorIndex: Int = 0) {
         viewModelScope.safeLaunch(eventHelper, context.getString(R.string.category_save_error)) {
+            val trimmedName = name.trim()
+            val duplicate = categoryRepository.getAllOnce().any { it.name == trimmedName }
+            if (duplicate) {
+                eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.category_exists), SnackbarType.WARNING))
+                return@safeLaunch
+            }
             val category = Category(
-                name = name.trim(),
+                name = trimmedName,
                 keywords = normalizeKeywords(keywords),
                 type = type,
                 isDefault = false,
@@ -69,6 +75,11 @@ class CategoriesViewModel @Inject constructor(
     fun updateCategory(category: Category, oldName: String) {
         viewModelScope.safeLaunch(eventHelper, context.getString(R.string.category_save_error)) {
             val newName = category.name.trim()
+            val duplicate = categoryRepository.getAllOnce().any { it.name == newName && it.id != category.id }
+            if (duplicate) {
+                eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.category_exists), SnackbarType.WARNING))
+                return@safeLaunch
+            }
             transactionRepository.updateTransactionCategory(oldName, newName)
             categoryRepository.updateCategory(
                 category.copy(
