@@ -1,5 +1,25 @@
 # Change History
 
+### 2026-09-14 — fix: Snackbar-очередь вместо collectLatest (могли теряться сообщения) (11.14)
+
+| | |
+|---|---|
+| 🔍 Root Cause | `Snackbar.kt:37` — `eventHelper.events.collectLatest`: при каждом новом `ShowSnackbar` coroutine-обработчик прерывался, `delay(2s)` отменялся — предыдущее сообщение теряло (урезанное) время показа, при плотном потоке событий показывалось только последнее. `trySend` на `Channel.BUFFERED`(64) почти не теряет — основная потеря именно в `collectLatest`. |
+| 🔧 Fix | `collectLatest` → `collect`: события обрабатываются из канала последовательно, каждое сообщение висит полные 2 с, остальные ждут в очереди. |
+| 📡 Blast Zone | Только `Snackbar.kt` (collectLatest → collect, удалён импорт `collectLatest`). Единственный потребитель канала — `AppSnackbarHost`. `compileDebugKotlin` + `testDebugUnitTest` — BUILD SUCCESSFUL (152/0). |
+| ⚠️ Risks | 1) При >64 накопленных событий `trySend` всё же теряет (буфер исчерпан) — маловероятный сценарий, не менялся. 2) Пачка событий теперь показывается подряд (каждое 2 с) вместо «последнее мгновенно» — ожидаемое поведение очереди. |
+| ✅ How to Verify | 1) `testDebugUnitTest` — 152/0. 2) Отправить 2 snackbar подряд (например, сохранение + ошибка) — оба показываются по очереди, каждое ~2 с. |
+
+### 2026-09-14 — fix: pointerInput пересоздаётся при reuse слота строки (11.15)
+
+| | |
+|---|---|
+| 🔍 Root Cause | `SwipeButtonLayoutBase.kt:177` — `.pointerInput(Unit)`: обработчик жеста создавался один раз на слот композиции и захватывал `swipeKey`/`totalButtonsWidthPx`/`thresholdPx` первой композиции. В LazyColumn слот переиспользуется для другой строки — жест продолжал работать со старым ключом/шириной (activate ставил неверный activeKey, лимит drag — от прежней панели). |
+| 🔧 Fix | Ключ жеста — `pointerInput(swipeKey, totalButtonsWidthPx, thresholdPx)`: при смене строки/конфигурации панели жест пересоздаётся с актуальными захваченными значениями. |
+| 📡 Blast Zone | Только `SwipeButtonLayoutBase.kt` (строка вызова). Поведение drag/анимации не менялось; `SwipeButtonLayoutAccessibilityTest` (3 теста) — класс-мэтчеры не зависят от poison. `compileDebugKotlin` + `testDebugUnitTest` — BUILD SUCCESSFUL (152/0). |
+| ⚠️ Risks | 1) Перезапуск жеста на reuse — дрег, идущий в момент перепривязки, прервётся (слот сменился — корректное поведение). 2) `swipeState` — общий объект остаётся тем же (remember в родителе) — не участвует в ключе. |
+| ✅ How to Verify | 1) `testDebugUnitTest` — 152/0. 2) Свайпнуть строку в длинном списке, проскроллить далеко и свайпнуть другую строку — панель открывается корректно. |
+
 ### 2026-09-14 — chore: удалены мёртвые компоненты Icon и Informer (CR 11.20/11.21)
 
 | | |

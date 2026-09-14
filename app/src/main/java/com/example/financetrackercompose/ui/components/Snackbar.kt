@@ -21,7 +21,6 @@ import com.example.financetrackercompose.utils.EventHelper
 import com.example.financetrackercompose.utils.SnackbarType
 import com.example.financetrackercompose.utils.UiEvent
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
 import kotlin.time.Duration.Companion.seconds
 
 @Composable
@@ -34,7 +33,7 @@ fun AppSnackbarHost(
     var isVisible by remember { mutableStateOf(false) }
 
     LaunchedEffect(eventHelper) {
-        eventHelper.events.collectLatest { event ->
+        eventHelper.events.collect { event ->
             if (event is UiEvent.ShowSnackbar) {
                 currentMessage = event.message
                 currentType = event.type

@@ -174,7 +174,7 @@ fun SwipeButtonLayoutBase(
                         }
                     }
                 }
-                .pointerInput(Unit) {
+                .pointerInput(swipeKey, totalButtonsWidthPx, thresholdPx) {
                     detectHorizontalDragGestures(
                         onDragEnd = {
                             scope.launch {

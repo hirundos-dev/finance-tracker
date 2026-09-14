@@ -603,14 +603,16 @@ All items follow the template from `docs/improvement.md`.
 **Fix:** guard показывать ввод целиком (сбрасывать `searchResults` при смене `searchQuery`).
 
 ### 11.14 Minor — Snackbar-события теряются (trySend игнорируется + collectLatest)
-**Status:** open
+**Status:** done (2026-09-14)
 **Файлы:** `EventHelper.kt:14-16`, `Snackbar.kt:36-46`
 **Fix:** считать `trySend` (очередь сообщений) или `conflict`-стратегия.
+**Реализовано:** `Snackbar.kt` — `collectLatest` → `collect`: очередь событий показывается последовательно, каждое сообщение держит полные 2 с (раньше новое событие отменяло текущий показ — сообщение теряло время на экране). `trySend` не трогали: `Channel.BUFFERED`(64) — потеря только при >64 необработанных событий.
 
 ### 11.15 Minor — swipeKey в `pointerInput(Unit)` устаревает при reuse слота
-**Status:** open (medium confidence)
+**Status:** done (2026-09-14)
 **Файл:** `SwipeButtonLayoutBase.kt:157-179`
 **Fix:** `pointerInput(swipeKey)` или актуальное значение из состояния в жесте.
+**Реализовано:** `.pointerInput(Unit)` → `.pointerInput(swipeKey, totalButtonsWidthPx, thresholdPx)` — жест пересоздаётся при смене ключа строки/ширины панели в reused-слоте LazyColumn (столые `swipeKey`/`threshold` больше не применяются к новой строке).
 
 ### 11.16 Minor — Дубликаты имён категорий: визуалы и lookup конфликтуют
 **Status:** open (runtime-dependent)
