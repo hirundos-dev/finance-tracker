@@ -28,6 +28,12 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -76,6 +82,9 @@ fun SwipeButtonLayoutBase(
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
 
+    val editLabel = stringResource(R.string.change)
+    val deleteLabel = stringResource(R.string.delete)
+
     val buttonCount = if (onDelete != null) 2 else 1
     val totalButtonsWidth = buttonSize * buttonCount + (if (buttonCount > 1) buttonSpacing else 0.dp) + endPadding + startPadding
     val totalButtonsWidthPx = with(density) { totalButtonsWidth.toPx() }
@@ -96,7 +105,8 @@ fun SwipeButtonLayoutBase(
             modifier = Modifier
                 .align(Alignment.CenterEnd)
                 .fillMaxHeight()
-                .width(totalButtonsWidth),
+                .width(totalButtonsWidth)
+                .clearAndSetSemantics {},
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -155,6 +165,15 @@ fun SwipeButtonLayoutBase(
         Surface(
             modifier = Modifier
                 .offset { IntOffset(offsetX.value.roundToInt(), 0) }
+                .semantics {
+                    role = Role.Button
+                    customActions = buildList {
+                        add(CustomAccessibilityAction(editLabel) { onEdit(); true })
+                        if (onDelete != null) {
+                            add(CustomAccessibilityAction(deleteLabel) { onDelete(); true })
+                        }
+                    }
+                }
                 .pointerInput(Unit) {
                     detectHorizontalDragGestures(
                         onDragEnd = {

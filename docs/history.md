@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-14 — fix: swipe-действия Edit/Delete доступны TalkBack/клавиатуре через customActions (CR 11.1)
+
+| | |
+|---|---|
+| 🔍 Root Cause | `SwipeButtonLayoutBase.kt` — единственный путь к Edit/Delete — `detectHorizontalDragGestures`. TalkBack перехватывает горизонтальные свайпы (навигация), клавиатура/дпад drag не инициируют. Кнопки Edit/Delete (IconButton под content-Surface) — невидимые оверлеи: onClick реальный, но TalkBack-фокусом недостижимы. Итог: на 5 экранах (История, Поиск, операции категории/цели, список целей) базовые CRUD-действия недоступны незрячим пользователям (слепой аудит 2026-09-09, CR-1). |
+| 🔧 Fix | На content-Surface (у drag-жеста) добавлена семантика `role = Role.Button` + `customActions = [«Изменить» → onEdit, «Удалить» → onDelete (если задан)]` — TalkBack/клавиатура выполняют действия через actions-меню. Скрытая фоновая панель кнопок убрана из a11y-дерева (`clearAndSetSemantics`) — нет «призрачных» дублирующих узлов. Визуальный свайп для сенсора сохранён; метки переиспользуют `R.string.change`/`R.string.delete`. Один компонент — 5 экранов закрыты без правок callers. |
+| 📡 Blast Zone | `SwipeButtonLayoutBase.kt` (единственный prod-файл). Callers не менялись: `SwipeTransactionRow.kt:47` → History:316, SearchScreen:172, CategoryTransactions:287, GoalTransactions:182; `GoalsScreen.kt:86` (внутри clickable Card — строка становится отдельным фокус-таргетом, навигация карточки сохранена). Новый androidTest `SwipeButtonLayoutAccessibilityTest` (3 теста: labels+invocation через `performCustomAccessibilityActionWithLabel`, только-Edit при `onDelete=null`, отсутствие ghost-кнопок) — 3/3 PASS на эмуляторе Pixel_9_Pro. `assembleDebug` — BUILD SUCCESSFUL; `testDebugUnitTest` — 152/0. |
+| ⚠️ Risks | 1) В GoalsScreen строка (Role.Button) внутри clickable `Card` даёт TalkBack два фокус-таргета (карточка-навигация + строка-actions) — не ломает, но оглашается как две кнопки. 2) Чистый клавиатурный обход (таб-фокус) требует `focusProperties`/clickable на строке — actions-меню доступны, plain-keyboard-обход ограничен. 3) Pre-existing: 7 instrumented DAO/Migration тестов падают на эмуляторе (SQLite UNIQUE constraint / ordering / migration на Android 16) — воспроизводятся на чистом дереве без этого фикса, к изменениям не относятся. |
+| ✅ How to Verify | 1) `testDebugUnitTest` — 152/0. 2) `assembleDebug` — BUILD SUCCESSFUL. 3) `connectedDebugAndroidTest`: `SwipeButtonLayoutAccessibilityTest` 3/3 PASS (failures — только пре-existing 7 DB). 4) Ручной TalkBack-проход: в actions-меню строки есть «Изменить»/«Удалить». |
+
 ### 2026-09-12 — feat: 4-е состояние лаунчер-иконки DEFAULT (звезда) при пустом месяце
 
 | | |

@@ -536,9 +536,10 @@ All items follow the template from `docs/improvement.md`.
 > изменение после отчёта — документы (this session), пункты раздела 11 кода не трогали.
 
 ### 11.1 CR — Swipe-actions недоступны TalkBack/клавиатуре (5 экранов)
-**Status:** open
+**Status:** done (2026-09-14)
 **Файл:** `ui/components/SwipeButtonLayoutBase.kt:158-179`; `History:316`, `Search:172`, `GoalTransactions:183`, `CategoryTransactions:288`, `Goals:86` (T4-CR-1)
 **Fix:** `semantics { customActions }` + `Role.Button` на row или long-press-меню; визуальный свайп оставить. Проверить на устройстве.
+**Реализовано:** фикс в `SwipeButtonLayoutBase.kt` (единственный prod-файл): на content-Surface `role = Role.Button` + `customActions` («Изменить»/«Удалить»), фоновая панель IconButton — `clearAndSetSemantics` (убраны «призрачные» узлы). Drag для сенсора сохранён. Новый `SwipeButtonLayoutAccessibilityTest` (3 теста) — PASS на эмуляторе Pixel_9_Pro. Детали — history.md (2026-09-14).
 
 ### 11.2 CR — SearchScreen рендерит весь результат не-лениво
 **Status:** open
