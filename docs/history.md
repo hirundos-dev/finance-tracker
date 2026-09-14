@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-14 — chore: удалены мёртвые компоненты Icon и Informer (CR 11.20/11.21)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Backlog 11.20/11.21: `ui/components/Icon.kt` (самописная обёртка вокруг material3.Icon) — 0 импортов извне, все `Icon(` в проде — material3; `ui/components/Informer.kt` (`Informer` + `InformerType`) — используется только собственными `@Preview`. Слепой аудит: элементы нигде не рендерятся. |
+| 🔧 Fix | Удалены оба файла. Единственный «скрытый» caller оказался `SegmentedControl.kt` (тот же пакет → работал без импорта, `Icon(imageVector, size=Dp)`): заменён на `material3.Icon` + `Modifier.size(iconSize)` + `contentDescription = null` (у wrapper'а был дефолт null). |
+| 📡 Blast Zone | Удалены `Icon.kt`, `Informer.kt`; изменён `SegmentedControl.kt:18-21,124-132`. Grep по `app/src/{main,test,androidTest}`: `Icon\b` в других файлах — только `material3.Icon`; `Informer|InformerType` — 0 совпадений. `compileDebugKotlin` — BUILD SUCCESSFUL (после фикса единственного caller'а). |
+| ⚠️ Risks | None identified. Функция-обёртка `Icon` перекрывала бы материал3 в пределах своего пакета — удаление восстанавливает «чистый» материал3-резолв. |
+| ✅ How to Verify | 1) `compileDebugKotlin` — BUILD SUCCESSFUL. 2) `testDebugUnitTest` — без фейлов. 3) Grep: `fun Icon(`/`InformerType` — 0 в main. |
+
 ### 2026-09-14 — fix: swipe-действия Edit/Delete доступны TalkBack/клавиатуре через customActions (CR 11.1)
 
 | | |

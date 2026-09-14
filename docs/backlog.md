@@ -618,9 +618,9 @@ All items follow the template from `docs/improvement.md`.
 **Fix:** unique-индекс `name` + разрешение конфликта при rename/insert.
 
 ### 11.17 Minor — Прогресс цели считает только точное равенство note==keyword
-**Status:** open (runtime-dependent)
+**Status:** declined (2026-09-14) — продуктовое решение: паритет с категориями (contains) «излишне», exact match оставлен. Правок нет. 
 **Файлы:** `GoalDao.kt:44`, `GoalsViewModel.kt:46-60`
-**Fix:** матч-режим как у категорий (`contains` / нормализованный) — согласовать продуктово.
+**Fix (не принят):** матч-режим как у категорий (`contains` / нормализованный) — согласовать продуктово.
 
 ### 11.18 Minor — CSV-экспорт на Android < Q не пишет GOALS
 **Status:** open
@@ -632,12 +632,14 @@ All items follow the template from `docs/improvement.md`.
 **Файл:** `FormatUtils.kt:6,71,88,118`
 
 ### 11.20 Minor — Мёртвый компонент Icon (самописная обёртка)
-**Status:** open (ради удаления)
+**Status:** done (2026-09-14)
 **Файл:** `ui/components/Icon.kt` — 0 импортов; все `Icon(` → material3.
+**Реализовано:** файл удалён; единственный caller (`SegmentedControl.kt:124-132`, тот же пакет — работал без импорта) переведён на `material3.Icon` + `Modifier.size(iconSize)`.
 
 ### 11.21 Minor — Мёртвый компонент Informer + InformerType
-**Status:** open (ради удаления)
+**Status:** done (2026-09-14)
 **Файл:** `ui/components/Informer.kt` — только свои `@Preview`.
+**Реализовано:** файл удалён (0 импортов из прод/тестов, только собственные @Preview).
 
 ### 11.22 Minor — 8 неиспользуемых строк
 **Status:** done (2026-09-11)
