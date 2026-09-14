@@ -56,7 +56,6 @@ fun FinanceTrackerNavGraph(
         composable(Screen.Overview.route) {
             Dashboard(
                 viewModel = viewModel,
-                categoriesViewModel = categoriesViewModel,
                 settingsViewModel = settingsViewModel,
                 navController = navController
             )

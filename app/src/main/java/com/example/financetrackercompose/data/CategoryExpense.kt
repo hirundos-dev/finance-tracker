@@ -9,4 +9,8 @@ data class CategoryExpense(
     val color: Long,
     val iconName: String = "",
     val count: Int = 0
-)
+) {
+    companion object {
+        const val UNRESOLVED_COLOR = Long.MIN_VALUE
+    }
+}

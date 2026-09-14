@@ -5,6 +5,7 @@ import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 
 @Stable
@@ -87,6 +88,8 @@ val availableColors = listOf(
     Color(0xFFA3A3A3),  // Neutral
     Color(0xFF52525B)   // Zinc 600
 )
+
+val availableColorLongs: List<Long> = availableColors.map { it.toArgb().toLong() }
 
 fun getCategoryIcon(name: String): ImageVector = when (name.lowercase()) {
     "продукты", "еда" -> Icons.Default.Restaurant

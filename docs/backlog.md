@@ -564,9 +564,10 @@ All items follow the template from `docs/improvement.md`.
 **Fix:** транзакция = свой keyed item, день = header-item.
 
 ### 11.6 IM — Dashboard пересобирает все месяцы/годы в композиции
-**Status:** open
-**Файл:** `screens/Dashboard.kt:98-128`
-**Fix:** лениво на видимую страницу или агрегация в VM (Dispatchers.Default).
+**Status:** done (2026-09-14)
+**Файл:** `screens/Dashboard.kt:98-128` → `viewmodels/DashboardDecorator.kt` + `FinanceViewModel.kt:63-77,131-138`
+**Fix:** агрегация в VM (Dispatchers.Default).
+**Реализовано:** декорирование перенесено из композиции в чистые функции `buildMonthData`/`buildYearData` (новый `viewmodels/DashboardDecorator.kt`, `MonthData` переехал из `Dashboard.kt` в `viewmodels`). Финансовые категории берутся из `categoryRepository` (новая `allCategoriesFlow` = expense + income). Новые флоу `allMonthsDisplayData`/`allYearsDisplayData` (`combine` + `distinctUntilChanged` + `flowOn(Default)`). Dashboard потребляет готовые данные; `CategoriesViewModel` из сигнатуры убран, `NavGraph.kt` обновлён. Орфан-категории (имя есть в транзакциях, но не в таблице) помечаются сентинелом `CategoryExpense.UNRESOLVED_COLOR` (Long.MIN_VALUE) — тему нельзя вставлять в VM (error/success различаются в light/dark), цвет резолвится в UI по знаку суммы (расход → `errorDefault`, доход → `successDefault`). Палитра — тема-независимая `availableColors` → `availableColorLongs` в `CategoryIcons.kt`; невалидный `colorIndex` → серый `0xFF9E9E9E`. Новые `DashboardDecoratorTest` (7 тестов). Итого 162 unit-теста, FAIL 0.
 
 ### 11.7 IM — Backup импорт/восстановление построчными insert
 **Status:** done (2026-09-14)

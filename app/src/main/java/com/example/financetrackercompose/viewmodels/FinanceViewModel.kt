@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import com.example.financetrackercompose.data.Category
 import com.example.financetrackercompose.data.CategoryRepository
 import com.example.financetrackercompose.data.CategoryTotalWithCount
 import com.example.financetrackercompose.data.PeriodSummaryDto
@@ -59,6 +60,22 @@ class FinanceViewModel @Inject constructor(
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
+    private val allCategoriesFlow: Flow<List<Category>> = combine(
+        categoryRepository.getExpenseCategories(),
+        categoryRepository.getIncomeCategories()
+    ) { expense, income ->
+        (expense.orEmpty() + income.orEmpty())
+    }
+
+    val allMonthsDisplayData: StateFlow<List<MonthData>?> = combine(
+        allMonthsData,
+        allCategoriesFlow
+    ) { months, categories ->
+        months?.let { buildMonthData(it, categories) }
+    }.distinctUntilChanged()
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
     @Stable
     data class MonthSummary(
         val label: String,
@@ -109,6 +126,15 @@ class FinanceViewModel @Inject constructor(
             )
         }?.sortedBy { it.year } ?: emptyList()
     }.flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    val allYearsDisplayData: StateFlow<List<MonthData>?> = combine(
+        allYearsData,
+        allCategoriesFlow
+    ) { years, categories ->
+        years?.let { buildYearData(it, categories) }
+    }.distinctUntilChanged()
+        .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     suspend fun getTransactionById(id: Long) = repository.getTransactionById(id)

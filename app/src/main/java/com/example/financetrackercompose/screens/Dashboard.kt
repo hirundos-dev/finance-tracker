@@ -32,15 +32,14 @@ import com.example.financetrackercompose.ui.components.Segment
 import com.example.financetrackercompose.ui.components.SegmentedControl
 import com.example.financetrackercompose.ui.components.UniversalCell
 import com.example.financetrackercompose.data.CategoryExpense
-import com.example.financetrackercompose.data.availableIcons
 import com.example.financetrackercompose.data.availableIconsByName
 import com.example.financetrackercompose.ui.theme.ElevationLevel
 import com.example.financetrackercompose.ui.theme.FinanceTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.ui.theme.elevationShadow
 import com.example.financetrackercompose.utils.formatMoney
-import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 import com.example.financetrackercompose.viewmodels.FinanceViewModel
+import com.example.financetrackercompose.viewmodels.MonthData
 import com.example.financetrackercompose.viewmodels.SettingsViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.Stable
@@ -48,15 +47,6 @@ import com.example.financetrackercompose.navigation.Screen
 import android.net.Uri
 
 @Stable
-private data class MonthData(
-    val label: String,
-    val year: Int,
-    val month: Int,
-    val income: Double,
-    val expense: Double,
-    val categories: List<CategoryExpense>
-)
-
 private data class CategoryItemDisplay(
     val cat: CategoryExpense,
     val catIcon: com.example.financetrackercompose.data.IconOption?,
@@ -64,72 +54,32 @@ private data class CategoryItemDisplay(
     val formattedValue: String
 )
 
+private fun resolveCategoryColor(cat: CategoryExpense, expenseColorLong: Long, incomeColorLong: Long): Long =
+    if (cat.color == CategoryExpense.UNRESOLVED_COLOR) {
+        if (cat.amount < 0) expenseColorLong else incomeColorLong
+    } else cat.color
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Dashboard(
     viewModel: FinanceViewModel,
-    categoriesViewModel: CategoriesViewModel,
     settingsViewModel: SettingsViewModel,
     navController: NavController
 ) {
-    val monthSummaryList by viewModel.allMonthsData.collectAsStateWithLifecycle()
-    val yearSummaryList by viewModel.allYearsData.collectAsStateWithLifecycle()
-    val expenseCategories by categoriesViewModel.expenseCategories.collectAsStateWithLifecycle()
-    val incomeCategories by categoriesViewModel.incomeCategories.collectAsStateWithLifecycle()
-    val allCategories = remember(expenseCategories, incomeCategories) { expenseCategories.orEmpty() + incomeCategories.orEmpty() }
+    val monthSummaryList by viewModel.allMonthsDisplayData.collectAsStateWithLifecycle()
+    val yearSummaryList by viewModel.allYearsDisplayData.collectAsStateWithLifecycle()
 
     val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
     val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
     val masked = privacyHideEnabled && privacyHidden
 
-    val categoryColorMap = remember(allCategories) {
-        allCategories.associate {
-            it.name to (com.example.financetrackercompose.data.availableColors.getOrNull(it.colorIndex)
-                ?.toArgb()?.toLong() ?: 0xFF9E9E9E.toLong())
-        }
-    }
-
     val expenseColorLong = FinanceTheme.colors.errorDefault.toArgb().toLong()
     val incomeColorLong = FinanceTheme.colors.successDefault.toArgb().toLong()
 
-    val catMap = remember(allCategories) { allCategories.associateBy { it.name } }
-
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
 
-    val monthsData = remember(monthSummaryList, catMap) {
-        if (monthSummaryList == null) emptyList()
-        else monthSummaryList!!.map { ms ->
-            val allCats = (ms.expenseCategories.map { ct ->
-                val cat = catMap[ct.category]
-                val col = cat?.let { categoryColorMap[ct.category] } ?: expenseColorLong
-                CategoryExpense(ct.category, -ct.totalAmount, col, cat?.iconName ?: "", ct.count)
-            } + ms.incomeCategories.map { ct ->
-                val cat = catMap[ct.category]
-                val col = cat?.let { categoryColorMap[ct.category] } ?: incomeColorLong
-                CategoryExpense(ct.category, ct.totalAmount, col, cat?.iconName ?: "", ct.count)
-            }).sortedByDescending { kotlin.math.abs(it.amount) }
-            MonthData(ms.label, ms.year, ms.month, ms.income, ms.expense, allCats)
-        }
-    }
-
-    val yearsData = remember(yearSummaryList, catMap) {
-        if (yearSummaryList == null) emptyList()
-        else yearSummaryList!!.map { ys ->
-            val allCats = (ys.expenseCategories.map { ct ->
-                val cat = catMap[ct.category]
-                val col = cat?.let { categoryColorMap[ct.category] } ?: expenseColorLong
-                CategoryExpense(ct.category, -ct.totalAmount, col, cat?.iconName ?: "", ct.count)
-            } + ys.incomeCategories.map { ct ->
-                val cat = catMap[ct.category]
-                val col = cat?.let { categoryColorMap[ct.category] } ?: incomeColorLong
-                CategoryExpense(ct.category, ct.totalAmount, col, cat?.iconName ?: "", ct.count)
-            }).sortedByDescending { kotlin.math.abs(it.amount) }
-            MonthData(ys.label, ys.year, -1, ys.income, ys.expense, allCats)
-        }
-    }
-
     val isYearMode = selectedTab == 1
-    val activeData = if (isYearMode) yearsData else monthsData
+    val activeData = if (isYearMode) yearSummaryList.orEmpty() else monthSummaryList.orEmpty()
 
     key(selectedTab) {
         val pagerState = rememberPagerState(
@@ -219,10 +169,12 @@ fun Dashboard(
                     if (data.income > 0 || data.expense > 0) {
                         DonutChart(
                             label = data.label,
-                            slices = remember(data) {
+                            slices = remember(data, expenseColorLong, incomeColorLong) {
                                 data.categories
                                     .filter { it.amount != 0.0 }
-                                    .map { Color(it.color) to (kotlin.math.abs(it.amount) / (data.income + data.expense)).toFloat() }
+                                    .map {
+                                        Color(resolveCategoryColor(it, expenseColorLong, incomeColorLong)) to (kotlin.math.abs(it.amount) / (data.income + data.expense)).toFloat()
+                                    }
                             },
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -300,6 +252,9 @@ private fun MonthCategoriesList(
                         }
                     }
 
+                    val expenseColorLong = FinanceTheme.colors.errorDefault.toArgb().toLong()
+                    val incomeColorLong = FinanceTheme.colors.successDefault.toArgb().toLong()
+
                     categoryItems.forEach { item ->
                         val maskedValue = @Composable {
                             val sumHiddenDescription = stringResource(R.string.privacy_sum_hidden)
@@ -322,7 +277,7 @@ private fun MonthCategoriesList(
                                     modifier = Modifier.size(20.dp)
                                 )
                             },
-                            iconBackground = Color(item.cat.color),
+                            iconBackground = Color(resolveCategoryColor(item.cat, expenseColorLong, incomeColorLong)),
                             title = item.cat.name,
                             subtitle = pluralStringResource(R.plurals.transactions_count_percent, item.cat.count, item.cat.count, item.percentage),
                             value = item.formattedValue,
