@@ -76,7 +76,7 @@ fun Chip(
         if (selected && onReset != null) {
             Box(
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(24.dp)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null
@@ -87,7 +87,7 @@ fun Chip(
                     imageVector = Icons.Default.Close,
                     contentDescription = stringResource(R.string.reset),
                     tint = Color.White.copy(alpha = 0.7f),
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(14.dp)
                 )
             }
         }
@@ -139,7 +139,7 @@ private fun ChipItem(
         if (selected && showResetIcon && onReset != null) {
             Box(
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(24.dp)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null
@@ -150,7 +150,7 @@ private fun ChipItem(
                     imageVector = Icons.Default.Close,
                     contentDescription = stringResource(R.string.reset),
                     tint = Color.White.copy(alpha = 0.8f),
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(14.dp)
                 )
             }
         }

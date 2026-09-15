@@ -3,7 +3,6 @@ package com.example.financetrackercompose.screens
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -295,7 +294,7 @@ fun History(
                                 )
                             }
 
-                            items(group.transactions, key = { it.id }) { transaction ->
+                            item(key = "card_${group.transactions.first().id}") {
                                 Card(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -304,16 +303,19 @@ fun History(
                                     colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
                                 ) {
                                     Column(Modifier.padding(vertical = 4.dp)) {
-                                        SwipeTransactionRow(
-                                            transaction = transaction,
-                                            swipeState = swipeState,
-                                            categoryVisuals = visuals,
-                                            onEdit = { navController.navigate(Screen.EditTransaction(transaction.id).route) { launchSingleTop = true } },
-                                            onDelete = { viewModel.deleteTransaction(transaction) },
-                                            masked = masked
-                                        )
+                                        group.transactions.forEach { transaction ->
+                                            SwipeTransactionRow(
+                                                transaction = transaction,
+                                                swipeState = swipeState,
+                                                categoryVisuals = visuals,
+                                                onEdit = { navController.navigate(Screen.EditTransaction(transaction.id).route) { launchSingleTop = true } },
+                                                onDelete = { viewModel.deleteTransaction(transaction) },
+                                                masked = masked
+                                            )
+                                        }
                                     }
                                 }
+                                Spacer(modifier = Modifier.height(8.dp))
                             }
                         }
 

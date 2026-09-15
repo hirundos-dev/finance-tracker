@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 import androidx.compose.material.icons.Icons
@@ -168,7 +167,7 @@ else -> {
                                         .padding(vertical = 8.dp)
                                 )
                             }
-                            items(transactions, key = { it.id }) { transaction ->
+                            item(key = "card_$date") {
                                 Card(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -177,15 +176,17 @@ else -> {
                                     colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
                                 ) {
                                     Column(Modifier.padding(vertical = 4.dp)) {
-                                        SwipeTransactionRow(
-                                            transaction = transaction,
-                                            swipeState = swipeState,
-                                            categoryVisuals = visuals,
-                                            iconSize = 22.dp,
-                                            masked = masked,
-                                            onEdit = { navController.navigate(Screen.EditTransaction(transaction.id).route) { launchSingleTop = true } },
-                                            onDelete = { viewModel.deleteTransaction(transaction) }
-                                        )
+                                        transactions.forEach { transaction ->
+                                            SwipeTransactionRow(
+                                                transaction = transaction,
+                                                swipeState = swipeState,
+                                                categoryVisuals = visuals,
+                                                iconSize = 22.dp,
+                                                masked = masked,
+                                                onEdit = { navController.navigate(Screen.EditTransaction(transaction.id).route) { launchSingleTop = true } },
+                                                onDelete = { viewModel.deleteTransaction(transaction) }
+                                            )
+                                        }
                                     }
                                 }
                             }

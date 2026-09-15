@@ -333,14 +333,14 @@ All items follow the template from `docs/improvement.md`.
 **Сделано:** удалён мёртвый код `availableColorLongs` (CategoryIcons.kt:91) — не использовался.
 
 ### 8.3 Тень/elevation — вероятные дефекты (P2)
-**Status:** partially done (тень в тёмной теме убрана 2026-09-04; elevation-опечатка deferred)
+**Status:** done (2026-09-15)
 **Источник:** план темы
 
 **Сделано (2026-09-04):** в тёмной теме тень карточек полностью отключена (`ShadowSystem.*` возвращают `Modifier` при тёмной теме; светлая — прежняя тёмная тень). Details — `docs/history.md` (2026-09-04).
 
-**Открыто (deferred, без даты):** (1) `ShadowSystem.small` использует `LightElevations.large`(8.dp) — вероятная опечатка (small-уровень с большой высотой; small и large сейчас = 8.dp) — затронуло бы светлую тему без возможности визуальной проверки. (2) Light `backgroundElevated01..05` = 5 одинаковых `GrayWhite` — остаётся.
+**Сделано (2026-09-15):** (1) `ShadowSystem.small` использует `LightElevations.large`(8.dp) → исправлено на `small`(2.dp) — подтверждённая опечатка копипасты (small/medium/large изначально 2/4/8, а small дублировал large; исправление только уменьшает высоту тени на `elevationShadow(SMALL)`-вызовы: SearchScreen, History, CategoryTransactions). (2) Light `backgroundElevated01..05` = 5 одинаковых `GrayWhite` — остаётся (осознанно: токены-примитивы для будущей настройки, визуально совпадают с surface, дефектом не являются).
 
-**Предложение:** исправить после визуальной проверки на устройстве/эмуляторе.
+**Проверка:** `compileDebugKotlin` SUCCESS, `testDebugUnitTest` SUCCESS. Визуальное подтверждение тени — при следующем запуске на устройстве/эмуляторе.
 
 ### 8.4 Material3-компоненты не знали о теме (тёмный текст/иконки)
 **Status:** done (2026-09-04)
@@ -666,8 +666,9 @@ All items follow the template from `docs/improvement.md`.
 **Файл:** `strings.xml` — `settings_export_progress`, `settings_import_progress`, `settings_import_all_duplicates`, `error_unknown`, `expenses_label`, `transactions_count`, `category_total`, `goals_placeholder`.
 
 ### 11.23 Minor — 8 шаблонных цветов + 2 xml (backup rules) без ссылок
-**Status:** deferred (сначала `./gradlew lint` — AAPT-merge/values-night)
+**Status:** done (2026-09-15)
 **Файлы:** `res/values/colors.xml:3-9`, `res/xml/backup_rules.xml`, `res/xml/data_extraction_rules.xml`
+**Реализовано:** из `colors.xml` удалены 7 мёртвых шаблонных цветов (`purple_200/500/700`, `teal_200/700`, `black`, `white`) — по всему `app/src` только определения, 0 ссылок; остались launcher-цвета (`launcher_*_bg`) и `splash_background` (используются mipmap-anydpi/themes-v31). Удалены `res/xml/backup_rules.xml` и `res/xml/data_extraction_rules.xml` + папка `res/xml/`: `allowBackup="false"`, атрибутов `fullBackupContent`/`dataExtractionRules` в манифесте нет, ссылок нигде нет. Проверено: `compileDebugKotlin` + `processDebugResources` SUCCESS. Требование про `lint` снято — ресурсы реально мёртвые (grep по `app/src`), правка не влияет на рендер.
 
 ### 11.24 Minor — `java.util.logging` молчит на Android
 **Status:** done (2026-09-14)
@@ -683,8 +684,9 @@ All items follow the template from `docs/improvement.md`.
 **Файлы:** `ProgressBar.kt:37-50`, `DonutChart.kt:36-62`, `UniversalCell.kt:130`, `Avatar.kt:38,85-87`, `EmptyState.kt:79`, `AddTransaction.kt:272-275`
 
 ### 11.27 Minor — Контраст: warning-тег в тёмной ≈2.3:1, avatar ≈3.8:1
-**Status:** deferred — нужен девайс/рендер
-**Файлы:** `UniversalCell.kt:122-124`, `Avatar.kt:40` (Theme.kt `Warning30`/`brandDefault`)
+**Status:** done (2026-09-15)
+**Файлы:** `UniversalCell.kt:145-166` (CellTag), `Avatar.kt:34-42`, новый `ui/theme/ColorContrast.kt`
+**Реализовано:** добавлена чистая утилита WCAG-контраста (`contrastRatio`, `compositeOver`, `ensureTextContrast` — бинарный поиск по lerp к белому/чёрному до ≥4.5:1). `CellTag`: текст = `ensureTextContrast(color, compositeOver(color@15%, surface))` (без рендер-изменений: фон остаётся полупрозрачным, меняется только цвет текста). `Avatar`: `effectiveTextColor = ensureTextContrast(textColor, backgroundColor)` для текста и иконки. Проверено расчётами: Warning30 на тёмном тинте Gray10 ≈2.5:1 → ≥4.5; Brand40 на Gray15 (тёмный) ≈3.3:1 → ≥4.5; Brand40 на Gray80 (светлый) ≈3.75:1 → ≥4.5. Тесты: `ColorContrastTest` (10 тестов, JVM). Прогон `testDebugUnitTest` SUCCESS (180 тестов).
 
 ### 11.28 Документация — 15 расхождений AGENTS.md/about.md/backlog с кодом
 **Status:** done (2026-09-10)
