@@ -198,8 +198,9 @@ fun SearchScreen(
 }
 
 private fun groupTransactionsByDate(transactions: List<Transaction>): List<Pair<String, List<Transaction>>> {
+    val now = java.time.LocalDate.now()
     return transactions
-        .groupBy { toHistoryDateLabel(it.date) }
+        .groupBy { toHistoryDateLabel(it.date, now) }
         .toList()
         .sortedByDescending { (_, txs) -> txs.maxOf { it.date } }
 }

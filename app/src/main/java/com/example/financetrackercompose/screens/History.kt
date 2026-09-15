@@ -29,7 +29,6 @@ import com.example.financetrackercompose.ui.components.RadioButton
 import com.example.financetrackercompose.data.availableColors
 import com.example.financetrackercompose.data.availableIconsByName
 import com.example.financetrackercompose.data.PeriodSummaryDto
-import com.example.financetrackercompose.data.Transaction
 import com.example.financetrackercompose.data.TransactionType
 import com.example.financetrackercompose.ui.theme.FinanceTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
@@ -51,12 +50,10 @@ private val transactionTypeSaver = Saver<TransactionType?, String>(
     restore = { it?.let { TransactionType.valueOf(it) } }
 )
 
-private data class DayGroup(
-    val firstIndex: Int,
-    val lastIndex: Int,
-    val label: String,
-    val transactions: List<Transaction>
-)
+private class GroupCache {
+    var count: Int = 0
+    var groups: List<DayGroup> = emptyList()
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -244,38 +241,30 @@ fun History(
                 }
 
                 else -> {
+                    val cache = remember(selectedStartDate, selectedEndDate, selectedType) {
+                        GroupCache()
+                    }
                     val dayGroups = remember(pagedTransactions.itemCount, pagedTransactions.loadState.refresh) {
                         val snapshot = pagedTransactions.itemSnapshotList
-                        val groups = mutableListOf<DayGroup>()
-                        var currentTransactions = mutableListOf<Transaction>()
-                        var currentLabel: String? = null
-                        var currentStart = 0
-                        for (i in 0 until snapshot.size) {
-                            val transaction = snapshot.get(i) ?: continue
-                            val label = toHistoryDateLabel(transaction.date)
-                            if (label != currentLabel) {
-                                if (currentTransactions.isNotEmpty()) {
-                                    groups += DayGroup(
-                                        firstIndex = currentStart,
-                                        lastIndex = i - 1,
-                                        label = currentLabel.orEmpty(),
-                                        transactions = currentTransactions.toList()
-                                    )
-                                }
-                                currentTransactions = mutableListOf()
-                                currentLabel = label
-                                currentStart = i
-                            }
-                            currentTransactions += transaction
-                        }
-                        if (currentTransactions.isNotEmpty()) {
-                            groups += DayGroup(
-                                firstIndex = currentStart,
-                                lastIndex = snapshot.size - 1,
-                                label = currentLabel.orEmpty(),
-                                transactions = currentTransactions.toList()
+                        val now = java.time.LocalDate.now()
+                        val groups = when {
+                            snapshot.size <= cache.count -> buildDayGroups(
+                                snapshot.mapNotNull { it },
+                                now
+                            )
+                            cache.count == 0 || cache.groups.isEmpty() -> buildDayGroups(
+                                snapshot.mapNotNull { it },
+                                now
+                            )
+                            else -> appendDayGroups(
+                                prev = cache.groups,
+                                newTransactions = (cache.count until snapshot.size)
+                                    .map { snapshot[it]!! },
+                                now = now
                             )
                         }
+                        cache.count = snapshot.size
+                        cache.groups = groups
                         groups
                     }
 
@@ -289,7 +278,7 @@ fun History(
                         ),
                         verticalArrangement = Arrangement.spacedBy(0.dp)
                     ) {
-                        itemsIndexed(dayGroups, key = { _, group -> group.firstIndex }) { index, group ->
+                        itemsIndexed(dayGroups, key = { _, group -> group.transactions.first().id }) { index, group ->
                             val lastAccessibleIndex = pagedTransactions.itemCount - 1
                             if (group.firstIndex <= lastAccessibleIndex) {
                                 for (i in group.firstIndex..minOf(group.lastIndex, lastAccessibleIndex)) {

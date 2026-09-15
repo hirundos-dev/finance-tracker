@@ -16,13 +16,13 @@ private val monthNames = listOf(
     "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
 )
 
+private val monthGenitiveNames = List(12) { month ->
+    LocalDate.of(2024, month + 1, 15).format(genitiveFormatter).substringAfter(" ")
+}
+
 fun getMonthName(month: Int): String = monthNames.getOrElse(month) { "" }
 
-fun getMonthNameGenitive(month: Int): String {
-    if (month !in 0..11) return ""
-    val date = LocalDate.of(2024, month + 1, 15)
-    return date.format(genitiveFormatter).substringAfter(" ")
-}
+fun getMonthNameGenitive(month: Int): String = monthGenitiveNames.getOrElse(month) { "" }
 
 fun getShortMonthName(month: Int): String = listOf(
     "янв", "фев", "мар", "апр", "май", "июн",
@@ -159,8 +159,9 @@ fun endOfYear(year: Int): Long {
         .toEpochMilli()
 }
 
-fun toHistoryDateLabel(timestamp: Long): String {
-    val now = LocalDate.now()
+fun toHistoryDateLabel(timestamp: Long): String = toHistoryDateLabel(timestamp, LocalDate.now())
+
+fun toHistoryDateLabel(timestamp: Long, now: LocalDate): String {
     val date = toLocalDate(timestamp)
 
     when {
