@@ -3,7 +3,7 @@ package com.example.financetrackercompose.screens
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -278,30 +278,32 @@ fun History(
                         ),
                         verticalArrangement = Arrangement.spacedBy(0.dp)
                     ) {
-                        itemsIndexed(dayGroups, key = { _, group -> group.transactions.first().id }) { index, group ->
-                            val lastAccessibleIndex = pagedTransactions.itemCount - 1
-                            if (group.firstIndex <= lastAccessibleIndex) {
-                                for (i in group.firstIndex..minOf(group.lastIndex, lastAccessibleIndex)) {
-                                    pagedTransactions[i]
+                        dayGroups.forEachIndexed { index, group ->
+                            item(key = "day_${group.transactions.first().id}") {
+                                val lastAccessibleIndex = pagedTransactions.itemCount - 1
+                                if (group.firstIndex <= lastAccessibleIndex) {
+                                    for (i in group.firstIndex..minOf(group.lastIndex, lastAccessibleIndex)) {
+                                        pagedTransactions[i]
+                                    }
                                 }
+
+                                Text(
+                                    text = group.label,
+                                    style = FinanceTypography.h3,
+                                    color = colors.textDefault,
+                                    modifier = Modifier.padding(top = if (index == 0) 0.dp else 24.dp, bottom = 8.dp)
+                                )
                             }
 
-                            Text(
-                                text = group.label,
-                                style = FinanceTypography.h3,
-                                color = colors.textDefault,
-                                modifier = Modifier.padding(top = if (index == 0) 0.dp else 24.dp, bottom = 8.dp)
-                            )
-
-                            Card(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
-                                shape = RoundedCornerShape(24.dp),
-                                colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
-                            ) {
-                                Column(Modifier.padding(vertical = 4.dp)) {
-                                    group.transactions.forEach { transaction ->
+                            items(group.transactions, key = { it.id }) { transaction ->
+                                Card(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
+                                    shape = RoundedCornerShape(24.dp),
+                                    colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
+                                ) {
+                                    Column(Modifier.padding(vertical = 4.dp)) {
                                         SwipeTransactionRow(
                                             transaction = transaction,
                                             swipeState = swipeState,
@@ -313,8 +315,6 @@ fun History(
                                     }
                                 }
                             }
-
-                            Spacer(modifier = Modifier.height(8.dp))
                         }
 
                         if (pagedTransactions.loadState.append is LoadState.Loading) {
