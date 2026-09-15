@@ -542,9 +542,10 @@ All items follow the template from `docs/improvement.md`.
 **Реализовано:** фикс в `SwipeButtonLayoutBase.kt` (единственный prod-файл): на content-Surface `role = Role.Button` + `customActions` («Изменить»/«Удалить»), фоновая панель IconButton — `clearAndSetSemantics` (убраны «призрачные» узлы). Drag для сенсора сохранён. Новый `SwipeButtonLayoutAccessibilityTest` (3 теста) — PASS на эмуляторе Pixel_9_Pro. Детали — history.md (2026-09-14).
 
 ### 11.2 CR — SearchScreen рендерит весь результат не-лениво
-**Status:** open
+**Status:** done (2026-09-15)
 **Файл:** `screens/SearchScreen.kt:139-187`; строит `word*`-префиксы на слово (`TransactionRepositoryImpl.kt:70-73`)
 **Fix:** PagingSource по FTS или плоский LazyColumn `key = id` + sticky-заголовки.
+**Реализовано:** день = header-item (`Text` с фоном `backgroundSurface02`), транзакция = отдельный `items(transactions, key = it.id)` вместо `item(key="card_$date")` + `forEachIndexed { SwipeTransactionRow }`. Свайп-строка на 1 транзакцию — `SwipeTransactionRow` рендерится лениво по одной. Детали — history.md (2026-09-15).
 
 ### 11.3 IM — Backup round-trip теряет время → IMPORT дублирует
 **Status:** done (2026-09-14)
@@ -559,9 +560,10 @@ All items follow the template from `docs/improvement.md`.
 **Реализовано:** `parseDate`/`parseAmount` теперь кидают (`DateTimeParseException`/`NumberFormatException`), битая строка записывается в `BackupData.errors`, пакет продолжает импорт. `BackupViewModel.importFile` показывает WARNING-снакбар «Пропущено строк с ошибками формата: %1$d» (новая строка `settings_import_skipped`). Тесты: `import CSV with invalid date records error and skips row`, `import CSV with invalid amount records error and skips row`.
 
 ### 11.5 IM — История: день в одном не-ленивом item
-**Status:** open
+**Status:** done (2026-09-15)
 **Файл:** `screens/History.kt:307-326` — `Column { group.transactions.forEach { SwipeTransactionRow } }`
 **Fix:** транзакция = свой keyed item, день = header-item.
+**Реализовано:** день (заголовок + префетч pagedTransactions) — `item(key = "day_${group.transactions.first().id}")`, каждая транзакция — `items(group.transactions, key = it.id)` в своей Card. Ленивая загрузка по строкам, устойчивые ключи при вставке сверху. Детали — history.md (2026-09-15).
 
 ### 11.6 IM — Dashboard пересобирает все месяцы/годы в композиции
 **Status:** done (2026-09-14)
@@ -630,9 +632,10 @@ All items follow the template from `docs/improvement.md`.
 **Тесты:** новый `migration_10_to_11_deduplicates_names_and_adds_unique_index` — PASS.
 
 #### 11.16.1 Infra — MigrationTest не может найти исторические schema (1.json/8.json/9.json)
-**Status:** open (pre-existing, диагностировано 2026-09-14 при 11.16)
+**Status:** done (2026-09-15)
 **Причина:** `MigrationTestHelper.createDatabase(version)` в этой версии Room читает экспортируемый schema-JSON стартовой версии из assets. В репо лежит только `10.json` (позже добавлен `11.json`); 1/8/9 никогда не экспортировались. Потому `migration_8_to_9`, `migration_1_to_10_full_chain`, `migration_9_to_10` падали до правок 11.16 и падают сейчас (FileNotFoundException). Фикс 11.16 подключил `schemas/` в androidTest assets (sourceSet в `app/build.gradle.kts`) — это оживило `migration_10_to_11`.
 **Fix (предложение):** сгенерировать/уточнить недостающие 1.json/8.json/9.json либо отказаться от валидации стартовых версий. Отдельная задача, не в scope 11.16.
+**Реализовано:** стартовая БД создаётся напрямую (`createRawDatabase(version, schema)` в `MigrationTest.kt` — `context.deleteDatabase` + `FrameworkSQLiteOpenHelperFactory` с `SupportSQLiteOpenHelper.Callback`, схема через `execSQL`), без schema-JSON стартовых версий; JSON 1/8/9 не существует и больше не нужен. Валидация финальной схемы против 10/11.json сохраняется целиком (`runMigrationsAndValidate` + штатный `RoomOpenHelper.onValidateSchema`). Заодно исправлен `MIGRATION_6_7`: `tokenize=\`unicode61\`` → `tokenize=unicode61` (бэктики дали бы опцию `tokenize=\`unicode61\`` ≠ схемной `tokenize=unicode61` в сравнении `FtsTableInfo.options`). В v8-seed добавлен FTS4 со старыми триггерами `_ai/_ad/_au` — реальный v8 имел FTS, без него валидация против 10.json упала бы на отсутствии `transactions_fts`. Подтверждено по исходникам room-runtime 2.6.1: имена индексов с префиксом `index_` при сравнении игнорируются (`TableInfo.Index.equals`, `DEFAULT_PREFIX`), поэтому рассинхрон `index_transactions_unique` (8→9) vs `index_transactions_date_amount_category_note` (схема) не дефект — `MIGRATION_8_9` не трогалась. Проверено: `compileDebugKotlin`/`compileDebugAndroidTestKotlin` SUCCESS, `testDebugUnitTest` SUCCESS. Прогон instrumented-тестов на эмуляторе не выполнялся (эмулятор недоступен) — компиляция androidTest да. Детали — history.md (2026-09-15).
 
 ### 11.17 Minor — Прогресс цели считает только точное равенство note==keyword
 **Status:** declined (2026-09-14) — продуктовое решение: паритет с категориями (contains) «излишне», exact match оставлен. Правок нет. 

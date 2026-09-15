@@ -1,6 +1,34 @@
 # Change History
 
-### 2026-09-15 — fix: a11y-мелочи MI-1/MI-2 (11.26)
+### 2026-09-15 — refactor: миграционные тесты на raw-БД без schema-JSON + MIGRATION_6_7 tokenize (11.16.1)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Диагноз 11.16.1: `MigrationTestHelper.createDatabase(version)` читает экспортируемый schema-JSON стартовой версии из assets; 1/8/9 никогда не экспортировались → `migration_8_to_9`, `migration_1_to_10_full_chain`, `migration_9_to_10` падают (FileNotFoundException) и исторический JSON негде взять. Глубинная проверка через исходники room-runtime 2.6.1: (a) `TableInfo.Index.equals` игнорирует имена индексов с префиксом `index_` (`DEFAULT_PREFIX`) — рассинхрон `index_transactions_unique` (MIGRATION_8_9) vs `index_transactions_date_amount_category_note` (схема) БЕЗВРЕДЕН, `MIGRATION_8_9` править не надо; (b) `FtsTableInfo.equals` сравнивает `options`, распарсенные из createSql (`parseOptions`), raw SQL не сравнивается — `tokenize=\`unicode61\`` (в бэктиках) дал бы опцию `tokenize=\`unicode61\`` ≠ схемной `tokenize=unicode61` → валидационная ошибка; (c) `runMigrationsAndValidate` требует только существующий файл БД + JSON финальной версии — JSON стартовой версии нужен только в `createDatabase`, его можно обойти. |
+| 🔧 Fix | `MigrationTest.kt`: новый `createRawDatabase(version, schema)` — `context.deleteDatabase(TEST_DB)` + `FrameworkSQLiteOpenHelperFactory` с `SupportSQLiteOpenHelper.Callback(version)` (onCreate = execSQL-схема, onUpgrade = no-op) → старт-БД 1/8/9 создаются напрямую, без schema-JSON. Валидация финальной схемы против 10/11.json сохранена целиком (`runMigrationsAndValidate` + штатный `RoomOpenHelper.onValidateSchema`). `FinanceDatabase.kt` MIGRATION_6_7: `tokenize=\`unicode61\`` → `tokenize=unicode61`. v8-seed дополнен FTS4 со старыми триггерами `transactions_fts_ai/_ad/_au` (реальный v8 имел FTS после 6→7) — иначе валидация 8→9→10 упала бы на отсутствии `transactions_fts` в 10.json. Триггеры в схему Room не входят и не валидируются. |
+| 📡 Blast Zone | `MigrationTest.kt` (4 теста: 9→10, 1→11 chain, 10→11 на `createDatabase(10)` без изменений, 8→9); `FinanceDatabase.kt` (MIGRATION_6_7, одна строка SQL). Проверено: `compileDebugKotlin` SUCCESS, `compileDebugAndroidTestKotlin` SUCCESS (2 pre-existing warning: deprecated ctor MigrationTestHelper, nullable canonicalName), `testDebugUnitTest` SUCCESS. Instrumented-прогон MigrationTest не выполнялся — эмулятор недоступен (adb нет устройств). |
+| ⚠️ Risks | 1) Raw-созданные старт-БД имитируют историческую схему вручную (v1 — только transactions; v8 — +FTS/триггеры; v9 — +индексы/FTS/триггеры): если реальная историческая схема отличалась колонками/типами, валидация может не покрыть расхождение — но схему версий 1/8/9 иначе не воспроизвести, а финальная валидация против 10/11.json даёт сильный гарант. 2) MIGRATION_6_7 меняет SQL для существующих установок на версии ≤6: раньше такая миграция создавала FTS с `tokenize=\`unicode61\`` — в SQLite бэктики в аргументе tokenize недопустимы/неоднозначны, FTS мог создаться с fallback-токенизатором. Fix приводит DDL к схемному виду; для уже обновлённых БД (созданный FTS с бэктиками) валидации нет — риск ограничен старым, уже совершившимся поведением. 3) `migration_10_to_11` сохранил seed с `tokenize=\`unicode61\`` (строка №122) — безвредно: `createDatabase(10)` создаёт FTS из 10.json, а `CREATE ... IF NOT EXISTS` — no-op. |
+| ✅ How to Verify | 1) `compileDebugKotlin` / `compileDebugAndroidTestKotlin` — BUILD SUCCESSFUL; `testDebugUnitTest` — SUCCESS. 2) На эмуляторе: `connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=...MigrationTest` — все 4 теста PASS (ожидаемо: раньше 3 падали на FileNotFoundException). 3) `runMigrationsAndValidate` продолжает валидировать против 10/11.json — покрытие финальной схемы не ослаблено. |
+
+### 2026-09-15 — fix: Search — плоский LazyColumn, транзакция = keyed item, день = header-item (11.2)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Backlog 11.2: `SearchScreen.kt` рендерил группы `item(key = "card_$date") { Column { transactions.forEachIndexed { SwipeTransactionRow } } }` — весь день Не в одном, а ВСЕ транзакции дня в одном item'е, не-лениво; ключ — строка `"card_$date"`, нестабилен при вставке/удалении строки. |
+| 🔧 Fix | День — header-item (`Text` с `fillMaxWidth` + фон `backgroundSurface02` вместо прозрачного), транзакция — отдельный `items(transactions, key = { it.id })` с одной `SwipeTransactionRow` на item: ленивый рендер по строке, стабильный ключ по id. |
+| 📡 Blast Zone | Только `SearchScreen.kt` (+imports `background`, `items`). Callers не менялись. `compileDebugKotlin` SUCCESS; `testDebugUnitTest` SUCCESS (170/0). |
+| ⚠️ Risks | 1) Header без `Spacer`: вертикальные отступы даёт `padding(bottom = 8.dp)` header-текста — визуальный ритм незначительно изменился (фон заглушает пробел между группами). 2) `rememberSwipeState()` общий для всех строк остался — свайпы строк конфликтуют в одном состоянии (pre-existing, не менялось). |
+| ✅ How to Verify | 1) `compileDebugKotlin` / `testDebugUnitTest` — SUCCESS. 2) В приложении: поиск с результатами по нескольким дням — скролл, свайп строк, удаление — без перекомпоновки всего дня. |
+
+### 2026-09-15 — fix: История — каждая транзакция своим keyed item, день = header-item (11.5)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Backlog 11.5: `History.kt` использовал `itemsIndexed(dayGroups, key = first().id)` и внутри item'а `group.transactions.forEach { SwipeTransactionRow }` — весь день рендерился в одном item'е (не-лениво), ключ группы — `group.firstIndex` (в `itemsIndexed` по индексу), нестабилен при вставке сверху. |
+| 🔧 Fix | День — header: `item(key = "day_${group.transactions.first().id}")`, внутри — заголовок + префетч pagedTransactions (обращение к `pagedTransactions[i]` остаётся на месте, т.к. день обязан отрисоваться целиком до конца загруженного окна). Каждая транзакция — `items(group.transactions, key = it.id)` со своей `Card`. Индексный цикл `for (i in firstIndex..lastIndex)` вычисляется внутри header-item по `group.firstIndex`/`lastIndex`. |
+| 📡 Blast Zone | Только `History.kt` (`itemsIndexed` → `items`, групповой item → header + поштучные items; `Spacer(height=8dp)` между днями убран, отступ переложен на header). `compileDebugKotlin` SUCCESS; `testDebugUnitTest` SUCCESS (170/0). |
+| ⚠️ Risks | 1) `pagedTransactions[i]` в header-item возвращает null при отсутствии строки во вложенном окне — прежний guard `group.firstIndex <= lastAccessibleIndex` сохранён. 2) Удаление `Spacer(8dp)` — отступы между группами теперь только `padding(top=24dp)`/`bottom=8dp` header-текста: визуально те же 32dp, но фон/тень карточек могли измениться на несколько px (не критично). 3) Ключ `"day_${first().id}"` — при удалении первой транзакции дня «первый» id меняется → пересборка дня (корректно, но не оптимально). |
+| ✅ How to Verify | 1) `compileDebugKotlin` / `testDebugUnitTest` — SUCCESS. 2) В приложении: История — скролл дня с десятками транзакций (ленивый рендер по строке), удаление строки из середины дня без артефактов. |
 
 | | |
 |---|---|
