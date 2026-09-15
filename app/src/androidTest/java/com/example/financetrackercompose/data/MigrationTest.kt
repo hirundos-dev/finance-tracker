@@ -1,10 +1,11 @@
 package com.example.financetrackercompose.data
 
 import androidx.room.testing.MigrationTestHelper
+import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import org.junit.Rule
 import org.junit.Test
@@ -21,23 +22,45 @@ class MigrationTest {
         FrameworkSQLiteOpenHelperFactory()
     )
 
+    /**
+     * Создаёт стартовую БД нужной версии напрямую, без schema-JSON.
+     * JSON стартовых версий (1/8/9) никогда не существовал в assets — это
+     * исторические снимки, которые негде взять. Валидация финальной схемы
+     * (10/11.json) сохраняется целиком.
+     */
+    private fun createRawDatabase(version: Int, schema: SupportSQLiteDatabase.() -> Unit) {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        context.deleteDatabase(TEST_DB)
+        val config = SupportSQLiteOpenHelper.Configuration.builder(context)
+            .name(TEST_DB)
+            .callback(object : SupportSQLiteOpenHelper.Callback(version) {
+                override fun onCreate(db: SupportSQLiteDatabase) {
+                    schema(db)
+                }
+
+                override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+            })
+            .build()
+        val openHelper = FrameworkSQLiteOpenHelperFactory().create(config)
+        openHelper.writableDatabase.close()
+    }
+
     @Test
     fun migration_9_to_10_adds_goals_table() {
-        helper.createDatabase(TEST_DB, 9).apply {
+        createRawDatabase(9) {
             execSQL("CREATE TABLE IF NOT EXISTS `transactions` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `amount` REAL NOT NULL, `category` TEXT NOT NULL, `type` TEXT NOT NULL, `date` INTEGER NOT NULL, `note` TEXT NOT NULL)")
             execSQL("CREATE INDEX IF NOT EXISTS `index_transactions_date` ON `transactions` (`date`)")
             execSQL("CREATE INDEX IF NOT EXISTS `index_transactions_type` ON `transactions` (`type`)")
             execSQL("CREATE INDEX IF NOT EXISTS `index_transactions_category` ON `transactions` (`category`)")
             execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_transactions_date_amount_category_note` ON `transactions` (`date`, `amount`, `category`, `note`)")
             execSQL("CREATE TABLE IF NOT EXISTS `categories` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `keywords` TEXT NOT NULL, `type` TEXT NOT NULL, `isDefault` INTEGER NOT NULL, `iconName` TEXT NOT NULL, `colorIndex` INTEGER NOT NULL)")
-            execSQL("CREATE VIRTUAL TABLE IF NOT EXISTS `transactions_fts` USING FTS4(`category` TEXT NOT NULL, `note` TEXT NOT NULL, tokenize=`unicode61`, content=`transactions`)")
+            execSQL("CREATE VIRTUAL TABLE IF NOT EXISTS `transactions_fts` USING FTS4(`category` TEXT NOT NULL, `note` TEXT NOT NULL, tokenize=unicode61, content=`transactions`)")
             execSQL("CREATE TRIGGER IF NOT EXISTS `room_fts_content_sync_transactions_fts_BEFORE_UPDATE` BEFORE UPDATE ON `transactions` BEGIN DELETE FROM `transactions_fts` WHERE `docid`=OLD.`rowid`; END")
             execSQL("CREATE TRIGGER IF NOT EXISTS `room_fts_content_sync_transactions_fts_BEFORE_DELETE` BEFORE DELETE ON `transactions` BEGIN DELETE FROM `transactions_fts` WHERE `docid`=OLD.`rowid`; END")
             execSQL("CREATE TRIGGER IF NOT EXISTS `room_fts_content_sync_transactions_fts_AFTER_UPDATE` AFTER UPDATE ON `transactions` BEGIN INSERT INTO `transactions_fts`(`docid`, `category`, `note`) VALUES (NEW.`rowid`, NEW.`category`, NEW.`note`); END")
             execSQL("CREATE TRIGGER IF NOT EXISTS `room_fts_content_sync_transactions_fts_AFTER_INSERT` AFTER INSERT ON `transactions` BEGIN INSERT INTO `transactions_fts`(`docid`, `category`, `note`) VALUES (NEW.`rowid`, NEW.`category`, NEW.`note`); END")
             execSQL("INSERT INTO `transactions` (`amount`, `category`, `type`, `date`, `note`) VALUES (100.0, 'Еда', 'EXPENSE', 1000, 'тест')")
             execSQL("INSERT INTO `categories` (`name`, `type`, `keywords`, `isDefault`, `iconName`, `colorIndex`) VALUES ('Доход', 'INCOME', '', 1, '', 0)")
-            close()
         }
 
         val db = helper.runMigrationsAndValidate(TEST_DB, 10, true, FinanceDatabase.MIGRATION_9_10)
@@ -56,10 +79,9 @@ class MigrationTest {
 
     @Test
     fun migration_1_to_10_full_chain() {
-        helper.createDatabase(TEST_DB, 1).apply {
+        createRawDatabase(1) {
             execSQL("CREATE TABLE IF NOT EXISTS `transactions` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `amount` REAL NOT NULL, `category` TEXT NOT NULL, `type` TEXT NOT NULL, `date` INTEGER NOT NULL, `note` TEXT NOT NULL)")
             execSQL("INSERT INTO `transactions` (`amount`, `category`, `type`, `date`, `note`) VALUES (100.0, 'Еда', 'EXPENSE', 1000, 'обед')")
-            close()
         }
 
         val db = helper.runMigrationsAndValidate(
@@ -143,17 +165,20 @@ class MigrationTest {
 
     @Test
     fun migration_8_to_9_deduplicates() {
-        helper.createDatabase(TEST_DB, 8).apply {
+        createRawDatabase(8) {
             execSQL("CREATE TABLE IF NOT EXISTS `transactions` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `amount` REAL NOT NULL, `category` TEXT NOT NULL, `type` TEXT NOT NULL, `date` INTEGER NOT NULL, `note` TEXT NOT NULL)")
             execSQL("CREATE INDEX IF NOT EXISTS `index_transactions_date` ON `transactions` (`date`)")
             execSQL("CREATE INDEX IF NOT EXISTS `index_transactions_type` ON `transactions` (`type`)")
             execSQL("CREATE INDEX IF NOT EXISTS `index_transactions_category` ON `transactions` (`category`)")
             execSQL("CREATE TABLE IF NOT EXISTS `categories` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `keywords` TEXT NOT NULL, `type` TEXT NOT NULL, `isDefault` INTEGER NOT NULL, `iconName` TEXT NOT NULL, `colorIndex` INTEGER NOT NULL)")
+            execSQL("CREATE VIRTUAL TABLE IF NOT EXISTS `transactions_fts` USING fts4(content=`transactions`, `category`, `note`, tokenize=unicode61)")
+            execSQL("CREATE TRIGGER IF NOT EXISTS `transactions_fts_ai` AFTER INSERT ON `transactions` BEGIN INSERT INTO `transactions_fts`(`docid`, `category`, `note`) VALUES (new.`rowid`, new.`category`, new.`note`); END")
+            execSQL("CREATE TRIGGER IF NOT EXISTS `transactions_fts_ad` AFTER DELETE ON `transactions` BEGIN INSERT INTO `transactions_fts`(`transactions_fts`, `docid`, `category`, `note`) VALUES ('delete', old.`rowid`, old.`category`, old.`note`); END")
+            execSQL("CREATE TRIGGER IF NOT EXISTS `transactions_fts_au` AFTER UPDATE ON `transactions` BEGIN INSERT INTO `transactions_fts`(`transactions_fts`, `docid`, `category`, `note`) VALUES ('delete', old.`rowid`, old.`category`, old.`note`); INSERT INTO `transactions_fts`(`docid`, `category`, `note`) VALUES (new.`rowid`, new.`category`, new.`note`); END")
             execSQL("INSERT INTO `transactions` (`amount`, `category`, `type`, `date`, `note`) VALUES (100.0, 'Еда', 'EXPENSE', 1000, 'обед')")
             execSQL("INSERT INTO `transactions` (`amount`, `category`, `type`, `date`, `note`) VALUES (100.0, 'Еда', 'EXPENSE', 1000, 'обед')")
             execSQL("INSERT INTO `transactions` (`amount`, `category`, `type`, `date`, `note`) VALUES (200.0, 'Транспорт', 'EXPENSE', 2000, '')")
             execSQL("INSERT INTO `transactions` (`amount`, `category`, `type`, `date`, `note`) VALUES (100.0, 'Еда', 'EXPENSE', 1000, 'ужин')")
-            close()
         }
 
         val db = helper.runMigrationsAndValidate(TEST_DB, 10, true, FinanceDatabase.MIGRATION_8_9, FinanceDatabase.MIGRATION_9_10)

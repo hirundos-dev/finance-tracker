@@ -94,7 +94,7 @@ abstract class FinanceDatabase : RoomDatabase() {
                         content=`transactions`,
                         `category`,
                         `note`,
-                        tokenize=`unicode61`
+                        tokenize=unicode61
                     )
                 """.trimIndent())
                 db.execSQL("""
