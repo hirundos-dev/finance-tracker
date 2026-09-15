@@ -14,6 +14,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.financetrackercompose.ui.theme.FinanceTheme
@@ -33,7 +34,12 @@ fun DonutChart(
         modifier = modifier.height(containerHeight),
         contentAlignment = Alignment.Center
     ) {
-        Canvas(modifier = Modifier.size(canvasSize).padding(8.dp)) {
+        Canvas(
+            modifier = Modifier
+                .clearAndSetSemantics {}
+                .size(canvasSize)
+                .padding(8.dp)
+        ) {
             val diameter = size.minDimension - strokeWidth * 1.5f
             val nonZero = slices.filter { it.second > 0f }
             val numSegments = nonZero.size

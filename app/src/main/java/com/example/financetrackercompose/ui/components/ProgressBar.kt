@@ -13,6 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.financetrackercompose.ui.theme.FinanceTheme
 import androidx.compose.ui.tooling.preview.Preview
@@ -40,6 +44,12 @@ fun ProgressBar(
             .height(ProgressBarHeight)
             .clip(RoundedCornerShape(ProgressBarCornerRadius))
             .background(trackColor)
+            .semantics {
+                progressBarRangeInfo = ProgressBarRangeInfo(
+                    current = progress.coerceIn(0f, 1f),
+                    range = 0f..1f
+                )
+            }
     ) {
         Box(
             modifier = Modifier
@@ -47,6 +57,7 @@ fun ProgressBar(
                 .height(ProgressBarHeight)
                 .clip(RoundedCornerShape(ProgressBarCornerRadius))
                 .background(color)
+                .clearAndSetSemantics {}
         )
     }
 }

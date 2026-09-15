@@ -76,7 +76,7 @@ fun EmptyState(
                 Spacer(modifier = Modifier.height(Spacing.lg))
                 Button(
                     onClick = onButtonClick,
-                    size = ButtonSize.S,
+                    size = ButtonSize.M,
                     variant = ButtonVariant.PRIMARY
                 ) { Text(text = buttonText) }
             }

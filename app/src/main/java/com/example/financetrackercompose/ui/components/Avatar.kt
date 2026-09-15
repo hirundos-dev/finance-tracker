@@ -84,7 +84,7 @@ fun Avatar(
     if (onClick != null) {
         IconButton(
             onClick = onClick,
-            modifier = Modifier.size(size.dp)
+            modifier = Modifier.size(maxOf(size, 48).dp)
         ) {
             avatarContent()
         }
