@@ -137,13 +137,12 @@ fun History(
                     text = selectedPeriodLabel,
                     selected = true,
                     onClick = { showPeriodPicker = true },
-                    onReset = if (!isPeriodDefault) {
-                        {
-                            selectedStartDate = startOfCurrentMonth()
-                            selectedEndDate = endOfCurrentMonth()
-                            selectedPeriodLabel = getCurrentMonthLabel()
-                        }
-                    } else null
+                    onReset = {
+                        selectedStartDate = startOfCurrentMonth()
+                        selectedEndDate = endOfCurrentMonth()
+                        selectedPeriodLabel = getCurrentMonthLabel()
+                    },
+                    showResetIcon = !isPeriodDefault
                 )
 
                 // Чипс типа операций
@@ -157,9 +156,8 @@ fun History(
                     text = typeLabel,
                     selected = selectedType != null,
                     onClick = { showTypePicker = true },
-                    onReset = if (selectedType != null) {
-                        { selectedType = null }
-                    } else null
+                    onReset = { selectedType = null },
+                    showResetIcon = selectedType != null
                 )
             }
 
