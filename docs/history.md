@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-15 — fix: a11y-мелочи MI-1/MI-2 (11.26)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Аудит T4: (MI-1) `ProgressBar`/`DonutChart` без прогресс-семантики — TalkBack не озвучивал прогресс и «читал» канвас; (MI-2) тач-таргеты < 48dp: delete-иконка `UniversalCell` 36dp, кликабельный `Avatar` 40dp, кнопка `EmptyState` `ButtonSize.S`=40dp. |
+| 🔧 Fix | MI-1: `ProgressBar` — корневой Box с `semantics { progressBarRangeInfo = ProgressBarRangeInfo(current, 0f..1f) }`, контейнер заливки `clearAndSetSemantics {}`; `DonutChart` — Canvas `clearAndSetSemantics {}` (декоративный; данные уже в соседнем тексте). MI-2: `UniversalCell` delete 36→48dp; `Avatar` при `onClick` — `size(maxOf(size, 48).dp)`; `EmptyState` `ButtonSize.S`→`ButtonSize.M`. MI-3 (`AddTransaction` KeyboardType.Text) — закрыт осознанно без правки: Text нужен для math-выражений («1250+500*2 продукты»), у Decimal-клавиатуры операторов нет; согласовано с пользователем. |
+| 📡 Blast Zone | `ProgressBar.kt` (+импорты semantics), `DonutChart.kt` (+clearAndSetSemantics на Canvas), `UniversalCell.kt` (48dp), `Avatar.kt` (48dp при клике), `EmptyState.kt` (ButtonSize.M). Прямых unit-тестов на семантику компонентов нет (instrumented-покрытие на семантику — далее). `compileDebugKotlin` SUCCESS; `testDebugUnitTest` — **170/0**. |
+| ⚠️ Risks | 1) Delete-иконка и кликабельный аватар визуально стали крупнее (48dp) — осознанный компромисс ради а11y-таргета. 2) `EmptyState`-кнопка сменила высоту 40→48dp — чуть выше на пустых экранах. 3) ProgressBar важно иметь роль прогресса без дублирования (внутренний Box скрыт из семантики). 4) DonutChart декоративен — анонс на Мастер-Экране идёт через соседний текст/легенду. |
+| ✅ How to Verify | 1) `compileDebugKotlin` SUCCESS; `testDebugUnitTest` 170/0. 2) TalkBack/вуз на ProgressBar — анонс процента; на Donut — без «неопознанного» канваса. 3) Тач: delete в UniversalCell и аватар при клике ≥48dp. |
+
 ### 2026-09-15 — refactor: перф-кластер History/DateUtils/тени/regex/пагинация/авто-детект/«Другое» (11.24, 11.25)
 
 | | |

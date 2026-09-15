@@ -676,7 +676,7 @@ All items follow the template from `docs/improvement.md`.
 **Файлы:** `History.kt:292,247-280`; `DateUtils.kt:162-176`; `Theme.kt:131-184`; `EditTransactionScreen.kt:145`, `AddTransaction.kt:61,123`, `TransactionRepositoryImpl.kt:71-72`; `FinanceViewModel.kt:149-157`; `AddTransaction.kt:160-168`; `CategoryTransactionsScreen.kt:278-302` (детали — отчёт T3, пункты p5-p12)
 
 ### 11.26 Minor — A11y-мелочи (progress/donut семантика, тач-таргеты 36-40dp, KeyboardType.Text в сумме)
-**Status:** open
+**Status:** done (2026-09-15); MI-3 закрыт осознанно — KeyboardType.Text оставлен (math-выражения, согласовано с пользователем)
 **Файлы:** `ProgressBar.kt:37-50`, `DonutChart.kt:36-62`, `UniversalCell.kt:130`, `Avatar.kt:38,85-87`, `EmptyState.kt:79`, `AddTransaction.kt:272-275`
 
 ### 11.27 Minor — Контраст: warning-тег в тёмной ≈2.3:1, avatar ≈3.8:1
