@@ -667,12 +667,12 @@ All items follow the template from `docs/improvement.md`.
 **Файлы:** `res/values/colors.xml:3-9`, `res/xml/backup_rules.xml`, `res/xml/data_extraction_rules.xml`
 
 ### 11.24 Minor — `java.util.logging` молчит на Android
-**Status:** open (candidate, не runtime-проверен)
+**Status:** done (2026-09-14)
 **Файлы:** `RepositoryFlow.kt:7-8,17`, репо-impl, `BackupManager.kt:20`, `CSVHelper.kt:18`, `BackupViewModel.kt:27`, `BackupScreen.kt:54`
-**Fix:** `android.util.Log` или настроенный handler.
+**Fix:** адаптер `utils/AndroidLogger.kt` на `android.util.Log` (runCatching для JVM-тестов).
 
 ### 11.25 Minor — Перформанс-находки (History keys/перегруппировка, DateUtils, elevationShadow, regex, cachedIn, авто-детект, «Другое» не-лениво)
-**Status:** open
+**Status:** done (2026-09-15)
 **Файлы:** `History.kt:292,247-280`; `DateUtils.kt:162-176`; `Theme.kt:131-184`; `EditTransactionScreen.kt:145`, `AddTransaction.kt:61,123`, `TransactionRepositoryImpl.kt:71-72`; `FinanceViewModel.kt:149-157`; `AddTransaction.kt:160-168`; `CategoryTransactionsScreen.kt:278-302` (детали — отчёт T3, пункты p5-p12)
 
 ### 11.26 Minor — A11y-мелочи (progress/donut семантика, тач-таргеты 36-40dp, KeyboardType.Text в сумме)
