@@ -48,5 +48,7 @@ fun formatMoney(
 
 fun formatAmountEdit(amount: Double): String = moneyFormat.format(amount)
 
+private val whitespaceRegex = Regex("[\\s\\u00A0]")
+
 fun parseAmountEdit(text: String): Double? =
-    text.replace(Regex("[\\s\\u00A0]"), "").replace(',', '.').toDoubleOrNull()
+    text.replace(whitespaceRegex, "").replace(',', '.').toDoubleOrNull()

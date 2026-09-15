@@ -4,7 +4,6 @@ import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
-import androidx.paging.cachedIn
 import com.example.financetrackercompose.data.Category
 import com.example.financetrackercompose.data.CategoryRepository
 import com.example.financetrackercompose.data.CategoryTotalWithCount
@@ -168,7 +167,7 @@ class FinanceViewModel @Inject constructor(
         startDate = startDate,
         endDate = endDate,
         type = type
-    ).cachedIn(viewModelScope)
+    )
 
     // ===== ДЕЙСТВИЯ (ВЫЗЫВАЮТСЯ ИЗ UI) =====
 

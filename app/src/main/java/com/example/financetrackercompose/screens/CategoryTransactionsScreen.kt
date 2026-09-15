@@ -3,6 +3,7 @@
 package com.example.financetrackercompose.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -263,6 +264,15 @@ private fun LeaderboardCard(
     val expandDesc = stringResource(R.string.leaderboard_expand)
     val collapseDesc = stringResource(R.string.leaderboard_collapse)
     var expanded by rememberSaveable { mutableStateOf(false) }
+    var showAllOther by rememberSaveable { mutableStateOf(false) }
+
+    val otherLineLimit = 8
+    val isOtherOverflow = bucket.isOther && bucket.transactions.size > otherLineLimit
+    val visibleTransactions = if (isOtherOverflow && !showAllOther) {
+        bucket.transactions.take(otherLineLimit)
+    } else {
+        bucket.transactions
+    }
 
     Card(
         modifier = modifier.elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
@@ -283,7 +293,7 @@ private fun LeaderboardCard(
                 expandDesc = expandDesc,
                 collapseDesc = collapseDesc
             ) {
-                bucket.transactions.forEach { transaction ->
+                visibleTransactions.forEach { transaction ->
                     SwipeTransactionRow(
                         transaction = transaction,
                         swipeState = swipeState,
@@ -296,6 +306,24 @@ private fun LeaderboardCard(
                         horizontalPadding = 0.dp,
                         onEdit = { onEdit(transaction.id) },
                         onDelete = { onDelete(transaction) }
+                    )
+                }
+                if (isOtherOverflow) {
+                    Text(
+                        text = if (showAllOther) {
+                            stringResource(R.string.leaderboard_collapse)
+                        } else {
+                            stringResource(
+                                R.string.leaderboard_show_more,
+                                bucket.transactions.size - otherLineLimit
+                            )
+                        },
+                        style = FinanceTypography.label2_strong,
+                        color = FinanceTheme.colors.brandDefault,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { showAllOther = !showAllOther }
+                            .padding(vertical = 8.dp)
                     )
                 }
             }

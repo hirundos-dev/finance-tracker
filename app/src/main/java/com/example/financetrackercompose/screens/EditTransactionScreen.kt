@@ -42,6 +42,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.Instant
 import java.time.ZoneId
 
+private val amountInputRegex = Regex("^[\\d\\s.,]*$")
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditTransactionScreen(
@@ -146,7 +148,7 @@ fun EditTransactionScreen(
             AppTextField(
                 value = amount,
                 onValueChange = {
-                    if (it.isEmpty() || it.matches(Regex("^[\\d\\s.,]*$"))) {
+                    if (it.isEmpty() || it.matches(amountInputRegex)) {
                         amount = it
                     }
                 },

@@ -53,12 +53,15 @@ import com.example.financetrackercompose.viewmodels.FinanceViewModel
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
+private val tokenPattern = Regex("(\\d+\\.?\\d*|[+\\-*/])")
+private val mathPattern = Regex("^[\\d\\s+\\-*/.,]+")
+private val whitespaceSplitRegex = Regex("\\s+")
+
 // Парсит математическое выражение и возвращает результат (с приоритетом * / перед + -)
 fun evaluateExpression(expression: String): Double? {
     return try {
         val cleanExpr = expression.replace(" ", "").replace(",", ".")
         // Шаг 1: токенизируем
-        val tokenPattern = Regex("(\\d+\\.?\\d*|[+\\-*/])")
         val tokens = tokenPattern.findAll(cleanExpr).map { it.value }.toList()
         if (tokens.isEmpty()) return null
 
@@ -120,7 +123,6 @@ fun evaluateExpression(expression: String): Double? {
 
 // Парсит полный ввод
 fun parseInputWithMath(input: String): Pair<Double?, String> {
-    val mathPattern = Regex("^[\\d\\s+\\-*/.,]+")
     val mathPart = mathPattern.find(input)?.value ?: return Pair(null, input)
     val result = evaluateExpression(mathPart)
     val comment = input.substring(mathPart.length).trim()
@@ -157,8 +159,16 @@ fun AddTransaction(
         incomeCategories.orEmpty().map { it.name } + expenseCategories.orEmpty().map { it.name }
     }
 
-    val autoDetectedCategory = remember(inputText, expenseCategories, incomeCategories) {
-        detectCategoryFromKeywords(inputText, expenseCategories.orEmpty()) ?: detectCategoryFromKeywords(inputText, incomeCategories.orEmpty())
+    val expenseKeywordIndex = remember(expenseCategories) {
+        buildKeywordIndex(expenseCategories.orEmpty())
+    }
+    val incomeKeywordIndex = remember(incomeCategories) {
+        buildKeywordIndex(incomeCategories.orEmpty())
+    }
+
+    val autoDetectedCategory = remember(inputText, expenseKeywordIndex, incomeKeywordIndex) {
+        detectCategoryFromIndex(inputText, expenseKeywordIndex)
+            ?: detectCategoryFromIndex(inputText, incomeKeywordIndex)
     }
 
     LaunchedEffect(autoDetectedCategory?.name) {
@@ -210,7 +220,7 @@ fun AddTransaction(
                                     keyboardController?.hide()
                                     onSaved()
                                 } else {
-                                    val parts = inputText.trim().split(Regex("\\s+"), limit = 2)
+                                    val parts = inputText.trim().split(whitespaceSplitRegex, limit = 2)
                                     val amountValue = parts[0].replace(",", ".").toDoubleOrNull()
 
                                     if (amountValue != null && amountValue > 0) {
@@ -304,18 +314,21 @@ fun AddTransaction(
     }
 }
 
-private fun detectCategoryFromKeywords(
+private fun buildKeywordIndex(categories: List<Category>): List<Pair<Category, List<String>>> =
+    categories.map { category ->
+        category to parseKeywords(category.keywords).map { it.lowercase() }
+    }
+
+private fun detectCategoryFromIndex(
     input: String,
-    categories: List<Category>
+    index: List<Pair<Category, List<String>>>
 ): Category? {
     val normalizedInput = input.lowercase()
     if (normalizedInput.isBlank()) return null
 
-    val matches = categories.filter { category ->
-        parseKeywords(category.keywords)
-            .map { it.lowercase() }
-            .any { keyword -> normalizedInput.contains(keyword) }
+    val matches = index.filter { (_, keywords) ->
+        keywords.any { normalizedInput.contains(it) }
     }
 
-    return if (matches.size == 1) matches.first() else null
+    return if (matches.size == 1) matches.first().first else null
 }

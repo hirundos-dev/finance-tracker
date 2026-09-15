@@ -91,6 +91,7 @@
     <string name="donut_other">Другое</string>
     <string name="leaderboard_expand">Развернуть</string>
     <string name="leaderboard_collapse">Свернуть</string>
+    <string name="leaderboard_show_more">Показать ещё %1$d</string>
     <string name="theme_system">Системная</string>
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>

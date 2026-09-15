@@ -11,6 +11,9 @@ import kotlinx.coroutines.flow.flowOf
 import com.example.financetrackercompose.utils.AndroidLogger
 import com.example.financetrackercompose.utils.Level
 
+private val ftsEscapeRegex = Regex("[\"'*^(){}!~\\\\]")
+private val ftsSplitRegex = Regex("\\s+")
+
 class TransactionRepositoryImpl(
     private val transactionDao: TransactionDao
 ) : TransactionRepository {
@@ -68,8 +71,8 @@ class TransactionRepositoryImpl(
                 .catchDbErrors(logger, "searchByAmount", emptyList(), _onError)
         }
         val ftsQuery = normalized
-            .replace(Regex("[\"'*^(){}!~\\\\]"), "")
-            .split(Regex("\\s+"))
+            .replace(ftsEscapeRegex, "")
+            .split(ftsSplitRegex)
             .joinToString(" ") { "$it*" }
         return transactionDao.searchTransactions(ftsQuery)
             .catchDbErrors(logger, "searchTransactions", emptyList(), _onError)
