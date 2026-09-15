@@ -1,8 +1,10 @@
 package com.example.financetrackercompose.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 import androidx.compose.material.icons.Icons
@@ -137,7 +139,7 @@ fun SearchScreen(
                         modifier = Modifier.fillMaxSize()
                     )
                 }
-                else -> {
+else -> {
                     val swipeState = rememberSwipeState()
 
                     LazyColumn(
@@ -160,10 +162,13 @@ fun SearchScreen(
                                     text = date,
                                     style = FinanceTypography.h3,
                                     color = FinanceTheme.colors.textDefault,
-                                    modifier = Modifier.padding(vertical = 8.dp)
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(FinanceTheme.colors.backgroundSurface02)
+                                        .padding(vertical = 8.dp)
                                 )
                             }
-                            item(key = "card_$date") {
+                            items(transactions, key = { it.id }) { transaction ->
                                 Card(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -172,18 +177,15 @@ fun SearchScreen(
                                     colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
                                 ) {
                                     Column(Modifier.padding(vertical = 4.dp)) {
-                                        transactions.forEachIndexed { index, transaction ->
-                                            SwipeTransactionRow(
-                                                transaction = transaction,
-                                                swipeState = swipeState,
-                                                categoryVisuals = visuals,
-                                                iconSize = 22.dp,
-                                                masked = masked,
-                                                onEdit = { navController.navigate(Screen.EditTransaction(transaction.id).route) { launchSingleTop = true } },
-                                                onDelete = { viewModel.deleteTransaction(transaction) }
-                                            )
-
-                                        }
+                                        SwipeTransactionRow(
+                                            transaction = transaction,
+                                            swipeState = swipeState,
+                                            categoryVisuals = visuals,
+                                            iconSize = 22.dp,
+                                            masked = masked,
+                                            onEdit = { navController.navigate(Screen.EditTransaction(transaction.id).route) { launchSingleTop = true } },
+                                            onDelete = { viewModel.deleteTransaction(transaction) }
+                                        )
                                     }
                                 }
                             }
