@@ -22,6 +22,8 @@ import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.theme.FinanceTheme
 import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
+import com.example.financetrackercompose.ui.theme.compositeOver
+import com.example.financetrackercompose.ui.theme.ensureTextContrast
 import com.example.financetrackercompose.ui.tokens.Radius
 import com.example.financetrackercompose.ui.tokens.Spacing
 
@@ -148,6 +150,8 @@ fun CellTag(
     modifier: Modifier = Modifier
 ) {
     val bgColor = color.copy(alpha = 0.15f)
+    val effectiveBg = compositeOver(bgColor, MaterialTheme.colorScheme.surface)
+    val textColor = ensureTextContrast(color, effectiveBg)
 
     Surface(
         modifier = modifier,
@@ -157,7 +161,7 @@ fun CellTag(
         Text(
             text = text,
             style = FinanceTypography.caption,
-            color = color,
+            color = textColor,
             modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xs)
         )
     }

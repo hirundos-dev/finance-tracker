@@ -137,7 +137,7 @@ object ShadowSystem {
     fun small(shape: Shape = MaterialTheme.shapes.small): Modifier {
         if (isDarkTheme()) return Modifier
         return Modifier.shadow(
-            elevation = LightElevations.large,
+            elevation = LightElevations.small,
             shape = shape,
             clip = false,
             ambientColor = ShadowColor.copy(alpha = 0.30f),

@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.theme.FinanceTheme
 import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
+import com.example.financetrackercompose.ui.theme.ensureTextContrast
 import java.util.Locale
 
 @Composable
@@ -43,6 +44,8 @@ fun Avatar(
     val displayText = remember(text) {
         text?.take(2)?.uppercase(Locale.ROOT) ?: ""
     }
+
+    val effectiveTextColor = ensureTextContrast(textColor, backgroundColor)
 
     val avatarContent = @Composable {
         Box(
@@ -67,14 +70,14 @@ fun Avatar(
                 )
                 text != null && text.isNotBlank() -> Text(
                     text = displayText,
-                    color = textColor,
+                    color = effectiveTextColor,
                     fontSize = (size / 2.5).sp,
                     fontWeight = FontWeight.Bold
                 )
                 else -> Icon(
                     imageVector = Icons.Default.Person,
                     contentDescription = stringResource(R.string.avatar),
-                    tint = textColor,
+                    tint = effectiveTextColor,
                     modifier = Modifier.size((size * 0.6).dp)
                 )
             }
