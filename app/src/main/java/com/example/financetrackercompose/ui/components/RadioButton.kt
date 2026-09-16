@@ -2,14 +2,13 @@ package com.example.financetrackercompose.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
@@ -18,12 +17,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.financetrackercompose.ui.theme.FinanceTheme
-import com.example.financetrackercompose.ui.theme.FinanceTypography
-import androidx.compose.ui.tooling.preview.Preview
 import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
+import com.example.financetrackercompose.ui.theme.FinanceTypography
+
+private val RadioBoxSize = 24.dp
+private val RadioDotSize = 12.dp
+private val RadioBorderWidth = 2.dp
 
 @Composable
 fun RadioButton(
@@ -42,9 +46,9 @@ fun RadioButton(
         label = "radioBorder"
     )
 
-    val dotScale by animateFloatAsState(
-        targetValue = if (selected) 1f else 0f,
-        label = "radioDot"
+    val dotSize by animateDpAsState(
+        targetValue = if (selected) RadioDotSize else 0.dp,
+        label = "dotSize"
     )
 
     Row(
@@ -60,16 +64,12 @@ fun RadioButton(
     ) {
         Box(
             modifier = Modifier
-                .size(24.dp)
+                .size(RadioBoxSize)
                 .clip(CircleShape)
-                .background(if (selected && enabled) FinanceTheme.colors.brandDefault else FinanceTheme.colors.backgroundSurface01)
-                .border(1.5.dp, borderColor, CircleShape),
+                .background(if (selected && enabled) FinanceTheme.colors.brandDefault else Color.Transparent)
+                .border(RadioBorderWidth, borderColor, CircleShape),
             contentAlignment = Alignment.Center
         ) {
-            val dotSize by animateDpAsState(
-                targetValue = if (selected) 8.dp else 0.dp,
-                label = "dotSize"
-            )
             Box(
                 modifier = Modifier
                     .size(dotSize)

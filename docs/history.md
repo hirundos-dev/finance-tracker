@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-16 — refactor: radiobutton по Figma-, точка 12, бордер 2, прозрачный unselected (11.x)
+
+| | |
+|---|---|
+| 🔍 Root Cause | RadioButton отставал от Figma-спека (20:2328): border 1.5dp (спец — 2), dot 8dp (спец — 12), unselected-фон `backgroundSurface01` (спец — transparent). Геометрия контейнера 24×24 была верной, анимация scale через `animateFloatAsState` — рабочая, но избыточно сложная. |
+| 🔧 Fix | `RadioButton.kt`: полная замена — константы вынесены в private vals (`RadioBoxSize=24.dp`, `RadioDotSize=12.dp`, `RadioBorderWidth=2.dp`), `RadioBorderWidth` 1.5→2dp, `RadioDotSize` 8→12dp, unselected-фон → `Color.Transparent`, анимация точки упрощена: `animateFloatAsState` (scale 0→1) заменён на `animateDpAsState` (0→12dp), `dotSize` вынесен наружу из inner Box. Публичная сигнатура `RadioButton(selected, onClick, modifier, label, enabled)` не менялась — callers (`History.kt:480,504`, `ThemeScreen.kt:119`) не затронуты. |
+| 📡 Blast Zone | Только `RadioButton.kt` (полный файл). Callers не менялись. `compileDebugKotlin` SUCCESS; `testDebugUnitTest` — **180/0** SUCCESS. |
+| ⚠️ Risks | 1) unselected-фон прозрачный — если RadioButton кладут на цветной фон, фон плашки не закрашивается (по спеке). 2) Точка стала крупнее 8→12dp — визуально заметно, соответствует спеке. 3) Цвета остались на существующих SemanticColors (brandDefault/neutralMuted/outlineDefault/brandOnDefault) — новые hex из Figma не вводились. |
+| ✅ How to Verify | 1) `compileDebugKotlin` / `testDebugUnitTest` — BUILD SUCCESSFUL / SUCCESS (180/0). 2) В приложении: History фильтр типа/ThemeScreen — плашка 24×24, border 2, dot 12, невыбранный — прозрачный без заливки; выбранный — brandDefault с белым dot 12dp. |
+
 ### 2026-09-16 — refactor: checkbox по Figma-, радиус 4, бордер 2, прозрачный unselected (11.x)
 
 | | |
