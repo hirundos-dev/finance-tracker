@@ -1,13 +1,11 @@
 package com.example.financetrackercompose.ui.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
@@ -21,12 +19,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.financetrackercompose.ui.theme.FinanceTheme
-import com.example.financetrackercompose.ui.theme.FinanceTypography
-import androidx.compose.ui.tooling.preview.Preview
 import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
+import com.example.financetrackercompose.ui.theme.FinanceTypography
+import com.example.financetrackercompose.ui.tokens.Radius
+
+private val CheckboxBoxSize = 24.dp
+private val CheckboxBorderWidth = 2.dp
+private val CheckboxIconSize = 16.dp
 
 @Composable
 fun Checkbox(
@@ -40,7 +44,7 @@ fun Checkbox(
         targetValue = when {
             !enabled -> FinanceTheme.colors.neutralMuted
             selected -> FinanceTheme.colors.brandDefault
-            else -> FinanceTheme.colors.backgroundSurface01
+            else -> Color.Transparent
         },
         label = "checkboxBg"
     )
@@ -54,14 +58,9 @@ fun Checkbox(
         label = "checkboxBorder"
     )
 
-    val checkScale by animateDpAsState(
-        targetValue = if (selected) 16.dp else 0.dp,
-        label = "checkScale"
-    )
-
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(Radius.xs))
             .toggleable(
                 value = selected,
                 enabled = enabled,
@@ -72,17 +71,17 @@ fun Checkbox(
     ) {
         Box(
             modifier = Modifier
-                .size(24.dp)
-                .clip(RoundedCornerShape(6.dp))
+                .size(CheckboxBoxSize)
+                .clip(RoundedCornerShape(Radius.xs))
                 .background(backgroundColor)
-                .border(1.5.dp, borderColor, RoundedCornerShape(6.dp)),
+                .border(CheckboxBorderWidth, borderColor, RoundedCornerShape(Radius.xs)),
             contentAlignment = Alignment.Center
         ) {
             if (selected) {
                 Icon(
                     imageVector = Icons.Filled.Check,
                     contentDescription = null,
-                    modifier = Modifier.size(checkScale),
+                    modifier = Modifier.size(CheckboxIconSize),
                     tint = FinanceTheme.colors.brandOnDefault
                 )
             }

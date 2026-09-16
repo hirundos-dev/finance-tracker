@@ -12,6 +12,7 @@ object Spacing {
 }
 
 object Radius {
+    val xs = 4.dp
     val sm = 8.dp
     val md = 12.dp
     val lg = 16.dp

@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-16 — refactor: checkbox по Figma-, радиус 4, бордер 2, прозрачный unselected (11.x)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Checkbox отставал от Figma-спека (20:2050): radius 6dp (спец — 4), border 1.5dp (спец — 2), unselected-фон `backgroundSurface01` (спец — transparent), check-иконка рендерилась через `animateDpAsState` 0→16dp. Геометрия 24×24 была верной, но остальные параметры расходились. |
+| 🔧 Fix | `Spacing.kt`: добавлен токен `Radius.xs = 4.dp` (первая строка `object Radius`). `Checkbox.kt`: полная замена — плашка `size(24.dp)`, clip/border на `RoundedCornerShape(Radius.xs)` (радиус 4), `CheckboxBorderWidth = 2.dp`, unselected-(и не-selected)- фон → `Color.Transparent`, иконка фикс `size(16.dp)` рендерится только `if (selected)` (анимация checkScale удалена), константы вынесены в private vals. Публичная сигнатура `Checkbox(selected, onClick, modifier, label, enabled)` не менялась — callers только previews. |
+| 📡 Blast Zone | `Spacing.kt` (object Radius +xs; Spacing, остальные radius-токены не тронуты), `Checkbox.kt` (полный файл). Использование `Radius.xs` не влияет на других потребителей `Radius.*`. `compileDebugKotlin` SUCCESS; `testDebugUnitTest` — **180/0** SUCCESS. |
+| ⚠️ Risks | 1) Иконка больше не анимируется scale-ом при селекте (мгновенное появление) — визуально минимальное изменение, соответствует спеку. 2) unselected-фон прозрачный — если Checkbox кладут на цветной фон, фон плашки не закрашивается (по спеку). 3) Цвета остались на существующих SemanticColors (brandDefault/neutralMuted/outlineDefault/brandOnDefault/textDefault/textMuted) — новые hex из Figma не вводились. |
+| ✅ How to Verify | 1) `compileDebugKotlin` / `testDebugUnitTest` — BUILD SUCCESSFUL / SUCCESS (180/0). 2) В приложении: переключатель класса аккаунта/фильтр с checkbox — плашка 24×24, radius 4, border 2, невыбранный — прозрачный без заливки; выбранный — brandDefault с белым check 16dp. |
+
 ### 2026-09-16 — feat: план переноса 6 Figma-спек в код (checkbox/radiobutton/switch/tag/modalCard/panelHeader+bottomSheet)
 
 | | |
