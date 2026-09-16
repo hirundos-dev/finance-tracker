@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-16 — refactor: modalCard по Figma-, width 390, scrim 0.5/0.2, close 48 (11.x)
+
+| | |
+|---|---|
+| 🔍 Root Cause | `ModalCard.kt` — примитивный диалог без фикс-ширины, без скрима, без close-кнопки. Figma-спека определяет: body max-width 390dp, scrim alpha 0.5 (default) / 0.2 (informer-кейс), close-кнопка 48×48, padding 24/16, radius 24 (Radius.xl). |
+| 🔧 Fix | `ModalCard.kt`: полная замена файла. Новый API: `ModalCard(isVisible, onDismiss, modifier, title?, scrimAlpha=0.5f, showCloseButton=true, content)`. Scrim — `Color.Black.copy(alpha=scrimAlpha)` через `fillMaxSize`. Body — `fillMaxWidth().widthIn(max=390.dp)`, фон `backgroundElevated01`, padding `Spacing.lg` horizontal / `Spacing.md` vertical, clip `Radius.xl`. Close-кнопка: `IconButton size(48.dp)` + `Icons.Filled.Close` с `textMuted`. Row с `title` (weight 1f) + close. Клики на scrim/onDismiss кликабельны, клики на body абсорбируются. Публичная сигнатура расширена дефолтами — callers только previews. |
+| 📡 Blast Zone | Только `ModalCard.kt` (полный файл). Producers: `FinanceTheme.colors.backgroundElevated01/textDefault/textMuted`, `FinanceTypography.h5`, `Radius.xl`, `Spacing.lg/md`, `Icons.Filled.Close`. Callers: 0 production (grep `ModalCard(` — 1 hit = определение функции). `compileDebugKotlin` SUCCESS; `testDebugUnitTest` — **184/0** SUCCESS. |
+| ⚠️ Risks | 1) Нет production callers — добавление `scrimAlpha`/`showCloseButton` с дефолтами безопасно. 2) Scrim alpha 0.5 — затемнение фона; в информер-кейсе (0.2) фон будет полупрозрачнее. 3) Close-кнопка 48×48 — a11y-таргет ≥48dp, соответствует Material3. 4) body `widthIn(max=390.dp)` — на экранах >390dp карточка центрируется, на узких — `fillMaxWidth`. |
+| ✅ How to Verify | 1) `compileDebugKotlin` / `testDebugUnitTest` — BUILD SUCCESSFUL / 184/0. 2) В приложении: любой экран с ModalCard — скрим 50%, close 48×48, body ≤390dp, radius 24, padding 24/16. |
+
 ### 2026-09-16 — feat: tag по Figma-, style/colorscheme/skeleton, CellTag делегирует (11.x)
 
 | | |
