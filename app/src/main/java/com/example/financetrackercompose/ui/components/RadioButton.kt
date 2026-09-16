@@ -28,6 +28,7 @@ import com.example.financetrackercompose.ui.theme.FinanceTypography
 private val RadioBoxSize = 24.dp
 private val RadioDotSize = 12.dp
 private val RadioBorderWidth = 2.dp
+private val RadioLabelGap = 8.dp
 
 @Composable
 fun RadioButton(
@@ -79,7 +80,7 @@ fun RadioButton(
         }
 
         if (label != null) {
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(RadioLabelGap))
             Text(
                 text = label,
                 style = FinanceTypography.body2,
