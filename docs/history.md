@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-16 — refactor: switch по Figma-, трек 40, thumb 20, offset 2/18 (11.x)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Switch отставал от Figma-спека (11.x): thumb 18dp (спец — 20), трек 44dp (спец — 40), смещения 22/4dp (спец — 18/2). Высота трека 24dp и радиус 12dp уже были верны. |
+| 🔧 Fix | `Switch.kt`: только 5 private-констант — `SwitchThumbSize` 18→20dp, `SwitchTrackWidth` 44→40dp, `SwitchTrackHeight` осталась 24dp, `SwitchThumbCheckedOffset` 22→18dp, `SwitchThumbUncheckedOffset` 4→2dp. Остальной код файла не менялся: offset-семантика совместима — в треке 40dp thumb 20dp при unchecked стоит от x=2 до x=22 (gap 2dp слева, 18dp справа), при checked — x=18..38 (gap 2dp справа). Публичная сигнатура `Switch(checked, onClick, modifier, label, enabled)` не менялась — caller `SettingsScreen.kt:140` не затронут. Цвета остались на SemanticColors (brandDefault/neutralMuted/backgroundSurface01) — новые hex не вводились. |
+| 📡 Blast Zone | Только `Switch.kt` (5 private-констант). Callers не менялись (`SettingsScreen.kt:140`). `compileDebugKotlin` SUCCESS; `testDebugUnitTest` — **180/0** SUCCESS. |
+| ⚠️ Risks | 1) Трек стал уже 44→40dp, thumb крупнее 18→20dp — визуально заметно, соответствует спеку. 2) A11y-размеры не меняются (не тач-элемент сам по себе). 3) Разница в геометрии касается только визуала; анимация offset — рабочая (`animateDpAsState`), значения просто другие. |
+| ✅ How to Verify | 1) `compileDebugKotlin` / `testDebugUnitTest` — BUILD SUCCESSFUL / SUCCESS (180/0). 2) В приложении: Settings → переключатель — трек 40×24, thumb 20, unchecked offset 2, checked offset 18 (2dp gap >| thumb | 2dp gap). |
+
 ### 2026-09-16 — refactor: radiobutton по Figma-, точка 12, бордер 2, прозрачный unselected (11.x)
 
 | | |

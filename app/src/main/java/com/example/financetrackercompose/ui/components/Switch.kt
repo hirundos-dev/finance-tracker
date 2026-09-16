@@ -26,11 +26,11 @@ import com.example.financetrackercompose.ui.theme.FinanceTypography
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 
-private val SwitchThumbSize = 18.dp
-private val SwitchTrackWidth = 44.dp
+private val SwitchThumbSize = 20.dp
+private val SwitchTrackWidth = 40.dp
 private val SwitchTrackHeight = 24.dp
-private val SwitchThumbCheckedOffset = 22.dp
-private val SwitchThumbUncheckedOffset = 4.dp
+private val SwitchThumbCheckedOffset = 18.dp
+private val SwitchThumbUncheckedOffset = 2.dp
 
 @Composable
 fun Switch(
