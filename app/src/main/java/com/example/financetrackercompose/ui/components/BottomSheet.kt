@@ -47,11 +47,13 @@ fun UniversalBottomSheet(
             ) {
                 PanelHeader(
                     state = if (isScrollable) PanelHeaderState.DEFAULT else PanelHeaderState.DRAG,
-                    onClose = {
-                        scope.launch { sheetState.hide() }.invokeOnCompletion {
-                            if (!sheetState.isVisible) onDismiss()
+                    onClose = if (header == null) {
+                        {
+                            scope.launch { sheetState.hide() }.invokeOnCompletion {
+                                if (!sheetState.isVisible) onDismiss()
+                            }
                         }
-                    }
+                    } else null
                 )
 
                 header?.let {
