@@ -143,29 +143,7 @@ fun UniversalCell(
         }
     }
 }
-@Composable
-fun CellTag(
-    text: String,
-    color: Color,
-    modifier: Modifier = Modifier
-) {
-    val bgColor = color.copy(alpha = 0.15f)
-    val effectiveBg = compositeOver(bgColor, MaterialTheme.colorScheme.surface)
-    val textColor = ensureTextContrast(color, effectiveBg)
 
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(Radius.full),
-        color = bgColor
-    ) {
-        Text(
-            text = text,
-            style = FinanceTypography.caption,
-            color = textColor,
-            modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xs)
-        )
-    }
-}
 
 @Preview
 @Composable

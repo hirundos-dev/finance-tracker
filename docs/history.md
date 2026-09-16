@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-16 — feat: tag по Figma-, style/colorscheme/skeleton, CellTag делегирует (11.x)
+
+| | |
+|---|---|
+| 🔍 Root Cause | `CellTag` в `UniversalCell.kt` — примитивный компонент без Style/ColorScheme/icon/skeleton. Figma-спека определяет Tag с тремя стилями (`NO_ACCENT`/`ACCENT`/`CUSTOM`), пятью цветовыми схемами (`SUCCESS`/`ERROR`/`WARNING`/`INFO`/`BASE`), иконкой и skeleton-state. Тест `resolveTagColors` — чистая функция, покрывающая маппинг style → container/label colors. |
+| 🔧 Fix | Новый `Tag.kt`: `TagStyle`, `TagColorScheme` enum-ы, `TagThemeColors`/`TagColors` data-классы, `resolveTagColors` (чистая функция), `schemePalette` (Composable, маппит scheme на `FinanceTheme.colors.*`), `Tag` (Composable с style/scheme/customColor/icon/showSkeleton/maxWidth), `CellTag` (делегирует в `Tag(style=CUSTOM)`). `UniversalCell.kt`: удалено тело старого `CellTag` (146-168), публичная сигнатура `CellTag(text, color, modifier)` сохранена — callers `CategoryTransactionsScreen.kt:194` и `UniversalCell.kt:125` не затронуты. `TagColorsTest.kt`: 4 теста (NO_ACCENT/ACCENT/CUSTOM/respects palette), фикс alpha-assertion для Compose-квантизации (8-bit alpha). |
+| 📡 Blast Zone | `Tag.kt` (новый), `UniversalCell.kt` (удалён CellTag 146-168), `TagColorsTest.kt` (новый, 4 теста). Не затронуты callers CellTag (`CategoryTransactionsScreen.kt:194`, `UniversalCell.kt:125`). `compileDebugKotlin` SUCCESS; `testDebugUnitTest` — **184/0** SUCCESS. |
+| ⚠️ Risks | 1) `CellTag` теперь делегирует в `Tag(style=CUSTOM)` — функционально эквивалентен (alpha 15% + ensureTextContrast), но визуально `Tag` рендерит 24dp-Box с `RoundedCornerShape(Radius.full)` + Row + padding(Spacing.sm), тогда как старый CellTag был Surface с padding(sm, xs) — внутренние отступы и высота совпадают (24dp), визуальная разница минимальна. 2) `compositeOver` и `ensureTextContrast` теперь вызываются внутри `Tag` (не в `CellTag`) — общий композитный фон одинаков. 3) 4 неиспользуемых import-а (`Surface`, `compositeOver`, `ensureTextContrast`, `FinanceTypography`) в `UniversalCell.kt` после удаления CellTag — warnings only, не влияют на компиляцию; при следующем рефакторинге файла стоит удалить. |
+| ✅ How to Verify | 1) `compileDebugKotlin` / `testDebugUnitTest` — BUILD SUCCESSFUL / 184/0. 2) В приложении: CategoryTransactionsScreen — тег категории (CellTag) отображается корректно. 3) `TagPreview_AccentSuccess`, `TagPreview_NoAccentInfo`, `TagPreview_Skeleton` в Android Studio Preview. |
+
 ### 2026-09-16 — refactor: switch по Figma-, трек 40, thumb 20, offset 2/18 (11.x)
 
 | | |
