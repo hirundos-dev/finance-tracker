@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-16 — feat: план переноса 6 Figma-спек в код (checkbox/radiobutton/switch/tag/modalCard/panelHeader+bottomSheet)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Продуктовые компоненты дизайн-системы отстают от актуальных Figma-спек: checkbox/radiobutton/switch имеют неверные геометрию/бордер/фон, tag существует только в виде примитива `CellTag` (нет Style/ColorScheme/icon/skeleton), `ModalCard` не имеет фикс-ширины/scrim/close-кнопки, у bottom sheet нет `panelHeader` (3 состояния + close 48×48). Задача: синхронизация «все спеки сразу», по одному компоненту за раз. |
+| 🔧 Fix | Извлечены все 6 спек из Figma (через MCP `getNodeTree`, temp-файлы `tool_0a54...`), сверены с кодом и дизайн-токенами. Написан план `docs/superpowers/plans/2026-09-16-figma-specs.md`: 6 задач (Checkbox, RadioButton, Switch, Tag+тесты, ModalCard, PanelHeader+BottomSheet) с полными файлами, сборкой `compileDebugKotlin` + `testDebugUnitTest` и коммитом на каждую. Решение по цветам: геометрия из спека дословно, цвета мапятся на семантические токены (спека — product-configurable; бренд #8A3FFC не меняется). |
+| 📡 Blast Zone | Документы: план (новый файл), история (эта запись). Кода не изменено. Спек-значения подтверждены вычиткой temp-файлов (switch-трек 40×24, panelHeader 56+16dp с close 48×48, checkbox-плашка 24×24). |
+| ⚠️ Risks | 1) Имплементация не начата — план утверждается ревью (выбор: subagent-driven / inline). 2) Визуал DRAG/DOWN_POINT состояний panelHeader в извлечённых данных не раскрыт (INSTANCE-ноды) — приняты дефолты, зафиксированы в плане. 3) Snap-фракции bottomSheet ограничены возможностями Material3 `ModalBottomSheet`. |
+| ✅ How to Verify | План открывается и содержит все 6 задач с полным кодом; пункты 1-3 фиксируют проверенные значения спек; риски и ограничения перечислены в конце. |
+
 ### 2026-09-15 — fix: Чипы фильтров — слот сброса резервируется всегда, ширина стабильна (11.10)
 
 | | |
