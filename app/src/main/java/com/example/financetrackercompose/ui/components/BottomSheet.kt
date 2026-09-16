@@ -38,19 +38,28 @@ fun UniversalBottomSheet(
             },
             sheetState = sheetState,
             containerColor = FinanceTheme.colors.backgroundElevated01,
-            dragHandle = { BottomSheetDefaults.DragHandle() },
+            dragHandle = { /* hidden — panelHeader предоставляет свой драг-хэндл */ },
             modifier = modifier.fillMaxWidth()
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
             ) {
+                PanelHeader(
+                    state = if (isScrollable) PanelHeaderState.DEFAULT else PanelHeaderState.DRAG,
+                    onClose = {
+                        scope.launch { sheetState.hide() }.invokeOnCompletion {
+                            if (!sheetState.isVisible) onDismiss()
+                        }
+                    }
+                )
+
                 header?.let {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = Spacing.lg)
-                            .padding(top = Spacing.lg, bottom = Spacing.sm)
+                            .padding(bottom = Spacing.sm)
                     ) {
                         it()
                     }
