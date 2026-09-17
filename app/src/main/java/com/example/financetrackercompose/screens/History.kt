@@ -341,28 +341,29 @@ fun History(
         onDismiss = { showPeriodPicker = false },
         skipPartiallyExpanded = true,
         isScrollable = false,
-        fillMaxHeight = true
+        fillMaxHeight = true,
+        header = {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.select_period),
+                    style = FinanceTypography.h2
+                )
+                IconButton(onClick = { showPeriodPicker = false }) {
+                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close))
+                }
+            }
+        }
     ) {
         val dateRangeState = rememberDateRangePickerState(
             initialSelectedStartDateMillis = selectedStartDate,
             initialSelectedEndDateMillis = selectedEndDate
         )
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(R.string.select_period),
-                style = FinanceTypography.h2
-            )
-            IconButton(onClick = { showPeriodPicker = false }) {
-                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close))
-            }
-        }
 
         Bar(
             modifier = Modifier.fillMaxWidth()
