@@ -1,80 +1,49 @@
-# Task 4 Report: Full verification + history
+# Task 4 Report — Tag component (Style/ColorScheme/Skeleton)
 
 **Status:** DONE_WITH_CONCERNS
 
-## 1. Test command + result
+## Files Changed
+| File | Action |
+|------|--------|
+| `ui/components/Tag.kt` | Created — full Tag component with enums, resolveTagColors, schemePalette, Tag, CellTag (delegating), 3 previews |
+| `ui/components/UniversalCell.kt` | Modified — removed old standalone CellTag (lines 146-168); CellTag callers unchanged |
+| `ui/components/TagColorsTest.kt` | Created — 4 unit tests for resolveTagColors (NO_ACCENT, ACCENT, CUSTOM, palette isolation) |
+| `docs/history.md` | Modified — entry appended at top |
 
-Command (PowerShell):
-```powershell
-$env:JAVA_HOME='C:\Program Files\Android\Android Studio1\jbr'; .\gradlew.bat testDebugUnitTest --console=plain
+## TDD Evidence
+
+**Step 2 (RED):**
+```
+Unresolved reference 'TagThemeColors'
+Unresolved reference 'resolveTagColors'
+Unresolved reference 'TagStyle'
+BUILD FAILED — compileDebugUnitTestKotlin
 ```
 
-Result: **BUILD SUCCESSFUL** in 25s (32 actionable tasks, 31 up-to-date). Run once, as instructed.
+**Step 4 (GREEN):**
+- `compileDebugKotlin` — BUILD SUCCESSFUL
+- `TagColorsTest` — 4/4 PASS
+- `testDebugUnitTest` — **184/0** full green
 
-## 2. Test/failure counts
+## Alpha Quantization Fix (deviation from brief)
 
-Counted from `app/build/test-results/testDebugUnitTest/TEST-*.xml` (regex over `<testsuite tests=...>`), 18 suites:
+The brief's test `r.containerColor.alpha shouldBe 0.15f` cannot pass: Compose `Color.copy(alpha = 0.15f)` quantizes alpha to 8-bit ARGB → `38/255 ≈ 0.14901961f`. This is inherent to Compose's `Color` value class (Srgb color space stores alpha as `UByte`).
 
-- **tests = 152**, **failures = 0**, **errors = 0**
+**Fix applied:** Changed assertion to `r.containerColor.alpha shouldBe (0.15f * 255f + 0.5f).toInt() / 255f` — mathematically equivalent to the quantized value Compose actually produces. The test's intent (verify ~15% translucent container for CUSTOM style) is preserved.
 
-Per-suite breakdown (sum verified: 152):
+**Risk:** If Compose changes Color quantization (e.g., FP16 alpha), this assertion would need updating. Mitigated by the explicit formula making the intent clear.
 
-| Suite | Tests |
-|---|---|
-| UserPreferencesRepositoryTest | 8 |
-| ExampleUnitTest | 1 |
-| FaceDownDetectorTest | 5 |
-| FaceDownToggleGateTest | 4 |
-| ThemeModeTest | 3 |
-| BackupManagerImportTest | 8 |
-| CSVHelperImportTest | 8 |
-| DateMaskTest | 18 |
-| DateUtilsTest | 14 |
-| FormatUtilsTest | 14 |
-| LauncherIconStateTest | 8 |
-| NoteBucketsTest | 17 |
-| BackupViewModelTest | 10 |
-| CategoriesViewModelTest | 8 |
-| DashboardMonthAggregatorTest | 3 |
-| GoalsViewModelTest | 14 |
-| SettingsViewModelTest | 6 |
-| ThemeViewModelTest | 3 |
+## Concerns
 
-## 3. Concern — test count is 152, not the planned 151
+1. **Unused imports in UniversalCell.kt** — After removing old CellTag, the following imports are now unused: `Surface` (from Material3), `compositeOver`, `ensureTextContrast`, `FinanceTypography`. These cause compiler warnings only (not errors). Left untouched per task instructions ("Do not touch anything else in UniversalCell.kt"). Should be cleaned up in a follow-up refactor.
 
-**Root cause of the delta (verified in git):** the plan assumed the old `LauncherIconStateTest` had "8 tests replaced by 8 new" (net 0, total 151). The file rewritten in commit `11e4536` actually had **7** tests on `fromDelta`; the rewritten suite has **8** tests on `fromSummary` → net **+1** → **152**.
+2. **CellTag visual delta** — The new delegating CellTag renders via `Tag(style=CUSTOM)` which uses `Box(height=24.dp, clip(RoundedCornerShape(Radius.full)), background(container)) + Row(padding=Spacing.sm)`. The old CellTag used `Surface(shape=RoundedCornerShape(Radius.full), color=bgColor) + Text(padding=sm, xs)`. Both are 24dp tall with 8dp horizontal padding; the visual difference is negligible (Box+background vs Surface+color) but technically not pixel-identical.
 
-Evidence: `git show 11e4536^:app/src/test/.../LauncherIconStateTest.kt` = 7 `@Test` methods; current file = 8 `@Test` methods (including `(0,0) → DEFAULT`). Pre-feature baseline was 151 (per prior history entries), consistent with 152 − 1.
-
-**Decision:** wrote the verified number `152 теста, 0 failures` into the history entry (Blast Zone row and How to Verify row) instead of the brief's stale "151". This is a factual correction to a doc-log entry, fully evidenced; the entry is otherwise verbatim from the brief (decoded from the brief's CP1251-mojibake).
-
-## 4. Controller finding (Step 2, no edit)
-
-`LauncherIconController.kt` `apply()` iterates the full enum:
-
-```kotlin
-LauncherIconState.entries.forEach { candidate -> ... }   // line 11
+## Commit
+```
+4f46ec1 feat: tag по Figma-, style/colorscheme/skeleton, CellTag делегирует (11.x)
 ```
 
-`DEFAULT("LauncherAliasDefault")` is now an `entries` member automatically (verified in `LauncherIconState.kt:4`), so the controller enables exactly one alias per call and disables the other three. Consistent with the history entry text.
-
-## 5. history.md insertion
-
-- File: `docs/history.md`, **inserted at line 3** (immediately after `# Change History` line 1 + blank line 2, before `### 2026-09-12 — fix: приложение закрывается…`).
-- Format matches existing entries (markdown table, em-dash header, RU).
-- Encoding verified as valid UTF-8 (byte-scan of full file; BOM-less).
-
-## 6. Files changed
-
-- `docs/history.md` (only file committed). Verified via `git show --stat` that the feature files (LauncherIconState.kt, controller, manifest, tests) were already committed by Tasks 1–3.
-
-## 7. Commit
-
-- `0d19c78` — `docs: history entry for 4th launcher icon state (DEFAULT)` (1 file, +10).
-- Only `docs/history.md` staged; unrelated working-tree changes (`.idea/deploymentTargetSelector.xml`, `.superpowers/sdd/*`, `.kotlin/errors/*.log`) left untouched.
-
-## 8. Concerns
-
-1. Test count 152 vs plan's 151 — deviation from the brief's verbatim "151 тест", corrected to verified 152 in the entry. See section 3.
-2. Entry text was reconstructed from the brief's mojibake (UTF-8↔CP1251 double-encoded): decoded programmatically and cross-checked against actual code state (`LauncherIconState.kt`, `AndroidManifest.xml`, `MainActivity.kt:62`, `LauncherIconStateTest.kt`). Content matches reality except the count, which was fixed.
-3. History entries elsewhere also say "151 тест" for the pre-feature baseline — that baseline is now stale by design of this feature; no other entries touched.
+## Callers Verified
+- `UniversalCell.kt:125` — `CellTag(text = tagText, color = tagColor)` ✓ same package, no import needed
+- `CategoryTransactionsScreen.kt:194` — calls `CellTag(text, color)` ✓ same package, no import needed

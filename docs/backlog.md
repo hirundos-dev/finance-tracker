@@ -692,3 +692,13 @@ All items follow the template from `docs/improvement.md`.
 **Status:** done (2026-09-10)
 **Суть:** AGENTS.md: BaseViewModel/DataStore/one-VM-per-screen/29 компонентов/цифры тестов — противоречат коду; about.md: навигация (8 роутов/`dashboard`/`{categoryId}`), шрифт NunitoSans, 22 компонента, тесты ~52, «Deferred: forms rotation» — устарело; backlog 9.3 (см. секцию 9), 3.1 (см. выше), 10.2 (см. выше) — обновлены
 **Fix:** правки документов (F1–F15 в отчёте) внесены: AGENTS.md — EventHelper/6 VM на 17 экранов/DataStore/35 компонентов/136+37 тестов/`elevationShadow`; about.md — 17 роутов (`overview`, `{name}/{year}/{month}`), Onest, 35 компонентов, 136+37 тестов, 65 SemanticColors, Spacing `ms`, Radius `btn`, F10/F11. Применено 2026-09-10 вместе с `docs/figma-mcp.md`. Отклонение DataStore зафиксировано в AGENTS.md (согласовано с 8.1).
+
+### 11.29 Minor — Визуальная верификация figma-компонентов 11.x на устройстве/эмуляторе
+**Status:** deferred (2026-09-16, эмулятора нет — та же конвенция, что backlog 9.19)
+**Суть:** 6 компонентов (Checkbox, RadioButton, Switch, Tag, ModalCard, PanelHeader+BottomSheet) и раскатка `AppTextField` на экраны категорий/целей проверены только по коду и тестам (184/0). Pixel-эквивалент Figma-спек (особенно: Tag ColorScheme в обеих темах, PanelHeader DRAG/DOWN_POINT — принятые допущения: пил brandDefault / ExpandMore chevron, close-скринии в период-пикере History) не подтверждён на устройстве.
+**Файлы:** `ui/components/{Checkbox,RadioButton,Switch,Tag,ModalCard,PanelHeader}.kt`, `ui/components/BottomSheet.kt`, `screens/{AddCategory,EditCategory,AddGoal,EditGoal,History}.kt`
+
+### 11.30 Deferred — material3 `header`-слот у ModalBottomSheet при обновлении BOM
+**Status:** deferred (2026-09-16, триггер: апгрейд Compose BOM до версии с параметром `header` у `ModalBottomSheet`; в 2024.11.00 → material3 1.3.1 слота нет)
+**Суть:** `PanelHeader` в `UniversalBottomSheet` рендерится первым дочерним элементом content-столбца, а скрин-`header` — под ним. При появлении штатного `header`-слота стоит перенести PanelHeader+скрин-header туда (отвязка от прокрутки, штатный drag-контракт).
+**Файлы:** `ui/components/BottomSheet.kt:41-68`

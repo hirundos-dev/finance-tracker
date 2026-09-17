@@ -1,13 +1,16 @@
 ﻿# Progress Ledger
 
+## Plan: figma-specs (2026-09-16, master)
+
 | Task | Status | Commits | Review |
 |------|--------|---------|--------|
-| 1 | DONE | 1ddadaf | - |
-| 2 | DONE | 1ddadaf | - |
-| 3 | DONE | 1ddadaf | - |
-| 4 | DONE | 1ddadaf | - |
-| 5 | DONE | cd167d8 | - |
-| 6 | DONE | 1ddadaf, cd167d8 | - |
+| 1 | DONE | 411c09a..bc35d7a | approved (Minors: trailing newline Checkbox.kt:115; Spacer 8.dp→Spacing.sm suggestion — to final-review) |
+| 2 | DONE | bc35d7a..3bde9d7 | approved with fix (Important: 8.dp→RadioLabelGap const, fix 0f5dc3f; Minors: bg-before-border no-op, no disabled @Preview — to final-review) |
+| 3 | DONE | 0f5dc3f..7e2e872 | approved (Minor: offset/alignment coupling pre-existing — вне scope, to final-review) |
+| 4 | DONE | 7e2e872..4f46ec1 | approved (deviation: quantized alpha assertion — verified correct; Minors: unused size import Tag.kt:22, 4 dead imports UniversalCell.kt, quantized-alpha const/comment, no trailing newline ×2 — to final-review) |
+| 5 | DONE | 4f46ec1..cfe7ba0 | approved (Minor: unused Spacer import ModalCard.kt:9 (from brief), close contentDescription=null a11y — to final-review) |
+| 6 | DONE | cfe7ba0..a2dcb9a | approved with fix (Important: double close → conditional onClose, fix 1fbc56a; Minors: trailing newline PanelHeader.kt, DRAG/DOWN_POINT previews missing, DOWN_POINT unused in integration — to final-review) |
+| final-review | DONE | 411c09a..f486e46 | APPROVE: initial BLOCKED (1 Important: History period-picker double close) → fixed 0e1dd95 (header→slot) → APPROVE. compile SUCCESS, 184/0. Deferred ×9 recorded in final-review.md; backlog 11.29 (visual verification) + 11.30 (material3 header-slot BOM). Post-plan: инпут-раскатка f486e46 (AppTextField на 4 экранах категорий/целей). |
 
 ## Plan: category-donut (2026-09-08, master)
 

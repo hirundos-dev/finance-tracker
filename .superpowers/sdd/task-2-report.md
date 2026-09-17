@@ -1,58 +1,60 @@
-# Task 2 Report — Manifest: LauncherAliasDefault as cold-install default icon
+# Task 2: RadioButton — Figma Spec Alignment — Report
 
-**Status:** DONE
+## Summary
 
-## What I changed
+RadioButton component geometry updated to match Figma spec 20:2328.
 
-`app/src/main/AndroidManifest.xml` (`<application>` block):
+## Changes Made
 
-1. **Added `LauncherAliasDefault`** between `</activity>` (MainActivity) and `LauncherAliasHappy`:
-   - `android:name=".LauncherAliasDefault"`, `android:enabled="true"`, `android:exported="true"`
-   - `android:icon="@mipmap/ic_launcher"`, `android:roundIcon="@mipmap/ic_launcher_round"` (star icon)
-   - `android:label="@string/app_name"`, `android:targetActivity=".MainActivity"`
-   - MAIN + LAUNCHER intent-filter (exact XML from the brief, verbatim).
-2. **Set `LauncherAliasHappy` → `enabled="false"`** (was `true`).
-3. **Verified `LauncherAliasNorm` and `LauncherAliasSad` are already `enabled="false"`** — no change needed.
+**File:** `app/src/main/java/com/example/financetrackercompose/ui/components/RadioButton.kt`
 
-## Verify command + output
+### Geometry Changes
+- Border width: 1.5dp → 2dp (extracted to `RadioBorderWidth` constant)
+- Dot size: 8dp → 12dp (extracted to `RadioDotSize` constant)
+- Container size: 24dp (unchanged, extracted to `RadioBoxSize` constant)
+- Unselected background: `backgroundSurface01` → `Color.Transparent`
 
-```
-$env:JAVA_HOME='C:\Program Files\Android\Android Studio1\jbr'
-.\gradlew.bat :app:assembleDebug --console=plain
+### Animation Changes
+- Removed: `animateFloatAsState` (scale 0→1) for dot appearance
+- Added: `animateDpAsState` (0dp→12dp) for dot size animation
+- Simplified: `dotSize` animation moved from inner Box to outer level
 
-> Task :app:assembleDebug
-BUILD SUCCESSFUL in 33s
-41 actionable tasks: 8 executed, 33 up-to-date
-```
+### Code Quality
+- Removed unused import: `animateFloatAsState`
+- Added missing import: `Color`
+- Extracted magic numbers to private vals for maintainability
 
-Build shows only pre-existing warnings (`tools:node="remove"` for READ_MEDIA_* permissions) — unrelated to this change. Manifest merge succeeded; `@mipmap/ic_launcher_round` resolves.
+## Verification
 
-## Files changed
+### Build
+- `compileDebugKotlin`: **BUILD SUCCESSFUL** (16s)
+- `testDebugUnitTest`: **BUILD SUCCESSFUL** (29s)
+- All 180 tests passed (180/0)
 
-- `app/src/main/AndroidManifest.xml` — +15 / -1 (1 file, committed)
+### Public API
+- Signature preserved: `fun RadioButton(selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, label: String? = null, enabled: Boolean = true)`
+- No caller changes required
+- Callers verified: `History.kt:480,504`, `ThemeScreen.kt:119`
 
 ## Commit
 
-- `dc3f667` — `feat: manifest LauncherAliasDefault as cold-install default icon`
-- Staged only `AndroidManifest.xml`; pre-existing modifications (`.idea/deploymentTargetSelector.xml`, `.superpowers/sdd/*`) left untouched.
+```
+3bde9d7 refactor: radiobutton по Figma-, точка 12, бордер 2, прозрачный unselected (11.x)
+```
 
-## Self-review findings
+## Blast Zone
 
-- Phase 1 (root cause): controller `LauncherIconController.apply` iterates `LauncherIconState.entries` and calls `setComponentEnabledSetting` on every entry. `LauncherIconState.DEFAULT("LauncherAliasDefault")` exists (added in earlier task, confirmed in `LauncherIconState.kt:4`), so the manifest now declares a component the controller previously would have targeted without a declaration → would throw `IllegalArgumentException` (NameNotFoundException). Now resolved; manifest merge confirms the component is declared.
-- Phase 2 (minimal fix): only declarative manifest changes, exactly per brief. No code, resource, or string changes.
-- Phase 3 (self-check):
-  - All 4 aliases present, exactly one (`LauncherAliasDefault`) enabled → cold install shows star icon.
-  - MainActivity has no MAIN/LAUNCHER intent-filter → no duplicate launcher entry.
-  - XML well-formed, prettier-consistent, matches existing alias block style; `processDebugMainManifest` passed.
-  - Edits verified by re-reading the full manifest after edit.
-- Phase 4: history doc not updated — plan commits are strict-scoped (prior feat `11e4536` also didn't touch `docs/history.md`); logging owned by orchestrator.
+- `RadioButton.kt` (full file replacement)
+- `docs/history.md` (new entry added)
 
-## Concerns
+No other files modified. No behavioral changes. Visual-only update.
 
-- **Runtime icon switching not exercised** — verify on device that `setComponentEnabledSetting` on `LauncherAliasDefault` + disabled Happy/Norm/Sad yields the star icon on cold install and correct swap on transaction change. Manifest-level correctness is confirmed by build only.
-- **Upgrade behavior**: existing installs from a build where Happy was the default will keep the current launcher icon until `apply` runs again (e.g., at next `ON_STOP` with a summary) — no data loss, but icon may not instantly change on upgrade. This is expected per the design.
+## Risks
 
-## How to verify
+1. **Transparent unselected background**: If RadioButton is placed on a colored background, the radio button background won't be filled (per spec). This is intentional.
+2. **Larger dot**: 12dp dot is visually more prominent than 8dp — matches spec requirement.
+3. **Color tokens unchanged**: All colors mapped to existing SemanticColors (brandDefault, neutralMuted, outlineDefault, brandOnDefault). No new hex colors from Figma.
 
-1. Fresh install of `assembleDebug` APK → launcher shows star icon (default).
-2. Add/delete a transaction → icon switches to happy/norm/sad per summary; no crash in `LauncherIconController.apply`.
+## Status
+
+**DONE** — All gates passed, commit created, report filed.

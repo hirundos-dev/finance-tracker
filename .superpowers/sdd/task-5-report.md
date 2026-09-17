@@ -1,36 +1,33 @@
-# Task 5 — BackupViewModel Unit Tests
+## Task 5: ModalCard — геометрия по спеку — Report
 
-## Status: DONE | Commits: none
+**Status:** DONE
+**Commit:** `cfe7ba0` — `refactor: modalCard по Figma-, width 390, scrim 0.5/0.2, close 48 (11.x)`
 
-## What was created
-`app/src/test/java/com/example/financetrackercompose/viewmodels/BackupViewModelTest.kt`
+### Caller search
 
-8 unit tests following the existing CategoriesViewModelTest pattern (JUnit4, MockK, Turbine, Kotest assertions, UnconfinedTestDispatcher).
+Grep `ModalCard(` across `app/src/main` — **1 hit** (definition in `ModalCard.kt:48`). Zero production callers, zero preview callers outside the file. API change is safe.
 
-## Tests
+### Build & tests
 
-| # | Test | Verifies |
-|---|------|----------|
-| 1 | `exportCSV sets isExportingCSV true then false` | Loading state lifecycle via StateFlow Turbine |
-| 2 | `exportCSV sends success snackbar` | UiEvent.ShowSnackbar with SUCCESS type |
-| 3 | `exportJSON sets isExportingJSON true then false` | Loading state lifecycle via StateFlow Turbine |
-| 4 | `importFile RESTORE clears and inserts` | `repository.clearAll()`, `categoryRepository.clearAll()`, both `add*` called |
-| 5 | `importFile IMPORT deduplicates` | `countByUnique` returns 1 → `addTransaction` NOT called, `addCategory` NOT called |
-| 6 | `importFile updates totalTransactions` | `totalTransactions` StateFlow emits 1 after import |
-| 7 | `importFile file too large sends error` | 11MB byte array → error snackbar |
-| 8 | `importFile invalid format sends error` | "invalid data" → `BackupManager.importFromJSON` throws → error snackbar |
+| Step | Result |
+|------|--------|
+| `compileDebugKotlin` | BUILD SUCCESSFUL |
+| `testDebugUnitTest` | BUILD SUCCESSFUL (184/0) |
 
-## Mocking strategy
-- `mockkObject(CSVHelper)` / `mockkObject(BackupManager)` for static `object` methods
-- `every { CSVHelper.exportToCSV(...) }` / `every { BackupManager.exportToJSON(...) }` for exports
-- `every { CSVHelper.importFromCSV(...) }` returns controlled `BackupData` for import tests
-- `context.contentResolver.openInputStream(uri)` → `ByteArrayInputStream` with format-specific content
-- `context.getString(any())` / `getString(any(), any())` / `getString(any(), any(), any())` → "stub"
-- `coEvery { repository.countByUnique(...) }` for dedup verification
+### What changed
 
-## Risks
-- `withContext(Dispatchers.IO)` in export/import functions uses real IO dispatcher in unit tests; mocks should resolve fast enough for Turbine's `awaitItem()` but could be flaky under load
-- 11MB `ByteArray` allocation in test 7 — functional but slow on CI
+`ModalCard.kt` — full file replacement:
 
-## Not run
-No `JAVA_HOME` available; tests could not be executed. They should be verified with `./gradlew testDebugUnitTest`.
+- **Width:** `fillMaxWidth(0.85f)` → `fillMaxWidth().widthIn(max = 390.dp)`
+- **Scrim:** none → `Color.Black.copy(alpha = scrimAlpha)` (default 0.5f, configurable)
+- **Close button:** none → `IconButton(size(48.dp))` + `Icons.Filled.Close` (textMuted)
+- **Header:** title-only → Row with `title` (weight 1f) + optional close button
+- **Background:** `backgroundSurface01` → `backgroundElevated01`
+- **Padding:** `Spacing.lg` uniform → `Spacing.lg` horizontal / `Spacing.md` vertical
+- **New params:** `scrimAlpha: Float = 0.5f`, `showCloseButton: Boolean = true` (both defaulted)
+
+Colors map to existing SemanticColors. No new hex values. One file changed, one purpose.
+
+### Risks
+
+None identified. No callers affected, API backward-compatible via defaults.
