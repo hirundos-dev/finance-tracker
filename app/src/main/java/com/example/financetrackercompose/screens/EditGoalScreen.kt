@@ -20,6 +20,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.financetrackercompose.R
+import com.example.financetrackercompose.ui.components.AppTextField
 import com.example.financetrackercompose.ui.components.BackIcon
 import com.example.financetrackercompose.ui.components.BarBackground
 import com.example.financetrackercompose.ui.components.Button
@@ -104,29 +105,29 @@ fun EditGoalScreen(
                 .padding(16.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-            OutlinedTextField(
+            AppTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text(stringResource(R.string.goal_name_label)) },
+                label = stringResource(R.string.goal_name_label),
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
 
             Spacer(modifier = Modifier.height(12.dp))
-            OutlinedTextField(
+            AppTextField(
                 value = keyword,
                 onValueChange = { keyword = it },
-                label = { Text(stringResource(R.string.goal_keyword_label)) },
-                placeholder = { Text(stringResource(R.string.goal_keyword_placeholder)) },
+                label = stringResource(R.string.goal_keyword_label),
+                placeholder = stringResource(R.string.goal_keyword_placeholder),
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
 
             Spacer(modifier = Modifier.height(12.dp))
-            OutlinedTextField(
+            AppTextField(
                 value = targetAmount,
                 onValueChange = { targetAmount = it.filter { c -> c.isDigit() || c == '.' } },
-                label = { Text(stringResource(R.string.goal_target_amount_label)) },
+                label = stringResource(R.string.goal_target_amount_label),
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)

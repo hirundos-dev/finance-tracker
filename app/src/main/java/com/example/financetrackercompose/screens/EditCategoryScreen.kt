@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.financetrackercompose.R
+import com.example.financetrackercompose.ui.components.AppTextField
 import com.example.financetrackercompose.ui.components.BackIcon
 import com.example.financetrackercompose.ui.components.BarBackground
 import com.example.financetrackercompose.ui.components.Button
@@ -125,10 +126,10 @@ fun EditCategoryScreen(
                 .padding(16.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-            OutlinedTextField(
+            AppTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text(stringResource(R.string.category_name_label)) },
+                label = stringResource(R.string.category_name_label),
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
@@ -195,12 +196,13 @@ fun EditCategoryScreen(
             }
 
             Spacer(modifier = Modifier.height(12.dp))
-            OutlinedTextField(
+            AppTextField(
                 value = keywords,
                 onValueChange = { keywords = it },
-                label = { Text(stringResource(R.string.category_keywords_label)) },
-                placeholder = { Text(stringResource(R.string.category_keywords_placeholder)) },
-                modifier = Modifier.fillMaxWidth()
+                label = stringResource(R.string.category_keywords_label),
+                placeholder = stringResource(R.string.category_keywords_placeholder),
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = false
             )
 
         }

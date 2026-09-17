@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-16 — feat: новый инпут AppTextField раскатан на экраны категорий и целей (11.x)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Собственные поля ввода `AppTextField`/`AppDateField` (feat, 2026-09-11) были внедрены только на экранах транзакций (`AddTransaction`, `EditTransactionScreen`). Экраны категорий и целей — `AddCategoryScreen`, `EditCategoryScreen`, `AddGoalScreen`, `EditGoalScreen` — всё ещё использовали устаревший Material3 `OutlinedTextField`, что давало разнобой визуала форм в рамках одного приложения. |
+| 🔧 Fix | На 4 экранах выполнена замена `OutlinedTextField` → `AppTextField` (вариант UNDERLINE, по умолчанию), параметры сохранены: `label`/`placeholder` переводятся из `{ Text(stringResource(...)) }` в `stringResource(...)`; `singleLine` сохраняется как было (имя 1 строка; keywords категорий — multline `singleLine = false`, т.к. у `OutlinedTextField` был дефолт false, а у `AppTextField` — true); для `targetAmount` (AddGoal/EditGoal) сохранены `KeyboardOptions(KeyboardType.Decimal)` и inline-фильтр ввода. Всего заменено 10 полей: AddCategory 2, EditCategory 2, AddGoal 3, EditGoal 3. Добавлен только import `AppTextField` в каждый файл. Никаких изменений логики, сигнатур экранов или ViewModel — раскатка чисто визуальная. |
+| 📡 Blast Zone | `AddCategoryScreen.kt` (поля name/keywords), `EditCategoryScreen.kt` (name/keywords), `AddGoalScreen.kt` (name/keyword/targetAmount), `EditGoalScreen.kt` (name/keyword/targetAmount). Consumers `AppTextField` — импорт + вызовы; producers — `ui/components/AppTextField.kt` не менялся. Экранные сигнатуры и навигация не затронуты. `OutlinedTextField` больше не используется в `app/src/main` (grep 0). `compileDebugKotlin` SUCCESS; `testDebugUnitTest` — **184/0** SUCCESS. |
+| ⚠️ Risks | 1) Визуальная разница: UNDERLINE-поля `AppTextField` (линия снизу, floating label, min-height 64dp) вместо outlined-рамки — это и есть целевой дизайн, но pixel-отличие от пред. видуа нужно подтвердить на эмуляторе (backlog 9.19 convention, эмулятора нет). 2) keywords-поля категорий переведены на `singleLine = false` явно — поведение (multiline) сохранено, не задумываясь о `OutlinedTextField` дефолте. 3) Error-state/`isClearable` в AppTextField на этих экранах не активированы (их не было и раньше) — поведение не расширялось. |
+| ✅ How to Verify | 1) `compileDebugKotlin` / `testDebugUnitTest` — BUILD SUCCESSFUL / 184/0. 2) В приложении: Категории → добавить/редактировать; Цели → добавить/редактировать — поля ввода рендерятся в едином UNDERLINE-стиле с floating label. 3) Ввод суммы цели — только цифры и точка, клавиатура Decimal. |
+
 ### 2026-09-16 — feat: panelHeader 3 состояния + подключение к bottomSheet по Figma- (11.x)
 
 | | |
