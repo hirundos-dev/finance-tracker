@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-18 — feat: ProgressiveBar в GoalProgressCell (аудит компонентов, Task 7)
+
+| | |
+|---|---|
+| 🔍 Root Cause | `GoalProgressCell.kt:122` рендерил прогресс цели через сырой Material3 `LinearProgressIndicator`, тогда как дизайн-система имеет собственный `ProgressBar` (`ui/components/ProgressBar.kt`). Цель аудита — единый компонент прогресса. |
+| 🔧 Fix | `LinearProgressIndicator(progress = { progress }, …, strokeCap = StrokeCap.Round)` заменён на `ProgressBar(progress = progress, modifier = Modifier.fillMaxWidth().height(8.dp), color = FinanceTheme.colors.successSoft, trackColor = FinanceTheme.colors.backgroundSurface03)`. `color = successSoft` передан ЯВНО (дефолт ProgressBar — brandDefault) — зелёная заливка сохранена; `trackColor` = backgroundSurface03 совпадает с дефолтом компонента и прежним треком. Внешний `.clip(RoundedCornerShape(Radius.sm))` убран: ProgressBar сам применяет внутренний `.clip(RoundedCornerShape(4.dp))` ПОСЛЕ переданного модификатора (ProgressBar.kt:45,58), т.е. внешний clip перекрывался бы внутренним (Radius.sm = 8dp vs внутренний 4dp). `height(8.dp)`/`fillMaxWidth` сохранены в модификаторе (повторяют внутренние константы ProgressBarHeight=8.dp — идемпотентно, визуальный результат тот же). Импорт `androidx.compose.ui.graphics.StrokeCap` удалён (единственное использование было у LinearProgressIndicator); `RoundedCornerShape`/`clip` оставлены — используются айкон-боксом (строка 56). `progress` — тот же Float 0..1 (строка 37), совместим с параметром ProgressBar без изменений. |
+| 📡 Blast Zone | Только `GoalProgressCell.kt` (строки 122-129 + импорт StrokeCap). `ProgressBar.kt` (producer) не менялся; сигнатура `GoalProgressCell` не менялась — callers (GoalsScreen, previews) не затронуты. Grep `LinearProgressIndicator` по `app/src/main` = 0. `compileDebugKotlin` SUCCESS; `testDebugUnitTest` — **184/0** SUCCESS. |
+| ⚠️ Risks | 1) Скругление концов: прежний бар — pill (clip Radius.sm = 8dp на высоте 8dp), новый ProgressBar — внутренний радиус 4dp. Визуально мягче, но не полный pill; это внутренняя геометрия компонента (принято по спеке дизайн-системы). 2) ProgressBar анимирует progress (`animateFloatAsState`, 300 мс LinearEasing) — прежний LinearProgressIndicator обновлялся мгновенно; плавное заполнение — целевое поведение компонента. None critical. |
+| ✅ How to Verify | 1) `compileDebugKotlin` / `testDebugUnitTest` — BUILD SUCCESSFUL / 184/0. 2) Экран «Цели» — полоса прогресса 8dp, зелёная заливка successSoft на треке backgroundSurface03, скругление 4dp. 3) Grep `LinearProgressIndicator` app/src/main = 0. |
+
 ### 2026-09-18 — feat: pull-to-refresh на список-экранах (7) (аудит компонентов, Task 6)
 
 | | |
