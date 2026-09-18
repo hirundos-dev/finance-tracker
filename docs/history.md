@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-18 — feat: ошибка Истории через ErrorBlock (аудит компонентов, Task 8)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Refresh-ошибка пагинации Истории (`History.kt:225-233`) рендерилась через generic `EmptyState` (иконка empty_state + title + кнопка), тогда как дизайн-система имеет выделенный компонент ошибки `ErrorBlock` (`ui/components/ErrorBlock.kt`). Цель аудита — единый паттерн ошибки. |
+| 🔧 Fix | Ветка `pagedTransactions.loadState.refresh is LoadState.Error` заменена на `ErrorBlock(title = stringResource(R.string.error_load), onRetry = { pagedTransactions.retry() }, modifier = Modifier.fillMaxSize())`. API подтверждён по `ErrorBlock.kt:33-38` (`modifier`/`title`/`message`/`onRetry`). Ключ `error_load` уже использовался текущей веткой («Ошибка загрузки», conveys «не удалось загрузить») — оставлен, новых строк не добавлялось. Механизм retry не менялся — прежний и новый код вызывают `pagedTransactions.retry()` (LazyPagingItems). EmptyState-ветка «нет данных» (235-242, `empty_no_transactions_period`) не тронута. Импорты не удалялись: `EmptyState` и `painterResource` из wildcard-импортов (`ui/components.*`), `painterResource`/`EmptyState` продолжает использовать ветка «нет данных»; `ErrorBlock` в том же пакете `ui/components.*`. |
+| 📡 Blast Zone | Только `screens/History.kt`, ветка ошибки (225-233→7 строк). Остальные ветки `when` (Loading, Empty, else-список) не менялись. `ErrorBlock.kt` (producer) не менялся. Grep `ErrorBlock` по app/src/main подтверждает существующие пользователи (Dashboard/Goals) — все с совместимыми параметрами. Импорты не затронуты (wildcard). `compileDebugKotlin` SUCCESS; `testDebugUnitTest` — **184/0** SUCCESS. |
+| ⚠️ Risks | 1) Визуал: `EmptyState` (полноэкранная иконка) → `ErrorBlock` (карточка на подложке errorMuted, центрированная, с кнопкой Повторить) — целевая унификация; компонент тянет `Modifier.fillMaxSize()` + внутренний `fillMaxWidth`/центрирование — заполняет экран как раньше. 2) `ErrorBlock` имеет `liveRegion(Moderate)`-семантику — объявления ошибки для TalkBack, улучшение. None critical. |
+| ✅ How to Verify | 1) `compileDebugKotlin` / `testDebugUnitTest` — BUILD SUCCESSFUL / 184/0. 2) Приложение: История при ошибке загрузки пагинации показывает карточку ErrorBlock «Ошибка загрузки» с кнопкой «Повторить», клик вызывает `pagedTransactions.retry()`. 3) Grep: в History.kt ветка Error только `ErrorBlock`, EmptyState остаётся только в ветке «нет данных». |
+
 ### 2026-09-18 — feat: ProgressiveBar в GoalProgressCell (аудит компонентов, Task 7)
 
 | | |

@@ -223,11 +223,9 @@ fun History(
                 }
 
                 pagedTransactions.loadState.refresh is LoadState.Error -> {
-                    EmptyState(
-                        painter = painterResource(R.drawable.empty_state),
+                    ErrorBlock(
                         title = stringResource(R.string.error_load),
-                        buttonText = stringResource(R.string.retry),
-                        onButtonClick = { pagedTransactions.retry() },
+                        onRetry = { pagedTransactions.retry() },
                         modifier = Modifier.fillMaxSize()
                     )
                 }
