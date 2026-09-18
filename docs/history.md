@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-18 — fix: a11y-лейбл крестика шторок (final-review follow-up, аудит компонентов)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Task 2 (шторки через `title`) перенёс закрытие с экранных header-блоков на `PanelHeader`; его close-иконка рендерится с `contentDescription = null` (`PanelHeader.kt:100`) — TalkBack не озвучивал крестик на 3 шторках (период/тип Истории, дата EditTransaction), у прежних скрин-хедеров лейбл был. |
+| 🔧 Fix | `PanelHeader.kt`: close-иконка получила `contentDescription = stringResource(R.string.close)` («Закрыть») + импорты `androidx.compose.ui.res.stringResource` и `com.example.financetrackercompose.R`. |
+| 📡 Blast Zone | Только `ui/components/PanelHeader.kt` (2 строки + 2 импорта). Все 3 шторки (через `UniversalBottomSheet`) получают лейбл; визуал не меняется; прочие usage `PanelHeader` (DOWN_POINT-хедер PrivacyHint? нет — только шторки и превью) не затронуты. `compileDebugKotlin` SUCCESS; `testDebugUnitTest` — **184/0** SUCCESS. |
+| ⚠️ Risks | Отдельный `ModalCard` close тоже без лейбла (net-new в Task 9, у обоих диалогов есть лейбленные Cancel/кнопки) — остаётся в backlog 11.32-ку соседней a11y-заметке (триаж final-review: keep). None critical. |
+| ✅ How to Verify | В приложении: История → период/тип или дата редактора → TalkBack на крестике озвучивает «Закрыть». |
+
 ### 2026-09-18 — refactor: галерея и helper-иконки навигации через дизайн-систему (аудит компонентов, Task 12)
 
 | | |
