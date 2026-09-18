@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -16,6 +17,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.components.Button
 import com.example.financetrackercompose.ui.components.ButtonBar
@@ -24,6 +27,7 @@ import com.example.financetrackercompose.ui.components.ButtonVariant
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
 import com.example.financetrackercompose.ui.components.EmptyState
 import com.example.financetrackercompose.ui.components.LoadingBlock
+import com.example.financetrackercompose.ui.components.PullToRefresh
 import com.example.financetrackercompose.ui.components.GoalProgressCell
 import com.example.financetrackercompose.ui.components.SwipeButtonLayoutBase
 import com.example.financetrackercompose.ui.components.rememberSwipeState
@@ -42,6 +46,9 @@ fun GoalsScreen(
     navController: NavController
 ) {
     val goalsWithProgress by goalsViewModel.goalsWithProgress.collectAsStateWithLifecycle()
+
+    var isRefreshing by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
@@ -68,35 +75,41 @@ fun GoalsScreen(
                 )
             } else {
                 val swipeState = rememberSwipeState()
-                LazyColumn(
+                PullToRefresh(
                     modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    isRefreshing = isRefreshing,
+                    onRefresh = { scope.launch { isRefreshing = true; delay(600); isRefreshing = false } }
                 ) {
-                    items(goals, key = { it.goal.id }) { goalWithProgress ->
-                        val goalIcon = availableIconsByName[goalWithProgress.goal.iconName]
-                        Card(
-                            onClick = { navController.navigate(Screen.GoalTransactions(goalWithProgress.goal.id).route) { launchSingleTop = true } },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
-                            shape = RoundedCornerShape(24.dp),
-                            colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
-                        ) {
-                            SwipeButtonLayoutBase(
-                                swipeKey = goalWithProgress.goal.id,
-                                swipeState = swipeState,
-                                onEdit = { navController.navigate(Screen.EditGoal(goalWithProgress.goal.id).route) },
-                                onDelete = { goalsViewModel.deleteGoal(goalWithProgress.goal) }
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(goals, key = { it.goal.id }) { goalWithProgress ->
+                            val goalIcon = availableIconsByName[goalWithProgress.goal.iconName]
+                            Card(
+                                onClick = { navController.navigate(Screen.GoalTransactions(goalWithProgress.goal.id).route) { launchSingleTop = true } },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
+                                shape = RoundedCornerShape(24.dp),
+                                colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
                             ) {
-                                GoalProgressCell(
-                                    name = goalWithProgress.goal.name,
-                                    keyword = goalWithProgress.goal.keyword,
-                                    currentAmount = goalWithProgress.currentAmount,
-                                    targetAmount = goalWithProgress.goal.targetAmount,
-                                    icon = goalIcon?.icon ?: Icons.Default.AccountBalance,
-                                    iconBackgroundColor = availableColors.getOrNull(goalWithProgress.goal.colorIndex) ?: availableColors[0]
-                                )
+                                SwipeButtonLayoutBase(
+                                    swipeKey = goalWithProgress.goal.id,
+                                    swipeState = swipeState,
+                                    onEdit = { navController.navigate(Screen.EditGoal(goalWithProgress.goal.id).route) },
+                                    onDelete = { goalsViewModel.deleteGoal(goalWithProgress.goal) }
+                                ) {
+                                    GoalProgressCell(
+                                        name = goalWithProgress.goal.name,
+                                        keyword = goalWithProgress.goal.keyword,
+                                        currentAmount = goalWithProgress.currentAmount,
+                                        targetAmount = goalWithProgress.goal.targetAmount,
+                                        icon = goalIcon?.icon ?: Icons.Default.AccountBalance,
+                                        iconBackgroundColor = availableColors.getOrNull(goalWithProgress.goal.colorIndex) ?: availableColors[0]
+                                    )
+                                }
                             }
                         }
                     }

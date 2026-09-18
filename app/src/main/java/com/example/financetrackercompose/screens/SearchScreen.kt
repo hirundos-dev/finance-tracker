@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -22,6 +23,7 @@ import androidx.compose.ui.res.painterResource
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.components.EmptyState
 import com.example.financetrackercompose.ui.components.LoadingBlock
+import com.example.financetrackercompose.ui.components.PullToRefresh
 import com.example.financetrackercompose.ui.components.NavBarSearch
 import com.example.financetrackercompose.ui.components.SwipeTransactionRow
 import com.example.financetrackercompose.ui.components.rememberSwipeState
@@ -54,6 +56,9 @@ fun SearchScreen(
     val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
     val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
     val masked = privacyHideEnabled && privacyHidden
+
+    var isRefreshing by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var debouncedQuery by remember { mutableStateOf("") }
@@ -126,51 +131,57 @@ fun SearchScreen(
 else -> {
                     val swipeState = rememberSwipeState()
 
-                    LazyColumn(
+                    PullToRefresh(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        isRefreshing = isRefreshing,
+                        onRefresh = { scope.launch { isRefreshing = true; delay(600); isRefreshing = false } }
                     ) {
-                        item {
-                            Text(
-                                text = stringResource(R.string.search_results_count, currentResults.size),
-                                style = FinanceTypography.label1_strong,
-                                color = FinanceTheme.colors.brandDefault,
-                                modifier = Modifier.padding(bottom = 8.dp)
-                            )
-                        }
-
-                        groupedResults.forEach { (date, transactions) ->
-                            item(key = "header_$date") {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            item {
                                 Text(
-                                    text = date,
-                                    style = FinanceTypography.h3,
-                                    color = FinanceTheme.colors.textDefault,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .background(FinanceTheme.colors.backgroundSurface02)
-                                        .padding(vertical = 8.dp)
+                                    text = stringResource(R.string.search_results_count, currentResults.size),
+                                    style = FinanceTypography.label1_strong,
+                                    color = FinanceTheme.colors.brandDefault,
+                                    modifier = Modifier.padding(bottom = 8.dp)
                                 )
                             }
-                            item(key = "card_$date") {
-                                Card(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
-                                    shape = RoundedCornerShape(24.dp),
-                                    colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
-                                ) {
-                                    Column(Modifier.padding(vertical = 4.dp)) {
-                                        transactions.forEach { transaction ->
-                                            SwipeTransactionRow(
-                                                transaction = transaction,
-                                                swipeState = swipeState,
-                                                categoryVisuals = visuals,
-                                                iconSize = 22.dp,
-                                                masked = masked,
-                                                onEdit = { navController.navigate(Screen.EditTransaction(transaction.id).route) { launchSingleTop = true } },
-                                                onDelete = { viewModel.deleteTransaction(transaction) }
-                                            )
+
+                            groupedResults.forEach { (date, transactions) ->
+                                item(key = "header_$date") {
+                                    Text(
+                                        text = date,
+                                        style = FinanceTypography.h3,
+                                        color = FinanceTheme.colors.textDefault,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .background(FinanceTheme.colors.backgroundSurface02)
+                                            .padding(vertical = 8.dp)
+                                    )
+                                }
+                                item(key = "card_$date") {
+                                    Card(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
+                                        shape = RoundedCornerShape(24.dp),
+                                        colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
+                                    ) {
+                                        Column(Modifier.padding(vertical = 4.dp)) {
+                                            transactions.forEach { transaction ->
+                                                SwipeTransactionRow(
+                                                    transaction = transaction,
+                                                    swipeState = swipeState,
+                                                    categoryVisuals = visuals,
+                                                    iconSize = 22.dp,
+                                                    masked = masked,
+                                                    onEdit = { navController.navigate(Screen.EditTransaction(transaction.id).route) { launchSingleTop = true } },
+                                                    onDelete = { viewModel.deleteTransaction(transaction) }
+                                                )
+                                            }
                                         }
                                     }
                                 }

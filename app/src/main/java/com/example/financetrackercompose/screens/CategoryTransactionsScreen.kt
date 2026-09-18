@@ -21,6 +21,8 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.shape.RoundedCornerShape
 
 import com.example.financetrackercompose.ui.components.BackIcon
@@ -32,6 +34,7 @@ import com.example.financetrackercompose.ui.components.SwipeTransactionRow
 import com.example.financetrackercompose.ui.components.rememberSwipeState
 import com.example.financetrackercompose.ui.components.CellTag
 import com.example.financetrackercompose.ui.components.LoadingBlock
+import com.example.financetrackercompose.ui.components.PullToRefresh
 import com.example.financetrackercompose.ui.components.UniversalCell
 import com.example.financetrackercompose.ui.components.SwipeState
 import com.example.financetrackercompose.ui.CategoryVisuals
@@ -79,6 +82,9 @@ fun CategoryTransactionsScreen(
     val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
     val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
     val masked = privacyHideEnabled && privacyHidden
+
+    var isRefreshing by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     val expenseCats by categoriesViewModel.expenseCategories.collectAsStateWithLifecycle()
     val incomeCats by categoriesViewModel.incomeCategories.collectAsStateWithLifecycle()
@@ -221,28 +227,34 @@ fun CategoryTransactionsScreen(
                 )
             } else {
                 if (buckets.isNotEmpty()) {
-                    LazyColumn(
+                    PullToRefresh(
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f),
-                        contentPadding = PaddingValues(vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        isRefreshing = isRefreshing,
+                        onRefresh = { scope.launch { isRefreshing = true; delay(600); isRefreshing = false } }
                     ) {
-                        items(
-                            items = buckets,
-                            key = { if (it.isOther) "other:$otherLabel" else it.label }
-                        ) { bucket ->
-                            LeaderboardCard(
-                                bucket = bucket,
-                                catVisuals = catVisuals,
-                                masked = masked,
-                                swipeState = swipeState,
-                                onEdit = { id ->
-                                    navController.navigate(Screen.EditTransaction(id).route) { launchSingleTop = true }
-                                },
-                                onDelete = { transaction -> viewModel.deleteTransaction(transaction) },
-                                modifier = Modifier.fillMaxWidth()
-                            )
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            items(
+                                items = buckets,
+                                key = { if (it.isOther) "other:$otherLabel" else it.label }
+                            ) { bucket ->
+                                LeaderboardCard(
+                                    bucket = bucket,
+                                    catVisuals = catVisuals,
+                                    masked = masked,
+                                    swipeState = swipeState,
+                                    onEdit = { id ->
+                                        navController.navigate(Screen.EditTransaction(id).route) { launchSingleTop = true }
+                                    },
+                                    onDelete = { transaction -> viewModel.deleteTransaction(transaction) },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
                         }
                     }
                 }

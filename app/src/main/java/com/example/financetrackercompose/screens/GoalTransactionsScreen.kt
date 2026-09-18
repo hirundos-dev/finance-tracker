@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,6 +31,9 @@ import com.example.financetrackercompose.ui.components.EmptyState
 import com.example.financetrackercompose.ui.components.MaskedAmountText
 import com.example.financetrackercompose.ui.components.SwipeTransactionRow
 import com.example.financetrackercompose.ui.components.LoadingBlock
+import com.example.financetrackercompose.ui.components.PullToRefresh
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.drop
 import com.example.financetrackercompose.ui.components.rememberSwipeState
 import com.example.financetrackercompose.ui.theme.ElevationLevel
@@ -65,6 +69,9 @@ fun GoalTransactionsScreen(
     val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
     val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
     val masked = privacyHideEnabled && privacyHidden
+
+    var isRefreshing by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     val txFlow = remember(g.keyword) { goalsViewModel.getTransactionsForGoal(g.keyword) }
     val transactions by txFlow.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -166,30 +173,36 @@ fun GoalTransactionsScreen(
                 )
             } else {
                 val swipeState = rememberSwipeState()
-                LazyColumn(
+                PullToRefresh(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    isRefreshing = isRefreshing,
+                    onRefresh = { scope.launch { isRefreshing = true; delay(600); isRefreshing = false } }
                 ) {
-                    items(transactions, key = { it.id }, contentType = { "transaction" }) { transaction ->
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
-                            shape = RoundedCornerShape(24.dp),
-                            colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
-                        ) {
-                            SwipeTransactionRow(
-                                transaction = transaction,
-                                swipeState = swipeState,
-                                categoryVisuals = goalVisuals,
-                                subtitle = formatDateTime(transaction.date),
-                                valueColorOverride = FinanceTheme.colors.textDefault,
-                                contentDescription = null,
-                                masked = masked,
-                                onEdit = { navController.navigate(Screen.EditTransaction(transaction.id).route) { launchSingleTop = true } },
-                                onDelete = { financeViewModel.deleteTransaction(transaction) }
-                            )
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(transactions, key = { it.id }, contentType = { "transaction" }) { transaction ->
+                            Card(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
+                                shape = RoundedCornerShape(24.dp),
+                                colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
+                            ) {
+                                SwipeTransactionRow(
+                                    transaction = transaction,
+                                    swipeState = swipeState,
+                                    categoryVisuals = goalVisuals,
+                                    subtitle = formatDateTime(transaction.date),
+                                    valueColorOverride = FinanceTheme.colors.textDefault,
+                                    contentDescription = null,
+                                    masked = masked,
+                                    onEdit = { navController.navigate(Screen.EditTransaction(transaction.id).route) { launchSingleTop = true } },
+                                    onDelete = { financeViewModel.deleteTransaction(transaction) }
+                                )
+                            }
                         }
                     }
                 }

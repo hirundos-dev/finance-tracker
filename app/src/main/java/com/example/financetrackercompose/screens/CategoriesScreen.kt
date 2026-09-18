@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -23,6 +24,7 @@ import com.example.financetrackercompose.ui.components.ButtonSize
 import com.example.financetrackercompose.ui.components.ButtonVariant
 import com.example.financetrackercompose.ui.components.EmptyState
 import com.example.financetrackercompose.ui.components.LoadingBlock
+import com.example.financetrackercompose.ui.components.PullToRefresh
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
 import com.example.financetrackercompose.ui.components.UniversalCell
 import com.example.financetrackercompose.data.availableColors
@@ -35,6 +37,8 @@ import com.example.financetrackercompose.ui.theme.elevationShadow
 import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.financetrackercompose.navigation.Screen
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,6 +48,9 @@ fun CategoriesScreen(
 ) {
     val expenseCategories by viewModel.expenseCategories.collectAsStateWithLifecycle()
     val incomeCategories by viewModel.incomeCategories.collectAsStateWithLifecycle()
+
+    var isRefreshing by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
@@ -77,40 +84,46 @@ fun CategoriesScreen(
                     modifier = Modifier.weight(1f).fillMaxWidth()
                 )
             } else {
-                LazyColumn(
+                PullToRefresh(
                     modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    isRefreshing = isRefreshing,
+                    onRefresh = { scope.launch { isRefreshing = true; delay(600); isRefreshing = false } }
                 ) {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
 
-                    items(allCategories, key = { it.id }, contentType = { "category" }) { category ->
-                        val catColor = if (category.colorIndex < availableColors.size)
-                            availableColors[category.colorIndex]
-                        else availableColors[0]
-                        val catIcon = availableIconsByName[category.iconName]
+                        items(allCategories, key = { it.id }, contentType = { "category" }) { category ->
+                            val catColor = if (category.colorIndex < availableColors.size)
+                                availableColors[category.colorIndex]
+                            else availableColors[0]
+                            val catIcon = availableIconsByName[category.iconName]
 
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
-                            shape = RoundedCornerShape(24.dp),
-                            colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
-                        ) {
-                            UniversalCell(
-                                    icon = {
-                                        Icon(
-                                            imageVector = catIcon?.icon ?: Icons.Default.Category,
-                                            contentDescription = category.name,
-                                            tint = Color.White,
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                    },
-                                    iconBackground = catColor,
-                                    title = category.name,
-                                    subtitle = category.keywords.takeIf { it.isNotBlank() },
-                                    value = "",
-                                    onClick = { navController.navigate(Screen.EditCategory(category.id).route) { launchSingleTop = true } },
-                                )
+                            Card(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
+                                shape = RoundedCornerShape(24.dp),
+                                colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
+                            ) {
+                                UniversalCell(
+                                        icon = {
+                                            Icon(
+                                                imageVector = catIcon?.icon ?: Icons.Default.Category,
+                                                contentDescription = category.name,
+                                                tint = Color.White,
+                                                modifier = Modifier.size(20.dp)
+                                            )
+                                        },
+                                        iconBackground = catColor,
+                                        title = category.name,
+                                        subtitle = category.keywords.takeIf { it.isNotBlank() },
+                                        value = "",
+                                        onClick = { navController.navigate(Screen.EditCategory(category.id).route) { launchSingleTop = true } },
+                                    )
+                            }
                         }
                     }
                 }

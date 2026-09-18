@@ -43,6 +43,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.financetrackercompose.navigation.Screen
 import com.example.financetrackercompose.ui.tokens.Spacing
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.launch
 
 private val transactionTypeSaver = Saver<TransactionType?, String>(
     save = { it?.name },
@@ -67,6 +68,9 @@ fun History(
     val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
     val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
     val masked = privacyHideEnabled && privacyHidden
+
+    var isRefreshing by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     // ===== СОСТОЯНИЯ ФИЛЬТРОВ =====
     var selectedType by rememberSaveable(stateSaver = transactionTypeSaver) { mutableStateOf<TransactionType?>(null) }
@@ -267,59 +271,65 @@ fun History(
 
                     val swipeState = rememberSwipeState()
 
-                    LazyColumn(
+                    PullToRefresh(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(
-                            top = Spacing.lg,
-                            bottom = Spacing.lg
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(0.dp)
+                        isRefreshing = isRefreshing,
+                        onRefresh = { scope.launch { pagedTransactions.refresh() } }
                     ) {
-                        dayGroups.forEachIndexed { index, group ->
-                            item(key = "day_${group.transactions.first().id}") {
-                                val lastAccessibleIndex = pagedTransactions.itemCount - 1
-                                if (group.firstIndex <= lastAccessibleIndex) {
-                                    for (i in group.firstIndex..minOf(group.lastIndex, lastAccessibleIndex)) {
-                                        pagedTransactions[i]
-                                    }
-                                }
-
-                                Text(
-                                    text = group.label,
-                                    style = FinanceTypography.h3,
-                                    color = colors.textDefault,
-                                    modifier = Modifier.padding(top = if (index == 0) 0.dp else 24.dp, bottom = 8.dp)
-                                )
-                            }
-
-                            item(key = "card_${group.transactions.first().id}") {
-                                Card(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
-                                    shape = RoundedCornerShape(24.dp),
-                                    colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
-                                ) {
-                                    Column(Modifier.padding(vertical = 4.dp)) {
-                                        group.transactions.forEach { transaction ->
-                                            SwipeTransactionRow(
-                                                transaction = transaction,
-                                                swipeState = swipeState,
-                                                categoryVisuals = visuals,
-                                                onEdit = { navController.navigate(Screen.EditTransaction(transaction.id).route) { launchSingleTop = true } },
-                                                onDelete = { viewModel.deleteTransaction(transaction) },
-                                                masked = masked
-                                            )
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(
+                                top = Spacing.lg,
+                                bottom = Spacing.lg
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(0.dp)
+                        ) {
+                            dayGroups.forEachIndexed { index, group ->
+                                item(key = "day_${group.transactions.first().id}") {
+                                    val lastAccessibleIndex = pagedTransactions.itemCount - 1
+                                    if (group.firstIndex <= lastAccessibleIndex) {
+                                        for (i in group.firstIndex..minOf(group.lastIndex, lastAccessibleIndex)) {
+                                            pagedTransactions[i]
                                         }
                                     }
-                                }
-                                Spacer(modifier = Modifier.height(8.dp))
-                            }
-                        }
 
-                        if (pagedTransactions.loadState.append is LoadState.Loading) {
-                            item {
-                                LoadingBlock(modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp))
+                                    Text(
+                                        text = group.label,
+                                        style = FinanceTypography.h3,
+                                        color = colors.textDefault,
+                                        modifier = Modifier.padding(top = if (index == 0) 0.dp else 24.dp, bottom = 8.dp)
+                                    )
+                                }
+
+                                item(key = "card_${group.transactions.first().id}") {
+                                    Card(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
+                                        shape = RoundedCornerShape(24.dp),
+                                        colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
+                                    ) {
+                                        Column(Modifier.padding(vertical = 4.dp)) {
+                                            group.transactions.forEach { transaction ->
+                                                SwipeTransactionRow(
+                                                    transaction = transaction,
+                                                    swipeState = swipeState,
+                                                    categoryVisuals = visuals,
+                                                    onEdit = { navController.navigate(Screen.EditTransaction(transaction.id).route) { launchSingleTop = true } },
+                                                    onDelete = { viewModel.deleteTransaction(transaction) },
+                                                    masked = masked
+                                                )
+                                            }
+                                        }
+                                    }
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                }
+                            }
+
+                            if (pagedTransactions.loadState.append is LoadState.Loading) {
+                                item {
+                                    LoadingBlock(modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp))
+                                }
                             }
                         }
                     }

@@ -21,9 +21,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.compose.ui.res.painterResource
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.components.EmptyState
 import com.example.financetrackercompose.ui.components.LoadingBlock
+import com.example.financetrackercompose.ui.components.PullToRefresh
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
@@ -76,6 +79,9 @@ fun Dashboard(
     val expenseColorLong = FinanceTheme.colors.errorDefault.toArgb().toLong()
     val incomeColorLong = FinanceTheme.colors.successDefault.toArgb().toLong()
 
+    var isRefreshing by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
 
     val isYearMode = selectedTab == 1
@@ -104,110 +110,117 @@ fun Dashboard(
             )
         }
     ) { paddingValues ->
-        Column(
+        PullToRefresh(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
-                .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
-                .verticalScroll(rememberScrollState())
+                .padding(paddingValues),
+            isRefreshing = isRefreshing,
+            onRefresh = { scope.launch { isRefreshing = true; delay(600); isRefreshing = false } }
         ) {
-            if (monthSummaryList == null) {
-                LoadingBlock(modifier = Modifier.fillMaxSize())
-            } else if (activeData.isEmpty()) {
-                EmptyState(
-                    painter = painterResource(R.drawable.empty_state),
-                    title = stringResource(R.string.no_transactions_short),
-                    description = stringResource(R.string.add_first_transaction),
-                    modifier = Modifier.fillMaxSize()
-                )
-            } else {
-                val currentData = activeData[pagerState.currentPage]
-                val formattedExpense = remember(currentData.expense) { formatMoney(currentData.expense) }
-
-                // Total expense for the month
-                if (masked) {
-                    val sumHiddenDescription = stringResource(R.string.privacy_sum_hidden)
-                    Text(
-                        text = formattedExpense,
-                        style = FinanceTypography.h1,
-                        color = FinanceTheme.colors.textDefault,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .blur(12.dp)
-                            .semantics { contentDescription = sumHiddenDescription }
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                if (monthSummaryList == null) {
+                    LoadingBlock(modifier = Modifier.fillMaxSize())
+                } else if (activeData.isEmpty()) {
+                    EmptyState(
+                        painter = painterResource(R.drawable.empty_state),
+                        title = stringResource(R.string.no_transactions_short),
+                        description = stringResource(R.string.add_first_transaction),
+                        modifier = Modifier.fillMaxSize()
                     )
                 } else {
-                    Text(
-                        text = formattedExpense,
-                        style = FinanceTypography.h1,
-                        color = FinanceTheme.colors.textDefault,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
+                    val currentData = activeData[pagerState.currentPage]
+                    val formattedExpense = remember(currentData.expense) { formatMoney(currentData.expense) }
 
-                Spacer(modifier = Modifier.height(2.dp))
-
-                Text(
-                    text = stringResource(R.string.expenses_title),
-                    style = FinanceTypography.label2_strong,
-                    color = FinanceTheme.colors.textSoft,
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Pie chart — swipeable monthly/yearly view
-                HorizontalPager(
-                    state = pagerState,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(200.dp),
-                    userScrollEnabled = true,
-                    beyondViewportPageCount = 1
-                ) { page ->
-                    val data = activeData[page]
-                    if (data.income > 0 || data.expense > 0) {
-                        DonutChart(
-                            label = data.label,
-                            slices = remember(data, expenseColorLong, incomeColorLong) {
-                                data.categories
-                                    .filter { it.amount != 0.0 }
-                                    .map {
-                                        Color(resolveCategoryColor(it, expenseColorLong, incomeColorLong)) to (kotlin.math.abs(it.amount) / (data.income + data.expense)).toFloat()
-                                    }
-                            },
+                    // Total expense for the month
+                    if (masked) {
+                        val sumHiddenDescription = stringResource(R.string.privacy_sum_hidden)
+                        Text(
+                            text = formattedExpense,
+                            style = FinanceTypography.h1,
+                            color = FinanceTheme.colors.textDefault,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .blur(12.dp)
+                                .semantics { contentDescription = sumHiddenDescription }
+                        )
+                    } else {
+                        Text(
+                            text = formattedExpense,
+                            style = FinanceTypography.h1,
+                            color = FinanceTheme.colors.textDefault,
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
+
+                    Spacer(modifier = Modifier.height(2.dp))
+
+                    Text(
+                        text = stringResource(R.string.expenses_title),
+                        style = FinanceTypography.label2_strong,
+                        color = FinanceTheme.colors.textSoft,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    // Pie chart — swipeable monthly/yearly view
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(200.dp),
+                        userScrollEnabled = true,
+                        beyondViewportPageCount = 1
+                    ) { page ->
+                        val data = activeData[page]
+                        if (data.income > 0 || data.expense > 0) {
+                            DonutChart(
+                                label = data.label,
+                                slices = remember(data, expenseColorLong, incomeColorLong) {
+                                    data.categories
+                                        .filter { it.amount != 0.0 }
+                                        .map {
+                                            Color(resolveCategoryColor(it, expenseColorLong, incomeColorLong)) to (kotlin.math.abs(it.amount) / (data.income + data.expense)).toFloat()
+                                        }
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    SegmentedControl(
+                        segments = listOf(
+                            Segment(label = stringResource(R.string.tab_months)),
+                            Segment(label = stringResource(R.string.tab_years))
+                        ),
+                        selectedIndex = selectedTab,
+                        onSelect = { selectedTab = it }
+                    )
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    // Category list
+                    Text(
+                        text = stringResource(R.string.categories_title),
+                        style = FinanceTypography.h3,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    MonthCategoriesList(
+                        data = currentData,
+                        masked = masked,
+                        navController = navController
+                    )
                 }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                SegmentedControl(
-                    segments = listOf(
-                        Segment(label = stringResource(R.string.tab_months)),
-                        Segment(label = stringResource(R.string.tab_years))
-                    ),
-                    selectedIndex = selectedTab,
-                    onSelect = { selectedTab = it }
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                // Category list
-                Text(
-                    text = stringResource(R.string.categories_title),
-                    style = FinanceTypography.h3,
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                MonthCategoriesList(
-                    data = currentData,
-                    masked = masked,
-                    navController = navController
-                )
             }
         }
     }
