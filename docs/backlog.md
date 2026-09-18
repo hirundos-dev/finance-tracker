@@ -204,10 +204,12 @@ All items follow the template from `docs/improvement.md`.
 ## 4. Duplication & Reuse
 
 ### 4.1 Chip / ChipItem — 90% дубликатов
-**Status:** wontfix
+**Status:** done (2026-09-18)
 **Источник:** architect-review
 
 **Почему:** продуктовое решение 2026-07-16. `Chip` (standalone) и `ChipItem` (внутренний для ChipContainer) действительно похожи, но один публичный API, другой — private реализация. Унификация усложнит код без пользы.
+
+**Реализовано:** аудит (Task 1, 2026-09-18): private-дубликаты `ChipItem`/`ChipBar` схлопнуты в единый публичный `Chip` (+`ChipFlow`); дрейф tint крестика устранён константой `brandOnDefault`; слот сброса — анимированный (expand/shrink), без скрытой тап-зоны и зарезервированного слота.
 
 ---
 
@@ -702,3 +704,13 @@ All items follow the template from `docs/improvement.md`.
 **Status:** deferred (2026-09-16, триггер: апгрейд Compose BOM до версии с параметром `header` у `ModalBottomSheet`; в 2024.11.00 → material3 1.3.1 слота нет)
 **Суть:** `PanelHeader` в `UniversalBottomSheet` рендерится первым дочерним элементом content-столбца, а скрин-`header` — под ним. При появлении штатного `header`-слота стоит перенести PanelHeader+скрин-header туда (отвязка от прокрутки, штатный drag-контракт).
 **Файлы:** `ui/components/BottomSheet.kt:41-68`
+
+### 11.31 Аудит использования компонентов дизайн-системы + adoption неиспользуемых
+**Status:** done (2026-09-18)
+**Суть/Реализовано:** аудит использования компонентов дизайн-системы + adoption неиспользуемых (план `docs/superpowers/plans/2026-09-17-component-unification.md`, 13 задач): единый `Chip` с анимированным крестиком сброса; `UniversalBottomSheet` с параметром `title` (единая `dismissSheet`, тип-пикер приведён к DRAG-пилю, date-пикер без клиппинга); note-поле в редактировании — многострочное; загрузка через `LoadingBlock` (Search, пагинация History); save в `ButtonBar` bottomBar на AddGoal/AddCategory; pull-to-refresh на 7 список-экранах; `ProgressBar` в `GoalProgressCell` (successSoft); `ErrorBlock` на ошибке загрузки History; 2 `AlertDialog` → `ModalCard` (delete категории, импорт); кастомный `RadioButton` в ThemeScreen; Dashboard маскирует суммы через `MaskedAmountText` (blur, без визуальных изменений); галерея на `Chip`, навигационные иконки через `SearchIcon`/`CategoryIcon`.
+**Верификация:** compileDebugKotlin SUCCESS, testDebugUnitTest 184/0 по каждой задаче; коммиты e90255d..522dbd9.
+**Файлы:** 13 задач (см. план).
+
+### 11.32 a11y-регрессия — тач-таргет сброса чипа < 48dp (androidTest падает)
+**Status:** open
+**Суть:** pre-existing с 2026-09-15 (коммит ac64301, сжатие reset-контейнера 48→24dp): androidTest `ToggleSemanticsAccessibilityTest.chip_reset_target_is_at_least_48dp` (узел сброса чипа < 48dp) падает и на HEAD плана аудита (запущен проверкой Task 1; в гейте не участвует — unit-only). Единый `Chip` Task 1 сохранил контейнер 24×24 + иконку 14dp. Требует решения: вернуть 48dp-контейнер (рост чипа) или ослабить ассерт до 24dp (тап по всей строке чипа сохранён через toggleable). Отдельная задача.

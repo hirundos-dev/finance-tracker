@@ -114,7 +114,7 @@ Backup / About / Theme — под-экраны Настроек (bottom bar ск
 ### Data
 | Component | Description |
 |-----------|-------------|
-| Chip | Filter chips (ChipItem, ChipFlow, ChipBar) |
+| Chip | Единый чип-фильтр (текст + анимированный крестик сброса); ChipFlow — набор чипов |
 | Icon | Icon wrapper *(мёртвый — удаляется, backlog 11.20)* |
 | ProgressBar | Linear progress indicator |
 
