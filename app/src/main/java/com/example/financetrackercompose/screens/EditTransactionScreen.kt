@@ -4,12 +4,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -213,21 +210,8 @@ fun EditTransactionScreen(
             isOpen = showDatePicker,
             onDismiss = { showDatePicker = false },
             isScrollable = false,
-            header = {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(R.string.transaction_date_label),
-                        style = FinanceTypography.h2
-                    )
-                    IconButton(onClick = { showDatePicker = false }) {
-                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close))
-                    }
-                }
-            }
+            fillMaxHeight = true,
+            title = stringResource(R.string.transaction_date_label)
         ) {
             DatePicker(state = datePickerState)
             Spacer(modifier = Modifier.height(16.dp))

@@ -342,23 +342,7 @@ fun History(
         skipPartiallyExpanded = true,
         isScrollable = false,
         fillMaxHeight = true,
-        header = {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(R.string.select_period),
-                    style = FinanceTypography.h2
-                )
-                IconButton(onClick = { showPeriodPicker = false }) {
-                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close))
-                }
-            }
-        }
+        title = stringResource(R.string.select_period)
     ) {
         val dateRangeState = rememberDateRangePickerState(
             initialSelectedStartDateMillis = selectedStartDate,
@@ -455,14 +439,10 @@ fun History(
     // ===== BOTTOM SHEET ДЛЯ ВЫБОРА ТИПА =====
     UniversalBottomSheet(
         isOpen = showTypePicker,
-        onDismiss = { showTypePicker = false }
+        onDismiss = { showTypePicker = false },
+        isScrollable = false,
+        title = stringResource(R.string.select_type)
     ) {
-        Text(
-            text = stringResource(R.string.select_type),
-            style = FinanceTypography.h4,
-            modifier = Modifier.padding(bottom = 16.dp)
-        )
-
         Row(
             modifier = Modifier
                 .fillMaxWidth()
