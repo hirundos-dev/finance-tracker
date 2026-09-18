@@ -4,8 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -109,9 +107,9 @@ fun History(
         topBar = {
             CustomNavigationBar(
                 title = stringResource(R.string.nav_history),
-                rightIcon1 = { Icon(Icons.Default.Search, contentDescription = stringResource(R.string.nav_search)) },
+                rightIcon1 = { SearchIcon() },
                 rightAction1 = { navController.navigate(Screen.Search.route) { launchSingleTop = true } },
-                rightIcon2 = { Icon(Icons.Default.Category, contentDescription = stringResource(R.string.nav_categories)) },
+                rightIcon2 = { CategoryIcon() },
                 rightAction2 = { navController.navigate(Screen.Categories.route) { launchSingleTop = true } }
             )
         },

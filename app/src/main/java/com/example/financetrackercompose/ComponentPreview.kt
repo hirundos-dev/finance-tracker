@@ -3,7 +3,6 @@ package com.example.financetrackercompose
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -11,6 +10,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.financetrackercompose.ui.components.*
 import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
+import com.example.financetrackercompose.ui.tokens.Spacing
 
 // ===== ПРЕВЬЮ ВСЕХ СОСТОЯНИЙ КОМПОНЕНТА =====
 
@@ -102,25 +102,22 @@ fun PreviewFilterChips() {
         var selected by remember { mutableStateOf("Все") }
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
         ) {
-            FilterChip(
+            Chip(
+                text = "Все",
                 selected = selected == "Все",
-                onClick = { selected = "Все" },
-                label = { Text("Все") },
-                modifier = Modifier.weight(1f)
+                onClick = { selected = "Все" }
             )
-            FilterChip(
+            Chip(
+                text = "Доходы",
                 selected = selected == "Доходы",
-                onClick = { selected = "Доходы" },
-                label = { Text("Доходы") },
-                modifier = Modifier.weight(1f)
+                onClick = { selected = "Доходы" }
             )
-            FilterChip(
+            Chip(
+                text = "Расходы",
                 selected = selected == "Расходы",
-                onClick = { selected = "Расходы" },
-                label = { Text("Расходы") },
-                modifier = Modifier.weight(1f)
+                onClick = { selected = "Расходы" }
             )
         }
     }
