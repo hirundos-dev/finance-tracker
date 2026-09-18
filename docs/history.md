@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-18 — refactor: загрузка через LoadingBlock (Search, пагинация Истории) (аудит компонентов, Task 4)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Три ad-hoc загрузчика дублировали дизайн-системный `LoadingBlock`: SearchScreen рендерил ДВА одинаковых `Box`+`CircularProgressIndicator` (24dp, strokeWidth 2) для `currentResults == null` и `searchQuery != debouncedQuery`, History-пагинация — сырой Material3 `CircularProgressIndicator(20.dp)` без фирменного цвета. Результат — разнобой размеров/цветов спиннеров против единого `LoadingBlock` (32dp, brandDefault, strokeWidth 3), заданного унификацией компонентов. |
+| 🔧 Fix | SearchScreen: две идентичные ветки слиты в одну `currentResults == null || searchQuery != debouncedQuery -> LoadingBlock(modifier = Modifier.fillMaxSize())`; импорт `LoadingBlock` добавлен, неиспользуемый `androidx.compose.ui.Alignment` удалён (grep: использовался только в двух удалённых Box). History: футер пагинации → `LoadingBlock(modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp))` внутри item; спиннер по умолчанию 32dp, горизонтально центрирован штатной `horizontalAlignment = CenterHorizontally`. `CircularProgressIndicator`/`Box`/`size` не удалялись из импортов: в обоих файлах они из wildcard (layout.*/material3.*), а `Alignment` в History.kt всё ещё используется (181/198/455/479). FinanceTheme в SearchScreen остаётся (89/153/166/176). |
+| 📡 Blast Zone | Только `screens/SearchScreen.kt` (ветки 115-117, импорт) и `screens/History.kt` (футер 320-323). `LoadingBlock.kt` не менялся; полный-экранный лоадер Истории (218) и новый Search-лоадер идентичны по композиции. Остальные raw `CircularProgressIndicator` (пикеры категорий/целей, Dashboard и пр.) — вне scope Task 4. `compileDebugKotlin` SUCCESS; `testDebugUnitTest` — **184/0** SUCCESS. |
+| ⚠️ Risks | 1) Визуал Search: спиннер 24dp → 32dp + подложка `backgroundSurface02` с clip `Radius.lg` + внутренний padding `Spacing.lg` вместо голого центрального спиннера — целевая унификация, pixel-отличие нужно подтвердить (эмулятора нет). 2) History-футер: голый 20dp-спиннер → 32dp на подложке с паддингами — высота футера пагинации выросла (12dp модификатор + `Spacing.lg` внутренний LoadingBlock). 3) `fillMaxWidth` в History-модификаторе дублирует внутренний `fillMaxWidth` LoadingBlock — безвредно. |
+| ✅ How to Verify | 1) `compileDebugKotlin` / `testDebugUnitTest` — BUILD SUCCESSFUL / 184/0. 2) Search: ввод запроса — один центральный спиннер 32dp, без мерцания двух состояний. 3) История: скролл вниз на длинном периоде — при догрузке внизу списка спиннер 32dp brandDefault. 4) Grep `CircularProgressIndicator` в SearchScreen.kt и History.kt = 0. |
+
 ### 2026-09-18 — fix: note в редактировании — многострочный, как в добавлении (аудит компонентов, Task 3)
 
 | | |

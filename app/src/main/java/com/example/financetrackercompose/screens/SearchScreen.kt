@@ -11,7 +11,6 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -22,6 +21,7 @@ import androidx.navigation.NavController
 import androidx.compose.ui.res.painterResource
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.components.EmptyState
+import com.example.financetrackercompose.ui.components.LoadingBlock
 import com.example.financetrackercompose.ui.components.NavBarSearch
 import com.example.financetrackercompose.ui.components.SwipeTransactionRow
 import com.example.financetrackercompose.ui.components.rememberSwipeState
@@ -112,23 +112,8 @@ fun SearchScreen(
                         modifier = Modifier.fillMaxSize()
                     )
                 }
-                currentResults == null -> {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(24.dp),
-                            strokeWidth = 2.dp,
-                            color = FinanceTheme.colors.brandDefault
-                        )
-                    }
-                }
-                searchQuery != debouncedQuery -> {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(24.dp),
-                            strokeWidth = 2.dp,
-                            color = FinanceTheme.colors.brandDefault
-                        )
-                    }
+                currentResults == null || searchQuery != debouncedQuery -> {
+                    LoadingBlock(modifier = Modifier.fillMaxSize())
                 }
                 currentResults.isEmpty() -> {
                     EmptyState(

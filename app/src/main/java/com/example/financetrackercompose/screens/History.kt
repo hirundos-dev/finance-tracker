@@ -319,14 +319,7 @@ fun History(
 
                         if (pagedTransactions.loadState.append is LoadState.Loading) {
                             item {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 12.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    CircularProgressIndicator(modifier = Modifier.size(20.dp))
-                                }
+                                LoadingBlock(modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp))
                             }
                         }
                     }
