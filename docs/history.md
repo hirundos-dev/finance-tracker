@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-18 — refactor: save в bottomBar ButtonBar на AddGoal/AddCategory (аудит компонентов, Task 5)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Add-формы (AddGoalScreen.kt, AddCategoryScreen.kt) держали save-`Button` инлайн в конце скроллящегося контента Column, тогда как Edit-формы обоих доменов уже выносили save в штатный bottomBar-`ButtonBar` (Scaffold `bottomBar`), заданный дизайн-системой. Результат — расхождение паттерна «сохранить» между Add и Edit экранами целей/категорий. |
+| 🔧 Fix | В оба `Scaffold` добавлен `bottomBar = { ButtonBar(background = BarBackground.SEMI_TRANSPARENT, primaryButton = { Button(...) { Text(...) } }) }` — точная копия паттерна EditGoalScreen/EditCategoryScreen (L/PRIMARY, сохранено!). Сохранены без изменений: onClick (валидация + add* + popBackStack), выражение `enabled` (AddGoal: `name.isNotBlank() && keyword.isNotBlank() && targetAmount.toDoubleOrNull() != null`; AddCategory: `name.isNotBlank()`), строки кнопок (`goal_add_button`, `category_add_button`). Инлайн-`Button` и хвостовой `Spacer(16.dp)` удалены из Column; порядок полей и keyboard/navigation поведение не тронуты. Import: `BarBackground`, `ButtonBar`. |
+| 📡 Blast Zone | Только `screens/AddGoalScreen.kt` и `screens/AddCategoryScreen.kt`. Column не имеет `weight`-требований — удаление контента не влияет на layout; `paddingValues` Scaffold теперь автоматически учитывает bottomBar. `ButtonBar.kt`/`Button.kt` не менялись; Edit-экраны не затронуты. Grep: инлайн `Button` + `Spacer(16.dp)` в двух файлах удалены. `compileDebugKotlin` SUCCESS; `testDebugUnitTest` — **184/0** SUCCESS. |
+| ⚠️ Risks | 1) Кнопка теперь закреплена в bottomBar поверх контента (SEMI_TRANSPARENT) вместо конца скролла — целевая унификация с Edit-экранами; на малых экранах контент и кнопка видны одновременно. 2) `enabled` и string ресурсы идентичны прежним — изменение чисто структурное. None critical. |
+| ✅ How to Verify | 1) `compileDebugKotlin` / `testDebugUnitTest` — BUILD SUCCESSFUL / 184/0. 2) Экран «Цели → новая» / «Категории → новая»: save-кнопка прижата книзу (ButtonBar), активна при валидных полях, клик сохраняет и возвращает назад — как на Edit-экранах. 3) Grep `goal_add_button`/`category_add_button` — по одному вхождению (bottomBar). |
+
 ### 2026-09-18 — refactor: загрузка через LoadingBlock (Search, пагинация Истории) (аудит компонентов, Task 4)
 
 | | |

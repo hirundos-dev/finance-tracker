@@ -20,7 +20,9 @@ import androidx.navigation.NavController
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.components.AppTextField
 import com.example.financetrackercompose.ui.components.BackIcon
+import com.example.financetrackercompose.ui.components.BarBackground
 import com.example.financetrackercompose.ui.components.Button
+import com.example.financetrackercompose.ui.components.ButtonBar
 import com.example.financetrackercompose.ui.components.ButtonSize
 import com.example.financetrackercompose.ui.components.ButtonVariant
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
@@ -49,6 +51,25 @@ fun AddCategoryScreen(
                 title = stringResource(R.string.category_new),
                 leftIcon = { BackIcon() },
                 leftAction = { navController.popBackStack() }
+            )
+        },
+        bottomBar = {
+            ButtonBar(
+                background = BarBackground.SEMI_TRANSPARENT,
+                primaryButton = {
+                    Button(
+                        onClick = {
+                            val trimmed = name.trim()
+                            if (trimmed.isNotBlank()) {
+                                categoriesViewModel.addCategory(trimmed, TransactionType.EXPENSE, keywords, selectedIconName, selectedColorIndex)
+                                navController.popBackStack()
+                            }
+                        },
+                        size = ButtonSize.L,
+                        variant = ButtonVariant.PRIMARY,
+                        enabled = name.isNotBlank()
+                    ) { Text(stringResource(R.string.category_add_button)) }
+                }
             )
         }
     ) { paddingValues ->
@@ -138,20 +159,6 @@ fun AddCategoryScreen(
                 singleLine = false
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Button(
-                onClick = {
-                    val trimmed = name.trim()
-                    if (trimmed.isNotBlank()) {
-                        categoriesViewModel.addCategory(trimmed, TransactionType.EXPENSE, keywords, selectedIconName, selectedColorIndex)
-                        navController.popBackStack()
-                    }
-                },
-                size = ButtonSize.L,
-                variant = ButtonVariant.PRIMARY,
-                enabled = name.isNotBlank()
-            ) { Text(stringResource(R.string.category_add_button)) }
         }
     }
 }

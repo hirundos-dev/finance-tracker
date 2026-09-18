@@ -22,7 +22,9 @@ import androidx.navigation.NavController
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.components.AppTextField
 import com.example.financetrackercompose.ui.components.BackIcon
+import com.example.financetrackercompose.ui.components.BarBackground
 import com.example.financetrackercompose.ui.components.Button
+import com.example.financetrackercompose.ui.components.ButtonBar
 import com.example.financetrackercompose.ui.components.ButtonSize
 import com.example.financetrackercompose.ui.components.ButtonVariant
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
@@ -51,6 +53,25 @@ fun AddGoalScreen(
                 title = stringResource(R.string.goal_new),
                 leftIcon = { BackIcon() },
                 leftAction = { navController.popBackStack() }
+            )
+        },
+        bottomBar = {
+            ButtonBar(
+                background = BarBackground.SEMI_TRANSPARENT,
+                primaryButton = {
+                    Button(
+                        onClick = {
+                            val amount = targetAmount.toDoubleOrNull()
+                            if (name.isNotBlank() && keyword.isNotBlank() && amount != null && amount > 0) {
+                                goalsViewModel.addGoal(name, keyword, amount, selectedIconName, selectedColorIndex)
+                                navController.popBackStack()
+                            }
+                        },
+                        size = ButtonSize.L,
+                        variant = ButtonVariant.PRIMARY,
+                        enabled = name.isNotBlank() && keyword.isNotBlank() && targetAmount.toDoubleOrNull() != null
+                    ) { Text(stringResource(R.string.goal_add_button)) }
+                }
             )
         }
     ) { paddingValues ->
@@ -149,21 +170,6 @@ fun AddGoalScreen(
                     )
                 }
             }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Button(
-                onClick = {
-                    val amount = targetAmount.toDoubleOrNull()
-                    if (name.isNotBlank() && keyword.isNotBlank() && amount != null && amount > 0) {
-                        goalsViewModel.addGoal(name, keyword, amount, selectedIconName, selectedColorIndex)
-                        navController.popBackStack()
-                    }
-                },
-                size = ButtonSize.L,
-                variant = ButtonVariant.PRIMARY,
-                enabled = name.isNotBlank() && keyword.isNotBlank() && targetAmount.toDoubleOrNull() != null
-            ) { Text(stringResource(R.string.goal_add_button)) }
         }
     }
 }
