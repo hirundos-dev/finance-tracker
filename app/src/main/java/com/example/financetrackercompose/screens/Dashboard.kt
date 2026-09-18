@@ -13,11 +13,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.compose.ui.res.painterResource
@@ -26,6 +23,7 @@ import kotlinx.coroutines.launch
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.components.EmptyState
 import com.example.financetrackercompose.ui.components.LoadingBlock
+import com.example.financetrackercompose.ui.components.MaskedAmountText
 import com.example.financetrackercompose.ui.components.PullToRefresh
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -137,25 +135,14 @@ fun Dashboard(
                     val formattedExpense = remember(currentData.expense) { formatMoney(currentData.expense) }
 
                     // Total expense for the month
-                    if (masked) {
-                        val sumHiddenDescription = stringResource(R.string.privacy_sum_hidden)
-                        Text(
-                            text = formattedExpense,
-                            style = FinanceTypography.h1,
-                            color = FinanceTheme.colors.textDefault,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .blur(12.dp)
-                                .semantics { contentDescription = sumHiddenDescription }
-                        )
-                    } else {
-                        Text(
-                            text = formattedExpense,
-                            style = FinanceTypography.h1,
-                            color = FinanceTheme.colors.textDefault,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
+                    MaskedAmountText(
+                        text = formattedExpense,
+                        masked = masked,
+                        style = FinanceTypography.h1,
+                        color = FinanceTheme.colors.textDefault,
+                        modifier = Modifier.fillMaxWidth(),
+                        blurRadius = 12.dp
+                    )
 
                     Spacer(modifier = Modifier.height(2.dp))
 
@@ -270,15 +257,13 @@ private fun MonthCategoriesList(
 
                     categoryItems.forEach { item ->
                         val maskedValue = @Composable {
-                            val sumHiddenDescription = stringResource(R.string.privacy_sum_hidden)
-                            Text(
+                            MaskedAmountText(
                                 text = item.formattedValue,
+                                masked = masked,
                                 style = FinanceTypography.label1_strong,
                                 color = if (item.cat.amount >= 0) FinanceTheme.colors.successDefault
                                     else FinanceTheme.colors.textDefault,
-                                modifier = Modifier
-                                    .blur(8.dp)
-                                    .semantics { contentDescription = sumHiddenDescription }
+                                blurRadius = 8.dp
                             )
                         }
                         UniversalCell(
