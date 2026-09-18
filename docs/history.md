@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-18 — refactor: чип — единый компонент, анимированный слот сброса (аудит компонентов, Task 1)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Две параллельные реализации чипов дрейфовали: публичный `Chip` и private-дубликат `ChipItem` расходились по tint крестика сброса (White 0.7 vs 0.8) и по слоту сброса. `Chip` после ac64301 резервировал 24dp-контейнер и clickable **всегда** при `onReset != null`: скрытая тап-зона (невидимый кликабельный бокс при `showResetIcon=false`) и пустой зарезервированный слот, т.е. ширина чипа не зависела от наличия крестика. Мёртвый дубликат `ChipBar` не имел вызовов. |
+| 🔧 Fix | Один публичный `Chip` + публичный `ChipFlow` (делегирует в `Chip`). Крестик «×» — внутри `AnimatedVisibility(visible = onReset != null && selected && showResetIcon, enter = expandHorizontally() + fadeIn(), exit = shrinkHorizontally() + fadeOut())`: при скрытии нет ни зарезервированного слота, ни кликабельной области, слот анимированно открывается/закрывается. Контейнер 24×24 + иконка 14dp рисуются только при показе крестика. Tint унифицирован одной константой `FinanceTheme.colors.brandOnDefault` (дрейф White 0.7/0.8 устранён; корректно в обеих темах). `ChipItem`/`ChipBar` удалены. Публичные сигнатуры `Chip`/`ChipFlow` не менялись. |
+| 📡 Blast Zone | Только `ui/components/Chip.kt` (полный файл). Callers не менялись: `History.kt` (6 Chip: фильтры периода/типа + период-пикер), `AddTransaction.kt:303` и `EditTransactionScreen.kt:174` (ChipFlow, allowReset=false). Grep `ChipBar`/`ChipItem` по `**/*.kt` = 0. `compileDebugKotlin` SUCCESS; `testDebugUnitTest` — **184/0** SUCCESS. |
+| ⚠️ Risks | 1) **a11y 48dp таргет сброса** — androidTest `chip_reset_target_is_at_least_48dp` (`ToggleSemanticsAccessibilityTest`) жёстко требует узел сброса ≥48dp; контейнер 24×24 + иконка 14dp дают <48dp. Это было нарушено уже на HEAD (ac64301 сжал бокс 48→24dp, иконку 16→14dp). Тест не входит в gate (unit-only) и не выполнялся; требует отдельного решения (заменить таргет на 24dp или вернуть 48dp-контейнер). 2) Ширина чипа с крестиком теперь анимационно меняется вместо постоянного резервного слота — целевое поведение; в FlowRow соседние чипы перетекают. 3) В История период-чип при дефолтном периоде больше не имеет скрытой кликабельной зоны (раньше невидимый бокс вызывал `onReset`, т.е. no-op) — целевой фикс. |
+| ✅ How to Verify | 1) `compileDebugKotlin` / `testDebugUnitTest` — BUILD SUCCESSFUL / 184/0. 2) В приложении: История → выбрать не-дефолтный период — крестик анимированно раскрывается, тап сбрасывает период; при дефолтном периоде чип без крестика и без пустого места. 3) Grep `ChipBar`/`ChipItem` = 0. |
+
 ### 2026-09-16 — feat: новый инпут AppTextField раскатан на экраны категорий и целей (11.x)
 
 | | |
