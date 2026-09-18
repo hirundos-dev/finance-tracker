@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-18 — fix: чип — reset-таргет 48dp (11.32)
+
+| | |
+|---|---|
+| 🔍 Root Cause | `ui/components/Chip.kt`:190-строки — контейнер крестика сброса `Box.size(24.dp)` (сжат в 11.15, ac64301, 48→24dp, иконка 16→14dp). `clickable`-бокс оборачивает иконку: её `contentDescription = reset` вливается в узел бокса → размер семантического узла = 24×24 < 48dp. androidTest `ToggleSemanticsAccessibilityTest.chip_reset_target_is_at_least_48dp` (требует узел сброса ≥48×48) падал начиная с ac64301 — pre-existing (найден проверкой задачи 1 аудита, backlog 11.32). |
+| 🔧 Fix | `Chip.kt`: `Box.size(24.dp)` → `Box.size(48.dp)` (тач-таргет и семантический узел ≥48dp). Слот рисуется только внутри `AnimatedVisibility(showReset)` — рост чипа при скрытом крестике не возвращается (отличие от 11.15, где бокс резервировался всегда). Иконка остаётся 14dp по центру контейнера. Тест не менялся — контракт восстановлен под него. |
+| 📡 Blast Zone | Только `ui/components/Chip.kt` (1 строка). Callers без изменений: History (6 чипов фильтров), `ChipFlow` (Add/EditTransaction, `allowReset=false` → слот не рисуется — визуал прежний), ComponentPreview. Ширина чипа растёт на 24dp только когда крестик виден (выбранный период/тип) — перетекание в FlowRow штатное. `compileDebugKotlin` SUCCESS; `testDebugUnitTest` **184/0** SUCCESS; `compileDebugAndroidTestKotlin` SUCCESS (прогон инструментального теста — на эмуляторе/устройстве, недоступен здесь). |
+| ⚠️ Risks | Инструментальный прогон `chip_reset_target_is_at_least_48dp` не выполнялся (нет эмулятора); вывод о 48×48-узле — из структуры узлов (бокс 48dp + clickable-мержинг), тот же паттерн проходил в 11.10. Визуал выбранного чипа с крестиком меняется (контейнер 48dp) — целевой. None critical. |
+| ✅ How to Verify | 1) На устройстве/эмуляторе: `connectedDebugAndroidTest` — класс `ToggleSemanticsAccessibilityTest` зелёный. 2) История → период/тип: крестик сброса с тач-таргетом ≥48dp, TalkBack фокусирует его. |
+
 ### 2026-09-18 — fix: a11y-лейбл крестика шторок (final-review follow-up, аудит компонентов)
 
 | | |
