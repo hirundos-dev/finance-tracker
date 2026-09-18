@@ -23,11 +23,13 @@ import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.components.AppTextField
 import com.example.financetrackercompose.ui.components.BackIcon
 import com.example.financetrackercompose.ui.components.BarBackground
+import com.example.financetrackercompose.ui.components.BarOrientation
 import com.example.financetrackercompose.ui.components.Button
 import com.example.financetrackercompose.ui.components.ButtonBar
 import com.example.financetrackercompose.ui.components.ButtonSize
 import com.example.financetrackercompose.ui.components.ButtonVariant
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
+import com.example.financetrackercompose.ui.components.ModalCard
 import com.example.financetrackercompose.data.Category
 import com.example.financetrackercompose.data.availableColors
 import com.example.financetrackercompose.data.availableIcons
@@ -209,27 +211,36 @@ fun EditCategoryScreen(
     }
 
     if (showDeleteDialog) {
-        AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
-            title = { Text(stringResource(R.string.category_delete_dialog_title)) },
-            text = { Text(stringResource(R.string.category_delete_dialog_message)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showDeleteDialog = false
-                        val cat = currentCategory
-                        if (cat != null) {
-                            categoriesViewModel.deleteCategory(cat)
-                        }
-                        navController.popBackStack()
-                    }
-                ) { Text(stringResource(R.string.delete)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) {
-                    Text(stringResource(R.string.cancel))
+        ModalCard(
+            isVisible = showDeleteDialog,
+            onDismiss = { showDeleteDialog = false },
+            title = stringResource(R.string.category_delete_dialog_title)
+        ) {
+            Text(stringResource(R.string.category_delete_dialog_message))
+            ButtonBar(
+                orientation = BarOrientation.VERTICAL,
+                primaryButton = {
+                    Button(
+                        onClick = {
+                            showDeleteDialog = false
+                            val cat = currentCategory
+                            if (cat != null) {
+                                categoriesViewModel.deleteCategory(cat)
+                            }
+                            navController.popBackStack()
+                        },
+                        size = ButtonSize.M,
+                        variant = ButtonVariant.PRIMARY
+                    ) { Text(stringResource(R.string.delete)) }
+                },
+                secondaryButton = {
+                    Button(
+                        onClick = { showDeleteDialog = false },
+                        size = ButtonSize.M,
+                        variant = ButtonVariant.SECONDARY
+                    ) { Text(stringResource(R.string.cancel)) }
                 }
-            }
-        )
+            )
+        }
     }
 }

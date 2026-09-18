@@ -21,14 +21,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,10 +41,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.components.BackIcon
+import com.example.financetrackercompose.ui.components.BarOrientation
 import com.example.financetrackercompose.ui.components.Button
+import com.example.financetrackercompose.ui.components.ButtonBar
 import com.example.financetrackercompose.ui.components.ButtonSize
 import com.example.financetrackercompose.ui.components.ButtonVariant
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
+import com.example.financetrackercompose.ui.components.ModalCard
 import com.example.financetrackercompose.ui.theme.FinanceTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.viewmodels.BackupViewModel
@@ -117,27 +118,40 @@ fun BackupScreen(
     }
 
     if (showModeDialog && pendingImportUri != null) {
-        AlertDialog(
-            onDismissRequest = { showModeDialog = false },
-            title = { Text(stringResource(R.string.settings_import_restore_title)) },
-            text = { Text(stringResource(R.string.settings_import_restore_msg)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    showModeDialog = false
-                    pendingImportUri?.let { uri ->
-                        backupViewModel.importFile(uri, ImportMode.RESTORE)
-                    }
-                }) { Text(stringResource(R.string.settings_import_restore)) }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    showModeDialog = false
-                    pendingImportUri?.let { uri ->
-                        backupViewModel.importFile(uri, ImportMode.IMPORT)
-                    }
-                }) { Text(stringResource(R.string.settings_import_merge)) }
-            }
-        )
+        ModalCard(
+            isVisible = showModeDialog,
+            onDismiss = { showModeDialog = false },
+            title = stringResource(R.string.settings_import_restore_title)
+        ) {
+            Text(stringResource(R.string.settings_import_restore_msg))
+            ButtonBar(
+                orientation = BarOrientation.VERTICAL,
+                primaryButton = {
+                    Button(
+                        onClick = {
+                            showModeDialog = false
+                            pendingImportUri?.let { uri ->
+                                backupViewModel.importFile(uri, ImportMode.RESTORE)
+                            }
+                        },
+                        size = ButtonSize.M,
+                        variant = ButtonVariant.PRIMARY
+                    ) { Text(stringResource(R.string.settings_import_restore)) }
+                },
+                secondaryButton = {
+                    Button(
+                        onClick = {
+                            showModeDialog = false
+                            pendingImportUri?.let { uri ->
+                                backupViewModel.importFile(uri, ImportMode.IMPORT)
+                            }
+                        },
+                        size = ButtonSize.M,
+                        variant = ButtonVariant.SECONDARY
+                    ) { Text(stringResource(R.string.settings_import_merge)) }
+                }
+            )
+        }
     }
 
     Scaffold(
