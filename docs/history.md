@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-18 — fix: note в редактировании — многострочный, как в добавлении (аудит компонентов, Task 3)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Поле note в `EditTransactionScreen.kt` (195) вызывало `AppTextField` без параметра `singleLine`, а дефолт компонента — `singleLine = true` (AppTextField.kt:64). Длинные заметки при редактировании обрезались в одну строку без переносов и невозможности ввести новый линию, тогда как в добавлении транзакции (AddTransaction.kt:279 `singleLine = false`) и keywords-полях категорий/целей (`singleLine = false`) заметка сворачивалась многострочно. |
+| 🔧 Fix | В вызов `AppTextField` для note добавлен `singleLine = false` — единственный изменённый параметр; поле многострочное и переносит длинный текст. Избыточные явные `singleLine = true` (7 сайтов: amount, категория, дата, цели/категории числовые и короткие поля) не тронуты — не баг. |
+| 📡 Blast Zone | Только `screens/EditTransactionScreen.kt`, вызов note-AppTextField (строки 195-202). Компонент `AppTextField` не менялся: `singleLine` форвардится в `BasicTextField` (AppTextField.kt:162), Box имеет `heightIn(min=64.dp)` без верхнего лимита — многострочный рост возможен (как в AddTransaction/AddCategory/EditCategory). Прочие `singleLine=true` сайты в этом файле не затронуты (grep: EditTransactionScreen — только этот вызов). |
+| ⚠️ Risks | 1) Визуальная разница: поле заметки теперь растёт по высоте при переносах вместо single-line — целевое поведение. 2) Кнопка clear (`isClearable`) и подпись label рендерятся как раньше — параметры не менялись. None critical. |
+| ✅ How to Verify | 1) `compileDebugKotlin` / `testDebugUnitTest` — BUILD SUCCESSFUL / 184/0. 2) В приложении: транзакция → редактировать → заметка — длинный текст переносится, Enter создаёт новую строку. 3) Grep `singleLine` в `EditTransactionScreen.kt` — одно вхождение `false` у note. |
+
 ### 2026-09-18 — refactor: шторки — единый title-заголовок (тип-пикер приведён, дата без клиппинга) (аудит компонентов, Task 2)
 
 | | |

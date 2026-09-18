@@ -197,7 +197,8 @@ fun EditTransactionScreen(
                 onValueChange = { note = it },
                 label = stringResource(R.string.transaction_note_label),
                 modifier = Modifier.fillMaxWidth(),
-                isClearable = true
+                isClearable = true,
+                singleLine = false
             )
 
             Spacer(modifier = Modifier.height(16.dp))
