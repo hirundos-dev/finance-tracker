@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-18 — fix: ThemeScreen — кастомный радио вместо raw material3 (аудит компонентов, Task 10)
+
+| | |
+|---|---|
+| 🔍 Root Cause | `screens/ThemeScreen.kt:18` импортировал сырой Material3 `RadioButton`, тогда как дизайн-система имеет собственный `RadioButton` (`ui/components/RadioButton.kt`). Экран выбора темы оставался вне унификации. |
+| 🔧 Fix | Импорт в ThemeScreen заменён `androidx.compose.material3.RadioButton` → `com.example.financetrackercompose.ui.components.RadioButton`. Сайт-код (119-122: `RadioButton(selected = selected, onClick = onClick)`) не менялся — сигнатура совместима: кастомный компонент `RadioButton.kt:34` принимает `selected: Boolean`, `onClick: () -> Unit` (+ опциональные `modifier`/`label`/`enabled`). Форма с `Modifier.selectable(role = Role.RadioButton)` сохраняет имя роли для accessibility, стиль — из FinanceTheme. |
+| 📡 Blast Zone | Только `screens/ThemeScreen.kt` (импорт). Прочие material3-импорты экрана (`Scaffold`, `Text`, `ExperimentalMaterial3Api`) не тронуты. `RadioButton.kt` (producer) не менялся; callers кастомного RadioButton (существовавшие Preview) не затронуты. Grep material3 `RadioButton(` по app/src/main должен дать 0 вхождений в ThemeScreen. `compileDebugKotlin` SUCCESS; `testDebugUnitTest` — **184/0** SUCCESS. |
+| ⚠️ Risks | 1) Визуал: кастомный радио (24dp бокс, border 2dp, анимированная точка) вместо системного M3-радио — целевая унификация; лейбл не используется (лайбл карточки темы рисуется отдельным `Text` выше). 2) `ThemeCard` уже кликабелен (`Modifier.clickable`); радио внутри имеет собственный `selectable` — тап по радио тоже переключает режим (как раньше). None critical. |
+| ✅ How to Verify | 1) `compileDebugKotlin` / `testDebugUnitTest` — BUILD SUCCESSFUL / 184/0. 2) Экран «Настройки → Тема» — выбор одной из трёх карточек переключает `ThemeMode` (SYSTEM/LIGHT/DARK), точка-радио анимируется, стиль фирменный. 3) Grep `import androidx.compose.material3.RadioButton` по app/src/main = 0. |
+
 ### 2026-09-18 — feat: диалоги удаления категории и импорта через ModalCard (аудит компонентов, Task 9)
 
 | | |
