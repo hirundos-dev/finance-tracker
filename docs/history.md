@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-20 — fix: лаунчер-иконки под lint — monochrome, размер векторов, empty_state в drawable-nodpi
+
+| | |
+|---|---|
+| 🔍 Root Cause | 3 визуальные lint-warning (lintDebug, категория «иконки»): (1) **VectorRaster** — 4 лаунчер-вектора (`ic_launcher_default/norm/happy/sad.xml`) декларировали `android:width/height="512dp"` (лимит 200dp — лишняя работа при растеризации; в адапт-иконке intrinsic-размер foreground не влияет на отображение — канвас ресайзит); (2) **MonochromeLauncherIcon** — 5 адаптивных иконок (`mipmap-anydpi/ic_launcher*.xml`) без тэга `<monochrome>`: на Android 13+ системная иконка в Themed Icons падала бы на fallback-цвет; (3) **IconLocation** — `empty_state.png` (160×160) лежал в densityless `drawable/` (для битмапов нужен bucket или nodpi). |
+| 🔧 Fix | (1) intrinsic-размер 4 лаунчер-векторов `512dp → 200dp` (viewport 512 не менялся — рендер идентичен, канвас адапт-иконки масштабирует foreground). (2) Новый `ic_launcher_monochrome.xml` — статуэтка («звезда» из `ic_launcher_default`, центр 256,256, радиус ≈136 ≤ safe-radius 156), добавлен `<monochrome android:drawable="@drawable/ic_launcher_monochrome" />` во все 5 адаптивных иконок (default/round/happy/norm/sad). (3) `empty_state.png` переехал в `drawable-nodpi/` — при рендере через `AppImage`/`EmptyState` размер всегда задан явно (80/120/160dp), ресайз делает Compose, nodpi исключает лишнее density-масштабирование. |
+| 📡 Blast Zone | Только ресурсы. Потребители `@mipmap/ic_launcher*` — манифест (4 activity-alias + MainActivity) — не менялись; `@drawable/empty_state` — 8 call-sites (Dashboard×2, History, Categories, Goals, CategoryTransactions, GoalTransactions, Search) через `painterResource` — имя ресурса не изменилось. `compileDebugKotlin` SUCCESS; `testDebugUnitTest` **184/0** SUCCESS (после флейк-уточнения, см. ⚠️); `lintDebug` — все 3 warnings исчезли (по `ic_launcher`/`empty_state`/`mipmap` — 0 вхождений). |
+| ⚠️ Risks | (1) **Флейк `BackupViewModelTest` non-deterministic** — при полном suite (но НЕ в изоляции) стабильно падает `importFile updates totalTransactions` (expected 1, was 0) — доказано на чистом HEAD (`git stash` + прогон → тот же failure), не регрессия правок; с `--rerun-tasks`/в изоляции — SUCCESS. Root cause: `importFile` → `withContext(Dispatchers.IO)`, тест `awaitItem` гоняется с IO-потоком; загруженная машина (полный suite, инкрементальный кэш) усугубляет. Открыт в backlog 7.2. (2) Monochrome-иконка — дизайнерское решение (статуэтка из default), для happy/norm/sad используется та же mono (валидно: система красит monochrome в акцент темы). None critical. |
+| ✅ How to Verify | 1) `lintDebug` — 0 warnings MonochromeLauncherIcon/IconLocation/VectorRaster. 2) Android 13+: Themed icon применяется (системная тема). 3) Пустые состояния (История А/Б, Категории, Поиск) — `empty_state` отображается без искажений. |
+
 ### 2026-09-20 — feat: ModalCard переведён под фигма-спеку (Dialog + actions + scrim-режимы, полный API)
 
 | | |

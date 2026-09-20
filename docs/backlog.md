@@ -318,7 +318,9 @@ All items follow the template from `docs/improvement.md`.
 
 **Root Cause:** `BackupViewModel.importFile` выполняет парсинг/запись в `withContext(Dispatchers.IO)` (реальный поток), а тесты после `viewModel.importFile(...)` (который лишь запускает корутину) сразу делают `coVerify {...}` / `totalTransactions.test { awaitItem() }`. При форсированном перезапуске корутина IO не успевает завершиться к моменту проверки. Мок-тесты на `UnconfinedTestDispatcher` (setMain) не детерминируют IO-поток.
 
-**Гипотеза фикса:** (а) сузить `withContext(Dispatchers.IO)` до минимума или заменить на тестовый диспетчер; (б) в тестах ждать завершения импорта через Turbine на `isImporting` (false) перед проверками; (в) mockk relaxed+`coEvery` уже стоят. Не фиксить в рамках текущей задачи (вне scope), пересборка даёт чистый 184/0.
+**Гипотеза фикса:** (а) сузить `withContext(Dispatchers.IO)` до минимума или заменить на тестовый диспетчер; (б) в тестах ждать завершения импорта через Turbine на `isImporting` (false) перед проверками; (в) mockk relaxed+`coEvery` уже стоят. Не фиксить в рамках lint-задач (вне scope), полный suite повторно даёт 184/0.
+
+**Уточнение 2026-09-20:** флейк воспроизводится на чистом HEAD (без моих правок) — доказано `git stash` + полный suite → тот же failure `importFile updates totalTransactions` (expected 1, was 0). В изоляции (`--tests BackupViewModelTest --rerun-tasks`) и сразу после полной пересборки — SUCCESS. Усугубляется при загруженной машине (as-is прогон всего suite, инкрементальный кэш) и не воспроизводится детерминированно, что подтверждает гонку IO-потока.
 
 ---
 
