@@ -1,5 +1,25 @@
 # Change History
 
+### 2026-09-18 — fix: elevationShadow — возвращена цепочка модификаторов (lint-error ModifierFactoryUnreferencedReceiver)
+
+| | |
+|---|---|
+| 🔍 Root Cause | `Theme.kt:174` `fun Modifier.elevationShadow(...)` не использовал receiver `this`: строил свежий `Modifier.shadow(...)` и возвращал его. В результате у всех 8 call-sites (7 экранов) терялись все ПРЕДШЕСТВУЮЩИЕ модификаторы: `fillMaxWidth()` и `padding(bottom=8.dp)` (History.kt:171 — схлопывались отступы между карточками). В тёмной теме хуже: `ShadowSystem.*` возвращает голый `Modifier`, т.е. карточки теряли вообще весь размер — сужались до wrap-content. Баг с самого первого коммита (c129463), найден lint-свипом (lint-error). |
+| 🔧 Fix | `return this.then(shadowModifier)` — тень накладывается поверх цепочки receiver'а. Порядок элементов сохранён (сначала размер/отступы, затем тень, `clip=false`). remember убран: `ShadowSystem.*` — @Composable (нельзя в remember-лямбде), а кэш по (level,shape) с захваченным `this` рискован (stale chain); пересборка узла тени копеечная. |
+| 📡 Blast Zone | 8 call-sites, все — `Card(Modifier.fillMaxWidth().elevationShadow(...))` (Dashboard, History ×2, Categories, Goals, CategoryTransactions, GoalTransactions, Search): теперь карточки растягиваются на всю ширину и отступы применяются. В тёмной теме (ShadowSystem → bare Modifier) `this.then(Modifier)` = просто `this` → цепочка тоже восстановлена. Других пользователей расширения нет (grep: 8 + def). `compileDebugKotlin` SUCCESS, `testDebugUnitTest` SUCCESS. |
+| ⚠️ Risks | Карточки, которые ранее «работали» как wrap-content (если такие были хитро завёрнуты), теперь станут full-width — но это во всех 8 местах целевое поведение (fillMaxWidth прямо в цепочке). Визуальная проверка на устройстве рекомендована. |
+| ✅ How to Verify | 1) История (светлая тема): карточки сводки и групп на всю ширину, отступ 8dp между карточкой сводки и списком. 2) Тёмная тема: карточки не сужаются (раньше — wrap-content). 3) `lintDebug` — ошибка `ModifierFactoryUnreferencedReceiver` исчезла. |
+
+### 2026-09-18 — fix: импорт — readNBytes требует API 33 (краш на Android 8–12)
+
+| | |
+|---|---|
+| 🔍 Root Cause | `BackupViewModel.kt:134` `inputStream.readNBytes(maxSize + 1)` — метод добавлен в API 33, minSdk проекта 26 → `NoSuchMethodError` при импорте бэкапа/CSV на Android 8–12. Найден lint-свипом (lint-error NewApi). |
+| 🔧 Fix | Портативный bounded-read цикл: чтение в буфер `maxSize+1` до EOF, `copyOf(total)` — семантика совпадает с `readNBytes(len)` (до N байт либо до EOF), проверка `bytes.size > maxSize` на переполнение 10 МБ сохранена. |
+| 📡 Blast Zone | Только `detectAndParse` (BackupScreen импорт RESTORE/IMPORT). CSV и JSON пути и их размерные лимиты не менялись. `compileDebugKotlin` + `testDebugUnitTest` SUCCESS. |
+| ⚠️ Risks | Редкий край: стрим, вернувший 0 байт при `read` (не -1), теоретически может зациклиться — стандартное поведение InputStream такому не подвержено (дочерние стримы контент-резолвера/файла либо отдают байты, либо -1). None critical. |
+| ✅ How to Verify | 1) `lintDebug` — ошибка NewApi на BackupViewModel исчезла. 2) На устройстве Android ≤12: импорт .json/.csv из Настроек — успех без краша. 3) Импорт файла >10 МБ — сообщение «File too large». |
+
 ### 2026-09-18 — docs: backlog — 11.32 закрыт, 8.2/9.19/11.29 подтверждены пользователем
 
 | | |

@@ -179,12 +179,12 @@ fun Modifier.elevationShadow(
         ElevationLevel.LARGE -> MaterialTheme.shapes.large
     }
 ): Modifier {
-    val modifier = when (level) {
+    val shadowModifier = when (level) {
         ElevationLevel.SMALL -> ShadowSystem.small(shape)
         ElevationLevel.MEDIUM -> ShadowSystem.medium(shape)
         ElevationLevel.LARGE -> ShadowSystem.large(shape)
     }
-    return remember(level, shape) { modifier }
+    return this.then(shadowModifier)
 }
 
 enum class ElevationLevel { SMALL, MEDIUM, LARGE }
