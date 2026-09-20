@@ -76,10 +76,8 @@ class MainActivity : ComponentActivity() {
             val themeMode by themeViewModel.themeMode.collectAsState()
             val darkTheme = themeMode.isDark(isSystemInDarkTheme())
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                val insetsController = WindowCompat.getInsetsController(window, window.decorView)
-                insetsController.isAppearanceLightStatusBars = !darkTheme
-            }
+            val insetsController = WindowCompat.getInsetsController(window, window.decorView)
+            insetsController.isAppearanceLightStatusBars = !darkTheme
 
             FinanceTrackerTheme(darkTheme = darkTheme) {
                 val viewModel: FinanceViewModel = hiltViewModel()

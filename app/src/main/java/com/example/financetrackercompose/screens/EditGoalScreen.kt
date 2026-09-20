@@ -45,7 +45,7 @@ fun EditGoalScreen(
     var keyword by rememberSaveable { mutableStateOf("") }
     var targetAmount by rememberSaveable { mutableStateOf("") }
     var selectedIconName by rememberSaveable { mutableStateOf(availableIcons.firstOrNull()?.name ?: "") }
-    var selectedColorIndex by rememberSaveable { mutableStateOf(0) }
+    var selectedColorIndex by rememberSaveable { mutableIntStateOf(0) }
     var loaded by remember { mutableStateOf(false) }
 
     LaunchedEffect(goalId) {

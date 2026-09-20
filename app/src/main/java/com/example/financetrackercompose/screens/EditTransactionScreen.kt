@@ -63,7 +63,7 @@ fun EditTransactionScreen(
     var amount by rememberSaveable { mutableStateOf("") }
     var note by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("") }
-    var selectedDate by rememberSaveable { mutableStateOf(System.currentTimeMillis()) }
+    var selectedDate by rememberSaveable { mutableLongStateOf(System.currentTimeMillis()) }
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
     var dateText by rememberSaveable { mutableStateOf("") }
     var dateError by rememberSaveable { mutableStateOf(false) }

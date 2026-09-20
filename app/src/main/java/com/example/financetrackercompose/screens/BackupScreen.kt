@@ -236,9 +236,7 @@ private fun openDownloadsFolder(context: Context) {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
 
-        if (intent.resolveActivity(context.packageManager) != null) {
-            context.startActivity(intent)
-        }
+        context.startActivity(intent)
     } catch (e: Exception) {
         backupLogger.warning("openDownloadsFolder failed: ${e.message}")
     }

@@ -42,7 +42,7 @@ fun AddCategoryScreen(
     var name by rememberSaveable { mutableStateOf("") }
     var keywords by rememberSaveable { mutableStateOf("") }
     var selectedIconName by rememberSaveable { mutableStateOf(availableIcons.firstOrNull()?.name ?: "") }
-    var selectedColorIndex by rememberSaveable { mutableStateOf(0) }
+    var selectedColorIndex by rememberSaveable { mutableIntStateOf(0) }
 
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,

@@ -137,7 +137,7 @@ fun CategoryTransactionsScreen(
         aggregateNoteBuckets(transactions, keywords = category?.keywords.orEmpty(), otherLabel = otherLabel)
     }
 
-    var comparisonBase by remember { mutableStateOf(0.0) }
+    var comparisonBase by remember { mutableDoubleStateOf(0.0) }
     LaunchedEffect(decodedName, year, month, categoryType) {
         if (month == -1) {
             comparisonBase = viewModel.getCategorySumByTypeAndPeriod(

@@ -73,8 +73,8 @@ fun History(
     // ===== СОСТОЯНИЯ ФИЛЬТРОВ =====
     var selectedType by rememberSaveable(stateSaver = transactionTypeSaver) { mutableStateOf<TransactionType?>(null) }
     var selectedPeriodLabel by rememberSaveable { mutableStateOf(getCurrentMonthLabel()) }
-    var selectedStartDate by rememberSaveable { mutableStateOf(startOfCurrentMonth()) }
-    var selectedEndDate by rememberSaveable { mutableStateOf(endOfCurrentMonth()) }
+    var selectedStartDate by rememberSaveable { mutableLongStateOf(startOfCurrentMonth()) }
+    var selectedEndDate by rememberSaveable { mutableLongStateOf(endOfCurrentMonth()) }
     var showPeriodPicker by rememberSaveable { mutableStateOf(false) }
     var showTypePicker by rememberSaveable { mutableStateOf(false) }
 

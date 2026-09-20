@@ -44,7 +44,7 @@ fun AddGoalScreen(
     var keyword by rememberSaveable { mutableStateOf("") }
     var targetAmount by rememberSaveable { mutableStateOf("") }
     var selectedIconName by rememberSaveable { mutableStateOf(availableIcons.firstOrNull()?.name ?: "") }
-    var selectedColorIndex by rememberSaveable { mutableStateOf(0) }
+    var selectedColorIndex by rememberSaveable { mutableIntStateOf(0) }
 
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,

@@ -47,7 +47,7 @@ fun EditCategoryScreen(
     var name by rememberSaveable { mutableStateOf("") }
     var keywords by rememberSaveable { mutableStateOf("") }
     var selectedIconName by rememberSaveable { mutableStateOf("") }
-    var selectedColorIndex by rememberSaveable { mutableStateOf(0) }
+    var selectedColorIndex by rememberSaveable { mutableIntStateOf(0) }
     var currentCategory by remember { mutableStateOf<Category?>(null) }
     var loaded by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
