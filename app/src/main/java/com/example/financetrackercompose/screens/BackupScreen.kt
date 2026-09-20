@@ -41,13 +41,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.components.BackIcon
-import com.example.financetrackercompose.ui.components.BarOrientation
 import com.example.financetrackercompose.ui.components.Button
-import com.example.financetrackercompose.ui.components.ButtonBar
 import com.example.financetrackercompose.ui.components.ButtonSize
 import com.example.financetrackercompose.ui.components.ButtonVariant
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
 import com.example.financetrackercompose.ui.components.ModalCard
+import com.example.financetrackercompose.ui.components.ModalCardAction
 import com.example.financetrackercompose.ui.theme.FinanceTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.viewmodels.BackupViewModel
@@ -119,39 +118,29 @@ fun BackupScreen(
 
     if (showModeDialog && pendingImportUri != null) {
         ModalCard(
-            isVisible = showModeDialog,
+            visible = showModeDialog,
             onDismiss = { showModeDialog = false },
-            title = stringResource(R.string.settings_import_restore_title)
-        ) {
-            Text(stringResource(R.string.settings_import_restore_msg))
-            ButtonBar(
-                orientation = BarOrientation.VERTICAL,
-                primaryButton = {
-                    Button(
-                        onClick = {
-                            showModeDialog = false
-                            pendingImportUri?.let { uri ->
-                                backupViewModel.importFile(uri, ImportMode.RESTORE)
-                            }
-                        },
-                        size = ButtonSize.M,
-                        variant = ButtonVariant.PRIMARY
-                    ) { Text(stringResource(R.string.settings_import_restore)) }
-                },
-                secondaryButton = {
-                    Button(
-                        onClick = {
-                            showModeDialog = false
-                            pendingImportUri?.let { uri ->
-                                backupViewModel.importFile(uri, ImportMode.IMPORT)
-                            }
-                        },
-                        size = ButtonSize.M,
-                        variant = ButtonVariant.SECONDARY
-                    ) { Text(stringResource(R.string.settings_import_merge)) }
+            title = stringResource(R.string.settings_import_restore_title),
+            description = stringResource(R.string.settings_import_restore_msg),
+            primaryAction = ModalCardAction(
+                text = stringResource(R.string.settings_import_restore),
+                onClick = {
+                    showModeDialog = false
+                    pendingImportUri?.let { uri ->
+                        backupViewModel.importFile(uri, ImportMode.RESTORE)
+                    }
+                }
+            ),
+            secondaryAction = ModalCardAction(
+                text = stringResource(R.string.settings_import_merge),
+                onClick = {
+                    showModeDialog = false
+                    pendingImportUri?.let { uri ->
+                        backupViewModel.importFile(uri, ImportMode.IMPORT)
+                    }
                 }
             )
-        }
+        )
     }
 
     Scaffold(

@@ -310,6 +310,16 @@ All items follow the template from `docs/improvement.md`.
 
 **Ещё нужно:** Compose-тесты (createComposeRule) — deferred, без даты.
 
+### 7.2 Флейки BackupViewModelTest — гонка Turbine/coVerify с Dispatchers.IO
+**Status:** open (2026-09-20, найден при прогоне после ModalCard-фича)
+**Источник:** `app/src/test/.../BackupViewModelTest.kt`
+
+**Симптом:** при `--rerun-tasks` или в части прогонов падают `importFile updates totalTransactions` (expected 1 but was 0) и `importFile RESTORE clears and inserts` (coVerify не успевает). Повторные прогоны (`--tests BackupViewModelTest` 3× подряд, полный suite повторно) — 184/0.
+
+**Root Cause:** `BackupViewModel.importFile` выполняет парсинг/запись в `withContext(Dispatchers.IO)` (реальный поток), а тесты после `viewModel.importFile(...)` (который лишь запускает корутину) сразу делают `coVerify {...}` / `totalTransactions.test { awaitItem() }`. При форсированном перезапуске корутина IO не успевает завершиться к моменту проверки. Мок-тесты на `UnconfinedTestDispatcher` (setMain) не детерминируют IO-поток.
+
+**Гипотеза фикса:** (а) сузить `withContext(Dispatchers.IO)` до минимума или заменить на тестовый диспетчер; (б) в тестах ждать завершения импорта через Turbine на `isImporting` (false) перед проверками; (в) mockk relaxed+`coEvery` уже стоят. Не фиксить в рамках текущей задачи (вне scope), пересборка даёт чистый 184/0.
+
 ---
 
 ## 8. Тема (2026-09-04)

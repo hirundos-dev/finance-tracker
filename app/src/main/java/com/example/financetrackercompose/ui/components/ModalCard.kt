@@ -1,107 +1,321 @@
 package com.example.financetrackercompose.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.theme.FinanceTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.ui.tokens.Radius
 import com.example.financetrackercompose.ui.tokens.Spacing
 
+enum class ModalCardScrimStyle {
+    Light,
+    Strong
+}
+
+enum class ModalCardActionType {
+    PRIMARY,
+    SECONDARY
+}
+
+data class ModalCardAction(
+    val text: String,
+    val onClick: () -> Unit,
+    val enabled: Boolean = true,
+    val loading: Boolean = false,
+    val type: ModalCardActionType = ModalCardActionType.PRIMARY,
+    val icon: ImageVector? = null
+)
+
+private val CardMaxWidth = 448.dp
+private val CardHorizontalMargin = Spacing.md
+private val CardBottomMargin = Spacing.lg
+private val HeaderZoneHeight = 64.dp
+private val HeroSize = 120.dp
+
 @Composable
 fun ModalCard(
-    isVisible: Boolean,
+    visible: Boolean,
     onDismiss: () -> Unit,
+    title: String,
+    primaryAction: ModalCardAction,
     modifier: Modifier = Modifier,
-    title: String? = null,
-    scrimAlpha: Float = 0.5f,
-    showCloseButton: Boolean = true,
-    content: @Composable () -> Unit
+    description: String? = null,
+    secondaryAction: ModalCardAction? = null,
+    heroImage: @Composable (() -> Unit)? = null,
+    extraContent: @Composable (() -> Unit)? = null,
+    scrimStyle: ModalCardScrimStyle = ModalCardScrimStyle.Strong,
+    dismissOnScrim: Boolean = true,
+    dismissOnBack: Boolean = true,
+    enableSwipeDismiss: Boolean = false
 ) {
-    if (isVisible) {
-        Dialog(
-            onDismissRequest = onDismiss,
-            properties = DialogProperties(usePlatformDefaultWidth = false)
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = scrimAlpha))
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null
-                    ) { onDismiss() },
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    modifier = modifier
-                        .fillMaxWidth()
-                        .widthIn(max = 390.dp)
-                        .clip(RoundedCornerShape(Radius.xl))
-                        .background(FinanceTheme.colors.backgroundElevated01)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null
-                        ) { /* absorb clicks */ }
-                        .padding(horizontal = Spacing.lg, vertical = Spacing.md),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    if (title != null || showCloseButton) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            if (title != null) {
-                                Text(
-                                    text = title,
-                                    style = FinanceTypography.h5,
-                                    color = FinanceTheme.colors.textDefault,
-                                    modifier = Modifier.weight(1f)
-                                )
-                            } else {
-                                Spacer(modifier = Modifier.weight(1f))
-                            }
-                            if (showCloseButton) {
-                                IconButton(
-                                    onClick = onDismiss,
-                                    modifier = Modifier.size(48.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Close,
-                                        contentDescription = null,
-                                        tint = FinanceTheme.colors.textMuted
-                                    )
-                                }
-                            }
-                        }
+    if (!visible) return
+
+    Dialog(
+        onDismissRequest = { if (dismissOnBack) onDismiss() },
+        properties = DialogProperties(
+            dismissOnClickOutside = dismissOnScrim,
+            dismissOnBackPress = dismissOnBack,
+            usePlatformDefaultWidth = false
+        )
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    if (scrimStyle == ModalCardScrimStyle.Strong) {
+                        Color.Black.copy(alpha = 0.5f)
+                    } else {
+                        Color.Black.copy(alpha = 0.2f)
                     }
-                    content()
+                )
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    enabled = dismissOnScrim
+                ) { onDismiss() }
+        ) {
+            BoxWithConstraints(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.BottomCenter
+            ) {
+                val cardWidth = (maxWidth - CardHorizontalMargin * 2).coerceAtMost(CardMaxWidth)
+
+                var contentShown by remember { mutableStateOf(false) }
+                LaunchedEffect(Unit) { contentShown = true }
+
+                AnimatedVisibility(
+                    visible = contentShown,
+                    enter = slideInVertically(
+                        initialOffsetY = { it / 4 },
+                        animationSpec = tween(240)
+                    ) + fadeIn(animationSpec = tween(200)),
+                    modifier = modifier
+                        .align(Alignment.BottomCenter)
+                        .width(cardWidth)
+                        .padding(bottom = CardBottomMargin)
+                        .navigationBarsPadding()
+                ) {
+                    ModalCardBody(
+                        title = title,
+                        description = description,
+                        heroImage = heroImage,
+                        extraContent = extraContent,
+                        primaryAction = primaryAction,
+                        secondaryAction = secondaryAction,
+                        onDismiss = onDismiss,
+                        enableSwipeDismiss = enableSwipeDismiss,
+                        cardWidth = cardWidth,
+                        horizontalMargin = CardHorizontalMargin
+                    )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ModalCardBody(
+    title: String,
+    description: String?,
+    heroImage: (@Composable (() -> Unit))?,
+    extraContent: (@Composable (() -> Unit))?,
+    primaryAction: ModalCardAction,
+    secondaryAction: ModalCardAction?,
+    onDismiss: () -> Unit,
+    enableSwipeDismiss: Boolean,
+    cardWidth: Dp,
+    horizontalMargin: Dp
+) {
+    val contentWidth = cardWidth - horizontalMargin * 2
+    val closeContentDescription = stringResource(R.string.close)
+
+    val bodyModifier = if (enableSwipeDismiss) {
+        Modifier.swipeDownToDismiss(onDismiss)
+    } else {
+        Modifier
+    }
+
+    val noRippleInteraction = remember { MutableInteractionSource() }
+
+    Column(
+        modifier = bodyModifier
+            .clip(RoundedCornerShape(Radius.xl))
+            .background(FinanceTheme.colors.backgroundElevated01)
+            .clickable(
+                interactionSource = noRippleInteraction,
+                indication = null,
+                enabled = true
+            ) { },
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(HeaderZoneHeight),
+            contentAlignment = Alignment.TopEnd
+        ) {
+            IconButton(
+                onClick = onDismiss,
+                modifier = Modifier
+                    .padding(top = Spacing.sm, end = Spacing.xs)
+                    .size(48.dp)
+                    .semantics { contentDescription = closeContentDescription }
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Close,
+                    contentDescription = null,
+                    tint = FinanceTheme.colors.textMuted,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = contentWidth)
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+        ) {
+            if (heroImage != null) {
+                Box(modifier = Modifier.size(HeroSize)) {
+                    heroImage()
+                }
+                Spacer(modifier = Modifier.height(Spacing.lg))
+            }
+
+            Text(
+                text = title,
+                style = FinanceTypography.label1_strong,
+                color = FinanceTheme.colors.textDefault,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            if (description != null) {
+                Spacer(modifier = Modifier.height(Spacing.md))
+                Text(
+                    text = description,
+                    style = FinanceTypography.body2,
+                    color = FinanceTheme.colors.textSoft,
+                    textAlign = TextAlign.Center,
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            if (extraContent != null) {
+                Spacer(modifier = Modifier.height(Spacing.md))
+                extraContent()
+            }
+
+            Spacer(modifier = Modifier.height(Spacing.lg))
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = horizontalMargin, end = horizontalMargin, top = Spacing.sm, bottom = Spacing.lg),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+        ) {
+            ActionButton(action = primaryAction, contentWidth = contentWidth)
+            if (secondaryAction != null) {
+                ActionButton(action = secondaryAction, contentWidth = contentWidth)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ActionButton(
+    action: ModalCardAction,
+    contentWidth: Dp
+) {
+    Button(
+        onClick = action.onClick,
+        size = ButtonSize.M,
+        variant = if (action.type == ModalCardActionType.PRIMARY) {
+            ButtonVariant.PRIMARY
+        } else {
+            ButtonVariant.SECONDARY
+        },
+        enabled = action.enabled,
+        isLoading = action.loading,
+        icon = action.icon?.let { icon ->
+            {
+                Icon(imageVector = icon, contentDescription = null)
+            }
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .widthIn(max = contentWidth)
+    ) {
+        Text(action.text)
+    }
+}
+
+private fun Modifier.swipeDownToDismiss(onDismiss: () -> Unit): Modifier {
+    var accumulated = 0f
+    return this.pointerInput(Unit) {
+        detectVerticalDragGestures(
+            onDragEnd = {
+                if (accumulated > 100.dp.toPx()) onDismiss()
+                accumulated = 0f
+            }
+        ) { _, dragAmount ->
+            accumulated += dragAmount
         }
     }
 }
