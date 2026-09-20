@@ -112,7 +112,7 @@ fun ModalCard(
                 .fillMaxSize()
                 .background(
                     if (scrimStyle == ModalCardScrimStyle.Strong) {
-                        Color.Black.copy(alpha = 0.5f)
+                        Color.Black.copy(alpha = 0.2f)
                     } else {
                         Color.Black.copy(alpha = 0.2f)
                     }
