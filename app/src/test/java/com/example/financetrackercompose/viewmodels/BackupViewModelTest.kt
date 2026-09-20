@@ -144,6 +144,8 @@ class BackupViewModelTest {
         val uri = mockk<Uri>()
         viewModel.importFile(uri, ImportMode.RESTORE)
 
+        awaitImportCompletion()
+
         coVerify { repository.clearAll() }
         coVerify { categoryRepository.clearAll() }
         coVerify { goalRepository.clearAll() }
@@ -225,12 +227,14 @@ class BackupViewModelTest {
         coEvery { repository.getTransactionCount() } returns 1
 
         val uri = mockk<Uri>()
-        viewModel.importFile(uri, ImportMode.RESTORE)
-
-        viewModel.totalTransactions.test {
-            awaitItem() shouldBe 1
+        viewModel.isImporting.test {
+            awaitItem() shouldBe false
+            viewModel.importFile(uri, ImportMode.RESTORE)
+            awaitItem() shouldBe true
+            awaitItem() shouldBe false
             cancelAndIgnoreRemainingEvents()
         }
+        viewModel.totalTransactions.value shouldBe 1
     }
 
     @Test
@@ -261,6 +265,16 @@ class BackupViewModelTest {
             val event = awaitItem()
             event.shouldBeInstanceOf<UiEvent.ShowSnackbar>()
             (event as UiEvent.ShowSnackbar).type shouldBe SnackbarType.ERROR
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    private suspend fun awaitImportCompletion() {
+        viewModel.isImporting.test {
+            var sawTrue = false
+            do {
+                if (awaitItem()) sawTrue = true
+            } while (!(sawTrue && !awaitItem()))
             cancelAndIgnoreRemainingEvents()
         }
     }
