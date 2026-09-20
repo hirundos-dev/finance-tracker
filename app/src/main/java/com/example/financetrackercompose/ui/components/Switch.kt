@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.example.financetrackercompose.ui.theme.FinanceTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
@@ -75,7 +76,7 @@ fun Switch(
         ) {
             Box(
                 modifier = Modifier
-                    .offset(x = thumbOffset)
+                    .offset { IntOffset(thumbOffset.roundToPx(), 0) }
                     .size(SwitchThumbSize)
                     .clip(CircleShape)
                     .background(FinanceTheme.colors.backgroundSurface01)

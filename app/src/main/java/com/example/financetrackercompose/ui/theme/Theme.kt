@@ -132,42 +132,40 @@ private val ShadowColor = ColorPrimitives.GrayBlack
 @Composable
 private fun isDarkTheme(): Boolean = MaterialTheme.colorScheme.surface.luminance() < 0.5f
 
-object ShadowSystem {
-    @Composable
-    fun small(shape: Shape = MaterialTheme.shapes.small): Modifier {
-        if (isDarkTheme()) return Modifier
-        return Modifier.shadow(
-            elevation = LightElevations.small,
-            shape = shape,
-            clip = false,
-            ambientColor = ShadowColor.copy(alpha = 0.30f),
-            spotColor = ShadowColor.copy(alpha = 0.50f)
-        )
-    }
+@Composable
+fun Modifier.smallShadow(shape: Shape = MaterialTheme.shapes.small): Modifier {
+    if (isDarkTheme()) return this
+    return this.shadow(
+        elevation = LightElevations.small,
+        shape = shape,
+        clip = false,
+        ambientColor = ShadowColor.copy(alpha = 0.30f),
+        spotColor = ShadowColor.copy(alpha = 0.50f)
+    )
+}
 
-    @Composable
-    fun medium(shape: Shape = MaterialTheme.shapes.medium): Modifier {
-        if (isDarkTheme()) return Modifier
-        return Modifier.shadow(
-            elevation = LightElevations.medium,
-            shape = shape,
-            clip = false,
-            ambientColor = ShadowColor.copy(alpha = 0.10f),
-            spotColor = ShadowColor.copy(alpha = 0.14f)
-        )
-    }
+@Composable
+fun Modifier.mediumShadow(shape: Shape = MaterialTheme.shapes.medium): Modifier {
+    if (isDarkTheme()) return this
+    return this.shadow(
+        elevation = LightElevations.medium,
+        shape = shape,
+        clip = false,
+        ambientColor = ShadowColor.copy(alpha = 0.10f),
+        spotColor = ShadowColor.copy(alpha = 0.14f)
+    )
+}
 
-    @Composable
-    fun large(shape: Shape = MaterialTheme.shapes.large): Modifier {
-        if (isDarkTheme()) return Modifier
-        return Modifier.shadow(
-            elevation = LightElevations.large,
-            shape = shape,
-            clip = false,
-            ambientColor = ShadowColor.copy(alpha = 0.14f),
-            spotColor = ShadowColor.copy(alpha = 0.20f)
-        )
-    }
+@Composable
+fun Modifier.largeShadow(shape: Shape = MaterialTheme.shapes.large): Modifier {
+    if (isDarkTheme()) return this
+    return this.shadow(
+        elevation = LightElevations.large,
+        shape = shape,
+        clip = false,
+        ambientColor = ShadowColor.copy(alpha = 0.14f),
+        spotColor = ShadowColor.copy(alpha = 0.20f)
+    )
 }
 
 @Composable
@@ -179,12 +177,11 @@ fun Modifier.elevationShadow(
         ElevationLevel.LARGE -> MaterialTheme.shapes.large
     }
 ): Modifier {
-    val shadowModifier = when (level) {
-        ElevationLevel.SMALL -> ShadowSystem.small(shape)
-        ElevationLevel.MEDIUM -> ShadowSystem.medium(shape)
-        ElevationLevel.LARGE -> ShadowSystem.large(shape)
+    return when (level) {
+        ElevationLevel.SMALL -> this.smallShadow(shape)
+        ElevationLevel.MEDIUM -> this.mediumShadow(shape)
+        ElevationLevel.LARGE -> this.largeShadow(shape)
     }
-    return this.then(shadowModifier)
 }
 
 enum class ElevationLevel { SMALL, MEDIUM, LARGE }

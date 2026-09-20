@@ -34,6 +34,7 @@ enum class ButtonSize(
 
 enum class ButtonVariant { PRIMARY, SECONDARY }
 
+@Suppress("ModifierParameter")
 @Composable
 fun Button(
     onClick: () -> Unit,

@@ -35,12 +35,12 @@ import com.example.financetrackercompose.ui.tokens.Radius
 fun AccordionItem(
     title: String,
     value: String,
-    masked: Boolean = false,
     expanded: Boolean,
     onToggle: () -> Unit,
     expandDesc: String,
     collapseDesc: String,
     modifier: Modifier = Modifier,
+    masked: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val maskedPlaceholder = stringResource(R.string.privacy_amount_placeholder)

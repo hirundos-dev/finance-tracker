@@ -38,8 +38,8 @@ private const val LoaderDotsPeakScale = 1.5f
 
 @Composable
 fun LoaderDots(
-    size: Dp = 120.dp,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    size: Dp = 120.dp
 ) {
     val transition = rememberInfiniteTransition(label = "loaderDots")
     val progress by transition.animateFloat(

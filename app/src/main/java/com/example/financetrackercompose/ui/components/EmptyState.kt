@@ -24,13 +24,13 @@ import com.example.financetrackercompose.ui.tokens.Spacing
 
 @Composable
 fun EmptyState(
+    modifier: Modifier = Modifier,
     painter: Painter? = null,
     contentDescription: String? = null,
     title: String? = null,
     description: String? = null,
     buttonText: String? = null,
-    onButtonClick: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    onButtonClick: (() -> Unit)? = null
 ) {
     Box(
         modifier = modifier,

@@ -35,10 +35,10 @@ enum class PanelHeaderState { DEFAULT, DRAG, DOWN_POINT }
 
 @Composable
 fun PanelHeader(
+    modifier: Modifier = Modifier,
     state: PanelHeaderState = PanelHeaderState.DEFAULT,
     title: (@Composable () -> Unit)? = null,
-    onClose: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    onClose: (() -> Unit)? = null
 ) {
     Column(
         modifier = modifier

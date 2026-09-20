@@ -35,13 +35,13 @@ import com.example.financetrackercompose.ui.tokens.Spacing
 @Composable
 fun ActionCard(
     title: String,
+    modifier: Modifier = Modifier,
     subtitle: String? = null,
     icon: (@Composable () -> Unit)? = null,
     iconBackground: Color = FinanceTheme.colors.brandMuted,
     trailing: (@Composable () -> Unit)? = null,
     showChevron: Boolean = true,
-    onClick: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    onClick: (() -> Unit)? = null
 ) {
     val cardModifier = if (onClick != null) {
         modifier.clickable { onClick() }

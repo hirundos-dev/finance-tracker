@@ -29,18 +29,18 @@ import com.example.financetrackercompose.ui.tokens.Spacing
 
 @Composable
 fun UniversalCell(
+    title: String,
+    value: String,
+    modifier: Modifier = Modifier,
     icon: (@Composable () -> Unit)? = null,
     iconBackground: Color = FinanceTheme.colors.brandMuted,
-    title: String,
     subtitle: String? = null,
-    value: String,
     valueColor: Color = FinanceTheme.colors.textDefault,
     valueContent: (@Composable () -> Unit)? = null,
     tagText: String? = null,
     tagColor: Color = FinanceTheme.colors.warningDefault,
     onClick: (() -> Unit)? = null,
     onDelete: (() -> Unit)? = null,
-    modifier: Modifier = Modifier,
     startPadding: Dp = Spacing.md,
     endPadding: Dp = Spacing.md,
     verticalPadding: Dp = Spacing.ms,

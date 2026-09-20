@@ -24,8 +24,8 @@ enum class AppImageSize(val dp: Dp) {
 @Composable
 fun AppImage(
     painter: Painter,
-    contentDescription: String? = null,
     modifier: Modifier = Modifier,
+    contentDescription: String? = null,
     size: AppImageSize = AppImageSize.MEDIUM
 ) {
     Image(

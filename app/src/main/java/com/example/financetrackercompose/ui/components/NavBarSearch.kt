@@ -25,9 +25,9 @@ fun NavBarSearch(
     query: String,
     onQueryChange: (String) -> Unit,
     onBack: () -> Unit,
+    modifier: Modifier = Modifier,
     placeholder: String = "",
-    focusRequester: FocusRequester? = null,
-    modifier: Modifier = Modifier
+    focusRequester: FocusRequester? = null
 ) {
     TopAppBar(
         title = {

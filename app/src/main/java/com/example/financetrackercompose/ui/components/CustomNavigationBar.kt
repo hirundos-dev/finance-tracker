@@ -20,6 +20,7 @@ import com.example.financetrackercompose.ui.tokens.Spacing
 @Composable
 fun CustomNavigationBar(
     title: String,
+    modifier: Modifier = Modifier,
     subtitle: String? = null,
     leftIcon: @Composable (() -> Unit)? = null,
     leftAvatar: @Composable (() -> Unit)? = null,
@@ -27,8 +28,7 @@ fun CustomNavigationBar(
     rightIcon1: @Composable (() -> Unit)? = null,
     rightAction1: () -> Unit = {},
     rightIcon2: @Composable (() -> Unit)? = null,
-    rightAction2: () -> Unit = {},
-    modifier: Modifier = Modifier
+    rightAction2: () -> Unit = {}
 ) {
     TopAppBar(
         title = {

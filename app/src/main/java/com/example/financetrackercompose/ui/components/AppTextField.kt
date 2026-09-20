@@ -37,6 +37,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.financetrackercompose.R
@@ -188,7 +189,7 @@ fun AppTextField(
                 maxLines = 1,
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .offset(y = labelOffsetY)
+                    .offset { IntOffset(0, labelOffsetY.roundToPx()) }
                     .padding(horizontal = leadingPadding)
                     .semantics { contentDescription = label }
             )
