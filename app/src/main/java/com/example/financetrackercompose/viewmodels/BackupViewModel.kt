@@ -131,7 +131,14 @@ class BackupViewModel @Inject constructor(
 
     private fun detectAndParse(inputStream: java.io.InputStream): BackupData {
         val maxSize = 10 * 1024 * 1024
-        val bytes = inputStream.readNBytes(maxSize + 1)
+        val buffer = ByteArray(maxSize + 1)
+        var total = 0
+        while (total < buffer.size) {
+            val read = inputStream.read(buffer, total, buffer.size - total)
+            if (read == -1) break
+            total += read
+        }
+        val bytes = buffer.copyOf(total)
         if (bytes.size > maxSize) throw IllegalArgumentException("File too large (max 10 MB)")
         val content = String(bytes)
         val bomStripped = content.removePrefix("\uFEFF").trimStart()
