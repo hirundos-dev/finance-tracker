@@ -1,6 +1,14 @@
 # Change History
 
-### 2026-09-20 — fix: визуальные lint-warnings — ObsoleteSdkInt / RedundantLabel / ScopedStorage / QueryPermissionsNeeded / DataExtractionRules / AutoboxingStateCreation
+### 2026-09-20 — fix: флейки BackupViewModelTest — детерминированная синхронизация через isImporting
+
+| | |
+|---|---|
+| 🔍 Root Cause | `importFile` запускает корутину с `withContext(Dispatchers.IO)`, тест после `viewModel.importFile(...)` сразу делал `coVerify`/Turbine-`totalTransactions.test { awaitItem() }`. При `--rerun-tasks`/загруженной машине корутина IO не успевала дойти до записи → `expected 1 but was 0`, `coVerify` не успевал. Плюс `isImporting` — `StateFlow(initial=false)`: Turbine-`awaitItem()` первым элементом отдаёт текущее значение, а не ждёт `true`. |
+| 🔧 Fix | Детерминированная синхронизация через `isImporting`: (1) в `importFile updates totalTransactions` — wait initial `false` → trigger `importFile` → `true` → `false`, затем `totalTransactions.value shouldBe 1`; (2) в `importFile RESTORE clears and inserts` — хелпер `awaitImportCompletion()` (initial `false` → `true` → `false`) перед `coVerify*`; (3) `awaitImportCompletion()` вынесен в приватный suspend-хелпер. Сохранён UnconfinedTestDispatcher + mockk relaxed + coEvery (уже были). |
+| 📡 Blast Zone | Только `BackupViewModelTest.kt`. `BackupViewModel.kt`/Data-слой не тронуты. Остальные 3 импорт-теста (deduplicates, inserts new goals, empty goals, file too large, invalid format) не менялись — проходят. `--tests BackupViewModelTest --rerun-tasks` 3× подряд PASS (2026-09-20), полный suite (`testDebugUnitTest --rerun-tasks`) 2× — PASS, 0 failure. |
+| ⚠️ Risks | Паттерн инлайн-на `isImporting` зависит от ожидания initial-значения StateFlow: сигнатуру `isImporting`/порядок установки `true`/`false` в VM нельзя менять без сверки с тестом. |
+| ✅ How to Verify | 1) `./gradlew :app:testDebugUnitTest --tests BackupViewModelTest --rerun-tasks` 3× подряд — BUILD SUCCESSFUL каждый. 2) `./gradlew :app:testDebugUnitTest --rerun-tasks` — полный suite SUCCESS 2× подряд. |
 
 | | |
 |---|---|

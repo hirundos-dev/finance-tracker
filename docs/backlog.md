@@ -311,7 +311,9 @@ All items follow the template from `docs/improvement.md`.
 **Ещё нужно:** Compose-тесты (createComposeRule) — deferred, без даты.
 
 ### 7.2 Флейки BackupViewModelTest — гонка Turbine/coVerify с Dispatchers.IO
-**Status:** open (2026-09-20, найден при прогоне после ModalCard-фича)
+**Status:** done (2026-09-20, фикс `edaca43`)
+**Root Cause (финальный):** `isImporting` — `StateFlow<Boolean>(initial=false)`. В тестах после `viewModel.importFile(...)` (запускает корутину с IO) делался Turbine-`awaitItem()`/`coVerify` **сразу**, а при `--rerun-tasks` первый `awaitItem()` на StateFlow ко времени проверки отдавал либо ещё не установленное `true`, либо (при подписке перед вызовом) текущее `false` — отсюда `expected 1 but was 0` / `expected true but was false`.
+**Фикс:** детерминированная синхронизация через `isImporting`: в тестах ждать сначала initial `false`, затем `true`→`false` (завершение импорта), и только после этого проверять результат/`coVerify`. Хелпер `awaitImportCompletion()` (импорт-кейсы) и инлайн-паттерн в `importFile updates totalTransactions`. Прогоны `--tests BackupViewModelTest --rerun-tasks` 3× подряд и полный suite 2× — 0 failure (было: недетерминированные фейлы).
 **Источник:** `app/src/test/.../BackupViewModelTest.kt`
 
 **Симптом:** при `--rerun-tasks` или в части прогонов падают `importFile updates totalTransactions` (expected 1 but was 0) и `importFile RESTORE clears and inserts` (coVerify не успевает). Повторные прогоны (`--tests BackupViewModelTest` 3× подряд, полный suite повторно) — 184/0.
