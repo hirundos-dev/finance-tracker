@@ -98,19 +98,23 @@ abstract class FinanceDatabase : RoomDatabase() {
                     )
                 """.trimIndent())
                 db.execSQL("""
-                    CREATE TRIGGER IF NOT EXISTS `transactions_fts_ai` AFTER INSERT ON `transactions` BEGIN
-                        INSERT INTO `transactions_fts`(`docid`, `category`, `note`) VALUES (new.`rowid`, new.`category`, new.`note`);
+                    CREATE TRIGGER IF NOT EXISTS `room_fts_content_sync_transactions_fts_BEFORE_UPDATE` BEFORE UPDATE ON `transactions` BEGIN
+                        DELETE FROM `transactions_fts` WHERE `docid`=OLD.`rowid`;
                     END
                 """.trimIndent())
                 db.execSQL("""
-                    CREATE TRIGGER IF NOT EXISTS `transactions_fts_ad` AFTER DELETE ON `transactions` BEGIN
-                        INSERT INTO `transactions_fts`(`transactions_fts`, `docid`, `category`, `note`) VALUES ('delete', old.`rowid`, old.`category`, old.`note`);
+                    CREATE TRIGGER IF NOT EXISTS `room_fts_content_sync_transactions_fts_BEFORE_DELETE` BEFORE DELETE ON `transactions` BEGIN
+                        DELETE FROM `transactions_fts` WHERE `docid`=OLD.`rowid`;
                     END
                 """.trimIndent())
                 db.execSQL("""
-                    CREATE TRIGGER IF NOT EXISTS `transactions_fts_au` AFTER UPDATE ON `transactions` BEGIN
-                        INSERT INTO `transactions_fts`(`transactions_fts`, `docid`, `category`, `note`) VALUES ('delete', old.`rowid`, old.`category`, old.`note`);
-                        INSERT INTO `transactions_fts`(`docid`, `category`, `note`) VALUES (new.`rowid`, new.`category`, new.`note`);
+                    CREATE TRIGGER IF NOT EXISTS `room_fts_content_sync_transactions_fts_AFTER_UPDATE` AFTER UPDATE ON `transactions` BEGIN
+                        INSERT INTO `transactions_fts`(`docid`, `category`, `note`) VALUES (NEW.`rowid`, NEW.`category`, NEW.`note`);
+                    END
+                """.trimIndent())
+                db.execSQL("""
+                    CREATE TRIGGER IF NOT EXISTS `room_fts_content_sync_transactions_fts_AFTER_INSERT` AFTER INSERT ON `transactions` BEGIN
+                        INSERT INTO `transactions_fts`(`docid`, `category`, `note`) VALUES (NEW.`rowid`, NEW.`category`, NEW.`note`);
                     END
                 """.trimIndent())
             }

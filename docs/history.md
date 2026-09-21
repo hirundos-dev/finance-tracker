@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-21 — fix: migration 8→9 SQL logic error — FTS4-триггеры переведены на Room-паттерн room_fts_content_sync (11.38)
+
+| | |
+|---|---|
+| 🔍 Root Cause | `MIGRATION_6_7` создавал FTS4-триггеры устаревшего формата `transactions_fts_ai/_ad/_au`: удаление индексной записи шло через специальную команду `'delete'` FTS4 (`INSERT INTO transactions_fts(...) VALUES ('delete', old.rowid, ...)`). Для FTS4 с внешней `content=`-таблицей на современных системных SQLite (эмулятор, 3.42+) команда `'delete'` требует, чтобы контент-строка ещё существовала, а при `AFTER DELETE` её уже нет → `SQL logic error (code 1)`. В `migration_8_to_9` DELETE реально удаляет дубликаты → триггер срабатывает → валимся. Цепочка 1→10 зелёная потому, что там дубликатов нет и DELETE не удаляет строки (триггеры молчат). |
+| 🔧 Fix | `MIGRATION_6_7`: триггеры `_ai/_ad/_au` → Room-паттерн `room_fts_content_sync_*` (BEFORE UPDATE/DELETE → `DELETE FROM fts WHERE docid=old.rowid`, AFTER UPDATE/INSERT → `INSERT INTO fts(docid, ...)`), идентично актуальным схемам 10/11.json и фикстурам v9/v10. Фикстура v8 в `MigrationTest.kt` выровнена под тот же формат. Устраняет будущие апгрейды v6→... с дубликатами — и тот, и другой путь теперь корректен. |
+| 📡 Blast Zone | Часть схемы FTS4 меняется только у новых БД, создаваемых через MIGRATION_6_7; существующие базы уже на v10/11 (паттерн там совпадал). `MigrationTest` + цепочка 1→10 проходят. DAO/Repository FTS-операции (insert/delete транзакций) не затронуты — изменён формат синхронизации, не логика. |
+| ⚠️ Risks | FTS-индекс может чуть отличаться для пользователей, пришедших «свежей БД» на v10/11 без прохождения 6_7 — но там паттерн уже room_fts_content_sync (10/11.json), изменение не влияет на существующие базы. None identified для новых. |
+| ✅ How to Verify | 1) `connectedDebugAndroidTest -P...class=MigrationTest` на эмуляторе — 4/4 PASS; 2) `testDebugUnitTest` — 184/0. |
+
 ### 2026-09-21 — refactor: MigrationTestHelper ctor + kotlinx-serialization 1.8.1 (11.37)
 
 | | |
