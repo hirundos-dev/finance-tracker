@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt.android)
@@ -8,12 +7,12 @@ plugins {
 
 android {
     namespace = "com.example.financetrackercompose"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.example.financetrackercompose"
         minSdk = 26
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 1
         versionName = "1.0"
 
@@ -23,6 +22,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -36,21 +36,23 @@ android {
     }
 
 
-    kotlin {
-        compilerOptions {
-            jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11
-        }
-    }
-
     buildFeatures {
         compose = true
     }
 
+    lint {
+        // AGP намеренно удержан на 9.3.1: это верхняя поддерживаемая версия
+        // для текущего Android Studio и Kotlin 2.4.20 (AGP 9.4.1 несовместим).
+        disable += "AndroidGradlePluginVersion"
+    }
+
     sourceSets {
         getByName("androidTest") {
-            assets.srcDirs(files("$projectDir/schemas"))
+            assets.directories.add("$projectDir/schemas")
         }
     }
+    ndkVersion = "27.0.12077973"
+    buildToolsVersion = "36.0.0"
 }
 
 ksp {

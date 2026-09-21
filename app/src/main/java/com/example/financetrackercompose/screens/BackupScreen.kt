@@ -76,6 +76,8 @@ fun BackupScreen(
 
     var pendingExport by remember { mutableStateOf<PendingExport?>(null) }
 
+    val permissionDeniedMessage = stringResource(R.string.settings_permission_denied)
+
     fun runExport(kind: PendingExport) {
         when (kind) {
             PendingExport.CSV -> backupViewModel.exportCSV()
@@ -90,7 +92,7 @@ fun BackupScreen(
             if (granted) {
                 runExport(kind)
             } else {
-                Toast.makeText(context, context.getString(R.string.settings_permission_denied), Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, permissionDeniedMessage, Toast.LENGTH_SHORT).show()
             }
         }
         pendingExport = null

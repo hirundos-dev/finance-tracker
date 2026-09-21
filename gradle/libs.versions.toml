@@ -1,27 +1,27 @@
 [versions]
-agp = "8.13.2"
-kotlin = "2.0.20"
-ksp = "2.0.20-1.0.25"
-hilt = "2.52"
-room = "2.6.1"
-coroutines = "1.9.0"
-composeBom = "2024.11.00"
-navigationCompose = "2.9.7"
-lifecycle = "2.8.7"
-activityCompose = "1.10.1"
-coreKtx = "1.15.0"
-paging = "3.3.2"
-hiltNavigationCompose = "1.2.0"
+agp = "9.3.3"
+kotlin = "2.4.20"
+ksp = "2.3.12"
+hilt = "2.60.1"
+room = "2.8.5"
+coroutines = "1.11.0"
+composeBom = "2026.09.00"
+navigationCompose = "2.10.1"
+lifecycle = "2.11.0"
+activityCompose = "1.13.0"
+coreKtx = "1.19.0"
+paging = "3.5.1"
+hiltNavigationCompose = "1.4.0"
 materialIconsExtended = "1.7.8"
 junit = "4.13.2"
-kotest = "5.9.1"
-turbine = "1.2.0"
-mockk = "1.13.13"
-espressoCore = "3.6.1"
-androidxJunit = "1.2.1"
-roomTesting = "2.6.1"
-orgJson = "20231013"
-datastore = "1.1.7"
+kotest = "6.2.5"
+turbine = "1.2.1"
+mockk = "1.14.11"
+espressoCore = "3.7.0"
+androidxJunit = "1.3.0"
+roomTesting = "2.8.5"
+orgJson = "20260814"
+datastore = "1.2.1"
 
 [libraries]
 # AndroidX Core
@@ -84,7 +84,6 @@ org-json = { group = "org.json", name = "json", version.ref = "orgJson" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
