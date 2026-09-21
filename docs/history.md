@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-21 — refactor: MigrationTestHelper ctor + kotlinx-serialization 1.8.1 (11.37)
+
+| | |
+|---|---|
+| 🔍 Root Cause | 2 compile-warnings в `MigrationTest.kt`: (1) 3-арг ctor `MigrationTestHelper(instrumentation, String assetsFolder, Factory)` deprecated («Cannot be used ... auto migrations»); (2) `FinanceDatabase::class.java.canonicalName` — `String?` против `String`. При замене ctor на Class-based вскрылся второй скрытый блокер: Room 2.8.5 `room-migration-jvm` требует `kotlinx-serialization-json:1.8.1` (bundle-схемы сгенерены под ABI 1.8.x, метод `typeParametersSerializers`), а граф прибивал 1.7.3 (тянет `savedstate-android:1.5.0` + consistent resolution) → `AbstractMethodError` на всех 4 миграционных тестах. |
+| 🔧 Fix | (1) `MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), FinanceDatabase::class.java)` — современный Class-based ctor, String-параметр и type-mismatch устранены; `FrameworkSQLiteOpenHelperFactory` больше не передаётся в helper (остаётся в `createRawDatabase`). (2) В `gradle/libs.versions.toml` добавлен `kotlinxSerialization = "1.8.1"` + library `kotlinx-serialization-json`; в `app/build.gradle.kts` — `implementation(libs.kotlinx.serialization.json)` (именно `implementation`, а не androidTest-only: consistent resolution жёстко связывает debugRuntimeClasspath и androidTest — поднять только androidTest нельзя). |
+| 📡 Blast Zone | `MigrationTest.kt` (helper-rule; 3 теста создают БД вручную, `createRawDatabase` не тронут); `FinanceDatabase.kt` не менялся. Main/app runtime: добавился kotlinx-serialization-json 1.8.1 (Room 2.8.5 уже тянет его транзитивно через room-migration при миграциях; savedstate сер. 1.7.3 совместим с 1.8.1). Проверено: `compileDebugAndroidTestKotlin` SUCCESS; эмулятор Pixel_9_Pro — `MigrationTest` 3/4 PASS (9→10, 1→10, 10→11). `migration_8_to_9` — независимый FAIL (SQL logic error, FTS4-trigger в тестовой схеме), вынесен в 11.38. |
+| ⚠️ Risks | kotlinx-serialization 1.8.1 в main-рантайме — обратно совместим с 1.7.3 (used API не менялся). `migration_8_to_9` остаётся красным (11.38) — не связан с этим фиксом. |
+| ✅ How to Verify | 1) `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=...MigrationTest` на эмуляторе — 3/4 PASS, без AbstractMethodError. 2) `compileDebugAndroidTestKotlin` без deprecation-warnings (11.37). |
+
 ### 2026-09-21 — refactor: остаточные compile-deprecations (11.35) + удаление авто-добавленных ndkVersion/buildToolsVersion
 
 | | |

@@ -79,6 +79,9 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.room.paging)
+    // Room 2.8.5 room-migration требует kotlinx-serialization-json 1.8.x (bundle-схемы),
+    // а savedstate тянет 1.7.3 — поднимаем до 1.8.1 для миграционных тестов (11.37).
+    implementation(libs.kotlinx.serialization.json)
 
     // ViewModel
     implementation(libs.androidx.lifecycle.viewmodel.compose)

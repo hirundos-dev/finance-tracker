@@ -18,8 +18,7 @@ class MigrationTest {
     @get:Rule
     val helper = MigrationTestHelper(
         InstrumentationRegistry.getInstrumentation(),
-        FinanceDatabase::class.java.canonicalName,
-        FrameworkSQLiteOpenHelperFactory()
+        FinanceDatabase::class.java
     )
 
     /**
