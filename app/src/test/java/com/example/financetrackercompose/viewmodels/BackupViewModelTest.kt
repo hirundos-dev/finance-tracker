@@ -171,6 +171,8 @@ class BackupViewModelTest {
         val uri = mockk<Uri>()
         viewModel.importFile(uri, ImportMode.IMPORT)
 
+        awaitImportCompletion()
+
         coVerify { repository.insertAllOrIgnore(listOf(testTransaction)) }
         coVerify(exactly = 0) { repository.addTransaction(any()) }
         coVerify(exactly = 0) { categoryRepository.addCategory(any()) }
@@ -194,6 +196,8 @@ class BackupViewModelTest {
         val uri = mockk<Uri>()
         viewModel.importFile(uri, ImportMode.IMPORT)
 
+        awaitImportCompletion()
+
         coVerify { goalRepository.addGoal(testGoal) }
     }
 
@@ -210,6 +214,8 @@ class BackupViewModelTest {
 
         val uri = mockk<Uri>()
         viewModel.importFile(uri, ImportMode.RESTORE)
+
+        awaitImportCompletion()
 
         coVerify { goalRepository.clearAll() }
         coVerify(exactly = 0) { goalRepository.addGoal(any()) }
