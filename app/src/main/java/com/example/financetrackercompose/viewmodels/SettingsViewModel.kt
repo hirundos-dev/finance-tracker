@@ -90,7 +90,6 @@ class SettingsViewModel @Inject constructor(
 
     override fun onCleared() {
         unregisterSensor()
-        super.onCleared()
     }
 
     fun setPrivacyHideEnabled(enabled: Boolean) {

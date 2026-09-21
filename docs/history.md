@@ -1,6 +1,14 @@
 # Change History
 
-### 2026-09-20 — fix: флейки BackupViewModelTest — детерминированная синхронизация через isImporting
+### 2026-09-21 — refactor: чистка Gradle/lint warnings — EmptySuperCall, NotShrinkingResources, kotlin-блок в android{}-DSL, srcDirs deprecated
+
+| | |
+|---|---|
+| 🔍 Root Cause | 4 warnings после dependency-апгрейда (11.30): (1) **EmptySuperCall** — `SettingsViewModel.onCleared()` вызывал `super.onCleared()` (метод `ViewModel` пустой, вызов избыточен); (2) **NotShrinkingResources** — `release` с `isMinifyEnabled=true` без `isShrinkResources=true`; (3) **Suspicious receiver type** — блок `kotlin { compilerOptions { jvmTarget } }` внутри `android {}` (KTS резолвил к project-level-extension; для AGP 9 built-in Kotlin блок избыточен — jvmTarget дефолтится к `compileOptions.targetCompatibility`, уже JVM_11); (4) **`srcDirs` deprecated** — `assets.srcDirs(files("$projectDir/schemas"))` в sourceSets androidTest. |
+| 🔧 Fix | (1) удалён `super.onCleared()`; (2) добавлен `isShrinkResources = true` в release; (3) удалён вложенный `kotlin {}`-блок из `android {}` (jvmTarget = targetCompatibility = JVM_11 остаётся дефолтом built-in Kotlin); (4) `assets.srcDirs(files(...))` → `assets.directories.add("$projectDir/schemas")` (String, не File). |
+| 📡 Blast Zone | `SettingsViewModel.kt:93` (onCleared логика не менялась — только убран пустой вызов); `app/build.gradle.kts` (release-блок, удалён kotlin-блок, sourceSets). Проверено: `compileDebugKotlin` + `compileDebugAndroidTestKotlin` SUCCESS; `lintDebug` → **No issues found** (0 errors, 0 warnings); `testDebugUnitTest` → **184/0** PASS. |
+| ⚠️ Risks | Убранный `kotlin { jvmTarget }` опирается на дефолт built-in Kotlin (AGP 9) = `compileOptions.targetCompatibility (VERSION_11)`: если позже targetCompatibility изменится, jvmTarget поедет вместе с ним — вернётся явный `kotlin{}` на project-уровне. Новые deprecation-warnings `createComposeRule` (v2) в 2 androidTest — зафиксированы в backlog отдельной задачей, вне scope. |
+| ✅ How to Verify | 1) `./gradlew lintDebug` → «No issues found». 2) `./gradlew testDebugUnitTest` → 184/0. 3) `compileDebugAndroidTestKotlin` SUCCESS (sourceSets API). |
 
 | | |
 |---|---|
