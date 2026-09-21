@@ -1,6 +1,7 @@
 package com.example.financetrackercompose.data
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.runtime.Stable
@@ -59,7 +60,7 @@ val availableIcons = listOf(
     IconOption("Payments", Icons.Default.Payments),
     IconOption("AccountBalanceWallet", Icons.Default.AccountBalanceWallet),
     IconOption("SportsEsports", Icons.Default.SportsEsports),
-    IconOption("ReceiptLong", Icons.Default.ReceiptLong)
+    IconOption("ReceiptLong", Icons.AutoMirrored.Filled.ReceiptLong)
 )
 
 val availableIconsByName: Map<String, IconOption> = availableIcons.associateBy { it.name }

@@ -3,7 +3,7 @@ package com.example.financetrackercompose.utils
 import java.text.NumberFormat
 import java.util.Locale
 
-private val ruLocale = Locale("ru", "RU")
+private val ruLocale = Locale.forLanguageTag("ru-RU")
 
 private val moneyFormat = NumberFormat.getNumberInstance(ruLocale).apply {
     minimumFractionDigits = 0

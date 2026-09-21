@@ -5,7 +5,7 @@ import com.example.financetrackercompose.data.Category
 import com.example.financetrackercompose.data.CategoryExpense
 import com.example.financetrackercompose.data.availableColorLongs
 
-private const val DEFAULT_FALLBACK_COLOR = 0xFF9E9E9E.toLong()
+private const val DEFAULT_FALLBACK_COLOR = 0xFF9E9E9E
 
 @Stable
 data class MonthData(

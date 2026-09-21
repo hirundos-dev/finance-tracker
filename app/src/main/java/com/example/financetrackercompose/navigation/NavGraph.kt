@@ -12,7 +12,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.financetrackercompose.screens.*
 import com.example.financetrackercompose.ui.theme.FinanceTheme
 import com.example.financetrackercompose.viewmodels.BackupViewModel

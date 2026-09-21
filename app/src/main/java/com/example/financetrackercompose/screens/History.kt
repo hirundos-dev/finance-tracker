@@ -45,7 +45,7 @@ import kotlinx.coroutines.launch
 
 private val transactionTypeSaver = Saver<TransactionType?, String>(
     save = { it?.name },
-    restore = { it?.let { TransactionType.valueOf(it) } }
+    restore = { TransactionType.valueOf(it) }
 )
 
 private class GroupCache {

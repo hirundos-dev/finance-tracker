@@ -203,7 +203,7 @@ object CSVHelper {
     }
 
     private fun formatAmount(amount: Double): String {
-        return String.format(java.util.Locale("ru"), "%.2f", amount)
+        return String.format(java.util.Locale.forLanguageTag("ru"), "%.2f", amount)
     }
 
     private fun parseAmount(amountStr: String): Double {

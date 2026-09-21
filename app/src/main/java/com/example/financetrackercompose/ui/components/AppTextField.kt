@@ -199,7 +199,7 @@ fun AppTextField(
                         .align(Alignment.CenterStart)
                         .padding(start = 8.dp)
                 ) {
-                    leadingIcon?.invoke()
+                    leadingIcon.invoke()
                 }
             }
             if (showClear || trailingIcon != null) {

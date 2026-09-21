@@ -720,7 +720,12 @@ All items follow the template from `docs/improvement.md`.
 **Файлы:** `ui/components/{Checkbox,RadioButton,Switch,Tag,ModalCard,PanelHeader}.kt`, `ui/components/BottomSheet.kt`, `screens/{AddCategory,EditCategory,AddGoal,EditGoal,History}.kt`
 
 ### 11.30 Deferred — material3 `header`-слот у ModalBottomSheet при обновлении BOM
-**Status:** deferred (2026-09-16, триггер: апгрейд Compose BOM до версии с параметром `header` у `ModalBottomSheet`; в 2024.11.00 → material3 1.3.1 слота нет)
+**Status:** done (2026-09-21) — апгрейд BOM 2026.09.00 выполнен (material3 1.4.0), параметра `header` по-прежнему нет → суть перенесена в 11.36.
+**Суть:** `PanelHeader` в `UniversalBottomSheet` рендерится первым дочерним элементом content-столбца, а скрин-`header` — под ним. При появлении штатного `header`-слота стоит перенести PanelHeader+скрин-header туда (отвязка от прокрутки, штатный drag-контракт).
+**Файлы:** `ui/components/BottomSheet.kt:41-68`
+
+### 11.36 Deferred — material3 `header`-слот у ModalBottomSheet (перенос из 11.30)
+**Status:** deferred (2026-09-21, триггер: стабильная material3 ≥1.5.0 с параметром `header` у `ModalBottomSheet`; в 1.4.0 (BOM 2026.09.00) параметра нет, есть только в 1.5.0-alpha28)
 **Суть:** `PanelHeader` в `UniversalBottomSheet` рендерится первым дочерним элементом content-столбца, а скрин-`header` — под ним. При появлении штатного `header`-слота стоит перенести PanelHeader+скрин-header туда (отвязка от прокрутки, штатный drag-контракт).
 **Файлы:** `ui/components/BottomSheet.kt:41-68`
 
@@ -748,6 +753,13 @@ All items follow the template from `docs/improvement.md`.
 **Реализовано:** 16 lint-warning закрыты: (1) 3× `Modifier.offset(dp)` → лямбда-`offset { IntOffset(...) }` (member `Dp.roundToPx()`, убраны ошибочные импорты); (2) 10× `modifier` переставлен первым optional-параметром; `Button` оставлен на `@Suppress("ModifierParameter")` — дефолт `Modifier.fillMaxWidth()` намеренный контракт (27 call-sites), смена дефолта вне scope; (3) `ShadowSystem.small/medium/large` → top-level extension'ы `Modifier.smallShadow/mediumShadow/largeShadow`, `elevationShadow` делегирует через receiver. Проверено: `compileDebugKotlin --rerun-tasks` SUCCESS; `lintDebug` — 0 нарушений трёх категорий; изолированный `testDebugUnitTest` SUCCESS (полный suite — известный флейк 7.2). Детали — history.md (2026-09-20).
 
 ### 11.35 Minor — остаточные compile-deprecations после апгрейда (hiltViewModel, LocalLifecycleOwner, Locale, createComposeRule v2 и пр.)
-**Status:** open
+**Status:** done (2026-09-21)
 **Суть:** после dependency-апгрейда (11.30) в `compileDebugKotlin` остались deprecation-warnings (не lint, компиляция): `hiltViewModel` → `androidx.hilt.lifecycle.viewmodel.compose` (MainActivity.kt:75,83-88, NavGraph.kt:147); `LocalLifecycleOwner` → lifecycle-runtime-compose (MainActivity.kt:88); `Icons.AutoMirrored.Filled.ReceiptLong` (CategoryIcons.kt:62); `Locale(p0,p1)` Java-deprecated (CSVHelper.kt:206, FormatUtils.kt:6; замена `Locale.forLanguageTag`/`Locale.Builder` — аккуратно с поведением); Redundant-касты/`Unnecessary safe call` (History.kt:48, AppTextField.kt:202, DashboardDecorator.kt:8). В androidTest: `createComposeRule()` deprecated → `androidx.compose.ui.test.junit4.v2.createComposeRule` (2 файла, мин. v2 API — StandardTestDispatcher, проверять синхронизацию тестов). Отдельные изменения, каждое со своей min-проверкой.
 **Файлы:** `MainActivity.kt`, `navigation/NavGraph.kt`, `data/CategoryIcons.kt`, `utils/{CSVHelper,FormatUtils}.kt`, `screens/History.kt`, `ui/components/AppTextField.kt`, `viewmodels/DashboardDecorator.kt`, `androidTest/.../{SwipeButtonLayoutAccessibilityTest,ToggleSemanticsAccessibilityTest}.kt`
+**Реализовано:** (1) `hiltViewModel` → `androidx.hilt.lifecycle.viewmodel.compose` (MainActivity.kt ×6, NavGraph.kt:15); (2) `LocalLifecycleOwner` → `androidx.lifecycle.compose.LocalLifecycleOwner` (MainActivity.kt:88); (3) `Icons.Default.ReceiptLong` → `Icons.AutoMirrored.Filled.ReceiptLong` (CategoryIcons.kt:62); (4) `Locale("ru")`/`Locale("ru","RU")` → `Locale.forLanguageTag("ru")`/`Locale.forLanguageTag("ru-RU")` (CSVHelper.kt:206, FormatUtils.kt:6 — поведение идентично, форматирование и парсинг не меняются); (5) `restore = { it?.let {...} }` → `restore = { TransactionType.valueOf(it) }` (History.kt:48, параметр `String`, safe-call избыточен); `leadingIcon?.invoke()` → `leadingIcon.invoke()` (AppTextField.kt:202, ветка `if (hasLeadingIcon)`); `0xFF9E9E9E.toLong()` → `0xFF9E9E9E` (DashboardDecorator.kt:8); (6) `createComposeRule()` → `androidx.compose.ui.test.junit4.v2.createComposeRule` (SwipeButtonLayoutAccessibilityTest.kt:13, ToggleSemanticsAccessibilityTest.kt:9).
+**Верификация:** `compileDebugKotlin` + `compileDebugAndroidTestKotlin --rerun-tasks` SUCCESS; целевые deprecation-warnings 11.35 исчезли (остались только 2 pre-existing в `MigrationTest.kt` — вынесены в 11.37, к утверждённому scope не относятся); `testDebugUnitTest` — 184/0 PASS; `lintDebug` — **No issues found** (0/0).
+
+### 11.37 Minor — pre-existing deprecations в MigrationTest (Room auto-migrations)
+**Status:** open
+**Суть:** найдены при пере-компиляции `compileDebugAndroidTestKotlin --rerun-tasks` (2026-09-21, не связаны с 11.30/11.35 — файла не трогали): (1) `MigrationTestHelper` ctor deprecated — «Cannot be used to run migration tests involving auto migrations» (MigrationTest.kt:19); (2) Java type mismatch: inferred `String?`, expected `String` (MigrationTest.kt:21). Вероятно связаны с обновлением Room до версии с auto-migration (едва ли имеет значение, но проверить с `pendingMigrations`/`SchemaToBundle`?, или уточнить сигнатуру). Отдельный заход с проверкой instrumented-тестов на эмуляторе.
+**Файлы:** `androidTest/.../data/MigrationTest.kt:19,21`

@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-21 — refactor: остаточные compile-deprecations (11.35) + удаление авто-добавленных ndkVersion/buildToolsVersion
+
+| | |
+|---|---|
+| 🔍 Root Cause | после dependency-апгрейда (11.30, commit 59eb435) в `compileDebugKotlin` остались deprecation-warnings, вынесенные в backlog 11.35: `hiltViewModel` из `androidx.hilt.navigation.compose` (переехал в `androidx.hilt.lifecycle.viewmodel.compose`); `LocalLifecycleOwner` из `androidx.compose.ui.platform` (переехал в `androidx.lifecycle.compose`); `Icons.Default.ReceiptLong` (→ `AutoMirrored`); Java-deprecated `Locale("ru")`/`Locale("ru","RU")`; `Unnecessary safe call`/Redundant-касты. В app/build.gradle.kts при сборке Android Studio авто-добавила `ndkVersion`/`buildToolsVersion` — проекту не нужны (нет cpp/jniLibs/cmake). |
+| 🔧 Fix | (1) `hiltViewModel` импорты → `androidx.hilt.lifecycle.viewmodel.compose` (MainActivity.kt х6, NavGraph.kt); (2) `LocalLifecycleOwner` → `androidx.lifecycle.compose` (MainActivity.kt); (3) `ReceiptLong` → `Icons.AutoMirrored.Filled.ReceiptLong` (CategoryIcons.kt:62); (4) `Locale.forLanguageTag("ru")`/`forLanguageTag("ru-RU")` (CSVHelper.kt:206, FormatUtils.kt:6 — число-форматирование не меняется); (5) `restore = { it?.let{...} }` → `{ TransactionType.valueOf(it) }` (History.kt:48), `leadingIcon?.invoke()` → `leadingIcon.invoke()` (AppTextField.kt:202), `0xFF9E9E9E.toLong()` → `0xFF9E9E9E` (DashboardDecorator.kt:8); (6) `createComposeRule()` → `androidx.compose.ui.test.junit4.v2.createComposeRule` (2 androidTest); (7) удалены `ndkVersion`/`buildToolsVersion` из app/build.gradle.kts. |
+| 📡 Blast Zone | `MainActivity.kt` (6 hiltViewModel + LocalLifecycleOwner — имена ViewModel-параметров не менялись); `NavGraph.kt`; `CategoryIcons.kt` (имя ключа категории "ReceiptLong" не тронуто); FormatUtils недельный резолв `ruLocale` — только ctor; History Saver restore — типы совместимы. v2 `createComposeRule` — StandardTestDispatcher: androidTest-тесты не пересобирались/не гонялись на эмуляторе (нет устройства), компиляция androidTest SUCCESS. Проверено: `compileDebugKotlin` + `compileDebugAndroidTestKotlin --rerun-tasks` SUCCESS; `testDebugUnitTest` — 184/0; `lintDebug` — No issues found. |
+| ⚠️ Risks | `createComposeRule` v2 (StandardTestDispatcher вместо UnconfinedTestDispatcher) может иначе синхронизироваться в instrumented-тестах — нужен прогон на эмуляторе, зафиксировано в 11.35-верификации. Остались 2 pre-existing deprecations в `MigrationTest.kt` (Room auto-migrations) — вынесены в 11.37, вне scope. |
+| ✅ How to Verify | 1) `./gradlew :app:compileDebugKotlin :app:compileDebugAndroidTestKotlin --rerun-tasks` — SUCCESS без warnings 11.35 (кроме MigrationTest 11.37). 2) `./gradlew testDebugUnitTest` — 184/0. 3) `./gradlew lintDebug` — No issues found. 4) На эмуляторе: instrumented a11y-тесты (SwipeButtonLayoutAccessibilityTest, ToggleSemanticsAccessibilityTest) на v2 createComposeRule. |
+
 ### 2026-09-21 — refactor: чистка Gradle/lint warnings — EmptySuperCall, NotShrinkingResources, kotlin-блок в android{}-DSL, srcDirs deprecated
 
 | | |
