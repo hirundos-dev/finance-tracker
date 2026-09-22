@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.core.DataStore
 import app.cash.turbine.test
+import com.example.financetrackercompose.ui.theme.LanguageMode
 import com.example.financetrackercompose.ui.theme.ThemeMode
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineScope
@@ -91,6 +92,70 @@ class UserPreferencesRepositoryTest {
         )
         second.themeMode.test {
             awaitItem() shouldBe ThemeMode.DARK
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `languageMode defaults to SYSTEM`() = runTest {
+        val (_, repository) = createRepository(backgroundScope)
+        repository.languageMode.test {
+            awaitItem() shouldBe LanguageMode.SYSTEM
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `setLanguageMode persists and emits selected mode`() = runTest {
+        val (_, repository) = createRepository(backgroundScope)
+        repository.languageMode.test {
+            awaitItem() shouldBe LanguageMode.SYSTEM
+
+            repository.setLanguageMode(LanguageMode.EN)
+            val emitted = awaitItem()
+            emitted shouldBe LanguageMode.EN
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `setLanguageMode overwrites previous selection`() = runTest {
+        val (_, repository) = createRepository(backgroundScope)
+        repository.languageMode.test {
+            awaitItem() shouldBe LanguageMode.SYSTEM
+
+            repository.setLanguageMode(LanguageMode.EN)
+            awaitItem() shouldBe LanguageMode.EN
+
+            repository.setLanguageMode(LanguageMode.RU)
+            awaitItem() shouldBe LanguageMode.RU
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `languageMode survives re-creation of repository`() = runTest {
+        val file = File(temporaryFolder.root, "test.preferences_pb")
+
+        val firstScope = CoroutineScope(UnconfinedTestDispatcher())
+        val first = UserPreferencesRepository(
+            PreferenceDataStoreFactory.create(
+                scope = firstScope,
+                produceFile = { file }
+            )
+        )
+        first.setLanguageMode(LanguageMode.EN)
+        firstScope.cancel()
+
+        // New repository backed by the same file
+        val second = UserPreferencesRepository(
+            PreferenceDataStoreFactory.create(
+                scope = backgroundScope,
+                produceFile = { file }
+            )
+        )
+        second.languageMode.test {
+            awaitItem() shouldBe LanguageMode.EN
             cancelAndIgnoreRemainingEvents()
         }
     }
