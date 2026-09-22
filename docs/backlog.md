@@ -378,9 +378,10 @@ All items follow the template from `docs/improvement.md`.
 ---
 
 ### 9.2 Кастомные компоненты ввода
-**Status:** idea → дизайн
+**Status:** idea → deferred (2026-09-22). Поля ввода (текст/дата) уже кастомные (`AppTextField`, `AppDateField`), как и Checkbox/RadioButton/Switch/Chip. Осталось 2 raw Material-точки — отложено, не актуально:
 
-**Идея:** все поля ввода сделать компонентами с собственным фирменным дизайном. Ревизия: какие ещё Material-компоненты используются — и переход на свои кастомные максимально.
+- **Свой search-поле:** `NavBarSearch.kt:34` использует `BasicTextField` внутри `TopAppBar` (h5-стиль, placeholder, `ImeAction.Done`, `FocusRequester`). Нужен фирменный серч-компонент.
+- **Свой календарь:** `EditTransactionScreen.kt:243` использует Material3 `DatePicker` в `UniversalBottomSheet` (календарь + Apply/Cancel). Нужжен свой грид месяцев/дней, темизация под `FinanceTheme` — задача L/XL, делать отдельно.
 
 ---
 
