@@ -17,8 +17,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.components.AppTextField
 import com.example.financetrackercompose.ui.components.BackIcon
@@ -28,9 +30,11 @@ import com.example.financetrackercompose.ui.components.ButtonBar
 import com.example.financetrackercompose.ui.components.ButtonSize
 import com.example.financetrackercompose.ui.components.ButtonVariant
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
+import com.example.financetrackercompose.data.Goal
 import com.example.financetrackercompose.data.availableColors
 import com.example.financetrackercompose.data.availableIcons
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.viewmodels.GoalsViewModel
 
@@ -41,23 +45,52 @@ fun EditGoalScreen(
     goalsViewModel: GoalsViewModel,
     navController: NavController
 ) {
-    var name by rememberSaveable { mutableStateOf("") }
-    var keyword by rememberSaveable { mutableStateOf("") }
-    var targetAmount by rememberSaveable { mutableStateOf("") }
-    var selectedIconName by rememberSaveable { mutableStateOf(availableIcons.firstOrNull()?.name ?: "") }
-    var selectedColorIndex by rememberSaveable { mutableIntStateOf(0) }
+    var currentGoal by remember { mutableStateOf<Goal?>(null) }
     var loaded by remember { mutableStateOf(false) }
 
     LaunchedEffect(goalId) {
         val goal = goalsViewModel.getGoalById(goalId)
         if (goal != null) {
-            name = goal.name
-            keyword = goal.keyword
-            targetAmount = if (goal.targetAmount % 1.0 == 0.0) goal.targetAmount.toLong().toString() else goal.targetAmount.toString()
-            selectedIconName = goal.iconName
-            selectedColorIndex = goal.colorIndex
+            currentGoal = goal
         }
         loaded = true
+    }
+
+    EditGoalScreenContent(
+        goalId = goalId,
+        goal = currentGoal,
+        loaded = loaded,
+        navController = navController,
+        onUpdateGoal = { name, keyword, amount, iconName, colorIndex ->
+            goalsViewModel.updateGoal(name, keyword, amount, iconName, colorIndex, goalId)
+        }
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@Composable
+private fun EditGoalScreenContent(
+    goalId: Long,
+    goal: Goal?,
+    loaded: Boolean,
+    navController: NavController,
+    onUpdateGoal: (name: String, keyword: String, amount: Double, iconName: String, colorIndex: Int) -> Unit
+) {
+    var name by rememberSaveable { mutableStateOf("") }
+    var keyword by rememberSaveable { mutableStateOf("") }
+    var targetAmount by rememberSaveable { mutableStateOf("") }
+    var selectedIconName by rememberSaveable { mutableStateOf(availableIcons.firstOrNull()?.name ?: "") }
+    var selectedColorIndex by rememberSaveable { mutableIntStateOf(0) }
+
+    LaunchedEffect(goal?.id) {
+        val g = goal
+        if (g != null) {
+            name = g.name
+            keyword = g.keyword
+            targetAmount = if (g.targetAmount % 1.0 == 0.0) g.targetAmount.toLong().toString() else g.targetAmount.toString()
+            selectedIconName = g.iconName
+            selectedColorIndex = g.colorIndex
+        }
     }
 
     Scaffold(
@@ -77,7 +110,7 @@ fun EditGoalScreen(
                         onClick = {
                             val amount = targetAmount.toDoubleOrNull()
                             if (name.isNotBlank() && keyword.isNotBlank() && amount != null && amount > 0) {
-                                goalsViewModel.updateGoal(name, keyword, amount, selectedIconName, selectedColorIndex, goalId)
+                                onUpdateGoal(name, keyword, amount, selectedIconName, selectedColorIndex)
                                 navController.popBackStack()
                             }
                         },
@@ -195,5 +228,27 @@ fun EditGoalScreen(
             }
 
         }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@Preview
+@Composable
+private fun EditGoalScreenPreview() {
+    FinanceTrackerTheme {
+        EditGoalScreenContent(
+            goalId = 1,
+            goal = Goal(
+                id = 1,
+                name = "Отпуск",
+                keyword = "отпуск",
+                targetAmount = 200_000.0,
+                iconName = "",
+                colorIndex = 1
+            ),
+            loaded = true,
+            navController = rememberNavController(),
+            onUpdateGoal = { _, _, _, _, _ -> }
+        )
     }
 }

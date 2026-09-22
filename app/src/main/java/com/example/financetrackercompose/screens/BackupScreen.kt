@@ -10,15 +10,6 @@ import android.os.Environment
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
@@ -36,9 +27,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBars
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.components.BackIcon
 import com.example.financetrackercompose.ui.components.Button
@@ -48,6 +50,7 @@ import com.example.financetrackercompose.ui.components.CustomNavigationBar
 import com.example.financetrackercompose.ui.components.ModalCard
 import com.example.financetrackercompose.ui.components.ModalCardAction
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.viewmodels.BackupViewModel
 import com.example.financetrackercompose.viewmodels.ImportMode
@@ -145,6 +148,34 @@ fun BackupScreen(
         )
     }
 
+    BackupScreenContent(
+        navController = navController,
+        totalTransactions = totalTransactions,
+        isExportingCSV = isExportingCSV,
+        isExportingJSON = isExportingJSON,
+        isImporting = isImporting,
+        onExportCSV = { requestExport(PendingExport.CSV) },
+        onExportJSON = { requestExport(PendingExport.JSON) },
+        onImport = { importLauncher.launch("*/*") },
+        showOpenDownloads = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q,
+        onOpenDownloads = { openDownloadsFolder(context) }
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun BackupScreenContent(
+    navController: NavController,
+    totalTransactions: Int,
+    isExportingCSV: Boolean,
+    isExportingJSON: Boolean,
+    isImporting: Boolean,
+    onExportCSV: () -> Unit,
+    onExportJSON: () -> Unit,
+    onImport: () -> Unit,
+    showOpenDownloads: Boolean,
+    onOpenDownloads: () -> Unit
+) {
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
         topBar = {
@@ -183,7 +214,7 @@ fun BackupScreen(
                     HorizontalDivider()
 
                     Button(
-                        onClick = { requestExport(PendingExport.CSV) },
+                        onClick = onExportCSV,
                         size = ButtonSize.M,
                         variant = ButtonVariant.PRIMARY,
                         isLoading = isExportingCSV,
@@ -191,7 +222,7 @@ fun BackupScreen(
                     ) { Text(stringResource(R.string.settings_export_csv)) }
 
                     Button(
-                        onClick = { requestExport(PendingExport.JSON) },
+                        onClick = onExportJSON,
                         size = ButtonSize.M,
                         variant = ButtonVariant.PRIMARY,
                         containerColor = FinanceTheme.colors.extraDefault,
@@ -200,7 +231,7 @@ fun BackupScreen(
                     ) { Text(stringResource(R.string.settings_export_json)) }
 
                     Button(
-                        onClick = { importLauncher.launch("*/*") },
+                        onClick = onImport,
                         size = ButtonSize.M,
                         variant = ButtonVariant.PRIMARY,
                         containerColor = FinanceTheme.colors.infoDefault,
@@ -216,9 +247,9 @@ fun BackupScreen(
                         modifier = Modifier.padding(top = 8.dp)
                     )
 
-                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                    if (showOpenDownloads) {
                         Button(
-                            onClick = { openDownloadsFolder(context) },
+                            onClick = onOpenDownloads,
                             size = ButtonSize.M,
                             variant = ButtonVariant.PRIMARY,
                             containerColor = FinanceTheme.colors.extraDefault
@@ -227,6 +258,26 @@ fun BackupScreen(
                 }
             }
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview
+@Composable
+private fun BackupScreenPreview() {
+    FinanceTrackerTheme {
+        BackupScreenContent(
+            navController = rememberNavController(),
+            totalTransactions = 128,
+            isExportingCSV = false,
+            isExportingJSON = false,
+            isImporting = false,
+            onExportCSV = {},
+            onExportJSON = {},
+            onImport = {},
+            showOpenDownloads = true,
+            onOpenDownloads = {}
+        )
     }
 }
 

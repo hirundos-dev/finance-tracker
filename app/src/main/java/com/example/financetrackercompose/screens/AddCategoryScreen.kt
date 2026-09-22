@@ -15,8 +15,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.components.AppTextField
 import com.example.financetrackercompose.ui.components.BackIcon
@@ -30,6 +32,7 @@ import com.example.financetrackercompose.data.TransactionType
 import com.example.financetrackercompose.data.availableColors
 import com.example.financetrackercompose.data.availableIcons
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 
@@ -38,6 +41,20 @@ import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 fun AddCategoryScreen(
     categoriesViewModel: CategoriesViewModel,
     navController: NavController
+) {
+    AddCategoryScreenContent(
+        navController = navController,
+        onAddCategory = { name, keywords, iconName, colorIndex ->
+            categoriesViewModel.addCategory(name, TransactionType.EXPENSE, keywords, iconName, colorIndex)
+        }
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@Composable
+private fun AddCategoryScreenContent(
+    navController: NavController,
+    onAddCategory: (name: String, keywords: String, iconName: String, colorIndex: Int) -> Unit
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     var keywords by rememberSaveable { mutableStateOf("") }
@@ -61,7 +78,7 @@ fun AddCategoryScreen(
                         onClick = {
                             val trimmed = name.trim()
                             if (trimmed.isNotBlank()) {
-                                categoriesViewModel.addCategory(trimmed, TransactionType.EXPENSE, keywords, selectedIconName, selectedColorIndex)
+                                onAddCategory(trimmed, keywords, selectedIconName, selectedColorIndex)
                                 navController.popBackStack()
                             }
                         },
@@ -160,5 +177,17 @@ fun AddCategoryScreen(
             )
 
         }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@Preview
+@Composable
+private fun AddCategoryScreenPreview() {
+    FinanceTrackerTheme {
+        AddCategoryScreenContent(
+            navController = rememberNavController(),
+            onAddCategory = { _, _, _, _ -> }
+        )
     }
 }

@@ -35,6 +35,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -44,6 +45,7 @@ import com.example.financetrackercompose.data.Category
 import com.example.financetrackercompose.data.Transaction
 import com.example.financetrackercompose.data.TransactionType
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.utils.parseKeywords
 import com.example.financetrackercompose.viewmodels.CategoriesViewModel
@@ -136,6 +138,25 @@ fun AddTransaction(
     categoriesViewModel: CategoriesViewModel,
     onSaved: () -> Unit
 ) {
+    val expenseCategories by categoriesViewModel.expenseCategories.collectAsStateWithLifecycle()
+    val incomeCategories by categoriesViewModel.incomeCategories.collectAsStateWithLifecycle()
+
+    AddTransactionContent(
+        expenseCategories = expenseCategories.orEmpty(),
+        incomeCategories = incomeCategories.orEmpty(),
+        onAddTransaction = financeViewModel::addTransaction,
+        onSaved = onSaved
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AddTransactionContent(
+    expenseCategories: List<Category>,
+    incomeCategories: List<Category>,
+    onAddTransaction: (Transaction) -> Unit,
+    onSaved: () -> Unit
+) {
     var inputText by rememberSaveable { mutableStateOf("") }
     var selectedCategory by rememberSaveable { mutableStateOf("") }
     var userPickedCategory by rememberSaveable { mutableStateOf(false) }
@@ -151,19 +172,17 @@ fun AddTransaction(
         keyboardController?.show()
     }
 
-    val expenseCategories by categoriesViewModel.expenseCategories.collectAsStateWithLifecycle()
-    val incomeCategories by categoriesViewModel.incomeCategories.collectAsStateWithLifecycle()
-    val incomeCategoryNames = remember(incomeCategories) { incomeCategories.orEmpty().map { it.name }.toSet() }
+    val incomeCategoryNames = remember(incomeCategories) { incomeCategories.map { it.name }.toSet() }
 
     val categories = remember(incomeCategories, expenseCategories) {
-        incomeCategories.orEmpty().map { it.name } + expenseCategories.orEmpty().map { it.name }
+        incomeCategories.map { it.name } + expenseCategories.map { it.name }
     }
 
     val expenseKeywordIndex = remember(expenseCategories) {
-        buildKeywordIndex(expenseCategories.orEmpty())
+        buildKeywordIndex(expenseCategories)
     }
     val incomeKeywordIndex = remember(incomeCategories) {
-        buildKeywordIndex(incomeCategories.orEmpty())
+        buildKeywordIndex(incomeCategories)
     }
 
     val autoDetectedCategory = remember(inputText, expenseKeywordIndex, incomeKeywordIndex) {
@@ -216,7 +235,7 @@ fun AddTransaction(
                                         date = System.currentTimeMillis(),
                                         note = description
                                     )
-                                    financeViewModel.addTransaction(transaction)
+                                    onAddTransaction(transaction)
                                     keyboardController?.hide()
                                     onSaved()
                                 } else {
@@ -239,7 +258,7 @@ fun AddTransaction(
                                             date = System.currentTimeMillis(),
                                             note = description
                                         )
-                                        financeViewModel.addTransaction(transaction)
+                                        onAddTransaction(transaction)
                                         keyboardController?.hide()
                                         onSaved()
                                     } else {
@@ -311,6 +330,25 @@ fun AddTransaction(
 
             Spacer(modifier = Modifier.height(32.dp))
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview
+@Composable
+private fun AddTransactionPreview() {
+    FinanceTrackerTheme {
+        AddTransactionContent(
+            expenseCategories = listOf(
+                Category(id = 1, name = "Продукты", keywords = "еда продукты", type = TransactionType.EXPENSE),
+                Category(id = 2, name = "Транспорт", type = TransactionType.EXPENSE)
+            ),
+            incomeCategories = listOf(
+                Category(id = 3, name = "Зарплата", type = TransactionType.INCOME)
+            ),
+            onAddTransaction = {},
+            onSaved = {}
+        )
     }
 }
 

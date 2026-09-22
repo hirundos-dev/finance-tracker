@@ -11,8 +11,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.components.BackIcon
 import com.example.financetrackercompose.ui.components.BarBackground
@@ -27,6 +29,7 @@ import com.example.financetrackercompose.ui.components.UniversalBottomSheet
 import com.example.financetrackercompose.data.Transaction
 import com.example.financetrackercompose.data.TransactionType
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.utils.formatAmountEdit
 import com.example.financetrackercompose.utils.parseAmountEdit
@@ -52,14 +55,40 @@ fun EditTransactionScreen(
     val expenseCategories by categoriesViewModel.expenseCategories.collectAsStateWithLifecycle()
     val incomeCategories by categoriesViewModel.incomeCategories.collectAsStateWithLifecycle()
 
-    val incomeCategoryNames = remember(incomeCategories) {
-        incomeCategories.orEmpty().map { it.name }.toSet()
-    }
-    val allCategoryNames = remember(expenseCategories, incomeCategories) {
-        incomeCategories.orEmpty().map { it.name } + expenseCategories.orEmpty().map { it.name }
+    var transaction by remember { mutableStateOf<Transaction?>(null) }
+    var loaded by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(transactionId) {
+        val t = viewModel.getTransactionById(transactionId)
+        if (t != null) {
+            transaction = t
+            loaded = true
+        }
     }
 
-    var transaction by remember { mutableStateOf<Transaction?>(null) }
+    EditTransactionScreenContent(
+        transaction = transaction,
+        loaded = loaded,
+        incomeCategoryNames = incomeCategories.orEmpty().map { it.name }.toSet(),
+        allCategoryNames = incomeCategories.orEmpty().map { it.name } + expenseCategories.orEmpty().map { it.name },
+        navController = navController,
+        onUpdate = { updated ->
+            viewModel.updateTransaction(updated)
+            navController.popBackStack()
+        }
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EditTransactionScreenContent(
+    transaction: Transaction?,
+    loaded: Boolean,
+    incomeCategoryNames: Set<String>,
+    allCategoryNames: List<String>,
+    navController: NavController,
+    onUpdate: (Transaction) -> Unit
+) {
     var amount by rememberSaveable { mutableStateOf("") }
     var note by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("") }
@@ -67,18 +96,15 @@ fun EditTransactionScreen(
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
     var dateText by rememberSaveable { mutableStateOf("") }
     var dateError by rememberSaveable { mutableStateOf(false) }
-    var loaded by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(transactionId) {
-        val t = viewModel.getTransactionById(transactionId)
+    LaunchedEffect(transaction?.id) {
+        val t = transaction
         if (t != null) {
-            transaction = t
             amount = formatAmountEdit(t.amount)
             note = t.note
             category = t.category
             selectedDate = t.date
             dateText = DateMask.formatMillis(t.date)
-            loaded = true
         }
     }
 
@@ -101,11 +127,12 @@ fun EditTransactionScreen(
                                 val amountValue = parseAmountEdit(amount)
                                 dateError = !DateMask.isValid(dateText)
                                 if (amountValue != null && amountValue > 0 && category.isNotEmpty() && DateMask.isValid(dateText)) {
-                                    transaction?.let { t ->
+                                    val t = transaction
+                                    if (t != null) {
                                         val transactionType = if (category in incomeCategoryNames)
                                             TransactionType.INCOME
                                         else TransactionType.EXPENSE
-                                        viewModel.updateTransaction(
+                                        onUpdate(
                                             t.copy(
                                                 amount = amountValue,
                                                 category = category,
@@ -114,7 +141,6 @@ fun EditTransactionScreen(
                                                 date = selectedDate
                                             )
                                         )
-                                        navController.popBackStack()
                                     }
                                 }
                             },
@@ -246,5 +272,28 @@ fun EditTransactionScreen(
                 }
             )
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview
+@Composable
+private fun EditTransactionScreenPreview() {
+    FinanceTrackerTheme {
+        EditTransactionScreenContent(
+            transaction = Transaction(
+                id = 1,
+                amount = 1_200.0,
+                category = "Продукты",
+                type = TransactionType.EXPENSE,
+                date = System.currentTimeMillis(),
+                note = "Супермаркет"
+            ),
+            loaded = true,
+            incomeCategoryNames = setOf("Зарплата"),
+            allCategoryNames = listOf("Зарплата", "Продукты"),
+            navController = rememberNavController(),
+            onUpdate = {}
+        )
     }
 }

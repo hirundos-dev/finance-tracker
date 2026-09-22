@@ -17,8 +17,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.components.AppTextField
 import com.example.financetrackercompose.ui.components.BackIcon
@@ -31,9 +33,11 @@ import com.example.financetrackercompose.ui.components.CustomNavigationBar
 import com.example.financetrackercompose.ui.components.ModalCard
 import com.example.financetrackercompose.ui.components.ModalCardAction
 import com.example.financetrackercompose.data.Category
+import com.example.financetrackercompose.data.TransactionType
 import com.example.financetrackercompose.data.availableColors
 import com.example.financetrackercompose.data.availableIcons
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 
@@ -44,30 +48,63 @@ fun EditCategoryScreen(
     categoriesViewModel: CategoriesViewModel,
     navController: NavController
 ) {
-    var name by rememberSaveable { mutableStateOf("") }
-    var keywords by rememberSaveable { mutableStateOf("") }
-    var selectedIconName by rememberSaveable { mutableStateOf("") }
-    var selectedColorIndex by rememberSaveable { mutableIntStateOf(0) }
     var currentCategory by remember { mutableStateOf<Category?>(null) }
     var loaded by remember { mutableStateOf(false) }
-    var showDeleteDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(categoryId) {
         val cat = categoriesViewModel.getCategoryById(categoryId)
         if (cat != null) {
             currentCategory = cat
+        }
+        loaded = true
+    }
+
+    EditCategoryScreenContent(
+        categoryId = categoryId,
+        category = currentCategory,
+        loaded = loaded,
+        navController = navController,
+        onUpdate = { edited ->
+            categoriesViewModel.updateCategory(edited, oldName = currentCategory?.name ?: edited.name)
+            navController.popBackStack()
+        },
+        onDelete = { cat ->
+            categoriesViewModel.deleteCategory(cat)
+            navController.popBackStack()
+        }
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@Composable
+private fun EditCategoryScreenContent(
+    categoryId: Long,
+    category: Category?,
+    loaded: Boolean,
+    navController: NavController,
+    onUpdate: (Category) -> Unit,
+    onDelete: (Category) -> Unit
+) {
+    var name by rememberSaveable { mutableStateOf("") }
+    var keywords by rememberSaveable { mutableStateOf("") }
+    var selectedIconName by rememberSaveable { mutableStateOf("") }
+    var selectedColorIndex by rememberSaveable { mutableIntStateOf(0) }
+    var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(category?.id) {
+        val cat = category
+        if (cat != null) {
             name = cat.name
             keywords = cat.keywords
             selectedIconName = cat.iconName
             selectedColorIndex = cat.colorIndex
         }
-        loaded = true
     }
 
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
         topBar = {
-            val cat = currentCategory
+            val cat = category
             CustomNavigationBar(
                 title = stringResource(R.string.category_edit),
                 leftIcon = { BackIcon() },
@@ -94,14 +131,19 @@ fun EditCategoryScreen(
                         onClick = {
                             val trimmedName = name.trim()
                             if (trimmedName.isNotBlank()) {
-                                val cat = (categoriesViewModel.expenseCategories.value.orEmpty() + categoriesViewModel.incomeCategories.value.orEmpty()).find { it.id == categoryId }
+                                val cat = category
                                 if (cat != null) {
-                                    categoriesViewModel.updateCategory(
-                                        cat.copy(name = trimmedName, keywords = keywords, iconName = selectedIconName, colorIndex = selectedColorIndex),
-                                        oldName = cat.name
+                                    onUpdate(
+                                        cat.copy(
+                                            name = trimmedName,
+                                            keywords = keywords,
+                                            iconName = selectedIconName,
+                                            colorIndex = selectedColorIndex
+                                        )
                                     )
+                                } else {
+                                    navController.popBackStack()
                                 }
-                                navController.popBackStack()
                             }
                         },
                         size = ButtonSize.L,
@@ -211,7 +253,7 @@ fun EditCategoryScreen(
     }
 
     if (showDeleteDialog) {
-        val cat = currentCategory
+        val cat = category
         ModalCard(
             visible = showDeleteDialog,
             onDismiss = { showDeleteDialog = false },
@@ -222,15 +264,38 @@ fun EditCategoryScreen(
                 onClick = {
                     showDeleteDialog = false
                     if (cat != null) {
-                        categoriesViewModel.deleteCategory(cat)
+                        onDelete(cat)
                     }
-                    navController.popBackStack()
                 }
             ),
             secondaryAction = ModalCardAction(
                 text = stringResource(R.string.cancel),
                 onClick = { showDeleteDialog = false }
             )
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@Preview
+@Composable
+private fun EditCategoryScreenPreview() {
+    FinanceTrackerTheme {
+        EditCategoryScreenContent(
+            categoryId = 1,
+            category = Category(
+                id = 1,
+                name = "Продукты",
+                keywords = "еда продукты супермаркет",
+                type = TransactionType.EXPENSE,
+                isDefault = false,
+                iconName = "",
+                colorIndex = 2
+            ),
+            loaded = true,
+            navController = rememberNavController(),
+            onUpdate = {},
+            onDelete = {}
         )
     }
 }

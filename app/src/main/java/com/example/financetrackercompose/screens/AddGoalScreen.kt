@@ -17,8 +17,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.components.AppTextField
 import com.example.financetrackercompose.ui.components.BackIcon
@@ -31,6 +33,7 @@ import com.example.financetrackercompose.ui.components.CustomNavigationBar
 import com.example.financetrackercompose.data.availableColors
 import com.example.financetrackercompose.data.availableIcons
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.viewmodels.GoalsViewModel
 
@@ -39,6 +42,20 @@ import com.example.financetrackercompose.viewmodels.GoalsViewModel
 fun AddGoalScreen(
     goalsViewModel: GoalsViewModel,
     navController: NavController
+) {
+    AddGoalScreenContent(
+        navController = navController,
+        onAddGoal = { name, keyword, amount, iconName, colorIndex ->
+            goalsViewModel.addGoal(name, keyword, amount, iconName, colorIndex)
+        }
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@Composable
+private fun AddGoalScreenContent(
+    navController: NavController,
+    onAddGoal: (name: String, keyword: String, amount: Double, iconName: String, colorIndex: Int) -> Unit
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     var keyword by rememberSaveable { mutableStateOf("") }
@@ -63,7 +80,7 @@ fun AddGoalScreen(
                         onClick = {
                             val amount = targetAmount.toDoubleOrNull()
                             if (name.isNotBlank() && keyword.isNotBlank() && amount != null && amount > 0) {
-                                goalsViewModel.addGoal(name, keyword, amount, selectedIconName, selectedColorIndex)
+                                onAddGoal(name, keyword, amount, selectedIconName, selectedColorIndex)
                                 navController.popBackStack()
                             }
                         },
@@ -171,5 +188,17 @@ fun AddGoalScreen(
                 }
             }
         }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@Preview
+@Composable
+private fun AddGoalScreenPreview() {
+    FinanceTrackerTheme {
+        AddGoalScreenContent(
+            navController = rememberNavController(),
+            onAddGoal = { _, _, _, _, _ -> }
+        )
     }
 }
