@@ -5,32 +5,62 @@ import io.kotest.matchers.shouldBe
 import org.junit.Test
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.util.Locale
+
+private val ru = Locale.forLanguageTag("ru")
+private val en = Locale.forLanguageTag("en")
 
 class DateUtilsTest {
 
     @Test
-    fun `getMonthName january`() {
-        getMonthName(0) shouldBe "Январь"
+    fun `getMonthName january ru`() {
+        getMonthName(0, ru) shouldBe "Январь"
     }
 
     @Test
-    fun `getMonthName december`() {
-        getMonthName(11) shouldBe "Декабрь"
+    fun `getMonthName january en`() {
+        getMonthName(0, en) shouldBe "January"
+    }
+
+    @Test
+    fun `getMonthName december ru`() {
+        getMonthName(11, ru) shouldBe "Декабрь"
     }
 
     @Test
     fun `getMonthName out of range`() {
-        getMonthName(12) shouldBe ""
+        getMonthName(12, ru) shouldBe ""
     }
 
     @Test
-    fun `getMonthNameGenitive january`() {
-        getMonthNameGenitive(0) shouldBe "января"
+    fun `getMonthNameGenitive january ru`() {
+        getMonthNameGenitive(0, ru) shouldBe "января"
     }
 
     @Test
-    fun `getMonthNameGenitive december`() {
-        getMonthNameGenitive(11) shouldBe "декабря"
+    fun `getMonthNameGenitive january en equals nominative`() {
+        getMonthNameGenitive(0, en) shouldBe "January"
+    }
+
+    @Test
+    fun `getMonthNameGenitive december ru`() {
+        getMonthNameGenitive(11, ru) shouldBe "декабря"
+    }
+
+    @Test
+    fun `getMonthNameGenitive out of range`() {
+        getMonthNameGenitive(12, ru) shouldBe ""
+    }
+
+    @Test
+    fun `getShortMonthName january ru and en`() {
+        getShortMonthName(0, ru) shouldBe "янв"
+        getShortMonthName(0, en) shouldBe "Jan"
+    }
+
+    @Test
+    fun `getShortMonthName out of range`() {
+        getShortMonthName(12, ru) shouldBe ""
     }
 
     @Test
@@ -74,29 +104,55 @@ class DateUtilsTest {
     }
 
     @Test
-    fun `toHistoryDateLabel today`() {
-        val now = System.currentTimeMillis()
-        toHistoryDateLabel(now) shouldBe "Сегодня"
+    fun `toHistoryDateLabel today ru`() {
+        val now = ZonedDateTime.now(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        toHistoryDateLabel(now, ru) shouldBe "Сегодня"
     }
 
     @Test
-    fun `toHistoryDateLabel yesterday`() {
+    fun `toHistoryDateLabel today en`() {
+        val now = ZonedDateTime.now(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        toHistoryDateLabel(now, en) shouldBe "Today"
+    }
+
+    @Test
+    fun `toHistoryDateLabel yesterday ru`() {
         val yesterday = System.currentTimeMillis() - 86_400_000L
-        toHistoryDateLabel(yesterday) shouldBe "Вчера"
+        toHistoryDateLabel(yesterday, ru) shouldBe "Вчера"
     }
 
     @Test
-    fun `toHistoryDateLabel older date current year`() {
+    fun `toHistoryDateLabel yesterday en`() {
+        val yesterday = System.currentTimeMillis() - 86_400_000L
+        toHistoryDateLabel(yesterday, en) shouldBe "Yesterday"
+    }
+
+    @Test
+    fun `toHistoryDateLabel older date current year ru`() {
         val date = ZonedDateTime.of(2026, 3, 15, 12, 0, 0, 0, ZoneId.systemDefault())
             .toInstant().toEpochMilli()
-        toHistoryDateLabel(date) shouldBe "15 марта"
+        toHistoryDateLabel(date, ru) shouldBe "15 марта"
     }
 
     @Test
-    fun `toHistoryDateLabel different year`() {
+    fun `toHistoryDateLabel older date current year en`() {
+        val date = ZonedDateTime.of(2026, 3, 15, 12, 0, 0, 0, ZoneId.systemDefault())
+            .toInstant().toEpochMilli()
+        toHistoryDateLabel(date, en) shouldBe "15 March"
+    }
+
+    @Test
+    fun `toHistoryDateLabel different year ru`() {
         val date = ZonedDateTime.of(2024, 3, 15, 12, 0, 0, 0, ZoneId.systemDefault())
             .toInstant().toEpochMilli()
-        toHistoryDateLabel(date) shouldBe "15 марта 2024"
+        toHistoryDateLabel(date, ru) shouldBe "15 марта 2024"
+    }
+
+    @Test
+    fun `toHistoryDateLabel different year en`() {
+        val date = ZonedDateTime.of(2024, 3, 15, 12, 0, 0, 0, ZoneId.systemDefault())
+            .toInstant().toEpochMilli()
+        toHistoryDateLabel(date, en) shouldBe "15 March 2024"
     }
 
     @Test

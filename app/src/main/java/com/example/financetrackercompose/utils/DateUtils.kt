@@ -7,40 +7,59 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val ruLocale = Locale.forLanguageTag("ru")
-private val genitiveFormatter = DateTimeFormatter.ofPattern("d MMMM", ruLocale)
-private val dateTimeFormatter = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", ruLocale)
+private val defaultLocale: Locale
+    get() = Locale.getDefault()
 
-private val monthNames = listOf(
+private val russianMonthNames = listOf(
     "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
     "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
 )
 
-private val monthGenitiveNames = List(12) { month ->
-    LocalDate.of(2024, month + 1, 15).format(genitiveFormatter).substringAfter(" ")
-}
+private val russianMonthGenitiveNames = listOf(
+    "января", "февраля", "марта", "апреля", "мая", "июня",
+    "июля", "августа", "сентября", "октября", "ноября", "декабря"
+)
 
-fun getMonthName(month: Int): String = monthNames.getOrElse(month) { "" }
-
-fun getMonthNameGenitive(month: Int): String = monthGenitiveNames.getOrElse(month) { "" }
-
-fun getShortMonthName(month: Int): String = listOf(
+private val russianShortMonthNames = listOf(
     "янв", "фев", "мар", "апр", "май", "июн",
     "июл", "авг", "сен", "окт", "ноя", "дек"
-).getOrElse(month) { "" }
+)
 
-fun formatPeriodShort(startDate: Long, endDate: Long): String {
+fun getMonthName(month: Int, locale: Locale = defaultLocale): String {
+    if (month !in 0..11) return ""
+    if (locale.language == "ru") return russianMonthNames[month]
+    return LocalDate.of(2024, month + 1, 1)
+        .format(DateTimeFormatter.ofPattern("MMMM", locale))
+}
+
+fun getMonthNameGenitive(month: Int, locale: Locale = defaultLocale): String {
+    if (month !in 0..11) return ""
+    if (locale.language == "ru") return russianMonthGenitiveNames[month]
+    return LocalDate.of(2024, month + 1, 15)
+        .format(DateTimeFormatter.ofPattern("d MMMM", locale))
+        .substringAfter(" ")
+}
+
+fun getShortMonthName(month: Int, locale: Locale = defaultLocale): String {
+    if (month !in 0..11) return ""
+    if (locale.language == "ru") return russianShortMonthNames[month]
+    return LocalDate.of(2024, month + 1, 1)
+        .format(DateTimeFormatter.ofPattern("MMM", locale))
+        .removeSuffix(".")
+}
+
+fun formatPeriodShort(startDate: Long, endDate: Long, locale: Locale = defaultLocale): String {
     val start = toLocalDate(startDate)
     val end = toLocalDate(endDate)
 
     if (start == end) {
-        return "${start.dayOfMonth} ${getShortMonthName(start.monthValue - 1)}"
+        return "${start.dayOfMonth} ${getShortMonthName(start.monthValue - 1, locale)}"
     }
 
     val startDay = start.dayOfMonth
-    val startMonth = getShortMonthName(start.monthValue - 1)
+    val startMonth = getShortMonthName(start.monthValue - 1, locale)
     val endDay = end.dayOfMonth
-    val endMonth = getShortMonthName(end.monthValue - 1)
+    val endMonth = getShortMonthName(end.monthValue - 1, locale)
 
     return if (start.monthValue == end.monthValue && start.year == end.year) {
         "$startDay-$endDay $startMonth"
@@ -90,7 +109,7 @@ fun getCurrentMonthLabel(): String {
 private fun toLocalDate(millis: Long): LocalDate =
     Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate()
 
-fun formatPeriodLabel(startDate: Long, endDate: Long): String {
+fun formatPeriodLabel(startDate: Long, endDate: Long, locale: Locale = defaultLocale): String {
     val start = toLocalDate(startDate)
     val end = toLocalDate(endDate)
     val today = LocalDate.now()
@@ -98,25 +117,25 @@ fun formatPeriodLabel(startDate: Long, endDate: Long): String {
 
     if (start == end) {
         return when {
-            start == today -> "Сегодня"
-            start == today.minusDays(1) -> "Вчера"
+            start == today -> todayWord(locale)
+            start == today.minusDays(1) -> yesterdayWord(locale)
             start.year == currentYear ->
-                "${start.dayOfMonth} ${getMonthNameGenitive(start.monthValue - 1)}"
+                "${start.dayOfMonth} ${getMonthNameGenitive(start.monthValue - 1, locale)}"
             else ->
-                "${start.dayOfMonth} ${getMonthNameGenitive(start.monthValue - 1)} ${start.year}"
+                "${start.dayOfMonth} ${getMonthNameGenitive(start.monthValue - 1, locale)} ${start.year}"
         }
     }
 
     if (start.year == end.year && start.monthValue == end.monthValue) {
-        val range = "${start.dayOfMonth} - ${end.dayOfMonth} ${getMonthNameGenitive(start.monthValue - 1)}"
+        val range = "${start.dayOfMonth} - ${end.dayOfMonth} ${getMonthNameGenitive(start.monthValue - 1, locale)}"
         return if (start.year == currentYear) range
         else "$range ${start.year}"
     }
 
     val startDay = start.dayOfMonth
-    val startMonth = getMonthNameGenitive(start.monthValue - 1)
+    val startMonth = getMonthNameGenitive(start.monthValue - 1, locale)
     val endDay = end.dayOfMonth
-    val endMonth = getMonthNameGenitive(end.monthValue - 1)
+    val endMonth = getMonthNameGenitive(end.monthValue - 1, locale)
 
     return when {
         start.year != end.year ->
@@ -159,25 +178,32 @@ fun endOfYear(year: Int): Long {
         .toEpochMilli()
 }
 
-fun toHistoryDateLabel(timestamp: Long): String = toHistoryDateLabel(timestamp, LocalDate.now())
+fun toHistoryDateLabel(timestamp: Long, locale: Locale = defaultLocale): String =
+    toHistoryDateLabel(timestamp, LocalDate.now(), locale)
 
-fun toHistoryDateLabel(timestamp: Long, now: LocalDate): String {
+fun toHistoryDateLabel(timestamp: Long, now: LocalDate, locale: Locale = defaultLocale): String {
     val date = toLocalDate(timestamp)
 
     when {
-        date == now -> return "Сегодня"
-        date == now.minusDays(1) -> return "Вчера"
+        date == now -> return todayWord(locale)
+        date == now.minusDays(1) -> return yesterdayWord(locale)
     }
 
     val day = date.dayOfMonth
-    val month = getMonthNameGenitive(date.monthValue - 1)
+    val month = getMonthNameGenitive(date.monthValue - 1, locale)
 
     return if (date.year == now.year) "$day $month"
     else "$day $month ${date.year}"
 }
 
-fun formatDateTime(millis: Long): String {
+fun formatDateTime(millis: Long, locale: Locale = defaultLocale): String {
     val instant = Instant.ofEpochMilli(millis)
     val dateTime = instant.atZone(ZoneId.systemDefault()).toLocalDateTime()
-    return dateTime.format(dateTimeFormatter)
+    return dateTime.format(DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", locale))
 }
+
+private fun todayWord(locale: Locale): String =
+    if (locale.language == "ru") "Сегодня" else "Today"
+
+private fun yesterdayWord(locale: Locale): String =
+    if (locale.language == "ru") "Вчера" else "Yesterday"
