@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-22 — fix: EventHelper.sendEvent возвращает Boolean (тихая потеря события больше не скрыта)
+
+| | |
+|---|---|
+| 🔍 Root Cause | `EventHelper.sendEvent` игнорировал результат `Channel.trySend` (`Channel.BUFFERED`, ёмкость 64): при переполнении буфера необработанных snackbar-событий потеря происходит молча — ни лога, ни сигнала вызывающему. Плюс на `EventHelper` (транспорт всех snackbar'ов, 25 call-sites) не было ни одного теста. |
+| 🔧 Fix | `sendEvent` возвращает `Boolean = _events.trySend(event).isSuccess` (source-compatible, все существующие call-sites игнорируют возврат). Добавлен `EventHelperTest` (3 теста): успешная отправка возвращает true; буферизованные до первого коллектора события доставляются в порядке FIFO; при заполнении канала (64 необработанных события) следующий `sendEvent` возвращает false. |
+| 📡 Blast Zone | `utils/EventHelper.kt` (1 строка), `test/utils/EventHelperTest.kt` (новый). Call-sites: 4 ViewModel (`events = eventHelper.events`), `SafeLaunch.kt`, `AppSnackbarHost` — сигнатуры не менялись, все тесты VM (Backup/Goals/Categories) компилируются и проходят с новым возвратом. |
+| ⚠️ Risks | Возвращаемое значение сейчас никем не используется — это точка наблюдаемости, а не обработка; решения о retry/backpressure (SharedFlow с replay и т.п.) остаются на будущее и требуют смены контракта (отклонено как более рискованное). |
+| ✅ How to Verify | 1) `testDebugUnitTest` — 187/0 PASS. 2) `git diff EventHelper.kt` — одна строка. 3) В приложении: все snackbar (добавление/удаление категорий, целей, транзакций, backup-импорт) работают как прежде. |
+
 ### 2026-09-22 — Аудит @Preview-full: 11 компонентов и 17 экранов stateless + @Preview, правило в AGENTS.md
 
 | | |

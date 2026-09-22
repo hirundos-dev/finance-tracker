@@ -11,7 +11,5 @@ class EventHelper @Inject constructor() {
     private val _events = Channel<UiEvent>(Channel.BUFFERED)
     val events: Flow<UiEvent> = _events.receiveAsFlow()
 
-    fun sendEvent(event: UiEvent) {
-        _events.trySend(event)
-    }
+    fun sendEvent(event: UiEvent): Boolean = _events.trySend(event).isSuccess
 }

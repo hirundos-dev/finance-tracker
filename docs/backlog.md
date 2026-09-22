@@ -780,3 +780,11 @@ All items follow the template from `docs/improvement.md`.
 **Реализовано:** (1) `@Preview` добавлены 11 компонентам (`AccordionItem`, `BottomSheet`, `DonutChart`, `MaskedAmountText`, `ModalCard`, `NavigationBarWithFab`, `PrivacyHintDialog`, `PullToRefresh`, `ShimmerEffect`, `Snackbar`, `SwipeTransactionRow`); `FaceDownSensor` не composable — превью не требуется (итог 38/39). (2) Все 17 screen-composable переведены на паттерн «публичная обёртка (collect VM) → private `*Content` со статусом/колбеками/фабриками» + `@Preview` на content с sample-данными без ViewModels. History переименован в `HistoryScreen` (NavGraph:65 обновлён). (3) AGENTS.md: правило усилено — «Every screen and reusable component must have a @Preview (on a stateless *Content/stateless function with sample data)».
 **Верификация:** `:app:compileDebugKotlin` BUILD SUCCESSFUL; `testDebugUnitTest` 184/0 BUILD SUCCESSFUL.
 **Файлы:** `ui/components/*.kt` (11), `screens/*.kt` (17), `navigation/NavGraph.kt` (1 вызов), `AGENTS.md`, `docs/history.md`.
+
+### 11.40 Fix — EventHelper.sendEvent: тихая потеря события при переполнении буфера
+**Status:** done (2026-09-22)
+**Root Cause:** `EventHelper.sendEvent` игнорировал результат `Channel.trySend` (`Channel.BUFFERED`, ёмкость 64) — при заполненном буфере snackbar-событие терялось без лога и без сигнала; тестов на EventHelper не было.
+**Fix:** `sendEvent` возвращает `Boolean = trySend(event).isSuccess` (source-compatible, 25 call-sites без изменений); добавлен `EventHelperTest` (3 теста: true на успех, FIFO-доставка буферизованных до первого коллектора, false на переполнение).
+**Реализовано:** `utils/EventHelper.kt` (1 строка), `test/utils/EventHelperTest.kt` (новый).
+**Верификация:** `testDebugUnitTest` — 187/0 PASS (184 + 3 новых); `compileDebugKotlin` BUILD SUCCESSFUL.
+**Риски:** возврат Boolean пока только наблюдаемость, retry/backpressure/SharedFlow (смена контракта) — отдельная задача при необходимости.
