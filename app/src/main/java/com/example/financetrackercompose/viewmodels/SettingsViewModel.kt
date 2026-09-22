@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.financetrackercompose.data.UserPreferencesRepository
 import com.example.financetrackercompose.ui.components.FaceDownToggleGate
+import com.example.financetrackercompose.utils.VibrationController
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,7 +23,8 @@ import javax.inject.Inject
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val userPreferencesRepository: UserPreferencesRepository,
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val vibrationController: VibrationController
 ) : ViewModel() {
 
     val privacyHideEnabled: StateFlow<Boolean> = userPreferencesRepository.privacyHideEnabled.stateIn(
@@ -65,6 +67,7 @@ class SettingsViewModel @Inject constructor(
             override fun onSensorChanged(event: SensorEvent) {
                 if (gate.onGravity(event.values[2])) {
                     _privacyHidden.value = !_privacyHidden.value
+                    vibrationController.shortTick()
                 }
             }
 
