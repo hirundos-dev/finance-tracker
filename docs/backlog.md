@@ -773,3 +773,10 @@ All items follow the template from `docs/improvement.md`.
 **Реализовано:** `FinanceDatabase.kt` (MIGRATION_6_7 триггеры), `MigrationTest.kt` (v8-fix)
 **Верификация:** эмулятор Pixel_9_Pro: `MigrationTest` = **4/4 PASS**; `testDebugUnitTest` PASS (184); чужие авынтесты (см. 11.37) не затронуты.
 **Ограничение:** фикстуры v8/v9/v10 в тесте — «исторические снимки» без schema-JSON (документировано), см. 11.16.1; формат триггеров выровнен с фактическим Room-паттерном.
+
+### 11.39 Компоненты/экраны без @Preview (технический долг покрытия)
+**Status:** done (2026-09-22)
+**Суть:** аудит покрытия `@Preview`: 12/39 компонентов и 0/17 экранов имели превью — UI нельзя было смотреть в Android Studio до сборки. Правило в AGENTS.md сформулировано неявно и допускало пробелы.
+**Реализовано:** (1) `@Preview` добавлены 11 компонентам (`AccordionItem`, `BottomSheet`, `DonutChart`, `MaskedAmountText`, `ModalCard`, `NavigationBarWithFab`, `PrivacyHintDialog`, `PullToRefresh`, `ShimmerEffect`, `Snackbar`, `SwipeTransactionRow`); `FaceDownSensor` не composable — превью не требуется (итог 38/39). (2) Все 17 screen-composable переведены на паттерн «публичная обёртка (collect VM) → private `*Content` со статусом/колбеками/фабриками» + `@Preview` на content с sample-данными без ViewModels. History переименован в `HistoryScreen` (NavGraph:65 обновлён). (3) AGENTS.md: правило усилено — «Every screen and reusable component must have a @Preview (on a stateless *Content/stateless function with sample data)».
+**Верификация:** `:app:compileDebugKotlin` BUILD SUCCESSFUL; `testDebugUnitTest` 184/0 BUILD SUCCESSFUL.
+**Файлы:** `ui/components/*.kt` (11), `screens/*.kt` (17), `navigation/NavGraph.kt` (1 вызов), `AGENTS.md`, `docs/history.md`.

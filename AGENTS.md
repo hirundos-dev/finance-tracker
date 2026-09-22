@@ -78,7 +78,7 @@ See `docs/history.md` for past changes and `docs/backlog.md` for open issues.
 ### Jetpack Compose
 - Screen composables are stateless; state lifted to ViewModel.
 - Form state: `remember { mutableStateOf() }` only inside composable wrappers; `MutableStateFlow` in ViewModels.
-- `@Preview` functions must compile — pass sample data.
+- Every screen and reusable component must have a `@Preview` (on a stateless `*Content`/stateless function with sample data). `@Preview` functions must compile — pass sample data, no ViewModels.
 - Theming via `FinanceTheme.colors` (custom `SemanticColors`, `FinanceColors`, `Type`).
 - Navigation via Compose Navigation; routes in `sealed class Screen`.
 - Animations — minimal, no gratuitous effects.
