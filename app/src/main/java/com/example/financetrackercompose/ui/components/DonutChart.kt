@@ -17,7 +17,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 
 @Composable
@@ -76,5 +78,20 @@ fun DonutChart(
                 )
             }
         }
+    }
+}
+
+@Preview
+@Composable
+private fun DonutChartPreview() {
+    FinanceTrackerTheme {
+        DonutChart(
+            label = "12 500 ₽",
+            slices = listOf(
+                FinanceTheme.colors.brandDefault to 0.4f,
+                FinanceTheme.colors.successDefault to 0.35f,
+                FinanceTheme.colors.warningDefault to 0.25f
+            )
+        )
     }
 }

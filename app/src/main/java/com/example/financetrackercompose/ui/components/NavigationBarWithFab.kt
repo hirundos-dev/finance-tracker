@@ -12,14 +12,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.navigation.Screen
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.tokens.Radius
 import com.example.financetrackercompose.ui.tokens.Spacing
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
 
 private val bottomNavItems = listOf(Screen.Overview, Screen.History, Screen.Goals, Screen.Settings)
 
@@ -77,5 +80,17 @@ fun MainNavigationBar(
                 )
             }
         }
+    }
+}
+
+@Preview
+@Composable
+private fun MainNavigationBarPreview() {
+    FinanceTrackerTheme {
+        val navController = rememberNavController()
+        MainNavigationBar(
+            navController = navController,
+            onAddClick = {}
+        )
     }
 }

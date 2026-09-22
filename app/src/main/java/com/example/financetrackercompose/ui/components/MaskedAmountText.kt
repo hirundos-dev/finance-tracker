@@ -11,7 +11,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview
 import com.example.financetrackercompose.R
+import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
+import com.example.financetrackercompose.ui.theme.FinanceTypography
 
 @Composable
 fun MaskedAmountText(
@@ -38,6 +42,19 @@ fun MaskedAmountText(
             style = style,
             color = color,
             modifier = modifier
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun MaskedAmountTextPreview() {
+    FinanceTrackerTheme {
+        MaskedAmountText(
+            text = "12 500,00 ₽",
+            masked = true,
+            style = FinanceTypography.h3,
+            color = FinanceTheme.colors.textDefault
         )
     }
 }

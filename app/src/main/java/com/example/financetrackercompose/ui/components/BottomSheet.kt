@@ -6,7 +6,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.ui.tokens.Spacing
 import kotlinx.coroutines.launch
@@ -86,6 +89,25 @@ fun UniversalBottomSheet(
                     }
                 }
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview
+@Composable
+private fun UniversalBottomSheetPreview() {
+    FinanceTrackerTheme {
+        UniversalBottomSheet(
+            isOpen = true,
+            onDismiss = {},
+            title = "Детали"
+        ) {
+            Text(
+                text = "Пример содержимого шторки",
+                style = FinanceTypography.body2,
+                color = FinanceTheme.colors.textSoft
+            )
         }
     }
 }

@@ -26,8 +26,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.ui.tokens.Radius
 
@@ -94,6 +96,28 @@ fun AccordionItem(
         }
         if (expanded) {
             content()
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun AccordionItemPreview() {
+    FinanceTrackerTheme {
+        AccordionItem(
+            title = "Продукты",
+            value = "12 500 ₽",
+            expanded = true,
+            onToggle = {},
+            expandDesc = "Показать детали",
+            collapseDesc = "Скрыть детали"
+        ) {
+            Text(
+                text = "Список покупок",
+                style = FinanceTypography.body2,
+                color = FinanceTheme.colors.textSoft,
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
         }
     }
 }

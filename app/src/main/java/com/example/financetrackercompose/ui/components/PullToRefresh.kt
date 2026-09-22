@@ -10,8 +10,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.Text
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -31,4 +34,22 @@ fun PullToRefresh(
             }
         }
     )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview
+@Composable
+private fun PullToRefreshPreview() {
+    FinanceTrackerTheme {
+        PullToRefresh(
+            isRefreshing = false,
+            onRefresh = {},
+            content = {
+                Text(
+                    text = "Содержимое списка",
+                    modifier = Modifier.padding(16.dp)
+                )
+            }
+        )
+    }
 }

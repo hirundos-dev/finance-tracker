@@ -48,10 +48,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.ui.tokens.Radius
 import com.example.financetrackercompose.ui.tokens.Spacing
@@ -317,5 +319,27 @@ private fun Modifier.swipeDownToDismiss(onDismiss: () -> Unit): Modifier {
         ) { _, dragAmount ->
             accumulated += dragAmount
         }
+    }
+}
+
+@Preview
+@Composable
+private fun ModalCardPreview() {
+    FinanceTrackerTheme {
+        ModalCard(
+            visible = true,
+            onDismiss = {},
+            title = "Удалить транзакцию?",
+            description = "Действие нельзя отменить.",
+            primaryAction = ModalCardAction(
+                text = "Удалить",
+                onClick = {}
+            ),
+            secondaryAction = ModalCardAction(
+                text = "Отмена",
+                onClick = {},
+                type = ModalCardActionType.SECONDARY
+            )
+        )
     }
 }

@@ -8,12 +8,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.financetrackercompose.data.Transaction
 import com.example.financetrackercompose.data.TransactionType
 import com.example.financetrackercompose.ui.CategoryVisuals
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.utils.formatMoney
 
@@ -81,6 +83,31 @@ fun SwipeTransactionRow(
             } else null,
             startPadding = horizontalPadding,
             endPadding = horizontalPadding
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun SwipeTransactionRowPreview() {
+    FinanceTrackerTheme {
+        val swipeState = rememberSwipeState()
+        SwipeTransactionRow(
+            transaction = Transaction(
+                id = 1,
+                amount = 1250.0,
+                category = "Продукты",
+                type = TransactionType.EXPENSE,
+                date = 1_752_000_000_000L,
+                note = "Магнит"
+            ),
+            swipeState = swipeState,
+            categoryVisuals = CategoryVisuals(
+                iconMap = emptyMap(),
+                colorMap = emptyMap()
+            ),
+            onEdit = {},
+            onDelete = {}
         )
     }
 }
