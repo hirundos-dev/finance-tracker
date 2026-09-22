@@ -24,6 +24,7 @@ import com.example.financetrackercompose.ui.components.AppStartSplash
 import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.ThemeMode
 import com.example.financetrackercompose.utils.EventHelper
+import com.example.financetrackercompose.utils.VibrationController
 import com.example.financetrackercompose.utils.endOfCurrentMonth
 import com.example.financetrackercompose.utils.startOfCurrentMonth
 import com.example.financetrackercompose.utils.LauncherIconController
@@ -43,6 +44,7 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
 
     @Inject lateinit var eventHelper: EventHelper
+    @Inject lateinit var vibrationController: VibrationController
     @Inject lateinit var transactionRepository: TransactionRepository
 
     private var desiredIconState: LauncherIconState? = null
@@ -104,7 +106,8 @@ class MainActivity : ComponentActivity() {
                         goalsViewModel = goalsViewModel,
                         backupViewModel = backupViewModel,
                         settingsViewModel = settingsViewModel,
-                        eventHelper = eventHelper
+                        eventHelper = eventHelper,
+                        vibrateOnError = { vibrationController.shortTick() }
                     )
                     AppStartSplash(
                         viewModel = viewModel,

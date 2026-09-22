@@ -28,7 +28,8 @@ import kotlin.time.Duration.Companion.seconds
 @Composable
 fun AppSnackbarHost(
     eventHelper: EventHelper,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    vibrateOnError: () -> Unit = {}
 ) {
     var currentMessage by remember { mutableStateOf<String?>(null) }
     var currentType by remember { mutableStateOf(SnackbarType.INFO) }
@@ -37,6 +38,7 @@ fun AppSnackbarHost(
     LaunchedEffect(eventHelper) {
         eventHelper.events.collect { event ->
             if (event is UiEvent.ShowSnackbar) {
+                if (event.type == SnackbarType.ERROR) vibrateOnError()
                 currentMessage = event.message
                 currentType = event.type
                 isVisible = true

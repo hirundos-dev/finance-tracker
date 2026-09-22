@@ -27,7 +27,8 @@ fun FinanceTrackerApp(
     goalsViewModel: GoalsViewModel,
     backupViewModel: BackupViewModel,
     settingsViewModel: SettingsViewModel,
-    eventHelper: EventHelper
+    eventHelper: EventHelper,
+    vibrateOnError: () -> Unit
 ) {
     val navController = rememberNavController()
 
@@ -80,7 +81,8 @@ fun FinanceTrackerApp(
 
             AppSnackbarHost(
                 eventHelper = eventHelper,
-                modifier = Modifier
+                modifier = Modifier,
+                vibrateOnError = vibrateOnError
             )
         }
     }
