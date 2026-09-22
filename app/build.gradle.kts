@@ -46,6 +46,10 @@ android {
         disable += "AndroidGradlePluginVersion"
     }
 
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+
     sourceSets {
         getByName("androidTest") {
             assets.directories.add("$projectDir/schemas")

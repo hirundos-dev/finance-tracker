@@ -1,5 +1,6 @@
 package com.example.financetrackercompose
 
+import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -48,6 +49,11 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var transactionRepository: TransactionRepository
 
     private var desiredIconState: LauncherIconState? = null
+
+    override fun attachBaseContext(newBase: Context) {
+        val manager = (newBase.applicationContext as? FinanceTrackerApplication)?.localeManager
+        super.attachBaseContext(manager?.wrapLocale(newBase) ?: newBase)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
