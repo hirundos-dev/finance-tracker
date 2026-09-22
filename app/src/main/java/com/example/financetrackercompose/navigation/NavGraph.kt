@@ -19,6 +19,7 @@ import com.example.financetrackercompose.viewmodels.BackupViewModel
 import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 import com.example.financetrackercompose.viewmodels.FinanceViewModel
 import com.example.financetrackercompose.viewmodels.GoalsViewModel
+import com.example.financetrackercompose.viewmodels.LanguageViewModel
 import com.example.financetrackercompose.viewmodels.SettingsViewModel
 import com.example.financetrackercompose.viewmodels.ThemeViewModel
 
@@ -147,6 +148,20 @@ fun FinanceTrackerNavGraph(
             val themeViewModel: ThemeViewModel = hiltViewModel()
             ThemeScreen(
                 themeViewModel = themeViewModel,
+                navController = navController
+            )
+        }
+
+        composable(
+            route = Screen.Language.route,
+            enterTransition = { forwardTransition() },
+            exitTransition = { backwardTransition() },
+            popEnterTransition = { popBackwardTransition() },
+            popExitTransition = { popForwardTransition() }
+        ) {
+            val languageViewModel: LanguageViewModel = hiltViewModel()
+            LanguageScreen(
+                languageViewModel = languageViewModel,
                 navController = navController
             )
         }
