@@ -20,7 +20,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import com.example.financetrackercompose.R
+import com.example.financetrackercompose.ui.CategoryVisuals
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.components.EmptyState
 import com.example.financetrackercompose.ui.components.LoadingBlock
 import com.example.financetrackercompose.ui.components.PullToRefresh
@@ -57,6 +64,27 @@ fun SearchScreen(
     val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
     val masked = privacyHideEnabled && privacyHidden
 
+    val expenseCategories by categoriesViewModel.expenseCategories.collectAsStateWithLifecycle()
+    val incomeCategories by categoriesViewModel.incomeCategories.collectAsStateWithLifecycle()
+    val visuals = com.example.financetrackercompose.ui.rememberCategoryVisuals(expenseCategories, incomeCategories)
+
+    SearchScreenContent(
+        masked = masked,
+        visuals = visuals,
+        searchFactory = viewModel::searchTransactions,
+        onDeleteTransaction = viewModel::deleteTransaction,
+        navController = navController
+    )
+}
+
+@Composable
+private fun SearchScreenContent(
+    masked: Boolean,
+    visuals: CategoryVisuals,
+    searchFactory: (query: String) -> Flow<List<Transaction>>,
+    onDeleteTransaction: (Transaction) -> Unit,
+    navController: NavController
+) {
     var isRefreshing by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
@@ -74,7 +102,7 @@ fun SearchScreen(
         debouncedQuery = searchQuery
     }
 
-    val searchFlow = remember(debouncedQuery) { viewModel.searchTransactions(debouncedQuery) }
+    val searchFlow = remember(debouncedQuery) { searchFactory(debouncedQuery) }
     val searchResults by searchFlow.collectAsStateWithLifecycle(initialValue = null as List<Transaction>?)
 
     var resultsQuery by remember { mutableStateOf("") }
@@ -87,9 +115,6 @@ fun SearchScreen(
         if (searchResults != null) groupTransactionsByDate(searchResults!!) else emptyList()
     }
 
-    val expenseCategories by categoriesViewModel.expenseCategories.collectAsStateWithLifecycle()
-    val incomeCategories by categoriesViewModel.incomeCategories.collectAsStateWithLifecycle()
-    val visuals = com.example.financetrackercompose.ui.rememberCategoryVisuals(expenseCategories, incomeCategories)
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
         topBar = {
@@ -179,7 +204,7 @@ else -> {
                                                     iconSize = 22.dp,
                                                     masked = masked,
                                                     onEdit = { navController.navigate(Screen.EditTransaction(transaction.id).route) { launchSingleTop = true } },
-                                                    onDelete = { viewModel.deleteTransaction(transaction) }
+                                                    onDelete = { onDeleteTransaction(transaction) }
                                                 )
                                             }
                                         }
@@ -202,4 +227,19 @@ private fun groupTransactionsByDate(transactions: List<Transaction>): List<Pair<
         .groupBy { toHistoryDateLabel(it.date, now) }
         .toList()
         .sortedByDescending { (_, txs) -> txs.maxOf { it.date } }
+}
+
+@Preview
+@Composable
+private fun SearchScreenPreview() {
+    FinanceTrackerTheme {
+        val navController = rememberNavController()
+        SearchScreenContent(
+            masked = false,
+            visuals = CategoryVisuals(iconMap = emptyMap(), colorMap = emptyMap()),
+            searchFactory = { query -> MutableStateFlow(emptyList<Transaction>()).asStateFlow() },
+            onDeleteTransaction = {},
+            navController = navController
+        )
+    }
 }

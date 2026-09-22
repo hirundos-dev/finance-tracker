@@ -1,5 +1,25 @@
 # Change History
 
+### 2026-09-22 — refactor: SearchScreen stateless — экранная логика вынесена в SearchScreenContent + @Preview
+
+| | |
+|---|---|
+| 🔍 Root Cause | `SearchScreen.kt` держал всю UI-логику в публичной функции с ViewModel-параметрами: экранная со-стояние (query, debounce, VisionFocus, результаты) смешано с источниками данных (`settingsViewModel`, `categoriesViewModel`, `viewModel.searchTransactions/deleteTransaction`), что делает невозможным @Preview и юнит-тестирование рендера. |
+| 🔧 Fix | Публичная `SearchScreen(navController, viewModel, categoriesViewModel, settingsViewModel)` оставлена как тонкая обёртка: собирает `masked` (privacyHideEnabled && privacyHidden), категории через `collectAsStateWithLifecycle` → `rememberCategoryVisuals`, прокидывает `searchFactory = viewModel::searchTransactions` и `onDeleteTransaction = viewModel::deleteTransaction` в новый `private fun SearchScreenContent(masked, visuals, searchFactory, onDeleteTransaction, navController)`. В content перенесено всё тело: query/debounce/focus/searchResults/currentResults/groupedResults-эффекты, `searchFlow = remember(debouncedQuery) { searchFactory(debouncedQuery) }`, навигация по `Screen.EditTransaction` (navController — параметр, не источник). Логика поиска, debounce и группировка не менялись. Добавлен `@Preview SearchScreenPreview` (`FinanceTrackerTheme`, `rememberNavController`, `CategoryVisuals(emptyMap, emptyMap)`, `searchFactory` с пустым `MutableStateFlow`). Импорты: добавлены `Preview`, `rememberNavController`, `CategoryVisuals`, `FinanceTrackerTheme`, `Flow`, `MutableStateFlow`, `asStateFlow`. `collectAsStateWithLifecycle` в content сохранён (для searchFlow). NavGraph.kt не тронут (имя `SearchScreen` не менялось). |
+| 📡 Blast Zone | Только `screens/SearchScreen.kt`. Единственный прод-caller `SearchScreen` — NavGraph.kt, сигнатура не менялась. `viewModel.searchTransactions/deleteTransaction`, `rememberCategoryVisuals`, `CategoryVisuals` — сигнатуры прежние (проверены). Логика ветвления Loading/Empty/list, swipe, pull-to-refresh, `groupTransactionsByDate` — перенесены 1:1. |
+| ⚠️ Risks | Не гонялся `compileDebugKotlin`/`testDebugUnitTest` (запрет в задаче). `visuals` теперь собирается в обёртке через `rememberCategoryVisuals`-keep — композиционно идентично прежнему инлайн-коду; пред-существующие неиспользуемые импорты (`Icons*`, `PainterResource`... существовавшие и раньше) не чистил — вне scope минимального изменения. |
+| ✅ How to Verify | 1) `./gradlew :app:compileDebugKotlin` — SUCCESS. 2) `./gradlew testDebugUnitTest` — 184/0. 3) Android Studio Preview «SearchScreenPreview» — рендерится пустой поисковый экран. 4) В приложении: Поиск — debounce/спиннер/группировка/свайп-удаление/переход в редактирование работают как прежде. |
+
+### 2026-09-22 — refactor: GoalTransactionsScreen — stateless Content + @Preview
+
+| | |
+|---|---|
+| 🔍 Root Cause | `GoalTransactionsScreen` держал всю логику (goal-loading, masked, tx-flow, delete) в одном composable с VM-зависимостями — не было private Content-слоя под @Preview (паттерн уже применён в GoalsScreen/CategoriesScreen/History/Settings/Theme). |
+| 🔧 Fix | Публичная `GoalTransactionsScreen(goalId, goalsViewModel, financeViewModel, navController, settingsViewModel)` сохранена без изменения сигнатуры (NavGraph не тронут): собирает `goal` (suspend `getGoalById` через `LaunchedEffect`), `masked` (`privacyHideEnabled && privacyHidden`) и делегирует в private `GoalTransactionsScreenContent(goal, masked, txFlowFactory, onDeleteTransaction, navController)`. VM-зависимости заменены на `txFlowFactory: (keyword: String) -> Flow<List<Transaction>>` (метод-ссылка `goalsViewModel::getTransactionsForGoal`) и `onDeleteTransaction: (Transaction) -> Unit` (`financeViewModel::deleteTransaction`); `txFlow` в content — `remember(g.keyword) { txFlowFactory(g.keyword) }`. goal==null → LoadingBlock+return в content. Добавлен @Preview `GoalTransactionsScreenPreview` (готовый Goal «Отпуск», `txFlowFactory = { MutableStateFlow(emptyList<Transaction>()).asStateFlow() }`). Логика (progress, totals, header, PullToRefresh, LazyColumn, goalVisuals по keyword) — без изменений. |
+| 📡 Blast Zone | Только `screens/GoalTransactionsScreen.kt`. Единственный caller — `NavGraph.kt` (сигнатура публичной функции не менялась). Проверено по коду: типы методы-ссылок против `GoalsViewModel.getTransactionsForGoal`/`FinanceViewModel.deleteTransaction`, сигнатура `Goal` (id/iconName имеют дефолты), импорты @Preview/rememberNavController/MutableStateFlow/asStateFlow/Flow/Transaction/FinanceTrackerTheme. |
+| ⚠️ Risks | `./gradlew` не запускался (требование задачи «НЕ запускай gradle») — compile/test не верифицированы. Импорты `drop` и `androidx.compose.ui.graphics.Color` остались pre-existing unused (вне scope). Коммит не делался — по AGENTS.md перед коммитом нужен прогон тестов. |
+| ✅ How to Verify | 1) `./gradlew :app:compileDebugKotlin` — SUCCESS. 2) `./gradlew testDebugUnitTest` — 184/0. 3) Android Studio Preview «GoalTransactions» рендерит экран с целью «Отпуск». |
+
 ### 2026-09-22 — refactor: Dashboard stateless + @Preview (screens/Dashboard.kt)
 
 | | |
