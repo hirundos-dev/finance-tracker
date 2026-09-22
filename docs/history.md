@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-22 — refactor: Dashboard stateless + @Preview (screens/Dashboard.kt)
+
+| | |
+|---|---|
+| 🔍 Root Cause | `Dashboard(viewModel, settingsViewModel, navController)` собирал все данные внутри публичной composable-функции — экран нельзя превьюить (нужны ViewModel + Hilt) и state не изолирован от контента. |
+| 🔧 Fix | Публичная `Dashboard(...)` (сигнатура не менялась, NavGraph не трогался) теперь только читает `allMonthsDisplayData`/`allYearsDisplayData` через `collectAsStateWithLifecycle()` и `masked = privacyHideEnabled && privacyHidden` из settingsViewModel, затем делегирует в новую `private fun DashboardContent(masked, monthSummaryList, yearSummaryList, navController)`. В content перенесено всё тело (Scaffold, PullToRefresh, SegmentedControl, DonutChart, MonthCategoriesList) без вызовов viewModel/settingsViewModel — подтверждено чтением: тело использует только 4 собранных значения + navController, VM-функций (deleteTransaction и др.) нет. Добавлен `@Preview DashboardPreview()` на реальных моделях: `MonthData("Сентябрь 2026", 2026, 9, 150_000.0, 92_000.0, [CategoryExpense("Продукты", -92_000.0, 0xFFEF4444, "ShoppingCart", 5)])`, `yearSummaryList = emptyList()`, wrapped в `FinanceTrackerTheme` + `rememberNavController`. |
+| 📡 Blast Zone | Только `screens/Dashboard.kt` (+ `docs/history.md`). Единственный коллер `navigation/NavGraph.kt:57` — сигнатура не изменилась. `MonthData` (viewmodels/DashboardDecorator.kt) и `CategoryExpense` (data/CategoryExpense.kt) не трогались. Импорты сохранены все, добавлены: `tooling.preview.Preview`, `navigation.compose.rememberNavController`, `ui.theme.FinanceTrackerTheme`. |
+| ⚠️ Risks | Старые импорты `FinanceViewModel`/`SettingsViewModel` остались в файле — используются в обёртке (не unused). `0xFFEF4444` — Long-литерал за пределами Int, типизируется как `Long`, соответствует `color: Long`. |
+| ✅ How to Verify | 1) `compileDebugKotlin` SUCCESS. 2) Android Studio Preview «Dashboard» рендерит дашборд с одним месяцем (пончик, сегменты, категория «Продукты» 5 шт.). 3) Поведение на устройстве не менялось: `Dashboard` обёртка идентична прежней сборке данных. |
+
 ### 2026-09-21 — fix: migration 8→9 SQL logic error — FTS4-триггеры переведены на Room-паттерн room_fts_content_sync (11.38)
 
 | | |

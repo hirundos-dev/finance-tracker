@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import androidx.compose.ui.res.painterResource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -27,6 +28,7 @@ import com.example.financetrackercompose.ui.components.MaskedAmountText
 import com.example.financetrackercompose.ui.components.PullToRefresh
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
 import com.example.financetrackercompose.ui.components.DonutChart
 import com.example.financetrackercompose.ui.components.Segment
@@ -36,6 +38,7 @@ import com.example.financetrackercompose.data.CategoryExpense
 import com.example.financetrackercompose.data.availableIconsByName
 import com.example.financetrackercompose.ui.theme.ElevationLevel
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.ui.theme.elevationShadow
 import com.example.financetrackercompose.utils.formatMoney
@@ -74,6 +77,22 @@ fun Dashboard(
     val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
     val masked = privacyHideEnabled && privacyHidden
 
+    DashboardContent(
+        masked = masked,
+        monthSummaryList = monthSummaryList,
+        yearSummaryList = yearSummaryList,
+        navController = navController
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DashboardContent(
+    masked: Boolean,
+    monthSummaryList: List<MonthData>?,
+    yearSummaryList: List<MonthData>?,
+    navController: NavController
+) {
     val expenseColorLong = FinanceTheme.colors.errorDefault.toArgb().toLong()
     val incomeColorLong = FinanceTheme.colors.successDefault.toArgb().toLong()
 
@@ -296,5 +315,37 @@ private fun MonthCategoriesList(
                 }
             }
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview
+@Composable
+private fun DashboardPreview() {
+    FinanceTrackerTheme {
+        val navController = rememberNavController()
+        DashboardContent(
+            masked = false,
+            monthSummaryList = listOf(
+                MonthData(
+                    label = "Сентябрь 2026",
+                    year = 2026,
+                    month = 9,
+                    income = 150_000.0,
+                    expense = 92_000.0,
+                    categories = listOf(
+                        CategoryExpense(
+                            name = "Продукты",
+                            amount = -92_000.0,
+                            color = 0xFFEF4444,
+                            iconName = "ShoppingCart",
+                            count = 5
+                        )
+                    )
+                )
+            ),
+            yearSummaryList = emptyList(),
+            navController = navController
+        )
     }
 }
