@@ -477,9 +477,11 @@ All items follow the template from `docs/improvement.md`.
 ---
 
 ### 9.15 Языки (i18n)
-**Status:** idea
+**Status:** done (2026-09-22)
 
 **Идея:** переключение языка приложения без артефактов.
+
+**Реализовано:** экран «Язык» в Настройках (Системный/Русский/English), LANGUAGE через DataStore (`language_mode`), `AppLocaleManager` (attachBaseContext + `Locale.setDefault`), `values-en/strings.xml` — полный перевод, DateUtils локализован (ru-генитив сохранён), формат дат `dd.MM.yyyy` не менялся.
 
 ---
 
