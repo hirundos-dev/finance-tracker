@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-22 — feat: виброотклик на ERROR-snackbar и face-down переворот (backlog 9.5)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Приложение не давало тактильного отклика: ошибка (snackbar ERROR) и face-down-переворот (маскировка сумм, 9.4) происходили только визуально. |
+| 🔧 Fix | Новый `VibrationController` (Hilt-синглтон, `utils/VibrationController.kt`): `shortTick()` — единый тик `VibrationEffect.createOneShot(20, DEFAULT_AMPLITUDE)`, вибратор через `VibratorManager.defaultVibrator` (API 31+) / `VIBRATOR_SERVICE` (26-30), вся выборка+вызов в `runCatching` (отсутствие вибратора/permission — молчаливый no-op). Точки вызова: (1) `AppSnackbarHost` — новый параметр `vibrateOnError: () -> Unit = {}`, вызывается при `SnackbarType.ERROR` (SUCCESS/WARNING/INFO не вибрируют); (2) `SettingsViewModel.onSensorChanged` — при срабатывании `FaceDownToggleGate.onGravity`. Проводка: `MainActivity` (`@Inject`) → `FinanceTrackerApp` (`vibrateOnError = { vibrationController.shortTick() }`). Manifest: `android.permission.VIBRATE` (normal, без runtime-запроса). Без переключателя в настройках (согласовано). Тесты: `VibrationControllerTest` (4: vibrate вызван с effect; null-vibrator/no-permission — no-op; JVM SDK-ветка <31) + `SettingsViewModelTest` +2 (background/foreground и disable не вибрируют). |
+| 📡 Blast Zone | `utils/VibrationController.kt` (new) + test (new); `ui/components/Snackbar.kt` (1 параметр с default — превью и существующие вызовы не менялись), `FinanceTrackerApp.kt` (1 параметр + передача), `MainActivity.kt` (@Inject + колбек), `viewmodels/SettingsViewModel.kt` (ctor + 1 строка), `SettingsViewModelTest.kt` (ctor mockk + 2 теста), `AndroidManifest.xml` (1 permission). `EventHelper`/др. VM-тесты не тронуты. |
+| ⚠️ Risks | JVM-тест не покрывает ветку SDK >= 31 (`VibratorManager` API 31) — досягаема только на реальном устройстве (проверка чтением + компиляция). Сила тика (20 мс) субъективна — меняется в одном месте. Частые ERROR-события дают частые тики — согласовано (только ERROR). |
+| ✅ How to Verify | 1) `testDebugUnitTest` — 193/0 PASS. 2) `compileDebugKotlin` — SUCCESS. 3) Реальное устройство: вызвать ERROR (напр. невалидный CSV-импорт) — тик; перевернуть телефон экраном вниз при включённой privacy-маскировке — тик; SUCCESS/WARNING/INFO — без тика. |
+
 ### 2026-09-22 — fix: EventHelper.sendEvent возвращает Boolean (тихая потеря события больше не скрыта)
 
 | | |

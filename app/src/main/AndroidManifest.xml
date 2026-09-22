@@ -9,6 +9,8 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="29"
         tools:ignore="ScopedStorage" />
+    <!-- Короткий вибро-тик на ERROR/face-down (9.5) -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
 
 

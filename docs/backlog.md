@@ -404,9 +404,9 @@ All items follow the template from `docs/improvement.md`.
 ---
 
 ### 9.5 Виброотклик
-**Status:** idea → определить действия
+**Status:** done (2026-09-22)
 
-**Идея:** добавить виброинтерактив, не бесящий частотой. Стартовый сценарий — короткое вибро на ошибку (реализуемо в `AppSnackbarHost`; нужен permission `VIBRATE`). Для face-down маскировки готовая точка входа: тоггл в `SettingsViewModel` (см. 9.4). Может быть прикольно и на другие действия — продумать где, чтобы не раздражать.
+**Реализовано:** короткий одиночный тик (~20 мс) в двух точках: ERROR-snackbar (`AppSnackbarHost`, параметр `vibrateOnError`) и face-down-переворот при включённой маскировке (`SettingsViewModel.onSensorChanged` при срабатывании gate). Единый класс `VibrationController` (Hilt-синглтон): `VibrationEffect.createOneShot`, вибратор через `VibratorManager.defaultVibrator` (API 31+) / `VIBRATOR_SERVICE` (26–30), `runCatching`-no-op при отсутствии вибратора/permission. Permission `VIBRATE` (normal). SUCCESS/WARNING/INFO не вибрируют. Переключатель/настройка амплитуды — осознанно не добавлены (не раздражать).
 
 ---
 
