@@ -17,10 +17,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.data.Goal
+import com.example.financetrackercompose.data.Transaction
 import com.example.financetrackercompose.data.TransactionType
 import com.example.financetrackercompose.data.availableColors
 import com.example.financetrackercompose.data.availableIconsByName
@@ -33,11 +36,15 @@ import com.example.financetrackercompose.ui.components.SwipeTransactionRow
 import com.example.financetrackercompose.ui.components.LoadingBlock
 import com.example.financetrackercompose.ui.components.PullToRefresh
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 import com.example.financetrackercompose.ui.components.rememberSwipeState
 import com.example.financetrackercompose.ui.theme.ElevationLevel
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.ui.theme.elevationShadow
 import com.example.financetrackercompose.utils.formatDateTime
@@ -60,20 +67,37 @@ fun GoalTransactionsScreen(
     var goal by remember { mutableStateOf<Goal?>(null) }
     LaunchedEffect(goalId) { goal = goalsViewModel.getGoalById(goalId) }
 
+    val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
+    val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
+    val masked = privacyHideEnabled && privacyHidden
+
+    GoalTransactionsScreenContent(
+        goal = goal,
+        masked = masked,
+        txFlowFactory = goalsViewModel::getTransactionsForGoal,
+        onDeleteTransaction = financeViewModel::deleteTransaction,
+        navController = navController
+    )
+}
+
+@Composable
+private fun GoalTransactionsScreenContent(
+    goal: Goal?,
+    masked: Boolean,
+    txFlowFactory: (keyword: String) -> Flow<List<Transaction>>,
+    onDeleteTransaction: (Transaction) -> Unit,
+    navController: NavController
+) {
     val g = goal
     if (g == null) {
         LoadingBlock(modifier = Modifier.fillMaxSize())
         return
     }
 
-    val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
-    val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
-    val masked = privacyHideEnabled && privacyHidden
-
     var isRefreshing by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
-    val txFlow = remember(g.keyword) { goalsViewModel.getTransactionsForGoal(g.keyword) }
+    val txFlow = remember(g.keyword) { txFlowFactory(g.keyword) }
     val transactions by txFlow.collectAsStateWithLifecycle(initialValue = emptyList())
     var loaded by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
@@ -200,7 +224,7 @@ fun GoalTransactionsScreen(
                                     contentDescription = null,
                                     masked = masked,
                                     onEdit = { navController.navigate(Screen.EditTransaction(transaction.id).route) { launchSingleTop = true } },
-                                    onDelete = { financeViewModel.deleteTransaction(transaction) }
+                                    onDelete = { onDeleteTransaction(transaction) }
                                 )
                             }
                         }
@@ -208,5 +232,20 @@ fun GoalTransactionsScreen(
                 }
             }
         }
+    }
+}
+
+@Preview
+@Composable
+private fun GoalTransactionsScreenPreview() {
+    FinanceTrackerTheme {
+        val navController = rememberNavController()
+        GoalTransactionsScreenContent(
+            goal = Goal(id = 1, name = "Отпуск", keyword = "отпуск", targetAmount = 200_000.0, colorIndex = 0),
+            masked = false,
+            txFlowFactory = { _ -> MutableStateFlow(emptyList<Transaction>()).asStateFlow() },
+            onDeleteTransaction = {},
+            navController = navController
+        )
     }
 }

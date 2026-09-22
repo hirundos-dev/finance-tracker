@@ -14,9 +14,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import androidx.compose.ui.res.painterResource
 import com.example.financetrackercompose.R
+import com.example.financetrackercompose.data.Category
+import com.example.financetrackercompose.data.TransactionType
 import com.example.financetrackercompose.ui.components.BackIcon
 import com.example.financetrackercompose.ui.components.Button
 import com.example.financetrackercompose.ui.components.ButtonBar
@@ -32,6 +36,7 @@ import com.example.financetrackercompose.data.availableIcons
 import com.example.financetrackercompose.data.availableIconsByName
 import com.example.financetrackercompose.ui.theme.ElevationLevel
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.ui.theme.elevationShadow
 import com.example.financetrackercompose.viewmodels.CategoriesViewModel
@@ -48,6 +53,20 @@ fun CategoriesScreen(
 ) {
     val expenseCategories by viewModel.expenseCategories.collectAsStateWithLifecycle()
     val incomeCategories by viewModel.incomeCategories.collectAsStateWithLifecycle()
+    CategoriesScreenContent(
+        navController = navController,
+        expenseCategories = expenseCategories,
+        incomeCategories = incomeCategories
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CategoriesScreenContent(
+    navController: NavController,
+    expenseCategories: List<Category>?,
+    incomeCategories: List<Category>?
+) {
 
     var isRefreshing by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -141,5 +160,24 @@ fun CategoriesScreen(
             )
         }
     }
+}
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview
+@Composable
+private fun CategoriesScreenPreview() {
+    FinanceTrackerTheme {
+        val navController = rememberNavController()
+        CategoriesScreenContent(
+            navController = navController,
+            expenseCategories = listOf(
+                Category(id = 1, name = "Продукты", keywords = "магнит,пятерочка", type = TransactionType.EXPENSE, colorIndex = 0),
+                Category(id = 2, name = "Транспорт", keywords = "метро,такси", type = TransactionType.EXPENSE, colorIndex = 1),
+                Category(id = 3, name = "Развлечения", keywords = "кино,игры", type = TransactionType.EXPENSE, colorIndex = 2)
+            ),
+            incomeCategories = listOf(
+                Category(id = 4, name = "Зарплата", keywords = "оклад,аванс", type = TransactionType.INCOME, colorIndex = 3)
+            )
+        )
+    }
 }

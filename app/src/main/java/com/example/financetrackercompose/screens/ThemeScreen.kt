@@ -25,13 +25,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.components.BackIcon
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
 import com.example.financetrackercompose.ui.components.RadioButton
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.ui.theme.ThemeMode
 import com.example.financetrackercompose.viewmodels.ThemeViewModel
@@ -43,7 +46,20 @@ fun ThemeScreen(
     navController: NavController
 ) {
     val currentMode by themeViewModel.themeMode.collectAsState()
+    ThemeScreenContent(
+        currentMode = currentMode,
+        navController = navController,
+        onSelectMode = themeViewModel::setThemeMode
+    )
+}
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ThemeScreenContent(
+    currentMode: ThemeMode,
+    navController: NavController,
+    onSelectMode: (ThemeMode) -> Unit
+) {
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
         topBar = {
@@ -65,25 +81,39 @@ fun ThemeScreen(
             ThemeCard(
                 label = stringResource(R.string.theme_system),
                 selected = currentMode == ThemeMode.SYSTEM,
-                onClick = { themeViewModel.setThemeMode(ThemeMode.SYSTEM) },
+                onClick = { onSelectMode(ThemeMode.SYSTEM) },
                 previewRes = R.drawable.ic_theme_system_preview,
                 modifier = Modifier.weight(1f)
             )
             ThemeCard(
                 label = stringResource(R.string.theme_light),
                 selected = currentMode == ThemeMode.LIGHT,
-                onClick = { themeViewModel.setThemeMode(ThemeMode.LIGHT) },
+                onClick = { onSelectMode(ThemeMode.LIGHT) },
                 previewRes = R.drawable.ic_theme_light_preview,
                 modifier = Modifier.weight(1f)
             )
             ThemeCard(
                 label = stringResource(R.string.theme_dark),
                 selected = currentMode == ThemeMode.DARK,
-                onClick = { themeViewModel.setThemeMode(ThemeMode.DARK) },
+                onClick = { onSelectMode(ThemeMode.DARK) },
                 previewRes = R.drawable.ic_theme_dark_preview,
                 modifier = Modifier.weight(1f)
             )
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview
+@Composable
+private fun ThemeScreenPreview() {
+    FinanceTrackerTheme {
+        val navController = rememberNavController()
+        ThemeScreenContent(
+            currentMode = ThemeMode.SYSTEM,
+            navController = navController,
+            onSelectMode = {}
+        )
     }
 }
 

@@ -19,12 +19,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.ui.components.BackIcon
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -77,5 +80,15 @@ fun AboutScreen(
                 }
             }
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview
+@Composable
+private fun AboutScreenPreview() {
+    FinanceTrackerTheme {
+        val navController = rememberNavController()
+        AboutScreen(navController = navController)
     }
 }

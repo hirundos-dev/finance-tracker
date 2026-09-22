@@ -16,10 +16,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -45,6 +50,7 @@ import com.example.financetrackercompose.data.TransactionType
 import com.example.financetrackercompose.data.availableIconsByName
 import com.example.financetrackercompose.ui.theme.ElevationLevel
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.ui.theme.elevationShadow
 import com.example.financetrackercompose.utils.formatMoney
@@ -83,9 +89,6 @@ fun CategoryTransactionsScreen(
     val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
     val masked = privacyHideEnabled && privacyHidden
 
-    var isRefreshing by rememberSaveable { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-
     val expenseCats by categoriesViewModel.expenseCategories.collectAsStateWithLifecycle()
     val incomeCats by categoriesViewModel.incomeCategories.collectAsStateWithLifecycle()
 
@@ -111,7 +114,57 @@ fun CategoryTransactionsScreen(
         )
     }
 
-    val txFlow = remember(decodedName, year, month) { viewModel.getTransactionsByCategoryAndDate(decodedName, year, month) }
+    CategoryTransactionsScreenContent(
+        categoryName = categoryName,
+        year = year,
+        month = month,
+        masked = masked,
+        category = category,
+        catColor = catColor,
+        catIcon = catIcon,
+        catVisuals = catVisuals,
+        txFlowFactory = viewModel::getTransactionsByCategoryAndDate,
+        computeComparisonBase = { name, type, y, m ->
+            if (m == -1) {
+                viewModel.getCategorySumByTypeAndPeriod(name, type, startOfYear(y - 1), endOfYear(y - 1))
+            } else {
+                val prevMonth = if (m == 0) 11 else m - 1
+                val prevYear = if (m == 0) y - 1 else y
+                val prev2Month = if (prevMonth == 0) 11 else prevMonth - 1
+                val prev2Year = if (prevMonth == 0) prevYear - 1 else prevYear
+                val prev3Month = if (prev2Month == 0) 11 else prev2Month - 1
+                val prev3Year = if (prev2Month == 0) prev2Year - 1 else prev2Year
+                val start = startOfMonth(prev3Month, prev3Year)
+                val end = endOfMonth(prevMonth, prevYear)
+                viewModel.getAverageMonthlyAmount(name, type, start, end)
+            }
+        },
+        onDeleteTransaction = viewModel::deleteTransaction,
+        navController = navController
+    )
+}
+
+@Composable
+private fun CategoryTransactionsScreenContent(
+    categoryName: String,
+    year: Int,
+    month: Int,
+    masked: Boolean,
+    category: Category?,
+    catColor: Color,
+    catIcon: ImageVector,
+    catVisuals: CategoryVisuals,
+    txFlowFactory: (name: String, year: Int, month: Int) -> Flow<List<Transaction>>,
+    computeComparisonBase: suspend (name: String, type: TransactionType, year: Int, month: Int) -> Double,
+    onDeleteTransaction: (Transaction) -> Unit,
+    navController: NavController
+) {
+    val decodedName = categoryName
+
+    var isRefreshing by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    val txFlow = remember(decodedName, year, month) { txFlowFactory(decodedName, year, month) }
     val transactions by txFlow.collectAsStateWithLifecycle(initialValue = emptyList())
     var loaded by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
@@ -139,24 +192,7 @@ fun CategoryTransactionsScreen(
 
     var comparisonBase by remember { mutableDoubleStateOf(0.0) }
     LaunchedEffect(decodedName, year, month, categoryType) {
-        if (month == -1) {
-            comparisonBase = viewModel.getCategorySumByTypeAndPeriod(
-                decodedName,
-                categoryType,
-                startOfYear(year - 1),
-                endOfYear(year - 1)
-            )
-            return@LaunchedEffect
-        }
-        val prevMonth = if (month == 0) 11 else month - 1
-        val prevYear = if (month == 0) year - 1 else year
-        val prev2Month = if (prevMonth == 0) 11 else prevMonth - 1
-        val prev2Year = if (prevMonth == 0) prevYear - 1 else prevYear
-        val prev3Month = if (prev2Month == 0) 11 else prev2Month - 1
-        val prev3Year = if (prev2Month == 0) prev2Year - 1 else prev2Year
-        val start = startOfMonth(prev3Month, prev3Year)
-        val end = endOfMonth(prevMonth, prevYear)
-        comparisonBase = viewModel.getAverageMonthlyAmount(decodedName, categoryType, start, end)
+        comparisonBase = computeComparisonBase(decodedName, categoryType, year, month)
     }
 
     Scaffold(
@@ -251,7 +287,7 @@ fun CategoryTransactionsScreen(
                                     onEdit = { id ->
                                         navController.navigate(Screen.EditTransaction(id).route) { launchSingleTop = true }
                                     },
-                                    onDelete = { transaction -> viewModel.deleteTransaction(transaction) },
+                                    onDelete = onDeleteTransaction,
                                     modifier = Modifier.fillMaxWidth()
                                 )
                             }
@@ -340,6 +376,34 @@ private fun LeaderboardCard(
                 }
             }
         }
+    }
+}
+
+@Preview
+@Composable
+private fun CategoryTransactionsScreenPreview() {
+    FinanceTrackerTheme {
+        val navController = rememberNavController()
+        CategoryTransactionsScreenContent(
+            categoryName = "Продукты",
+            year = 2026,
+            month = 9,
+            masked = false,
+            category = Category(
+                id = 1,
+                name = "Продукты",
+                keywords = "магнит",
+                type = TransactionType.EXPENSE,
+                colorIndex = 0
+            ),
+            catColor = Color(0xFF9E9E9E),
+            catIcon = Icons.Default.Category,
+            catVisuals = CategoryVisuals(iconMap = emptyMap(), colorMap = emptyMap()),
+            txFlowFactory = { _, _, _ -> MutableStateFlow(emptyList<Transaction>()).asStateFlow() },
+            computeComparisonBase = { _, _, _, _ -> 0.0 },
+            onDeleteTransaction = {},
+            navController = navController
+        )
     }
 }
 

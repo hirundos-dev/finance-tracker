@@ -13,10 +13,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import com.example.financetrackercompose.R
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.Saver
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.example.financetrackercompose.ui.components.*
 import com.example.financetrackercompose.ui.components.Button
 import com.example.financetrackercompose.ui.components.SwipeTransactionRow
@@ -26,8 +28,12 @@ import com.example.financetrackercompose.ui.components.RadioButton
 import com.example.financetrackercompose.data.availableColors
 import com.example.financetrackercompose.data.availableIconsByName
 import com.example.financetrackercompose.data.PeriodSummaryDto
+import com.example.financetrackercompose.data.Transaction
 import com.example.financetrackercompose.data.TransactionType
+import com.example.financetrackercompose.ui.CategoryVisuals
+import com.example.financetrackercompose.ui.rememberCategoryVisuals
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.ui.theme.elevationShadow
 import com.example.financetrackercompose.utils.*
@@ -35,12 +41,16 @@ import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 import com.example.financetrackercompose.viewmodels.FinanceViewModel
 import com.example.financetrackercompose.viewmodels.SettingsViewModel
 import androidx.paging.LoadState
+import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.example.financetrackercompose.ui.theme.ElevationLevel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.financetrackercompose.navigation.Screen
 import com.example.financetrackercompose.ui.tokens.Spacing
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 private val transactionTypeSaver = Saver<TransactionType?, String>(
@@ -55,17 +65,41 @@ private class GroupCache {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun History(
+fun HistoryScreen(
     viewModel: FinanceViewModel,
     navController: NavController,
     categoriesViewModel: CategoriesViewModel,
     settingsViewModel: SettingsViewModel
 ) {
-    val colors = FinanceTheme.colors
-
     val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
     val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
     val masked = privacyHideEnabled && privacyHidden
+
+    val dbExpenseCategories by categoriesViewModel.expenseCategories.collectAsStateWithLifecycle()
+    val dbIncomeCategories by categoriesViewModel.incomeCategories.collectAsStateWithLifecycle()
+    val visuals = rememberCategoryVisuals(dbExpenseCategories, dbIncomeCategories)
+
+    HistoryScreenContent(
+        masked = masked,
+        visuals = visuals,
+        onDeleteTransaction = viewModel::deleteTransaction,
+        pagedFlowFactory = viewModel::getTransactionsForPeriodPaged,
+        periodSummaryFactory = viewModel::getPeriodSummary,
+        navController = navController
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HistoryScreenContent(
+    masked: Boolean,
+    visuals: CategoryVisuals,
+    onDeleteTransaction: (Transaction) -> Unit,
+    pagedFlowFactory: (startDate: Long, endDate: Long, type: TransactionType?) -> Flow<PagingData<Transaction>>,
+    periodSummaryFactory: (startDate: Long, endDate: Long) -> Flow<PeriodSummaryDto>,
+    navController: NavController
+) {
+    val colors = FinanceTheme.colors
 
     var isRefreshing by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -84,23 +118,13 @@ fun History(
         }
     }
 
-    val pagedTransactionsFlow = remember(selectedStartDate, selectedEndDate, selectedType) {
-        viewModel.getTransactionsForPeriodPaged(
-            startDate = selectedStartDate,
-            endDate = selectedEndDate,
-            type = selectedType
-        )
-    }
-    val pagedTransactions = pagedTransactionsFlow.collectAsLazyPagingItems()
+    val pagedTransactions = remember(selectedStartDate, selectedEndDate, selectedType) {
+        pagedFlowFactory(selectedStartDate, selectedEndDate, selectedType)
+    }.collectAsLazyPagingItems()
 
-    val dbExpenseCategories by categoriesViewModel.expenseCategories.collectAsStateWithLifecycle()
-    val dbIncomeCategories by categoriesViewModel.incomeCategories.collectAsStateWithLifecycle()
-    val visuals = com.example.financetrackercompose.ui.rememberCategoryVisuals(dbExpenseCategories, dbIncomeCategories)
-
-    val periodSummaryFlow = remember(selectedStartDate, selectedEndDate) {
-        viewModel.getPeriodSummary(selectedStartDate, selectedEndDate)
-    }
-    val periodSummary by periodSummaryFlow.collectAsStateWithLifecycle(initialValue = PeriodSummaryDto(0.0, 0.0))
+    val periodSummary by remember(selectedStartDate, selectedEndDate) {
+        periodSummaryFactory(selectedStartDate, selectedEndDate)
+    }.collectAsStateWithLifecycle(initialValue = PeriodSummaryDto(0.0, 0.0))
 
     Scaffold(
         contentWindowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Top),
@@ -312,7 +336,7 @@ fun History(
                                                     swipeState = swipeState,
                                                     categoryVisuals = visuals,
                                                     onEdit = { navController.navigate(Screen.EditTransaction(transaction.id).route) { launchSingleTop = true } },
-                                                    onDelete = { viewModel.deleteTransaction(transaction) },
+                                                    onDelete = { onDeleteTransaction(transaction) },
                                                     masked = masked
                                                 )
                                             }
@@ -489,5 +513,25 @@ fun History(
                 }
             )
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview
+@Composable
+private fun HistoryScreenPreview() {
+    FinanceTrackerTheme {
+        HistoryScreenContent(
+            masked = false,
+            visuals = CategoryVisuals(emptyMap(), emptyMap()),
+            onDeleteTransaction = {},
+            pagedFlowFactory = { _, _, _ ->
+                MutableStateFlow(PagingData.empty<Transaction>()).asStateFlow()
+            },
+            periodSummaryFactory = { _, _ ->
+                MutableStateFlow(PeriodSummaryDto(0.0, 0.0)).asStateFlow()
+            },
+            navController = rememberNavController()
+        )
     }
 }

@@ -62,7 +62,7 @@ fun FinanceTrackerNavGraph(
         }
 
         composable(Screen.History.route) {
-            History(
+            HistoryScreen(
                 viewModel = viewModel,
                 navController = navController,
                 categoriesViewModel = categoriesViewModel,

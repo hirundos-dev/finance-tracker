@@ -14,9 +14,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.example.financetrackercompose.R
@@ -31,12 +33,15 @@ import com.example.financetrackercompose.ui.components.PullToRefresh
 import com.example.financetrackercompose.ui.components.GoalProgressCell
 import com.example.financetrackercompose.ui.components.SwipeButtonLayoutBase
 import com.example.financetrackercompose.ui.components.rememberSwipeState
+import com.example.financetrackercompose.data.Goal
 import com.example.financetrackercompose.data.availableColors
 import com.example.financetrackercompose.data.availableIconsByName
 import com.example.financetrackercompose.navigation.Screen
 import com.example.financetrackercompose.ui.theme.ElevationLevel
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.elevationShadow
+import com.example.financetrackercompose.viewmodels.GoalWithProgress
 import com.example.financetrackercompose.viewmodels.GoalsViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,6 +51,20 @@ fun GoalsScreen(
     navController: NavController
 ) {
     val goalsWithProgress by goalsViewModel.goalsWithProgress.collectAsStateWithLifecycle()
+    GoalsScreenContent(
+        navController = navController,
+        goalsWithProgress = goalsWithProgress,
+        onDeleteGoal = goalsViewModel::deleteGoal
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun GoalsScreenContent(
+    navController: NavController,
+    goalsWithProgress: List<GoalWithProgress>?,
+    onDeleteGoal: (Goal) -> Unit
+) {
 
     var isRefreshing by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -99,7 +118,7 @@ fun GoalsScreen(
                                     swipeKey = goalWithProgress.goal.id,
                                     swipeState = swipeState,
                                     onEdit = { navController.navigate(Screen.EditGoal(goalWithProgress.goal.id).route) },
-                                    onDelete = { goalsViewModel.deleteGoal(goalWithProgress.goal) }
+                                    onDelete = { onDeleteGoal(goalWithProgress.goal) }
                                 ) {
                                     GoalProgressCell(
                                         name = goalWithProgress.goal.name,
@@ -127,5 +146,40 @@ fun GoalsScreen(
                 }
             )
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview
+@Composable
+private fun GoalsScreenPreview() {
+    FinanceTrackerTheme {
+        val navController = rememberNavController()
+        GoalsScreenContent(
+            navController = navController,
+            goalsWithProgress = listOf(
+                GoalWithProgress(
+                    goal = Goal(
+                        id = 1,
+                        name = "Отпуск",
+                        keyword = "отпуск",
+                        targetAmount = 200_000.0,
+                        iconName = "",
+                        colorIndex = 0
+                    ),
+                    currentAmount = 85_000.0
+                ),
+                GoalWithProgress(
+                    goal = Goal(
+                        id = 2,
+                        name = "Новый ноутбук",
+                        keyword = "ноутбук",
+                        targetAmount = 120_000.0
+                    ),
+                    currentAmount = 0.0
+                )
+            ),
+            onDeleteGoal = {}
+        )
     }
 }

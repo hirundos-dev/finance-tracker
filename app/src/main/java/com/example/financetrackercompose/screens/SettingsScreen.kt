@@ -23,15 +23,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.navigation.Screen
 import com.example.financetrackercompose.ui.components.ActionCard
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
 import com.example.financetrackercompose.ui.components.Switch
 import com.example.financetrackercompose.ui.theme.FinanceTheme
+import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.tokens.Spacing
 import com.example.financetrackercompose.viewmodels.SettingsViewModel
 
@@ -40,6 +43,21 @@ import com.example.financetrackercompose.viewmodels.SettingsViewModel
 fun SettingsScreen(
     navController: NavController,
     settingsViewModel: SettingsViewModel
+) {
+    val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
+    SettingsScreenContent(
+        navController = navController,
+        privacyHideEnabled = privacyHideEnabled,
+        onPrivacyHideToggle = { settingsViewModel.setPrivacyHideEnabled(!privacyHideEnabled) }
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SettingsScreenContent(
+    navController: NavController,
+    privacyHideEnabled: Boolean,
+    onPrivacyHideToggle: () -> Unit
 ) {
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
@@ -122,7 +140,6 @@ fun SettingsScreen(
                 )
             }
             item {
-                val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
                 ActionCard(
                     icon = {
                         Icon(
@@ -139,11 +156,25 @@ fun SettingsScreen(
                     trailing = {
                         Switch(
                             checked = privacyHideEnabled,
-                            onClick = { settingsViewModel.setPrivacyHideEnabled(!privacyHideEnabled) }
+                            onClick = onPrivacyHideToggle
                         )
                     }
                 )
             }
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview
+@Composable
+private fun SettingsScreenPreview() {
+    FinanceTrackerTheme {
+        val navController = rememberNavController()
+        SettingsScreenContent(
+            navController = navController,
+            privacyHideEnabled = true,
+            onPrivacyHideToggle = {}
+        )
     }
 }
