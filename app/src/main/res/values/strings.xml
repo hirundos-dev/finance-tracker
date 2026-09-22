@@ -95,6 +95,11 @@
     <string name="theme_system">Системная</string>
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>
+    <string name="settings_language">Язык</string>
+    <string name="settings_language_subtitle">Русский, английский или системный</string>
+    <string name="language_system">Системный</string>
+    <string name="language_russian">Русский</string>
+    <string name="language_english">English</string>
     <string name="settings_data_management">Управление данными</string>
     <string name="settings_export_csv">Экспорт в CSV</string>
     <string name="settings_export_json">Экспорт JSON (полный бэкап)</string>
