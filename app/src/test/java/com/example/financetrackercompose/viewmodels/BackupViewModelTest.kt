@@ -11,6 +11,7 @@ import com.example.financetrackercompose.data.GoalRepository
 import com.example.financetrackercompose.data.Transaction
 import com.example.financetrackercompose.data.TransactionRepository
 import com.example.financetrackercompose.data.TransactionType
+import com.example.financetrackercompose.data.UserPreferencesRepository
 import com.example.financetrackercompose.utils.BackupData
 import com.example.financetrackercompose.utils.BackupManager
 import com.example.financetrackercompose.utils.CSVHelper
@@ -46,6 +47,7 @@ class BackupViewModelTest {
     private lateinit var context: Context
     private lateinit var contentResolver: ContentResolver
     private lateinit var eventHelper: EventHelper
+    private lateinit var userPreferencesRepository: UserPreferencesRepository
     private lateinit var viewModel: BackupViewModel
 
     private val testCategory = Category(
@@ -81,7 +83,8 @@ class BackupViewModelTest {
         mockkObject(BackupManager)
 
         eventHelper = EventHelper()
-        viewModel = BackupViewModel(repository, categoryRepository, goalRepository, context, eventHelper)
+        userPreferencesRepository = mockk(relaxed = true)
+        viewModel = BackupViewModel(repository, categoryRepository, goalRepository, context, eventHelper, userPreferencesRepository)
     }
 
     @After
@@ -273,6 +276,52 @@ class BackupViewModelTest {
             (event as UiEvent.ShowSnackbar).type shouldBe SnackbarType.ERROR
             cancelAndIgnoreRemainingEvents()
         }
+    }
+
+    @Test
+    fun `exportCSV success records last backup date`() = runTest {
+        every { CSVHelper.exportToCSV(any(), any(), any(), any()) } returns "backup.csv"
+
+        viewModel.exportCSV()
+
+        coVerify { userPreferencesRepository.setLastBackupAtEpochDay(any()) }
+    }
+
+    @Test
+    fun `exportCSV failure does not record last backup date`() = runTest {
+        every { CSVHelper.exportToCSV(any(), any(), any(), any()) } returns null
+
+        viewModel.exportCSV()
+
+        coVerify(exactly = 0) { userPreferencesRepository.setLastBackupAtEpochDay(any()) }
+    }
+
+    @Test
+    fun `exportJSON success records last backup date`() = runTest {
+        every { BackupManager.exportToJSON(any(), any(), any(), any()) } returns "backup.json"
+
+        viewModel.exportJSON()
+
+        coVerify { userPreferencesRepository.setLastBackupAtEpochDay(any()) }
+    }
+
+    @Test
+    fun `importFile success records last backup date`() = runTest {
+        val backupData = BackupData(
+            categories = listOf(testCategory),
+            transactions = listOf(testTransaction),
+            goals = listOf(testGoal)
+        )
+        every { CSVHelper.importFromCSV(any()) } returns backupData
+        every { contentResolver.openInputStream(any()) } returns
+            ByteArrayInputStream("#FINANCETRACKER BACKUP".toByteArray())
+
+        val uri = mockk<Uri>()
+        viewModel.importFile(uri, ImportMode.RESTORE)
+
+        awaitImportCompletion()
+
+        coVerify { userPreferencesRepository.setLastBackupAtEpochDay(any()) }
     }
 
     private suspend fun awaitImportCompletion() {

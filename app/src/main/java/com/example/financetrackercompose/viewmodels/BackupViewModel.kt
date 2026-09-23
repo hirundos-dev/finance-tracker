@@ -8,6 +8,7 @@ import com.example.financetrackercompose.R
 import com.example.financetrackercompose.data.CategoryRepository
 import com.example.financetrackercompose.data.GoalRepository
 import com.example.financetrackercompose.data.TransactionRepository
+import com.example.financetrackercompose.data.UserPreferencesRepository
 import com.example.financetrackercompose.utils.BackupData
 import com.example.financetrackercompose.utils.BackupManager
 import com.example.financetrackercompose.utils.CSVHelper
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import com.example.financetrackercompose.utils.AndroidLogger
+import java.time.LocalDate
 import javax.inject.Inject
 
 enum class ImportMode { RESTORE, IMPORT }
@@ -35,7 +37,8 @@ class BackupViewModel @Inject constructor(
     private val categoryRepository: CategoryRepository,
     private val goalRepository: GoalRepository,
     @ApplicationContext private val context: Context,
-    private val eventHelper: EventHelper
+    private val eventHelper: EventHelper,
+    private val userPreferencesRepository: UserPreferencesRepository
 ) : ViewModel() {
 
     val events: Flow<UiEvent> = eventHelper.events
@@ -70,6 +73,7 @@ class BackupViewModel @Inject constructor(
                 CSVHelper.exportToCSV(context, categories, transactions, goals)
             }
             if (result != null) {
+                userPreferencesRepository.setLastBackupAtEpochDay(LocalDate.now().toEpochDay())
                 eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_export_complete, result), SnackbarType.SUCCESS))
             } else {
                 eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_export_error), SnackbarType.ERROR))
@@ -87,6 +91,7 @@ class BackupViewModel @Inject constructor(
                 BackupManager.exportToJSON(context, categories, transactions, goals)
             }
             if (result != null) {
+                userPreferencesRepository.setLastBackupAtEpochDay(LocalDate.now().toEpochDay())
                 eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_export_complete, result), SnackbarType.SUCCESS))
             } else {
                 eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_export_error), SnackbarType.ERROR))
@@ -117,6 +122,7 @@ class BackupViewModel @Inject constructor(
             if (result.error != null) {
                 eventHelper.sendEvent(UiEvent.ShowSnackbar(result.error, SnackbarType.ERROR))
             } else {
+                userPreferencesRepository.setLastBackupAtEpochDay(LocalDate.now().toEpochDay())
                 val msg = when (mode) {
                     ImportMode.RESTORE -> context.getString(R.string.settings_import_restore_success, result.transactionsCount, result.categoriesCount, result.goalsCount)
                     ImportMode.IMPORT -> context.getString(R.string.settings_import_success, result.transactionsCount, result.categoriesCount, result.goalsCount, result.duplicates)
