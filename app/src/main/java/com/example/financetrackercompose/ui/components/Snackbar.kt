@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.ui.components
+﻿package com.example.financetrackercompose.ui.components
 
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
@@ -85,11 +85,10 @@ fun AppSnackbarHost(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 icon?.let {
-                    Icon(
+                    AppIcon24(
                         imageVector = it,
                         contentDescription = null,
-                        tint = FinanceTheme.colors.textInverted,
-                        modifier = Modifier.size(24.dp)
+                        tint = FinanceTheme.colors.textInverted
                     )
                 }
 

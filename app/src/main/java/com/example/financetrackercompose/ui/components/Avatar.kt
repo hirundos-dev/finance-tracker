@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.ui.components
+﻿package com.example.financetrackercompose.ui.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -74,11 +73,10 @@ fun Avatar(
                     fontSize = (size / 2.5).sp,
                     fontWeight = FontWeight.Bold
                 )
-                else -> Icon(
+                else -> AppIcon24(
                     imageVector = Icons.Default.Person,
                     contentDescription = stringResource(R.string.avatar),
-                    tint = effectiveTextColor,
-                    modifier = Modifier.size((size * 0.6).dp)
+                    tint = effectiveTextColor
                 )
             }
         }

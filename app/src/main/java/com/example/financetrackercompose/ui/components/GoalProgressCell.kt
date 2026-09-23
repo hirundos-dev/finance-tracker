@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.ui.components
+﻿package com.example.financetrackercompose.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -56,11 +56,10 @@ fun GoalProgressCell(
                     .background(iconBackgroundColor),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
+                AppIcon24(
                     imageVector = icon,
                     contentDescription = name,
-                    tint = Color.White,
-                    modifier = Modifier.size(24.dp)
+                    tint = Color.White
                 )
             }
 
@@ -76,11 +75,10 @@ fun GoalProgressCell(
                     )
                     if (isCompleted) {
                         Spacer(modifier = Modifier.width(Spacing.xs))
-                        Icon(
+                        AppIcon16(
                             imageVector = Icons.Default.CheckCircle,
                             contentDescription = null,
-                            tint = FinanceTheme.colors.successDefault,
-                            modifier = Modifier.size(16.dp)
+                            tint = FinanceTheme.colors.successDefault
                         )
                     }
                 }
@@ -136,8 +134,8 @@ fun GoalProgressCell(
 private fun GoalProgressCellPreview() {
     FinanceTrackerTheme {
         GoalProgressCell(
-            name = "Накопления",
-            keyword = "Отпуск",
+            name = "РќР°РєРѕРїР»РµРЅРёСЏ",
+            keyword = "РћС‚РїСѓСЃРє",
             currentAmount = 45000.0,
             targetAmount = 100000.0,
             icon = Icons.Default.CheckCircle,
@@ -151,8 +149,8 @@ private fun GoalProgressCellPreview() {
 private fun GoalProgressCellPreview_Completed() {
     FinanceTrackerTheme {
         GoalProgressCell(
-            name = "Новая машина",
-            keyword = "Авто",
+            name = "РќРѕРІР°СЏ РјР°С€РёРЅР°",
+            keyword = "РђРІС‚Рѕ",
             currentAmount = 2000000.0,
             targetAmount = 2000000.0,
             icon = Icons.Default.CheckCircle,

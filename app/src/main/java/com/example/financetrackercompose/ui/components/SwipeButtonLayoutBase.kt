@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.ui.components
+﻿package com.example.financetrackercompose.ui.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
@@ -125,7 +125,7 @@ fun SwipeButtonLayoutBase(
                         .background(FinanceTheme.colors.neutralMuted),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
+                    AppIcon24(
                         Icons.Default.Edit,
                         contentDescription = stringResource(R.string.change),
                         tint = FinanceTheme.colors.neutralDefault
@@ -150,7 +150,7 @@ fun SwipeButtonLayoutBase(
                             .background(FinanceTheme.colors.neutralMuted),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(
+                        AppIcon24(
                             Icons.Default.Delete,
                             contentDescription = stringResource(R.string.delete),
                             tint = FinanceTheme.colors.errorDefault
@@ -216,8 +216,8 @@ private fun SwipeButtonLayoutPreview() {
             onDelete = {}
         ) {
             UniversalCell(
-                title = "Свайп влево",
-                value = "1 000 ₽"
+                title = "РЎРІР°Р№Рї РІР»РµРІРѕ",
+                value = "1 000 в‚Ѕ"
             )
         }
     }

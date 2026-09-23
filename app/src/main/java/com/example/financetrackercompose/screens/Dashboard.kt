@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.screens
+﻿package com.example.financetrackercompose.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -22,6 +22,7 @@ import androidx.compose.ui.res.painterResource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.example.financetrackercompose.R
+import com.example.financetrackercompose.ui.components.AppIcon24
 import com.example.financetrackercompose.ui.components.EmptyState
 import com.example.financetrackercompose.ui.components.LoadingBlock
 import com.example.financetrackercompose.ui.components.MaskedAmountText
@@ -175,7 +176,7 @@ private fun DashboardContent(
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    // Pie chart — swipeable monthly/yearly view
+                    // Pie chart вЂ” swipeable monthly/yearly view
                     HorizontalPager(
                         state = pagerState,
                         modifier = Modifier
@@ -288,11 +289,10 @@ private fun MonthCategoriesList(
                         }
                         UniversalCell(
                             icon = {
-                                Icon(
+                                AppIcon24(
                                     imageVector = item.catIcon?.icon ?: Icons.Default.Category,
                                     contentDescription = item.cat.name,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(20.dp)
+                                    tint = Color.White
                                 )
                             },
                             iconBackground = Color(resolveCategoryColor(item.cat, expenseColorLong, incomeColorLong)),
@@ -329,14 +329,14 @@ private fun DashboardPreview() {
             masked = false,
             monthSummaryList = listOf(
                 MonthData(
-                    label = "Сентябрь 2026",
+                    label = "РЎРµРЅС‚СЏР±СЂСЊ 2026",
                     year = 2026,
                     month = 8,
                     income = 150_000.0,
                     expense = 92_000.0,
                     categories = listOf(
                         CategoryExpense(
-                            name = "Продукты",
+                            name = "РџСЂРѕРґСѓРєС‚С‹",
                             amount = -92_000.0,
                             color = 0xFFEF4444,
                             iconName = "ShoppingCart",

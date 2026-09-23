@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.ui.components
+﻿package com.example.financetrackercompose.ui.components
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Icon
+
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -210,11 +210,10 @@ fun AppTextField(
                 ) {
                     if (showClear) {
                         IconButton(onClick = { onValueChange("") }) {
-                            Icon(
+                            AppIcon24(
                                 painter = painterResource(R.drawable.ic_close_small),
                                 contentDescription = stringResource(R.string.clear_input),
-                                tint = colors.textSoft,
-                                modifier = Modifier.size(24.dp)
+                                tint = colors.textSoft
                             )
                         }
                     }
@@ -241,7 +240,7 @@ fun AppTextField(
 @Composable
 private fun AppTextFieldPreviewEmpty() {
     FinanceTrackerTheme {
-        AppTextField(value = "", onValueChange = {}, label = "Сумма")
+        AppTextField(value = "", onValueChange = {}, label = "РЎСѓРјРјР°")
     }
 }
 
@@ -249,6 +248,6 @@ private fun AppTextFieldPreviewEmpty() {
 @Composable
 private fun AppTextFieldPreviewFilled() {
     FinanceTrackerTheme {
-        AppTextField(value = "1250 продукты", onValueChange = {}, label = "Сумма и описание")
+        AppTextField(value = "1250 РїСЂРѕРґСѓРєС‚С‹", onValueChange = {}, label = "РЎСѓРјРјР° Рё РѕРїРёСЃР°РЅРёРµ")
     }
 }

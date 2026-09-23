@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.screens
+﻿package com.example.financetrackercompose.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,6 +22,7 @@ import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.example.financetrackercompose.R
+import com.example.financetrackercompose.ui.components.AppIcon24
 import com.example.financetrackercompose.ui.components.Button
 import com.example.financetrackercompose.ui.components.ButtonBar
 import com.example.financetrackercompose.ui.components.ButtonSize
@@ -141,7 +142,7 @@ private fun GoalsScreenContent(
                         onClick = { navController.navigate(Screen.AddGoal.route) { launchSingleTop = true } },
                         size = ButtonSize.L,
                         variant = ButtonVariant.PRIMARY,
-                        icon = { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add), modifier = Modifier.size(20.dp)) }
+                        icon = { AppIcon24(Icons.Default.Add, contentDescription = stringResource(R.string.add)) }
                     ) { Text(stringResource(R.string.goal_add_button)) }
                 }
             )
@@ -161,8 +162,8 @@ private fun GoalsScreenPreview() {
                 GoalWithProgress(
                     goal = Goal(
                         id = 1,
-                        name = "Отпуск",
-                        keyword = "отпуск",
+                        name = "РћС‚РїСѓСЃРє",
+                        keyword = "РѕС‚РїСѓСЃРє",
                         targetAmount = 200_000.0,
                         iconName = "",
                         colorIndex = 0
@@ -172,8 +173,8 @@ private fun GoalsScreenPreview() {
                 GoalWithProgress(
                     goal = Goal(
                         id = 2,
-                        name = "Новый ноутбук",
-                        keyword = "ноутбук",
+                        name = "РќРѕРІС‹Р№ РЅРѕСѓС‚Р±СѓРє",
+                        keyword = "РЅРѕСѓС‚Р±СѓРє",
                         targetAmount = 120_000.0
                     ),
                     currentAmount = 0.0

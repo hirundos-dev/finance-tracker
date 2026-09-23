@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
+﻿@file:OptIn(ExperimentalMaterial3Api::class)
 
 package com.example.financetrackercompose.ui.components
 
@@ -18,7 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
+
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,7 +38,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -63,8 +62,7 @@ fun SegmentedControl(
     segments: List<Segment>,
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-    iconSize: Dp = 18.dp
+    modifier: Modifier = Modifier
 ) {
     require(segments.size in 2..3) { "SegmentedControl supports 2..3 segments" }
     require(selectedIndex in segments.indices) { "selectedIndex out of bounds" }
@@ -125,10 +123,9 @@ fun SegmentedControl(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         segment.icon?.let { icon ->
-                            Icon(
+                            AppIcon16(
                                 imageVector = icon,
                                 contentDescription = null,
-                                modifier = Modifier.size(iconSize),
                                 tint = if (segment.enabled) FinanceTheme.colors.textDefault
                                        else FinanceTheme.colors.statePropsDisableText
                             )
@@ -158,9 +155,9 @@ private fun SegmentedControlPreview() {
     FinanceTrackerTheme {
         SegmentedControl(
             segments = listOf(
-                Segment(label = "День"),
-                Segment(label = "Неделя", icon = Icons.Default.Star),
-                Segment(label = "Месяц", enabled = false)
+                Segment(label = "Р”РµРЅСЊ"),
+                Segment(label = "РќРµРґРµР»СЏ", icon = Icons.Default.Star),
+                Segment(label = "РњРµСЃСЏС†", enabled = false)
             ),
             selectedIndex = 0,
             onSelect = {}

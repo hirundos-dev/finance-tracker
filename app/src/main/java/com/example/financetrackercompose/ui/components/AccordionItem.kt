@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.ui.components
+﻿package com.example.financetrackercompose.ui.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -13,7 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material3.Icon
+
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -87,7 +87,7 @@ fun AccordionItem(
                     )
                 }
                 Spacer(modifier = Modifier.width(8.dp))
-                Icon(
+                AppIcon24(
                     imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                     contentDescription = null,
                     tint = FinanceTheme.colors.textSoft
@@ -105,15 +105,15 @@ fun AccordionItem(
 private fun AccordionItemPreview() {
     FinanceTrackerTheme {
         AccordionItem(
-            title = "Продукты",
-            value = "12 500 ₽",
+            title = "РџСЂРѕРґСѓРєС‚С‹",
+            value = "12 500 в‚Ѕ",
             expanded = true,
             onToggle = {},
-            expandDesc = "Показать детали",
-            collapseDesc = "Скрыть детали"
+            expandDesc = "РџРѕРєР°Р·Р°С‚СЊ РґРµС‚Р°Р»Рё",
+            collapseDesc = "РЎРєСЂС‹С‚СЊ РґРµС‚Р°Р»Рё"
         ) {
             Text(
-                text = "Список покупок",
+                text = "РЎРїРёСЃРѕРє РїРѕРєСѓРїРѕРє",
                 style = FinanceTypography.body2,
                 color = FinanceTheme.colors.textSoft,
                 modifier = Modifier.padding(vertical = 8.dp)

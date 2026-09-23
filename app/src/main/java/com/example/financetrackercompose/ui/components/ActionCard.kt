@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.ui.components
+﻿package com.example.financetrackercompose.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -16,7 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
+
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -110,11 +110,10 @@ fun ActionCard(
                     trailing()
                 }
                 if (showChevron) {
-                    Icon(
+                    AppIcon24(
                         Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
-                        tint = FinanceTheme.colors.textMuted,
-                        modifier = Modifier.size(20.dp)
+                        tint = FinanceTheme.colors.textMuted
                     )
                 }
             }
@@ -128,16 +127,15 @@ private fun ActionCardPreview_WithIcon() {
     FinanceTrackerTheme {
         ActionCard(
             icon = {
-                Icon(
+                AppIcon24(
                     Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = null,
-                    tint = FinanceTheme.colors.brandDefault,
-                    modifier = Modifier.size(24.dp)
+                    tint = FinanceTheme.colors.brandDefault
                 )
             },
             iconBackground = FinanceTheme.colors.brandMuted,
-            title = "Бэкап",
-            subtitle = "Экспорт и импорт данных",
+            title = "Р‘СЌРєР°Рї",
+            subtitle = "Р­РєСЃРїРѕСЂС‚ Рё РёРјРїРѕСЂС‚ РґР°РЅРЅС‹С…",
             onClick = {}
         )
     }
@@ -148,8 +146,8 @@ private fun ActionCardPreview_WithIcon() {
 private fun ActionCardPreview_NoIcon() {
     FinanceTrackerTheme {
         ActionCard(
-            title = "О приложении",
-            subtitle = "Версия, лицензия, данные"
+            title = "Рћ РїСЂРёР»РѕР¶РµРЅРёРё",
+            subtitle = "Р’РµСЂСЃРёСЏ, Р»РёС†РµРЅР·РёСЏ, РґР°РЅРЅС‹Рµ"
         )
     }
 }

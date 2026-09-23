@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.screens
+﻿package com.example.financetrackercompose.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.financetrackercompose.R
+import com.example.financetrackercompose.ui.components.AppIcon24
 import com.example.financetrackercompose.ui.components.AppTextField
 import com.example.financetrackercompose.ui.components.BackIcon
 import com.example.financetrackercompose.ui.components.BarBackground
@@ -111,7 +112,7 @@ private fun EditCategoryScreenContent(
                 leftAction = { navController.popBackStack() },
                 rightIcon1 = if (cat != null && !cat.isDefault) {
                     {
-                        Icon(
+                        AppIcon24(
                             Icons.Default.Delete,
                             contentDescription = stringResource(R.string.delete),
                             tint = FinanceTheme.colors.errorDefault
@@ -204,11 +205,10 @@ private fun EditCategoryScreenContent(
                             .clickable { selectedIconName = iconOption.name },
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(
+                        AppIcon24(
                             iconOption.icon,
                             contentDescription = iconOption.name,
-                            tint = if (isSelected) Color.White else FinanceTheme.colors.textDefault,
-                            modifier = Modifier.size(22.dp)
+                            tint = if (isSelected) Color.White else FinanceTheme.colors.textDefault
                         )
                     }
                 }
@@ -285,8 +285,8 @@ private fun EditCategoryScreenPreview() {
             categoryId = 1,
             category = Category(
                 id = 1,
-                name = "Продукты",
-                keywords = "еда продукты супермаркет",
+                name = "РџСЂРѕРґСѓРєС‚С‹",
+                keywords = "РµРґР° РїСЂРѕРґСѓРєС‚С‹ СЃСѓРїРµСЂРјР°СЂРєРµС‚",
                 type = TransactionType.EXPENSE,
                 isDefault = false,
                 iconName = "",

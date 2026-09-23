@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.ui.components
+﻿package com.example.financetrackercompose.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -131,11 +131,10 @@ fun UniversalCell(
                         onClick = onDelete,
                         modifier = Modifier.size(48.dp)
                     ) {
-                        Icon(
+                        AppIcon24(
                             Icons.Default.Delete,
                             contentDescription = stringResource(R.string.delete),
-                            tint = FinanceTheme.colors.errorDefault,
-                            modifier = Modifier.size(20.dp)
+                            tint = FinanceTheme.colors.errorDefault
                         )
                     }
                 }
@@ -150,10 +149,10 @@ fun UniversalCell(
 private fun UniversalCellPreview_WithIcon() {
     FinanceTrackerTheme {
         UniversalCell(
-            icon = { Icon(Icons.Default.Delete, null) },
-            title = "Продукты",
-            subtitle = "Вчера",
-            value = "1 250 ₽"
+            icon = { AppIcon24(Icons.Default.Delete, null) },
+            title = "РџСЂРѕРґСѓРєС‚С‹",
+            subtitle = "Р’С‡РµСЂР°",
+            value = "1 250 в‚Ѕ"
         )
     }
 }
@@ -163,9 +162,9 @@ private fun UniversalCellPreview_WithIcon() {
 private fun UniversalCellPreview_Simple() {
     FinanceTrackerTheme {
         UniversalCell(
-            title = "Зарплата",
-            value = "85 000 ₽",
-            tagText = "Доход",
+            title = "Р—Р°СЂРїР»Р°С‚Р°",
+            value = "85 000 в‚Ѕ",
+            tagText = "Р”РѕС…РѕРґ",
             tagColor = FinanceTheme.colors.successDefault
         )
     }

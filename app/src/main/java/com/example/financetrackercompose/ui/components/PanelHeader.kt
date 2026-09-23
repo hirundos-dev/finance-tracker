@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.ui.components
+﻿package com.example.financetrackercompose.ui.components
 
 import com.example.financetrackercompose.R
 import androidx.compose.foundation.background
@@ -15,7 +15,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,7 +44,7 @@ fun PanelHeader(
             .fillMaxWidth()
             .background(FinanceTheme.colors.backgroundElevated01)
     ) {
-        // Полоса драг-хэндла: 16dp, центральный пил по центру (Material-стандарт)
+        // РџРѕР»РѕСЃР° РґСЂР°Рі-С…СЌРЅРґР»Р°: 16dp, С†РµРЅС‚СЂР°Р»СЊРЅС‹Р№ РїРёР» РїРѕ С†РµРЅС‚СЂСѓ (Material-СЃС‚Р°РЅРґР°СЂС‚)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -66,7 +65,7 @@ fun PanelHeader(
             )
         }
 
-        // Сам header 56dp
+        // РЎР°Рј header 56dp
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -83,11 +82,10 @@ fun PanelHeader(
             }
 
             when (state) {
-                PanelHeaderState.DOWN_POINT -> Icon(
+                PanelHeaderState.DOWN_POINT -> AppIcon24(
                     imageVector = Icons.Filled.ExpandMore,
                     contentDescription = null,
-                    tint = FinanceTheme.colors.textMuted,
-                    modifier = Modifier.size(24.dp)
+                    tint = FinanceTheme.colors.textMuted
                 )
                 else -> Unit
             }
@@ -97,7 +95,7 @@ fun PanelHeader(
                     onClick = onClose,
                     modifier = Modifier.size(48.dp)
                 ) {
-                    Icon(
+                    AppIcon24(
                         imageVector = Icons.Filled.Close,
                         contentDescription = stringResource(R.string.close),
                         tint = FinanceTheme.colors.textMuted
@@ -112,6 +110,6 @@ fun PanelHeader(
 @Composable
 private fun PanelHeaderPreview_Default() {
     FinanceTrackerTheme {
-        PanelHeader(title = { Text("Заголовок", style = FinanceTypography.label1_strong) }, onClose = {})
+        PanelHeader(title = { Text("Р—Р°РіРѕР»РѕРІРѕРє", style = FinanceTypography.label1_strong) }, onClose = {})
     }
 }

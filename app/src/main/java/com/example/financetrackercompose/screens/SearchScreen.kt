@@ -201,7 +201,6 @@ else -> {
                                                     transaction = transaction,
                                                     swipeState = swipeState,
                                                     categoryVisuals = visuals,
-                                                    iconSize = 22.dp,
                                                     masked = masked,
                                                     onEdit = { navController.navigate(Screen.EditTransaction(transaction.id).route) { launchSingleTop = true } },
                                                     onDelete = { onDeleteTransaction(transaction) }

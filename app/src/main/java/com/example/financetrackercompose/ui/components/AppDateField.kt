@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.ui.components
+﻿package com.example.financetrackercompose.ui.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -7,7 +7,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.Icon
+
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,7 +57,7 @@ fun AppDateField(
                         .clickable(onClick = onCalendarClick),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
+                    AppIcon24(
                         Icons.Default.DateRange,
                         contentDescription = stringResource(R.string.transaction_date_picker),
                         tint = FinanceTheme.colors.textSoft
@@ -75,7 +75,7 @@ private fun AppDateFieldPreview() {
         AppDateField(
             value = "15.05.2026",
             onValueChange = {},
-            label = "Дата транзакции",
+            label = "Р”Р°С‚Р° С‚СЂР°РЅР·Р°РєС†РёРё",
             onCalendarClick = {}
         )
     }

@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.screens
+﻿package com.example.financetrackercompose.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,7 +18,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
+
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,6 +31,7 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.navigation.Screen
+import com.example.financetrackercompose.ui.components.AppIcon24
 import com.example.financetrackercompose.ui.components.ActionCard
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
 import com.example.financetrackercompose.ui.components.Switch
@@ -79,11 +80,10 @@ private fun SettingsScreenContent(
             item {
                 ActionCard(
                     icon = {
-                        Icon(
+                        AppIcon24(
                             Icons.Default.Backup,
                             contentDescription = null,
-                            tint = FinanceTheme.colors.brandDefault,
-                            modifier = Modifier.size(24.dp)
+                            tint = FinanceTheme.colors.brandDefault
                         )
                     },
                     iconBackground = FinanceTheme.colors.brandMuted,
@@ -95,11 +95,10 @@ private fun SettingsScreenContent(
             item {
                 ActionCard(
                     icon = {
-                        Icon(
+                        AppIcon24(
                             Icons.Default.Category,
                             contentDescription = null,
-                            tint = FinanceTheme.colors.infoDefault,
-                            modifier = Modifier.size(24.dp)
+                            tint = FinanceTheme.colors.infoDefault
                         )
                     },
                     iconBackground = FinanceTheme.colors.infoMuted,
@@ -111,11 +110,10 @@ private fun SettingsScreenContent(
             item {
                 ActionCard(
                     icon = {
-                        Icon(
+                        AppIcon24(
                             Icons.Default.DarkMode,
                             contentDescription = null,
-                            tint = FinanceTheme.colors.successDefault,
-                            modifier = Modifier.size(24.dp)
+                            tint = FinanceTheme.colors.successDefault
                         )
                     },
                     iconBackground = FinanceTheme.colors.successMuted,
@@ -127,11 +125,10 @@ private fun SettingsScreenContent(
             item {
                 ActionCard(
                     icon = {
-                        Icon(
+                        AppIcon24(
                             Icons.Default.Language,
                             contentDescription = null,
-                            tint = FinanceTheme.colors.extraDefault,
-                            modifier = Modifier.size(24.dp)
+                            tint = FinanceTheme.colors.extraDefault
                         )
                     },
                     iconBackground = FinanceTheme.colors.extraMuted,
@@ -143,11 +140,10 @@ private fun SettingsScreenContent(
             item {
                 ActionCard(
                     icon = {
-                        Icon(
+                        AppIcon24(
                             Icons.Default.Info,
                             contentDescription = null,
-                            tint = FinanceTheme.colors.extraDefault,
-                            modifier = Modifier.size(24.dp)
+                            tint = FinanceTheme.colors.extraDefault
                         )
                     },
                     iconBackground = FinanceTheme.colors.extraMuted,
@@ -159,11 +155,10 @@ private fun SettingsScreenContent(
             item {
                 ActionCard(
                     icon = {
-                        Icon(
+                        AppIcon24(
                             Icons.Default.VisibilityOff,
                             contentDescription = null,
-                            tint = FinanceTheme.colors.infoDefault,
-                            modifier = Modifier.size(24.dp)
+                            tint = FinanceTheme.colors.infoDefault
                         )
                     },
                     iconBackground = FinanceTheme.colors.infoMuted,

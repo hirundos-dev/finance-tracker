@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.ui.components
+﻿package com.example.financetrackercompose.ui.components
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicTextField
@@ -60,7 +60,7 @@ fun NavBarSearch(
         },
         navigationIcon = {
             IconButton(onClick = onBack) {
-                Icon(
+                AppIcon24(
                     Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = stringResource(R.string.back),
                     tint = FinanceTheme.colors.textDefault
@@ -84,7 +84,7 @@ private fun NavBarSearchPreview() {
             query = "",
             onQueryChange = {},
             onBack = {},
-            placeholder = "Поиск..."
+            placeholder = "РџРѕРёСЃРє..."
         )
     }
 }

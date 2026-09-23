@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
+﻿@file:OptIn(ExperimentalMaterial3Api::class)
 
 package com.example.financetrackercompose.screens
 
@@ -28,6 +28,7 @@ import com.example.financetrackercompose.data.TransactionType
 import com.example.financetrackercompose.data.availableColors
 import com.example.financetrackercompose.data.availableIconsByName
 import com.example.financetrackercompose.navigation.Screen
+import com.example.financetrackercompose.ui.components.AppIcon24
 import com.example.financetrackercompose.ui.components.BackIcon
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
 import com.example.financetrackercompose.ui.components.EmptyState
@@ -152,11 +153,10 @@ private fun GoalTransactionsScreenContent(
                         .background(goalColor.copy(alpha = 0.15f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
+                    AppIcon24(
                         imageVector = catIcon,
                         contentDescription = g.name,
-                        tint = goalColor,
-                        modifier = Modifier.size(22.dp)
+                        tint = goalColor
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
@@ -241,7 +241,7 @@ private fun GoalTransactionsScreenPreview() {
     FinanceTrackerTheme {
         val navController = rememberNavController()
         GoalTransactionsScreenContent(
-            goal = Goal(id = 1, name = "Отпуск", keyword = "отпуск", targetAmount = 200_000.0, colorIndex = 0),
+            goal = Goal(id = 1, name = "РћС‚РїСѓСЃРє", keyword = "РѕС‚РїСѓСЃРє", targetAmount = 200_000.0, colorIndex = 0),
             masked = false,
             txFlowFactory = { _ -> MutableStateFlow(emptyList<Transaction>()).asStateFlow() },
             onDeleteTransaction = {},

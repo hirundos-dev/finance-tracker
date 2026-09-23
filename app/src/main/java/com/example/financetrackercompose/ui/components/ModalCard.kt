@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.ui.components
+﻿package com.example.financetrackercompose.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -26,7 +26,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -212,11 +211,10 @@ private fun ModalCardBody(
                     .size(48.dp)
                     .semantics { contentDescription = closeContentDescription }
             ) {
-                Icon(
+                AppIcon24(
                     imageVector = Icons.Filled.Close,
                     contentDescription = null,
-                    tint = FinanceTheme.colors.textMuted,
-                    modifier = Modifier.size(24.dp)
+                    tint = FinanceTheme.colors.textMuted
                 )
             }
         }
@@ -297,7 +295,7 @@ private fun ActionButton(
         isLoading = action.loading,
         icon = action.icon?.let { icon ->
             {
-                Icon(imageVector = icon, contentDescription = null)
+                AppIcon24(imageVector = icon, contentDescription = null)
             }
         },
         modifier = Modifier
@@ -329,14 +327,14 @@ private fun ModalCardPreview() {
         ModalCard(
             visible = true,
             onDismiss = {},
-            title = "Удалить транзакцию?",
-            description = "Действие нельзя отменить.",
+            title = "РЈРґР°Р»РёС‚СЊ С‚СЂР°РЅР·Р°РєС†РёСЋ?",
+            description = "Р”РµР№СЃС‚РІРёРµ РЅРµР»СЊР·СЏ РѕС‚РјРµРЅРёС‚СЊ.",
             primaryAction = ModalCardAction(
-                text = "Удалить",
+                text = "РЈРґР°Р»РёС‚СЊ",
                 onClick = {}
             ),
             secondaryAction = ModalCardAction(
-                text = "Отмена",
+                text = "РћС‚РјРµРЅР°",
                 onClick = {},
                 type = ModalCardActionType.SECONDARY
             )

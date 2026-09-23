@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-23 — feat: единый компонент иконок AppIcon24/AppIcon16 (backlog 11.20 follow-up)
+
+| | |
+|---|---|
+| 🔍 Root Cause | `ui/components/Icon.kt` (форматный контейнер кредитовых иконок, удалён в `218e0fc` за «мёртвость» — 0 внешних импортов) был внутренне используем `SegmentedControl.kt` (тот же пакет), поэтому удаление просто вернуло проект к разрозненным `material3.Icon(...)` + ручному `Modifier.size(...)` — размеры иконок разъехались на 14/16/18/20/22/24/28/`iconSize`/`size*0.6`. Единый стиль кредитовой иконки (обязательный `contentDescription`, единый размер) отсутствовал. |
+| 🔧 Fix | Новый `ui/components/AppIcon.kt` с двумя жёсткими компонентами по решению пользователя: **`AppIcon24`** (24.dp) и **`AppIcon16`** (16.dp), каждая с перегрузками `imageVector`/`painter`, default `tint = LocalContentColor.current`, `contentDescription = null`. Вся кодовая база (30 файлов) переведена с `material3.Icon` на `AppIcon24`/`AppIcon16`: нестандартные размеры стандартизированы (20/22/28 → 24), 16dp остались 16, `SegmentedControl` (18 → 16), `SwipeTransactionRow` (24; параметр `iconSize` удалён — SearchScreen передавал 22), `Avatar` (Person-заглушка 24 вместо `size*0.6`; при size=40 эквивалент). Удалены неиспользуемые импорты `material3.Icon` (12 файлов) и `CheckboxIconSize`. |
+| 📡 Blast Zone | `ui/components/AppIcon.kt` (new, 2 компонента ×2 перегрузки + 2 @Preview). Call-sites: 9 screens (+импорт AppIcon24), 21 components. Проверены: слоты `icon()` в `Tag`/`Button`/`UniversalCell` — не `material3.Icon` (не тронуты); `CustomNavigationBar` per-icon хелперы переведены; `SearchScreen` (передавал `iconSize = 22.dp` — убрано), `SegmentedControl` (параметр `iconSize` удалён, никто не передавал), `SwipeTransactionRow` (параметр `iconSize` удалён, единственный передатчик — SearchScreen — поправлен), `Avatar` (перегрузка Person, дефолт size=40 → иконка 24 как и раньше, 0.6*40). `AppIcon.kt` остаётся единственным файлом с `material3.Icon`. |
+| ⚠️ Risks | 1) Визуальные сдвиги при стандартизации: 20→24 (шевроны ActionCard, deleting UniversalCell, иконки категорий), 22→24 (пикеры иконок в 40dp-кружках, цель ГолС), 28→24 (FAB Add), 18→16 (иконки в сегментах SegmentedControl) — мелкие, приняты пользователем. 2) Тач-таргет крестика чипа остаётся 24dp (не менялся этим диффом; зафиксирован в 2026-09-23 fix чипа). 3) Avatar c size>40: Person-иконка фикс. 24dp (раньше масштабировалась) — превью и реальные вызовы используют дефолт 40. |
+| ✅ How to Verify | 1) `testDebugUnitTest` — EXIT 0 (PASS). 2) `compileDebugKotlin` — SUCCESS. 3) Устройство: экраны с иконками (Dashboard категории, История, Настройки, категории/цели Add/Edit, FAB) — иконки 24dp/16dp, `contentDescription` для читаемых, tint прежние; сегменты Обзора с иконками не используются в проде (только превью). |
+
 ### 2026-09-23 — fix: чип сброса — компактный крестик 24dp, выбранный чип не раздувается
 
 | | |

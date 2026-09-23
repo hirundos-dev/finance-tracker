@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.ui.components
+﻿package com.example.financetrackercompose.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -43,7 +43,7 @@ fun MainNavigationBar(
         bottomNavItems.forEachIndexed { index, screen ->
             val title = navigationTitle(screen)
             NavigationBarItem(
-                icon = { Icon(screen.icon ?: Icons.Default.Add, contentDescription = title) },
+                icon = { AppIcon24(screen.icon ?: Icons.Default.Add, contentDescription = title) },
                 label = { Text(title) },
                 selected = currentRoute == screen.route,
                 onClick = {
@@ -64,11 +64,10 @@ fun MainNavigationBar(
                                 .background(FinanceTheme.colors.brandDefault),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(
+                            AppIcon24(
                                 Icons.Default.Add,
                                 contentDescription = stringResource(R.string.add),
-                                tint = FinanceTheme.colors.brandOnDefault,
-                                modifier = Modifier.size(28.dp)
+                                tint = FinanceTheme.colors.brandOnDefault
                             )
                         }
                     },

@@ -1,12 +1,9 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
+﻿@file:OptIn(ExperimentalMaterial3Api::class)
 
 package com.example.financetrackercompose.ui.components
 
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -26,7 +23,6 @@ fun SwipeTransactionRow(
     categoryVisuals: CategoryVisuals,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
-    iconSize: Dp = 24.dp,
     subtitle: String? = null,
     valueColorOverride: Color? = null,
     contentDescription: String? = null,
@@ -55,12 +51,11 @@ fun SwipeTransactionRow(
         UniversalCell(
             icon = if (showIcon) {
                 {
-                    Icon(
+                    AppIcon24(
                         imageVector = categoryVisuals.iconMap[transaction.category]
                             ?: com.example.financetrackercompose.data.getCategoryIcon(transaction.category),
                         contentDescription = cellContentDescription,
-                        tint = Color.White,
-                        modifier = Modifier.size(iconSize)
+                        tint = Color.White
                     )
                 }
             } else null,
@@ -96,10 +91,10 @@ private fun SwipeTransactionRowPreview() {
             transaction = Transaction(
                 id = 1,
                 amount = 1250.0,
-                category = "Продукты",
+                category = "РџСЂРѕРґСѓРєС‚С‹",
                 type = TransactionType.EXPENSE,
                 date = 1_752_000_000_000L,
-                note = "Магнит"
+                note = "РњР°РіРЅРёС‚"
             ),
             swipeState = swipeState,
             categoryVisuals = CategoryVisuals(

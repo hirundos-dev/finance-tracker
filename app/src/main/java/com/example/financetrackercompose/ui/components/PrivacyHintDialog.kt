@@ -1,9 +1,9 @@
-package com.example.financetrackercompose.ui.components
+﻿package com.example.financetrackercompose.ui.components
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
+
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -21,7 +21,7 @@ fun PrivacyHintDialog(
     AlertDialog(
         onDismissRequest = onGotIt,
         icon = {
-            Icon(
+            AppIcon24(
                 imageVector = Icons.Default.VisibilityOff,
                 contentDescription = null,
                 tint = FinanceTheme.colors.brandDefault

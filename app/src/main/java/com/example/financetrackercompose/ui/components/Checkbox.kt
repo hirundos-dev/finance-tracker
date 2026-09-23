@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.ui.components
+﻿package com.example.financetrackercompose.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
@@ -12,7 +12,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Icon
+
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,7 +30,6 @@ import com.example.financetrackercompose.ui.tokens.Radius
 
 private val CheckboxBoxSize = 24.dp
 private val CheckboxBorderWidth = 2.dp
-private val CheckboxIconSize = 16.dp
 
 @Composable
 fun Checkbox(
@@ -78,10 +77,9 @@ fun Checkbox(
             contentAlignment = Alignment.Center
         ) {
             if (selected) {
-                Icon(
+                AppIcon16(
                     imageVector = Icons.Filled.Check,
                     contentDescription = null,
-                    modifier = Modifier.size(CheckboxIconSize),
                     tint = FinanceTheme.colors.brandOnDefault
                 )
             }
@@ -102,7 +100,7 @@ fun Checkbox(
 @Composable
 private fun CheckboxPreview_Checked() {
     FinanceTrackerTheme {
-        Checkbox(selected = true, onClick = {}, label = "Выбрано")
+        Checkbox(selected = true, onClick = {}, label = "Р’С‹Р±СЂР°РЅРѕ")
     }
 }
 
@@ -110,6 +108,6 @@ private fun CheckboxPreview_Checked() {
 @Composable
 private fun CheckboxPreview_Unchecked() {
     FinanceTrackerTheme {
-        Checkbox(selected = false, onClick = {}, label = "Не выбрано")
+        Checkbox(selected = false, onClick = {}, label = "РќРµ РІС‹Р±СЂР°РЅРѕ")
     }
 }

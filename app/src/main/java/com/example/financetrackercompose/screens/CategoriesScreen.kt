@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.screens
+﻿package com.example.financetrackercompose.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -21,6 +21,7 @@ import androidx.compose.ui.res.painterResource
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.data.Category
 import com.example.financetrackercompose.data.TransactionType
+import com.example.financetrackercompose.ui.components.AppIcon24
 import com.example.financetrackercompose.ui.components.BackIcon
 import com.example.financetrackercompose.ui.components.Button
 import com.example.financetrackercompose.ui.components.ButtonBar
@@ -129,11 +130,10 @@ private fun CategoriesScreenContent(
                             ) {
                                 UniversalCell(
                                         icon = {
-                                            Icon(
+                                            AppIcon24(
                                                 imageVector = catIcon?.icon ?: Icons.Default.Category,
                                                 contentDescription = category.name,
-                                                tint = Color.White,
-                                                modifier = Modifier.size(20.dp)
+                                                tint = Color.White
                                             )
                                         },
                                         iconBackground = catColor,
@@ -154,7 +154,7 @@ private fun CategoriesScreenContent(
                         onClick = { navController.navigate(Screen.AddCategory.route) { launchSingleTop = true } },
                         size = ButtonSize.L,
                         variant = ButtonVariant.PRIMARY,
-                        icon = { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add), modifier = Modifier.size(20.dp)) }
+                        icon = { AppIcon24(Icons.Default.Add, contentDescription = stringResource(R.string.add)) }
                     )                     { Text(stringResource(R.string.category_add_button)) }
                 }
             )
@@ -171,12 +171,12 @@ private fun CategoriesScreenPreview() {
         CategoriesScreenContent(
             navController = navController,
             expenseCategories = listOf(
-                Category(id = 1, name = "Продукты", keywords = "магнит,пятерочка", type = TransactionType.EXPENSE, colorIndex = 0),
-                Category(id = 2, name = "Транспорт", keywords = "метро,такси", type = TransactionType.EXPENSE, colorIndex = 1),
-                Category(id = 3, name = "Развлечения", keywords = "кино,игры", type = TransactionType.EXPENSE, colorIndex = 2)
+                Category(id = 1, name = "РџСЂРѕРґСѓРєС‚С‹", keywords = "РјР°РіРЅРёС‚,РїСЏС‚РµСЂРѕС‡РєР°", type = TransactionType.EXPENSE, colorIndex = 0),
+                Category(id = 2, name = "РўСЂР°РЅСЃРїРѕСЂС‚", keywords = "РјРµС‚СЂРѕ,С‚Р°РєСЃРё", type = TransactionType.EXPENSE, colorIndex = 1),
+                Category(id = 3, name = "Р Р°Р·РІР»РµС‡РµРЅРёСЏ", keywords = "РєРёРЅРѕ,РёРіСЂС‹", type = TransactionType.EXPENSE, colorIndex = 2)
             ),
             incomeCategories = listOf(
-                Category(id = 4, name = "Зарплата", keywords = "оклад,аванс", type = TransactionType.INCOME, colorIndex = 3)
+                Category(id = 4, name = "Р—Р°СЂРїР»Р°С‚Р°", keywords = "РѕРєР»Р°Рґ,Р°РІР°РЅСЃ", type = TransactionType.INCOME, colorIndex = 3)
             )
         )
     }

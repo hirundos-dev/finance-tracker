@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.ui.components
+﻿package com.example.financetrackercompose.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material3.Icon
+
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -46,7 +46,7 @@ fun ErrorBlock(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(
+        AppIcon24(
             imageVector = Icons.Outlined.ErrorOutline,
             contentDescription = null,
             tint = FinanceTheme.colors.errorDefault
@@ -88,8 +88,8 @@ fun ErrorBlock(
 private fun ErrorBlockPreview() {
     FinanceTrackerTheme {
         ErrorBlock(
-            title = "Ошибка",
-            message = "Не удалось загрузить данные"
+            title = "РћС€РёР±РєР°",
+            message = "РќРµ СѓРґР°Р»РѕСЃСЊ Р·Р°РіСЂСѓР·РёС‚СЊ РґР°РЅРЅС‹Рµ"
         )
     }
 }
@@ -99,8 +99,8 @@ private fun ErrorBlockPreview() {
 private fun ErrorBlockPreview_WithRetry() {
     FinanceTrackerTheme {
         ErrorBlock(
-            title = "Ошибка сети",
-            message = "Проверьте подключение к интернету",
+            title = "РћС€РёР±РєР° СЃРµС‚Рё",
+            message = "РџСЂРѕРІРµСЂСЊС‚Рµ РїРѕРґРєР»СЋС‡РµРЅРёРµ Рє РёРЅС‚РµСЂРЅРµС‚Сѓ",
             onRetry = {}
         )
     }

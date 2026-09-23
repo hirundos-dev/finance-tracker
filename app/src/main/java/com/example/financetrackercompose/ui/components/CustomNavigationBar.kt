@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.ui.components
+﻿package com.example.financetrackercompose.ui.components
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.unit.dp
@@ -81,42 +81,42 @@ fun CustomNavigationBar(
 
 @Composable
 fun BackIcon() {
-    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+    AppIcon24(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
 }
 
 @Composable
 fun CloseIcon() {
-    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close))
+    AppIcon24(Icons.Default.Close, contentDescription = stringResource(R.string.close))
 }
 
 @Composable
 fun SearchIcon() {
-    Icon(Icons.Default.Search, contentDescription = stringResource(R.string.nav_search))
+    AppIcon24(Icons.Default.Search, contentDescription = stringResource(R.string.nav_search))
 }
 
 @Composable
 fun AddIcon() {
-    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add))
+    AppIcon24(Icons.Default.Add, contentDescription = stringResource(R.string.add))
 }
 
 @Composable
 fun DeleteIcon() {
-    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.delete))
+    AppIcon24(Icons.Default.Delete, contentDescription = stringResource(R.string.delete))
 }
 
 @Composable
 fun EditIcon() {
-    Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.edit))
+    AppIcon24(Icons.Default.Edit, contentDescription = stringResource(R.string.edit))
 }
 
 @Composable
 fun MenuIcon() {
-    Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.menu))
+    AppIcon24(Icons.Default.MoreVert, contentDescription = stringResource(R.string.menu))
 }
 
 @Composable
 fun CategoryIcon() {
-    Icon(Icons.Default.Category, contentDescription = stringResource(R.string.categories_title))
+    AppIcon24(Icons.Default.Category, contentDescription = stringResource(R.string.categories_title))
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -125,7 +125,7 @@ fun CategoryIcon() {
 private fun CustomNavigationBarPreview_Simple() {
     FinanceTrackerTheme {
         CustomNavigationBar(
-            title = "Заголовок",
+            title = "Р—Р°РіРѕР»РѕРІРѕРє",
             leftIcon = { BackIcon() },
             leftAction = {}
         )
@@ -138,8 +138,8 @@ private fun CustomNavigationBarPreview_Simple() {
 private fun CustomNavigationBarPreview_WithSubtitle() {
     FinanceTrackerTheme {
         CustomNavigationBar(
-            title = "Заголовок",
-            subtitle = "Подзаголовок",
+            title = "Р—Р°РіРѕР»РѕРІРѕРє",
+            subtitle = "РџРѕРґР·Р°РіРѕР»РѕРІРѕРє",
             leftIcon = { BackIcon() },
             leftAction = {},
             rightIcon1 = { SearchIcon() },

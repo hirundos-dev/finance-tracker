@@ -1,4 +1,4 @@
-package com.example.financetrackercompose.ui.components
+﻿package com.example.financetrackercompose.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -16,7 +16,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Icon
+
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -96,11 +96,10 @@ fun Chip(
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
+                AppIcon24(
                     imageVector = Icons.Default.Close,
                     contentDescription = stringResource(R.string.reset),
-                    tint = FinanceTheme.colors.brandOnDefault,
-                    modifier = Modifier.size(24.dp)
+                    tint = FinanceTheme.colors.brandOnDefault
                 )
             }
         }
@@ -135,7 +134,7 @@ fun <T> ChipFlow(
 @Composable
 private fun ChipPreview_Selected() {
     FinanceTrackerTheme {
-        Chip(text = "Продукты", selected = true, onClick = {})
+        Chip(text = "РџСЂРѕРґСѓРєС‚С‹", selected = true, onClick = {})
     }
 }
 
@@ -143,7 +142,7 @@ private fun ChipPreview_Selected() {
 @Composable
 private fun ChipPreview_Unselected() {
     FinanceTrackerTheme {
-        Chip(text = "Транспорт", selected = false, onClick = {})
+        Chip(text = "РўСЂР°РЅСЃРїРѕСЂС‚", selected = false, onClick = {})
     }
 }
 
@@ -152,8 +151,8 @@ private fun ChipPreview_Unselected() {
 private fun ChipFlowPreview() {
     FinanceTrackerTheme {
         ChipFlow(
-            items = listOf("Продукты", "Транспорт", "Развлечения", "Здоровье"),
-            selectedItem = "Продукты",
+            items = listOf("РџСЂРѕРґСѓРєС‚С‹", "РўСЂР°РЅСЃРїРѕСЂС‚", "Р Р°Р·РІР»РµС‡РµРЅРёСЏ", "Р—РґРѕСЂРѕРІСЊРµ"),
+            selectedItem = "РџСЂРѕРґСѓРєС‚С‹",
             onItemClick = {}
         )
     }
