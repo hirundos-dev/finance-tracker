@@ -1,32 +1,22 @@
 ﻿package com.example.financetrackercompose.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.financetrackercompose.R
@@ -45,63 +35,58 @@ fun Chip(
     onReset: (() -> Unit)? = null,
     showResetIcon: Boolean = true
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.95f else 1f,
-        animationSpec = tween(durationMillis = 100),
-        label = "chip_scale"
-    )
-
-    val showReset = onReset != null && selected && showResetIcon
+    val resetAction = onReset?.takeIf { selected && showResetIcon }
+    val isUnselected = !selected
 
     Row(
         modifier = modifier
-            .scale(scale)
             .clip(RoundedCornerShape(Radius.full))
             .background(
-                color = if (selected) FinanceTheme.colors.brandDefault else FinanceTheme.colors.backgroundSurface03
+                color = if (selected) FinanceTheme.colors.neutralDefault else FinanceTheme.colors.backgroundSurface03
             )
             .toggleable(
                 value = selected,
                 role = Role.Checkbox,
-                interactionSource = interactionSource,
+                interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
                 indication = null,
                 onValueChange = { onClick() }
             )
-            .padding(horizontal = Spacing.md, vertical = Spacing.sm),
+            .padding(horizontal = Spacing.ms)
+            .height(40.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
         Text(
             text = text,
-            style = if (selected) FinanceTypography.caption_strong else FinanceTypography.caption,
-            color = if (selected) FinanceTheme.colors.brandOnDefault else FinanceTheme.colors.textDefault
+            style = FinanceTypography.caption,
+            color = if (selected) FinanceTheme.colors.neutralOnDefault else FinanceTheme.colors.textDefault,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
 
-        AnimatedVisibility(
-            visible = showReset,
-            enter = expandHorizontally() + fadeIn(),
-            exit = shrinkHorizontally() + fadeOut()
-        ) {
+        if (resetAction != null) {
             Box(
                 modifier = Modifier
                     .size(24.dp)
                     .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
+                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
                         indication = null,
-                        enabled = onReset != null,
-                        onClick = { onReset?.invoke() }
+                        onClick = { resetAction() }
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                AppIcon24(
+                AppIcon16(
                     imageVector = Icons.Default.Close,
                     contentDescription = stringResource(R.string.reset),
-                    tint = FinanceTheme.colors.brandOnDefault
+                    tint = FinanceTheme.colors.neutralOnDefault.copy(alpha = 0.7f)
                 )
             }
+        } else if (isUnselected) {
+            AppIcon16(
+                imageVector = Icons.Default.KeyboardArrowDown,
+                contentDescription = null,
+                tint = FinanceTheme.colors.textSoft
+            )
         }
     }
 }
