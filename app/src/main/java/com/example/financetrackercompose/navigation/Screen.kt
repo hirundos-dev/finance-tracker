@@ -9,14 +9,14 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
 
-sealed class Screen(val route: String, val title: String = "", val icon: ImageVector? = null) {
-    object Overview : Screen("overview", "Обзор", Icons.Default.Home)
-    object History : Screen("history", "История", Icons.AutoMirrored.Filled.List)
+sealed class Screen(val route: String, val icon: ImageVector? = null) {
+    object Overview : Screen("overview", Icons.Default.Home)
+    object History : Screen("history", Icons.AutoMirrored.Filled.List)
     object AddTransaction : Screen("add_transaction")
-    object Search : Screen("search", "Поиск", Icons.Default.Search)
-    object Categories : Screen("categories", "Категории", Icons.Default.Category)
-    object Goals : Screen("goals", "Финансы", Icons.Default.AccountBalance)
-    object Settings : Screen("settings", "Настройки", Icons.Default.Settings)
+    object Search : Screen("search", Icons.Default.Search)
+    object Categories : Screen("categories", Icons.Default.Category)
+    object Goals : Screen("goals", Icons.Default.AccountBalance)
+    object Settings : Screen("settings", Icons.Default.Settings)
 
     object AddCategory : Screen("add_category")
     object AddGoal : Screen("add_goal")

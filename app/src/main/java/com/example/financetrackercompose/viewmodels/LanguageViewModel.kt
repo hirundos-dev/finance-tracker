@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.financetrackercompose.data.UserPreferencesRepository
 import com.example.financetrackercompose.ui.theme.LanguageMode
+import com.example.financetrackercompose.utils.AppLocaleManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
@@ -13,7 +14,8 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel
 class LanguageViewModel @Inject constructor(
-    private val userPreferencesRepository: UserPreferencesRepository
+    private val userPreferencesRepository: UserPreferencesRepository,
+    private val appLocaleManager: AppLocaleManager
 ) : ViewModel() {
 
     val languageMode: StateFlow<LanguageMode> = userPreferencesRepository.languageMode.stateIn(
@@ -24,7 +26,7 @@ class LanguageViewModel @Inject constructor(
 
     fun setLanguageMode(mode: LanguageMode) {
         viewModelScope.launch {
-            userPreferencesRepository.setLanguageMode(mode)
+            appLocaleManager.setLanguageMode(mode)
         }
     }
 }

@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-23 — fix: переключение языка без рестарта процесса; локализация нижней навигации (9.15 follow-up)
+
+| | |
+|---|---|
+| 🔍 Root Cause | **(1)** `LanguageViewModel.setLanguageMode` писал напрямую в `UserPreferencesRepository`, минуя `AppLocaleManager`. Источник истины для `attachBaseContext` при `recreate()` — `AppLocaleManager.cachedLocale`, который обновляется только в `AppLocaleManager.apply()` (из `initFromPreferences()` на старте процесса и `AppLocaleManager.setLanguageMode()`). Поэтому выбор языка не применялся, пока процесс не перезапустят. **(2)** Нижняя навигация рендерила `screen.title` — захардкоженные RU-строки из `Screen.kt` («Обзор», «История», «Финансы», «Настройки») — они не переводились. |
+| 🔧 Fix | **(1)** `LanguageViewModel` теперь получает `AppLocaleManager` и в `setLanguageMode` вызывает `appLocaleManager.setLanguageMode(mode)` (обновляет `cachedLocale` + `Locale.setDefault` + персистит). `recreate()` в `LanguageScreen` сразу применяет новую локаль. **(2)** Из `Screen.kt` удалён параметр `title` (и все RU-хардкоды); `NavigationBarWithFab` резолвит метки через `stringResource` (`tab_overview`, `tab_history`, переиспользованы `goals_title`, `nav_settings`, EN-версии добавлены). Никаких других hardcoded RU-строк в UI навигации не осталось. `NoteBuckets.otherLabel` ("Другое") — только default-параметр, единственный вызов передаёт `donut_other`; не менялся. |
+| 📡 Blast Zone | `viewmodels/LanguageViewModel.kt` (ctor + 1 строка), `navigation/Screen.kt` (удалён title), `ui/components/NavigationBarWithFab.kt` (резолв меток), `res/values/strings.xml` +2, `res/values-en/strings.xml` +2, `LanguageViewModelTest` (новый, 3 теста). NavGraph и все экраны не тронуты: ни один внешний код не обращался к `Screen.title` (grep подтвердил единственный вызов — внутри NavigationBarWithFab). |
+| ⚠️ Risks | `LanguageScreen` сохраняет прежнее поведение: смена языка → `recreate()` сбрасывает навигационный стек (согласовано ранее). SYSTEM-режим по-прежнему следует за системной локалью только после рестарта процесса (существующая задокументированная особенность, не менялась). |
+| ✅ How to Verify | 1) `testDebugUnitTest` — 212/0 PASS (первый прогон: флейк-таймаут Turbine в существующем `BackupViewModelTest.importFile IMPORT deduplicates`, в изоляции и вторым полным прогоном PASS — не связано с фиксом). 2) `compileDebugKotlin` + `lintDebug` — SUCCESS. 3) Устройство: Настройки → Язык → English — UI пересоздаётся без убийства приложения; нижние табы «Overview/History/Finance/Settings» на английском, «Обзор/История/Финансы/Настройки» на русском. |
+
 ### 2026-09-22 — feat: языки (RU/EN/SYSTEM) — экран «Язык», AppLocaleManager, values-en (backlog 9.15)
 
 | | |

@@ -41,9 +41,10 @@ fun MainNavigationBar(
         val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
 
         bottomNavItems.forEachIndexed { index, screen ->
+            val title = navigationTitle(screen)
             NavigationBarItem(
-                icon = { Icon(screen.icon ?: Icons.Default.Add, contentDescription = screen.title) },
-                label = { Text(screen.title) },
+                icon = { Icon(screen.icon ?: Icons.Default.Add, contentDescription = title) },
+                label = { Text(title) },
                 selected = currentRoute == screen.route,
                 onClick = {
                     navController.navigate(screen.route) {
@@ -81,6 +82,15 @@ fun MainNavigationBar(
             }
         }
     }
+}
+
+@Composable
+private fun navigationTitle(screen: Screen): String = when (screen) {
+    Screen.Overview -> stringResource(R.string.tab_overview)
+    Screen.History -> stringResource(R.string.tab_history)
+    Screen.Goals -> stringResource(R.string.goals_title)
+    Screen.Settings -> stringResource(R.string.nav_settings)
+    else -> ""
 }
 
 @Preview
