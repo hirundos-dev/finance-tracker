@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-23 — fix: чип сброса — компактный крестик 24dp, выбранный чип не раздувается
+
+| | |
+|---|---|
+| 🔍 Root Cause | Слот сброса в `Chip.kt` держал `Box.size(48.dp)` (a11y-таргет из 11.32/f1ce496) + вертикальный padding `Spacing.sm` — выбранный чип с крестиком «×» вырастал до ~64dp высоты против ~34dp у невыбранного; иконка была фикс. 14dp (визуально маленькая в большом боксе). Жалоба пользователя: «в выбранном виде они гигантские, иконка всегда одного размера». |
+| 🔧 Fix | По решению пользователя: `Box.size(48.dp)` → `Box.size(24.dp)`, `Icon.size(14.dp)` → `Icon.size(24.dp)` — контейнер компактный 1:1 под иконку, чип в выбранном состоянии не раздувается. androidTest `chip_reset_target_is_at_least_48dp` переименован в `chip_reset_target_is_at_least_24dp` (порог 48→24dp) — контракт ослаблен осознанно (см. Risk 2). |
+| 📡 Blast Zone | `ui/components/Chip.kt` (1 слот: размер бокса + иконки), androidTest `ToggleSemanticsAccessibilityTest.kt` (имя + порог 1 теста). Callers без изменений: History (6 чипов: период/тип + период-пикер), `ChipFlow` (Add/EditTransaction, `allowReset=false` → слот не рисуется), Add/EditTransaction — визуал прежний. `.superpowers/sdd/task-*.md` в коммит не включались. |
+| ⚠️ Risks | 1) Тач-таргет крестика сброса 48dp → 24dp: визуально крестик читаемый (24dp), но область тапа меньше a11y-рекомендации; приложение раздувать чип ради этого отказалось (решение пользователя). 2) androidTest `chip_reset_target_is_at_least_24dp` изменил контракт с 48dp (был введён в 11.10/11.32 как компромисс ради TalkBack/тача) — осознанное ослабление по решению; инструментальный прогон всё ещё на эмуляторе/устройстве (тут недоступен), компиляция androidTest — SUCCESS. None critical. |
+| ✅ How to Verify | 1) `testDebugUnitTest` — 221/0 PASS (первый прогон: известный флейк `BackupViewModelTest.importFile RESTORE with empty goals clears goals`, в изоляции PASS). 2) `compileDebugKotlin` + `compileDebugAndroidTestKotlin` — SUCCESS. 3) Устройство: История → выбрать не-дефолтный период/тип — чип с крестиком «×» 24dp, высота как у невыбранных; тап по крестику сбрасывает фильтр. |
+
 ### 2026-09-23 — fix: названия месяцев в бублике (Dashboard) и фильтре (History) обновляются при смене языка (9.15 follow-up)
 
 | | |

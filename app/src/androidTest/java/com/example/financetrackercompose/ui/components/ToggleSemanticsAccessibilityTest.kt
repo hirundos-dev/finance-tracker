@@ -78,7 +78,7 @@ class ToggleSemanticsAccessibilityTest {
     }
 
     @Test
-    fun chip_reset_target_is_at_least_48dp() {
+    fun chip_reset_target_is_at_least_24dp() {
         rule.setContent {
             Chip(text = "Продукты", selected = true, onClick = {}, onReset = {})
         }
@@ -86,7 +86,7 @@ class ToggleSemanticsAccessibilityTest {
         val context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
         val resetLabel = context.getString(com.example.financetrackercompose.R.string.reset)
         val node = rule.onNode(hasContentDescription(resetLabel)).fetchSemanticsNode()
-        val minPx = (48 * context.resources.displayMetrics.density).toInt()
+        val minPx = (24 * context.resources.displayMetrics.density).toInt()
         assertTrue(
             "reset target too small: ${node.size.width}x${node.size.height} px (need $minPx)",
             node.size.width >= minPx && node.size.height >= minPx

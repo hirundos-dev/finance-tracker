@@ -87,7 +87,7 @@ fun Chip(
         ) {
             Box(
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(24.dp)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
@@ -100,7 +100,7 @@ fun Chip(
                     imageVector = Icons.Default.Close,
                     contentDescription = stringResource(R.string.reset),
                     tint = FinanceTheme.colors.brandOnDefault,
-                    modifier = Modifier.size(14.dp)
+                    modifier = Modifier.size(24.dp)
                 )
             }
         }
