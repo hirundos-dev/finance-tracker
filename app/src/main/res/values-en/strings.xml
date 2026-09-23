@@ -185,5 +185,14 @@
     <string name="transaction_date_invalid">Enter a date in dd.MM.yyyy format</string>
 
     <!-- Загрузка -->
+    <!-- Notifications (reminders) -->
+    <string name="reminders_channel_name">Reminders</string>
+    <string name="reminder_idle_title">No recent entries</string>
+    <string name="reminder_idle_text">Don\'t forget to record your latest income and expenses</string>
+    <string name="reminder_empty_title">Start tracking operations</string>
+    <string name="reminder_empty_text">Add your first income or expense entry</string>
+    <string name="reminder_backup_title">Time to back up</string>
+    <string name="reminder_backup_text">Export your data so you don\'t lose it</string>
+
     <string name="loading">Loading</string>
 </resources>

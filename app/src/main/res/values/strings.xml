@@ -186,5 +186,14 @@
     <string name="transaction_date_invalid">Введите дату в формате дд.ММ.гггг</string>
 
     <!-- Загрузка -->
+    <!-- Уведомления (напоминания) -->
+    <string name="reminders_channel_name">Напоминания</string>
+    <string name="reminder_idle_title">Давно не было операций</string>
+    <string name="reminder_idle_text">Не забудьте записать последние доходы и расходы</string>
+    <string name="reminder_empty_title">Начните учёт операций</string>
+    <string name="reminder_empty_text">Добавьте первую запись о доходах или расходах</string>
+    <string name="reminder_backup_title">Пора сделать бекап</string>
+    <string name="reminder_backup_text">Экспортируйте данные, чтобы не потерять их</string>
+
     <string name="loading">Загрузка</string>
 </resources>
