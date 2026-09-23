@@ -109,6 +109,14 @@ class TransactionRepositoryImpl(
         0
     }
 
+    override suspend fun getLastTransactionDate(): Long? = try {
+        transactionDao.getLastTransactionDate()
+    } catch (e: Exception) {
+        logger.log(Level.WARNING, "getLastTransactionDate failed", e)
+        _onError.tryEmit(Unit)
+        null
+    }
+
     override suspend fun getAverageMonthlyAmount(category: String, type: TransactionType, startDate: Long, endDate: Long): Double = try {
         transactionDao.getAverageMonthlyAmount(category, type, startDate, endDate)
     } catch (e: Exception) {

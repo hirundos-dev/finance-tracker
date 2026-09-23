@@ -16,6 +16,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.time.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class UserPreferencesRepositoryTest {
@@ -227,6 +228,143 @@ class UserPreferencesRepositoryTest {
         }
         second.privacyHintNever.test {
             awaitItem() shouldBe true
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `reminder flags default to disabled`() = runTest {
+        val (_, repository) = createRepository(backgroundScope)
+        repository.idleRemindersEnabled.test {
+            awaitItem() shouldBe false
+            cancelAndIgnoreRemainingEvents()
+        }
+        repository.backupRemindersEnabled.test {
+            awaitItem() shouldBe false
+            cancelAndIgnoreRemainingEvents()
+        }
+        repository.emptyReminderShown.test {
+            awaitItem() shouldBe false
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `reminder thresholds default to 7 and 30 days`() = runTest {
+        val (_, repository) = createRepository(backgroundScope)
+        repository.idleThresholdDays.test {
+            awaitItem() shouldBe 7
+            cancelAndIgnoreRemainingEvents()
+        }
+        repository.backupThresholdDays.test {
+            awaitItem() shouldBe 30
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `epoch day fields default to -1`() = runTest {
+        val (_, repository) = createRepository(backgroundScope)
+        repository.firstInstallAtEpochDay.test {
+            awaitItem() shouldBe -1L
+            cancelAndIgnoreRemainingEvents()
+        }
+        repository.lastBackupAtEpochDay.test {
+            awaitItem() shouldBe -1L
+            cancelAndIgnoreRemainingEvents()
+        }
+        repository.idleShownForEpochDay.test {
+            awaitItem() shouldBe -1L
+            cancelAndIgnoreRemainingEvents()
+        }
+        repository.backupShownAtEpochDay.test {
+            awaitItem() shouldBe -1L
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `setIdleRemindersEnabled persists and emits value`() = runTest {
+        val (_, repository) = createRepository(backgroundScope)
+        repository.idleRemindersEnabled.test {
+            awaitItem() shouldBe false
+            repository.setIdleRemindersEnabled(true)
+            awaitItem() shouldBe true
+            repository.setIdleRemindersEnabled(false)
+            awaitItem() shouldBe false
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `setBackupRemindersEnabled persists and emits value`() = runTest {
+        val (_, repository) = createRepository(backgroundScope)
+        repository.backupRemindersEnabled.test {
+            awaitItem() shouldBe false
+            repository.setBackupRemindersEnabled(true)
+            awaitItem() shouldBe true
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `setIdleThresholdDays persists and emits value`() = runTest {
+        val (_, repository) = createRepository(backgroundScope)
+        repository.idleThresholdDays.test {
+            awaitItem() shouldBe 7
+            repository.setIdleThresholdDays(3)
+            awaitItem() shouldBe 3
+            repository.setIdleThresholdDays(14)
+            awaitItem() shouldBe 14
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `setBackupThresholdDays persists and emits value`() = runTest {
+        val (_, repository) = createRepository(backgroundScope)
+        repository.backupThresholdDays.test {
+            awaitItem() shouldBe 30
+            repository.setBackupThresholdDays(60)
+            awaitItem() shouldBe 60
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `getOrInitFirstInstallAt sets and then reuses the value`() = runTest {
+        val (_, repository) = createRepository(backgroundScope)
+        val first = repository.getOrInitFirstInstallAt()
+        val second = repository.getOrInitFirstInstallAt()
+        first shouldBe second
+        first shouldBe LocalDate.now().toEpochDay()
+    }
+
+    @Test
+    fun `setLastBackupAtEpochDay persists and emits value`() = runTest {
+        val (_, repository) = createRepository(backgroundScope)
+        repository.lastBackupAtEpochDay.test {
+            awaitItem() shouldBe -1L
+            repository.setLastBackupAtEpochDay(20000L)
+            awaitItem() shouldBe 20000L
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `updateReminderFlags persists all three values`() = runTest {
+        val (_, repository) = createRepository(backgroundScope)
+        repository.updateReminderFlags(idleShownForEpochDay = 19993L, emptyReminderShown = true, backupShownAtEpochDay = 19985L)
+        repository.idleShownForEpochDay.test {
+            awaitItem() shouldBe 19993L
+            cancelAndIgnoreRemainingEvents()
+        }
+        repository.emptyReminderShown.test {
+            awaitItem() shouldBe true
+            cancelAndIgnoreRemainingEvents()
+        }
+        repository.backupShownAtEpochDay.test {
+            awaitItem() shouldBe 19985L
             cancelAndIgnoreRemainingEvents()
         }
     }

@@ -25,6 +25,7 @@ interface TransactionRepository {
     suspend fun updateTransactionCategory(oldName: String, newName: String)
     suspend fun clearTransactionCategory(categoryName: String)
     suspend fun getTransactionCount(): Int
+    suspend fun getLastTransactionDate(): Long?
     suspend fun getAverageMonthlyAmount(category: String, type: TransactionType, startDate: Long, endDate: Long): Double
     suspend fun getCategorySumByTypeAndPeriod(category: String, type: TransactionType, startDate: Long, endDate: Long): Double
     suspend fun clearAll()

@@ -106,6 +106,10 @@ interface TransactionDao {
     @Query("SELECT COUNT(*) FROM transactions")
     suspend fun getCount(): Int
 
+    // 10.1d ПОСЛЕДНЯЯ дата операции (для напоминаний; null = база пуста)
+    @Query("SELECT MAX(date) FROM transactions")
+    suspend fun getLastTransactionDate(): Long?
+
     // 10.1b СРЕДНИЙ расход по категории за 3 предыдущих месяца
     @Query("""
         SELECT COALESCE(SUM(amount), 0) / 3.0
