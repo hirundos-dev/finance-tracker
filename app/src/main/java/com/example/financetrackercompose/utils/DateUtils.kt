@@ -102,9 +102,25 @@ fun endOfToday(): Long {
         .toEpochMilli()
 }
 
-fun getCurrentMonthLabel(): String {
-    return getMonthName(LocalDate.now().monthValue - 1)
+fun getCurrentMonthLabel(locale: Locale = defaultLocale): String {
+    return getMonthName(LocalDate.now().monthValue - 1, locale)
 }
+
+enum class PeriodLabelMode { CURRENT_MONTH, SHORT, CUSTOM }
+
+fun periodLabel(
+    mode: PeriodLabelMode,
+    startDate: Long,
+    endDate: Long,
+    locale: Locale = defaultLocale
+): String = when (mode) {
+    PeriodLabelMode.CURRENT_MONTH -> getCurrentMonthLabel(locale)
+    PeriodLabelMode.SHORT -> formatPeriodShort(startDate, endDate, locale)
+    PeriodLabelMode.CUSTOM -> formatPeriodLabel(startDate, endDate, locale)
+}
+
+fun monthOrYearLabel(month: Int, year: Int, locale: Locale = defaultLocale): String =
+    if (month >= 0) getMonthName(month, locale) else year.toString()
 
 private fun toLocalDate(millis: Long): LocalDate =
     Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate()

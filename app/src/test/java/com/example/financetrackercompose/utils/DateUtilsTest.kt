@@ -164,4 +164,64 @@ class DateUtilsTest {
         result shouldContain "2026"
         result shouldContain "14:30"
     }
+
+    @Test
+    fun `periodLabel current month ru matches nominative month`() {
+        val now = ZonedDateTime.now(ZoneId.systemDefault())
+        val start = startOfMonth(now.monthValue - 1, now.year)
+        val end = endOfMonth(now.monthValue - 1, now.year)
+        periodLabel(PeriodLabelMode.CURRENT_MONTH, start, end, ru) shouldBe getMonthName(now.monthValue - 1, ru)
+    }
+
+    @Test
+    fun `periodLabel current month en matches nominative month`() {
+        val now = ZonedDateTime.now(ZoneId.systemDefault())
+        val start = startOfMonth(now.monthValue - 1, now.year)
+        val end = endOfMonth(now.monthValue - 1, now.year)
+        periodLabel(PeriodLabelMode.CURRENT_MONTH, start, end, en) shouldBe getMonthName(now.monthValue - 1, en)
+    }
+
+    @Test
+    fun `periodLabel short ru uses short month`() {
+        val start = startOfMonth(7, 2026)
+        val end = endOfMonth(7, 2026)
+        periodLabel(PeriodLabelMode.SHORT, start, end, ru) shouldBe "1-31 авг"
+    }
+
+    @Test
+    fun `periodLabel short en uses short month`() {
+        val start = startOfMonth(7, 2026)
+        val end = endOfMonth(7, 2026)
+        periodLabel(PeriodLabelMode.SHORT, start, end, en) shouldBe "1-31 Aug"
+    }
+
+    @Test
+    fun `periodLabel custom ru uses full range`() {
+        val start = startOfMonth(7, 2026)
+        val end = endOfMonth(7, 2026)
+        periodLabel(PeriodLabelMode.CUSTOM, start, end, ru) shouldBe "1 - 31 августа"
+    }
+
+    @Test
+    fun `periodLabel custom en uses full range`() {
+        val start = startOfMonth(7, 2026)
+        val end = endOfMonth(7, 2026)
+        periodLabel(PeriodLabelMode.CUSTOM, start, end, en) shouldBe "1 - 31 August"
+    }
+
+    @Test
+    fun `monthOrYearLabel month ru localizes at render time`() {
+        monthOrYearLabel(8, 2026, ru) shouldBe "Сентябрь"
+    }
+
+    @Test
+    fun `monthOrYearLabel month en localizes at render time`() {
+        monthOrYearLabel(8, 2026, en) shouldBe "September"
+    }
+
+    @Test
+    fun `monthOrYearLabel year mode returns year only`() {
+        monthOrYearLabel(-1, 2026, ru) shouldBe "2026"
+        monthOrYearLabel(-1, 2026, en) shouldBe "2026"
+    }
 }

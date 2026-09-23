@@ -42,6 +42,7 @@ import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
 import com.example.financetrackercompose.ui.theme.elevationShadow
 import com.example.financetrackercompose.utils.formatMoney
+import com.example.financetrackercompose.utils.monthOrYearLabel
 import com.example.financetrackercompose.viewmodels.FinanceViewModel
 import com.example.financetrackercompose.viewmodels.MonthData
 import com.example.financetrackercompose.viewmodels.SettingsViewModel
@@ -186,7 +187,7 @@ private fun DashboardContent(
                         val data = activeData[page]
                         if (data.income > 0 || data.expense > 0) {
                             DonutChart(
-                                label = data.label,
+                                label = remember(data.month, data.year) { monthOrYearLabel(data.month, data.year) },
                                 slices = remember(data, expenseColorLong, incomeColorLong) {
                                     data.categories
                                         .filter { it.amount != 0.0 }
@@ -330,7 +331,7 @@ private fun DashboardPreview() {
                 MonthData(
                     label = "Сентябрь 2026",
                     year = 2026,
-                    month = 9,
+                    month = 8,
                     income = 150_000.0,
                     expense = 92_000.0,
                     categories = listOf(

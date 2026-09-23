@@ -106,11 +106,15 @@ private fun HistoryScreenContent(
 
     // ===== СОСТОЯНИЯ ФИЛЬТРОВ =====
     var selectedType by rememberSaveable(stateSaver = transactionTypeSaver) { mutableStateOf<TransactionType?>(null) }
-    var selectedPeriodLabel by rememberSaveable { mutableStateOf(getCurrentMonthLabel()) }
+    var selectedPeriodMode by rememberSaveable { mutableStateOf(PeriodLabelMode.CURRENT_MONTH) }
     var selectedStartDate by rememberSaveable { mutableLongStateOf(startOfCurrentMonth()) }
     var selectedEndDate by rememberSaveable { mutableLongStateOf(endOfCurrentMonth()) }
     var showPeriodPicker by rememberSaveable { mutableStateOf(false) }
     var showTypePicker by rememberSaveable { mutableStateOf(false) }
+
+    val selectedPeriodLabel = remember(selectedPeriodMode, selectedStartDate, selectedEndDate) {
+        periodLabel(selectedPeriodMode, selectedStartDate, selectedEndDate)
+    }
 
     val isPeriodDefault by remember {
         derivedStateOf {
@@ -166,7 +170,7 @@ private fun HistoryScreenContent(
                     onReset = {
                         selectedStartDate = startOfCurrentMonth()
                         selectedEndDate = endOfCurrentMonth()
-                        selectedPeriodLabel = getCurrentMonthLabel()
+                        selectedPeriodMode = PeriodLabelMode.CURRENT_MONTH
                     },
                     showResetIcon = !isPeriodDefault
                 )
@@ -381,7 +385,7 @@ private fun HistoryScreenContent(
                 onClick = {
                     selectedStartDate = startOfToday()
                     selectedEndDate = endOfToday()
-                    selectedPeriodLabel = formatPeriodShort(selectedStartDate, selectedEndDate)
+                    selectedPeriodMode = PeriodLabelMode.SHORT
                     showPeriodPicker = false
                 }
             )
@@ -391,7 +395,7 @@ private fun HistoryScreenContent(
                 onClick = {
                     selectedStartDate = startOfToday() - TimeUnit.DAYS.toMillis(6)
                     selectedEndDate = endOfToday()
-                    selectedPeriodLabel = formatPeriodShort(selectedStartDate, selectedEndDate)
+                    selectedPeriodMode = PeriodLabelMode.SHORT
                     showPeriodPicker = false
                 }
             )
@@ -401,7 +405,7 @@ private fun HistoryScreenContent(
                 onClick = {
                     selectedStartDate = startOfToday() - TimeUnit.DAYS.toMillis(29)
                     selectedEndDate = endOfToday()
-                    selectedPeriodLabel = formatPeriodShort(selectedStartDate, selectedEndDate)
+                    selectedPeriodMode = PeriodLabelMode.SHORT
                     showPeriodPicker = false
                 }
             )
@@ -411,7 +415,7 @@ private fun HistoryScreenContent(
                 onClick = {
                     selectedStartDate = startOfToday() - TimeUnit.DAYS.toMillis(179)
                     selectedEndDate = endOfToday()
-                    selectedPeriodLabel = formatPeriodShort(selectedStartDate, selectedEndDate)
+                    selectedPeriodMode = PeriodLabelMode.SHORT
                     showPeriodPicker = false
                 }
             )
@@ -441,7 +445,7 @@ private fun HistoryScreenContent(
                         if (start != null && end != null) {
                             selectedStartDate = start
                             selectedEndDate = end
-                            selectedPeriodLabel = formatPeriodLabel(start, end)
+                            selectedPeriodMode = PeriodLabelMode.CUSTOM
                         }
                         showPeriodPicker = false
                     },
