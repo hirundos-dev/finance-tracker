@@ -282,7 +282,13 @@ class BackupViewModelTest {
     fun `exportCSV success records last backup date`() = runTest {
         every { CSVHelper.exportToCSV(any(), any(), any(), any()) } returns "backup.csv"
 
-        viewModel.exportCSV()
+        viewModel.isExportingCSV.test {
+            awaitItem() shouldBe false
+            viewModel.exportCSV()
+            awaitItem() shouldBe true
+            awaitItem() shouldBe false
+            cancelAndIgnoreRemainingEvents()
+        }
 
         coVerify { userPreferencesRepository.setLastBackupAtEpochDay(any()) }
     }
@@ -300,7 +306,13 @@ class BackupViewModelTest {
     fun `exportJSON success records last backup date`() = runTest {
         every { BackupManager.exportToJSON(any(), any(), any(), any()) } returns "backup.json"
 
-        viewModel.exportJSON()
+        viewModel.isExportingJSON.test {
+            awaitItem() shouldBe false
+            viewModel.exportJSON()
+            awaitItem() shouldBe true
+            awaitItem() shouldBe false
+            cancelAndIgnoreRemainingEvents()
+        }
 
         coVerify { userPreferencesRepository.setLastBackupAtEpochDay(any()) }
     }
