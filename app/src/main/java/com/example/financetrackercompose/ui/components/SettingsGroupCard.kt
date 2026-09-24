@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import com.example.financetrackercompose.ui.theme.FinanceTheme
 import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
 import com.example.financetrackercompose.ui.theme.FinanceTypography
-import com.example.financetrackercompose.ui.tokens.Radius
 import com.example.financetrackercompose.ui.tokens.Spacing
 
 @Composable
@@ -63,17 +62,21 @@ fun SettingsGroupCard(
 @Composable
 fun SettingsRow(
     title: String,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     icon: ImageVector? = null,
     trailing: (@Composable () -> Unit)? = null,
     showChevron: Boolean = true
 ) {
+    val rowModifier = if (onClick != null) {
+        modifier.clickable { onClick() }
+    } else {
+        modifier
+    }
     Row(
-        modifier = modifier
+        modifier = rowModifier
             .fillMaxWidth()
-            .clickable { onClick() }
             .padding(
                 start = Spacing.md,
                 end = Spacing.md,

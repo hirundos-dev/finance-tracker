@@ -94,7 +94,6 @@ private fun SettingsScreenContent(
                         title = stringResource(R.string.settings_privacy_hide),
                         subtitle = stringResource(R.string.settings_privacy_hide_subtitle),
                         icon = Icons.Default.VisibilityOff,
-                        onClick = {},
                         showChevron = false,
                         trailing = {
                             Switch(
