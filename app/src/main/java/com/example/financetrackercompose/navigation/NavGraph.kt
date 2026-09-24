@@ -20,6 +20,7 @@ import com.example.financetrackercompose.viewmodels.CategoriesViewModel
 import com.example.financetrackercompose.viewmodels.FinanceViewModel
 import com.example.financetrackercompose.viewmodels.GoalsViewModel
 import com.example.financetrackercompose.viewmodels.LanguageViewModel
+import com.example.financetrackercompose.viewmodels.RemindersViewModel
 import com.example.financetrackercompose.viewmodels.SettingsViewModel
 import com.example.financetrackercompose.viewmodels.ThemeViewModel
 
@@ -162,6 +163,20 @@ fun FinanceTrackerNavGraph(
             val languageViewModel: LanguageViewModel = hiltViewModel()
             LanguageScreen(
                 languageViewModel = languageViewModel,
+                navController = navController
+            )
+        }
+
+        composable(
+            route = Screen.Reminders.route,
+            enterTransition = { forwardTransition() },
+            exitTransition = { backwardTransition() },
+            popEnterTransition = { popBackwardTransition() },
+            popExitTransition = { popForwardTransition() }
+        ) {
+            val remindersViewModel: RemindersViewModel = hiltViewModel()
+            RemindersScreen(
+                remindersViewModel = remindersViewModel,
                 navController = navController
             )
         }

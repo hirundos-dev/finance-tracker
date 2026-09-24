@@ -99,6 +99,12 @@
     <string name="theme_dark">Тёмная</string>
     <string name="settings_language">Язык</string>
     <string name="settings_language_subtitle">Русский, английский или системный</string>
+    <string name="settings_notifications">Уведомления</string>
+    <string name="settings_notifications_subtitle">Напоминания о записях и бекапе</string>
+    <string name="reminders_section_idle">Напоминать о записи операций</string>
+    <string name="reminders_section_idle_subtitle">Если операций не было дольше порога</string>
+    <string name="reminders_section_backup">Напоминать о бекапе</string>
+    <string name="reminders_section_backup_subtitle">Если с экспорта прошло дольше порога</string>
     <string name="language_system">Системный</string>
     <string name="language_russian">Русский</string>
     <string name="language_english">English</string>

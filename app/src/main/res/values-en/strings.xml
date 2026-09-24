@@ -99,6 +99,12 @@
     <string name="theme_dark">Dark</string>
     <string name="settings_language">Language</string>
     <string name="settings_language_subtitle">Russian, English or system</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notifications_subtitle">Reminders about entries and backups</string>
+    <string name="reminders_section_idle">Remind to record entries</string>
+    <string name="reminders_section_idle_subtitle">When there have been no entries for longer than the threshold</string>
+    <string name="reminders_section_backup">Remind about backups</string>
+    <string name="reminders_section_backup_subtitle">When the last export was longer ago than the threshold</string>
     <string name="language_system">System</string>
     <string name="language_russian">Русский</string>
     <string name="language_english">English</string>

@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 
@@ -135,6 +136,21 @@ private fun SettingsScreenContent(
                     title = stringResource(R.string.settings_language),
                     subtitle = stringResource(R.string.settings_language_subtitle),
                     onClick = { navController.navigate(Screen.Language.route) }
+                )
+            }
+            item {
+                ActionCard(
+                    icon = {
+                        AppIcon24(
+                            Icons.Default.NotificationsActive,
+                            contentDescription = null,
+                            tint = FinanceTheme.colors.infoDefault
+                        )
+                    },
+                    iconBackground = FinanceTheme.colors.infoMuted,
+                    title = stringResource(R.string.settings_notifications),
+                    subtitle = stringResource(R.string.settings_notifications_subtitle),
+                    onClick = { navController.navigate(Screen.Reminders.route) }
                 )
             }
             item {
