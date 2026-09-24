@@ -10,10 +10,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -51,6 +53,10 @@ data class TabItem(
     val icon: ImageVector
 )
 
+private val NavigationBarHeight = 56.dp
+private val NavigationBarBottomSpacing = 28.dp
+private val AddButtonSize = 48.dp
+
 fun tabIndexForRoute(currentRoute: String?, screens: List<Screen>): Int {
     if (currentRoute == null) return -1
     return screens.indexOfFirst { it.route == currentRoute }
@@ -74,23 +80,36 @@ fun FloatingTabBar(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = Spacing.md)
-            .height(60.dp)
-            .clip(capsuleShape)
-            .background(capsuleBackground)
-            .border(1.dp, colors.outlineSoft, capsuleShape)
-            .elevationShadow(ElevationLevel.LARGE, capsuleShape),
+            .padding(bottom = NavigationBarBottomSpacing)
+            .height(NavigationBarHeight),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        items.forEachIndexed { index, item ->
-            TabSlot(
-                item = item,
-                selected = index == selectedIndex,
-                onClick = { onSelect(index) }
-            )
-            if (index == 1) {
-                AddSlot(onAddClick = onAddClick)
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .clip(capsuleShape)
+                .background(capsuleBackground)
+                .border(1.dp, colors.outlineSoft, capsuleShape)
+                .elevationShadow(ElevationLevel.LARGE, capsuleShape)
+        ) {
+            Row(modifier = Modifier.fillMaxSize()) {
+                items.forEachIndexed { index, item ->
+                    TabSlot(
+                        item = item,
+                        selected = index == selectedIndex,
+                        onClick = { onSelect(index) }
+                    )
+                }
             }
         }
+        Spacer(modifier = Modifier.width(Spacing.sm))
+        AddSlot(
+            onAddClick = onAddClick,
+            modifier = Modifier
+                .size(AddButtonSize)
+                .elevationShadow(ElevationLevel.LARGE, CircleShape)
+        )
     }
 }
 
@@ -106,7 +125,7 @@ private fun RowScope.TabSlot(
         modifier = Modifier
             .weight(1f)
             .fillMaxHeight()
-            .padding(vertical = 6.dp)
+            .padding(vertical = 4.dp)
             .clip(RoundedCornerShape(percent = 50))
             .background(
                 if (selected) colors.neutralDefault.copy(alpha = 0.08f) else Color.Transparent
@@ -132,28 +151,23 @@ private fun RowScope.TabSlot(
 }
 
 @Composable
-private fun RowScope.AddSlot(onAddClick: () -> Unit) {
+private fun AddSlot(
+    onAddClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val colors = FinanceTheme.colors
     Box(
-        modifier = Modifier
-            .weight(1f)
-            .fillMaxHeight(),
+        modifier = modifier
+            .clip(CircleShape)
+            .background(colors.brandDefault)
+            .clickable(onClick = onAddClick),
         contentAlignment = Alignment.Center
     ) {
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .background(colors.brandDefault)
-                .clickable(onClick = onAddClick),
-            contentAlignment = Alignment.Center
-        ) {
-            AppIcon24(
-                imageVector = Icons.Default.Add,
-                contentDescription = stringResource(R.string.add),
-                tint = colors.brandOnDefault
-            )
-        }
+        AppIcon24(
+            imageVector = Icons.Default.Add,
+            contentDescription = stringResource(R.string.add),
+            tint = colors.brandOnDefault
+        )
     }
 }
 

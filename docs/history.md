@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-24 — fix: позиционирование плавающей навигации по макету «Брокерский счет.svg» («+» — отдельный круг справа, зазор снизу 28дп)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Пользователь предоставил новый макет (`C:\Users\User\Desktop\Брокерский счет.svg`) с правильным расположением: реализованная капсула растягивалась на всю ширину минус 16дп, кнопка «+» была слотом внутри капсулы, капсула прижималась к низу экрана без нижнего зазора и тень снизу обрезалась экраном. По макету: капсула **302×56** (боковые поля 16дп), **отдельный круг 48×48 справа** от капсулы (зазор 8дп, правая кромка 16дп), низ капсулы на **~28дп** выше низа экрана (844–816.3), тень (dy=8, blur=20) охватывает зазор. |
+| 🔧 Fix | `FloatingTabBar.kt` перестроен: внешняя `Row` — `padding(horizontal = 16.dp)`, `padding(bottom = 28.dp)`, `height(56.dp)`; капсула — `Box(weight(1f).fillMaxHeight(), clip(RoundedCornerShape(50%)))` с border `outlineSoft` + `elevationShadow(LARGE)`; внутри капсулы все 4 таба равными слотами (`TabSlot(weight(1f))`, inset пилюли 6дп→**4дп** — высота пилюли 48дп как в макете); после капсулы `Spacer(8.dp)` + **`AddSlot` вынесен наружу** из капсулы: отдельная круглая кнопка 48×48 (`CircleShape`, `brandDefault`, `AppIcon24(Add)`, `elevationShadow(LARGE, CircleShape)` — общая тень с капсулой по макету). `AddSlot` перестал быть `RowScope`-слотом с `weight(1f)`; сигнатура `FloatingTabBar`/`MainNavigationBar` не менялась, вызовы и навигация прежние. Высота капсулы 60дп→**56дп**, константы `NavigationBarHeight/BottomSpacing/AddButtonSize`. |
+| 📡 Blast Zone | `ui/components/FloatingTabBar.kt` (структура `FloatingTabBar` + `AddSlot`; `TabItem`, `tabIndexForRoute`, `MainNavigationBar`, `navigationTitle`, previews, константы — те же). Callers (`FinanceTrackerApp.kt`, `MainNavigationBar`) без изменений. `TabIndexForRouteTest.kt` (4) не затронут. `res/values*` не менялись → parity 165=165. |
+| ⚠️ Risks | 1) В тёмной теме тень выключена штатно (`largeShadow`) — «+» отделён от капсулы только фоном `backgroundSurface03`; проверить визуально разделение. 2) Нижний зазор 28дп в Scaffold `bottomBar` увеличивает padding контента — на экранах контент уходит выше; штатно. 3) `horizontal = 16.dp`+капсула(weight)+`8+48` справа: капсула = ширина − 88дп (не 302дп фикс., а адаптивно) — пропорция макета сохраняется для любых ширин. 4) Preview использует статичные подписи — прежнее поведение. None critical. |
+| ✅ How to Verify | 1) `compileDebugKotlin` — SUCCESS. 2) `testDebugUnitTest` — 259/0. 3) Устройство: капсула с 4 табами, круглый фиолетовый «+» справа отдельно и вертикально по центру; между низом капсулы и краем экрана зазор ~28дп с видимой тенью; тапы по табам — навигация, по «+» — AddTransaction. |
+
 ### 2026-09-24 — feat: плавающая капсульная нижняя навигация (по спеке bs.tabBar.svg)
 
 | | |
