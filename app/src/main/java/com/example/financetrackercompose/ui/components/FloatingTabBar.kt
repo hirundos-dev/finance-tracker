@@ -35,6 +35,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.navigation.Screen
 import com.example.financetrackercompose.ui.theme.ElevationLevel
@@ -153,6 +155,47 @@ private fun RowScope.AddSlot(onAddClick: () -> Unit) {
             )
         }
     }
+}
+
+private val bottomNavItems = listOf(
+    Screen.Overview,
+    Screen.History,
+    Screen.Goals,
+    Screen.Settings
+)
+
+@Composable
+fun MainNavigationBar(
+    navController: NavController,
+    onAddClick: () -> Unit
+) {
+    val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
+    val selectedIndex = tabIndexForRoute(currentRoute, bottomNavItems)
+    val items = bottomNavItems.map { screen ->
+        TabItem(label = navigationTitle(screen), icon = screen.icon ?: Icons.Default.Add)
+    }
+    FloatingTabBar(
+        items = items,
+        selectedIndex = selectedIndex,
+        onSelect = { index ->
+            val screen = bottomNavItems[index]
+            navController.navigate(screen.route) {
+                popUpTo(navController.graph.startDestinationId) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        },
+        onAddClick = onAddClick
+    )
+}
+
+@Composable
+private fun navigationTitle(screen: Screen): String = when (screen) {
+    Screen.Overview -> stringResource(R.string.tab_overview)
+    Screen.History -> stringResource(R.string.tab_history)
+    Screen.Goals -> stringResource(R.string.goals_title)
+    Screen.Settings -> stringResource(R.string.nav_settings)
+    else -> ""
 }
 
 private val previewItems = listOf(
