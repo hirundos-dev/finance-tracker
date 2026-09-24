@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-24 — feat: плавающая капсульная нижняя навигация (по спеке bs.tabBar.svg)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Нижняя навигация была Material3 `NavigationBar` 96дп + FAB-заглушка (`NavigationBarWithFab.kt`): не соответствует дизайн-спеке (`C:\Users\User\Desktop\bs.tabBar.svg`) — плавающая белая капсула 60дп со скруглением 50%, обводкой `#E9EBEC`, тенью и круглым брендовым «+» по центру. |
+| 🔧 Fix | Новый `ui/components/FloatingTabBar.kt`: stateless `FloatingTabBar(items, selectedIndex, onSelect, onAddClick)` — капсула 60дп, 16дп отступы (`Spacing.md`), `border(1.dp, outlineSoft)`, `elevationShadow(ElevationLevel.LARGE)`, фон `backgroundSurface01` (light)/`backgroundSurface03` (dark, детект по `surface.luminance()`); 5 равных слотов (`Обзор · История · [+] · Цели · Настройки`); таб = иконка 20дп + `FinanceTypography.caption`, выбранный — пилюля `neutralDefault@8%` + `textDefault`, невыбранный — `textMuted`; «+» = круг 48дп `brandDefault` + `AppIcon24(Add)` `brandOnDefault`. Чистая функция `tabIndexForRoute(currentRoute, screens): Int` (TDD, 4 теста). Wrapper `MainNavigationBar(navController, onAddClick)` — сигнатура и точки вызова не менялись; навигация прежняя (`popUpTo(start, saveState)/launchSingleTop/restoreState`). `NavigationBarWithFab.kt` удалён. Строки переиспользованы (`tab_overview`, `tab_history`, `goals_title`, `nav_settings`, `add`) — новых нет. 2 `@Preview` (light + dark) на статичных данных. |
+| 📡 Blast Zone | New: `ui/components/FloatingTabBar.kt` (TabItem + FloatingTabBar + MainNavigationBar + tabIndexForRoute + 2 previews), `ui/components/TabIndexForRouteTest.kt` (+4). Deleted: `ui/components/NavigationBarWithFab.kt` (единственный владелец Material `NavigationBar`/`NavigationBarItem`; `CustomNavigationBar.kt` — верхний бар экранов, не связан, не тронут). `FinanceTrackerApp.kt` и `isMainScreen`-гейтинг без изменений. `res/values*` не менялись → parity RU/EN 165=165. |
+| ⚠️ Risks | 1) Пилюля выбранного таба — нейтраль 8% на фоне капсулы: контраст ниже Material-индикатора, согласовано со спекой; проверить визуально. 2) Тень в тёмной теме отключена штатно (`largeShadow`) — капсула опирается на `backgroundSurface03` + обводку; проверить читаемость. 3) `selectedIndex = -1` на не-main-экранах не показывается (гейт `isMainScreen`), в слоты не попадает. 4) Preview-подписи — статичные строки (как и требуется; реальные – из строк). None critical. |
+| ✅ How to Verify | 1) `compileDebugKotlin` — SUCCESS. 2) `testDebugUnitTest` — 259/0 (было 255/0, +4 `TabIndexForRouteTest`). 3) Устройство: капсула плавает над контентом (16дп зазор), «+» по центру фиолетовый круг, выбранный таб с пилюлей и тёмной подписью, светлая и тёмная тема; тап по табу — навигация, по «+» — AddTransaction. |
+
 ### 2026-09-23 — feat: уведомления-напоминания о простое и бекапе (backlog 9.6)
 
 | | |
