@@ -163,7 +163,7 @@ private fun HistoryScreenContent(
                     )
             ) {
                 // Чипс периода
-                Chip(
+                ChipSelect(
                     text = selectedPeriodLabel,
                     selected = true,
                     onClick = { showPeriodPicker = true },
@@ -182,7 +182,7 @@ private fun HistoryScreenContent(
                     TransactionType.EXPENSE -> stringResource(R.string.filter_expense)
                 }
 
-                Chip(
+                ChipSelect(
                     text = typeLabel,
                     selected = selectedType != null,
                     onClick = { showTypePicker = true },

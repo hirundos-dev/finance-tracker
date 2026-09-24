@@ -8,12 +8,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -32,10 +34,57 @@ fun Chip(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    leadingIcon: ImageVector? = null
+) {
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(Radius.full))
+            .background(
+                color = if (selected) FinanceTheme.colors.neutralDefault else FinanceTheme.colors.backgroundSurface03
+            )
+            .toggleable(
+                value = selected,
+                role = Role.Checkbox,
+                interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                indication = null,
+                onValueChange = { onClick() }
+            )
+            .padding(horizontal = Spacing.ms)
+            .height(40.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+    ) {
+        leadingIcon?.let {
+            AppIcon24(
+                imageVector = it,
+                contentDescription = null,
+                tint = if (selected) FinanceTheme.colors.neutralOnDefault else FinanceTheme.colors.textDefault
+            )
+        }
+
+        Text(
+            text = text,
+            style = FinanceTypography.caption,
+            color = if (selected) FinanceTheme.colors.neutralOnDefault else FinanceTheme.colors.textDefault,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+fun ChipSelect(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     onReset: (() -> Unit)? = null,
-    showResetIcon: Boolean = true
+    showResetIcon: Boolean = true,
+    selectedCount: Int? = null,
+    leadingIcon: ImageVector? = null
 ) {
     val resetAction = onReset?.takeIf { selected && showResetIcon }
+    val showCountBadge = selected && (selectedCount ?: 0) > 1
     val isUnselected = !selected
 
     Row(
@@ -56,6 +105,14 @@ fun Chip(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
+        leadingIcon?.let {
+            AppIcon24(
+                imageVector = it,
+                contentDescription = null,
+                tint = if (selected) FinanceTheme.colors.neutralOnDefault else FinanceTheme.colors.textDefault
+            )
+        }
+
         Text(
             text = text,
             style = FinanceTypography.caption,
@@ -63,6 +120,24 @@ fun Chip(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
+
+        if (showCountBadge) {
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(Radius.full))
+                    .background(FinanceTheme.colors.neutralOnDefault)
+                    .padding(horizontal = Spacing.xs)
+                    .height(20.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = selectedCount.toString(),
+                    style = FinanceTypography.caption,
+                    color = FinanceTheme.colors.neutralDefault,
+                    maxLines = 1
+                )
+            }
+        }
 
         if (resetAction != null) {
             Box(
@@ -97,9 +172,7 @@ fun <T> ChipFlow(
     selectedItem: T?,
     onItemClick: (T) -> Unit,
     modifier: Modifier = Modifier,
-    textMapper: (T) -> String = { it.toString() },
-    allowReset: Boolean = false,
-    onReset: (() -> Unit)? = null
+    textMapper: (T) -> String = { it.toString() }
 ) {
     BarCloud(modifier = modifier.fillMaxWidth()) {
         items.forEach { item ->
@@ -107,9 +180,7 @@ fun <T> ChipFlow(
             Chip(
                 text = textMapper(item),
                 selected = isSelected,
-                onClick = { onItemClick(item) },
-                showResetIcon = allowReset && isSelected,
-                onReset = onReset
+                onClick = { onItemClick(item) }
             )
         }
     }
@@ -119,15 +190,43 @@ fun <T> ChipFlow(
 @Composable
 private fun ChipPreview_Selected() {
     FinanceTrackerTheme {
-        Chip(text = "РџСЂРѕРґСѓРєС‚С‹", selected = true, onClick = {})
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            Chip(text = "Продукты", selected = true, onClick = {})
+            Chip(text = "Транспорт", selected = false, onClick = {})
+        }
     }
 }
 
 @Preview
 @Composable
-private fun ChipPreview_Unselected() {
+private fun ChipPreview_WithLeadingIcon() {
     FinanceTrackerTheme {
-        Chip(text = "РўСЂР°РЅСЃРїРѕСЂС‚", selected = false, onClick = {})
+        Chip(
+            text = "Продукты",
+            selected = true,
+            onClick = {},
+            leadingIcon = Icons.Default.Star
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun ChipSelectPreview() {
+    FinanceTrackerTheme {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            ChipSelect(text = "Все", selected = false, onClick = {})
+            ChipSelect(text = "Универсальный", selected = true, onClick = {}, onReset = {})
+            ChipSelect(text = "Тип операции", selected = true, onClick = {}, onReset = {}, selectedCount = 3)
+            ChipSelect(
+                text = "Категории",
+                selected = true,
+                onClick = {},
+                onReset = {},
+                selectedCount = 5,
+                leadingIcon = Icons.Default.Star
+            )
+        }
     }
 }
 
@@ -136,8 +235,8 @@ private fun ChipPreview_Unselected() {
 private fun ChipFlowPreview() {
     FinanceTrackerTheme {
         ChipFlow(
-            items = listOf("РџСЂРѕРґСѓРєС‚С‹", "РўСЂР°РЅСЃРїРѕСЂС‚", "Р Р°Р·РІР»РµС‡РµРЅРёСЏ", "Р—РґРѕСЂРѕРІСЊРµ"),
-            selectedItem = "РџСЂРѕРґСѓРєС‚С‹",
+            items = listOf("Продукты", "Транспорт", "Развлечения", "Здоровье"),
+            selectedItem = "Продукты",
             onItemClick = {}
         )
     }

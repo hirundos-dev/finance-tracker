@@ -80,7 +80,7 @@ class ToggleSemanticsAccessibilityTest {
     @Test
     fun chip_reset_target_is_at_least_24dp() {
         rule.setContent {
-            Chip(text = "Продукты", selected = true, onClick = {}, onReset = {})
+            ChipSelect(text = "Продукты", selected = true, onClick = {}, onReset = {})
         }
 
         val context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
