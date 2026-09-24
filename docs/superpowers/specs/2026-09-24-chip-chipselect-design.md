@@ -50,11 +50,14 @@ fun Chip(
     text: String,
     selected: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    leadingIcon: ImageVector? = null
 )
 ```
 
 Внешний вид прежний: капсула `Radius.full`, фон `neutralDefault` (selected) / `backgroundSurface03` (unselected), `caption`, текст `neutralOnDefault` / `textDefault`, `height(40.dp)`, `padding(horizontal = Spacing.ms)`. **Без trailing-иконок** (ни стрелки, ни крестика). Семантика `toggleable(Role.Checkbox)` сохранена.
+
+Ведущая иконка `leadingIcon` — опциональная (`AppIcon24`, тинт `neutralOnDefault` / `textDefault` по состоянию).
 
 ### ChipSelect — фильтр со шторкой
 
@@ -66,15 +69,25 @@ fun ChipSelect(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     onReset: (() -> Unit)? = null,
-    showResetIcon: Boolean = true
+    showResetIcon: Boolean = true,
+    selectedCount: Int? = null,
+    leadingIcon: ImageVector? = null
 )
 ```
 
 Логика trailing-иконок:
 
 - `resetAction = onReset?.takeIf { selected && showResetIcon }` — если не null, крестик `AppIcon16(Close)` в боксе 24dp (`neutralOnDefault.copy(alpha = 0.7f)`), как сейчас;
-- иначе, если `!selected` — стрелка `AppIcon16(KeyboardArrowDown)` (`textSoft`), как сейчас;
+- `else if (!selected)` — стрелка `AppIcon16(KeyboardArrowDown)` (`textSoft`), как сейчас;
 - у выбранного без `resetAction` — ничего.
+
+Бейдж количества (решение пользователя + макет `bs.chipSelect.svg`):
+
+- показывается только когда `selected && (selectedCount ?: 0) > 1` (один вариант → текстом имени чипа без бейджа);
+- белая пилюля (`neutralOnDefault` фон, `Radius.full`, высота 20dp, горизонтальный `Spacing.xs`), внутри цифра `selectedCount.toString()` стилем `caption` цветом `neutralDefault`;
+- расположение по макету: между текстом и trailing-иконкой.
+
+Ведущая иконка `leadingIcon` — опциональная (`AppIcon24`, тинт `neutralOnDefault` / `textDefault` по состоянию).
 
 Семантика `toggleable(Role.Checkbox)` сохранена.
 
@@ -99,6 +112,7 @@ fun <T> ChipFlow(
 
 - `Chip` selected / unselected (без стрелки);
 - `ChipSelect` unselected (со стрелкой) и selected с `onReset` (с крестиком);
+- `ChipSelect` selected с `selectedCount = 3` (с бейджем);
 - `ChipFlow` (простой).
 
 ## Considered Alternatives
@@ -118,11 +132,13 @@ fun <T> ChipFlow(
 2. Обновить call-sites (`History.kt`, `AddTransaction.kt`, `EditTransactionScreen.kt`, `ComponentPreview.kt`).
 3. Обновить `ToggleSemanticsAccessibilityTest.kt:83` → `ChipSelect`.
 4. Прогнать `compileDebugKotlin`, `testDebugUnitTest`, `compileDebugAndroidTestKotlin`.
-5. Обновить `docs/history.md` и закоммитить (одна правка/один коммит).
+5. Обновить `docs/history.md` и закоммитить (спека отдельным коммитом `docs:`, реализация — `refactor:`).
 
 ## Acceptance Criteria
 
 - У простых чипов (категории, пресеты периода, демо) нет стрелки и крестика.
 - У фильтр-чипов История: невыбранный — стрелка, выбранный с `onReset` — крестик.
+- У `ChipSelect` с `selectedCount > 1` — белый бейдж с количеством (по макету `bs.chipSelect.svg`).
+- `leadingIcon` опционально рисуется у обоих компонентов через `AppIcon24`.
 - `testDebugUnitTest` зелёный (259/0); androidTest компилируется.
 - Parity строк 165=165 (строки не меняются).
