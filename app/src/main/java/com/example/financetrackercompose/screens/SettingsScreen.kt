@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -26,15 +25,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.financetrackercompose.R
 import com.example.financetrackercompose.navigation.Screen
-import com.example.financetrackercompose.ui.components.AppIcon24
-import com.example.financetrackercompose.ui.components.ActionCard
 import com.example.financetrackercompose.ui.components.CustomNavigationBar
+import com.example.financetrackercompose.ui.components.SettingsGroupCard
+import com.example.financetrackercompose.ui.components.SettingsRow
 import com.example.financetrackercompose.ui.components.Switch
 import com.example.financetrackercompose.ui.theme.FinanceTheme
 import com.example.financetrackercompose.ui.theme.FinanceTrackerTheme
@@ -79,115 +77,65 @@ private fun SettingsScreenContent(
             verticalArrangement = Arrangement.spacedBy(Spacing.sm)
         ) {
             item {
-                ActionCard(
-                    icon = {
-                        AppIcon24(
-                            Icons.Default.Backup,
-                            contentDescription = null,
-                            tint = FinanceTheme.colors.brandDefault
-                        )
-                    },
-                    iconBackground = FinanceTheme.colors.brandMuted,
-                    title = stringResource(R.string.settings_backup),
-                    subtitle = stringResource(R.string.settings_backup_subtitle),
-                    onClick = { navController.navigate(Screen.Backup.route) }
-                )
+                SettingsGroupCard(title = stringResource(R.string.settings_group_general)) {
+                    SettingsRow(
+                        title = stringResource(R.string.settings_theme),
+                        subtitle = stringResource(R.string.settings_theme_subtitle),
+                        icon = Icons.Default.DarkMode,
+                        onClick = { navController.navigate(Screen.Theme.route) }
+                    )
+                    SettingsRow(
+                        title = stringResource(R.string.settings_language),
+                        subtitle = stringResource(R.string.settings_language_subtitle),
+                        icon = Icons.Default.Language,
+                        onClick = { navController.navigate(Screen.Language.route) }
+                    )
+                    SettingsRow(
+                        title = stringResource(R.string.settings_privacy_hide),
+                        subtitle = stringResource(R.string.settings_privacy_hide_subtitle),
+                        icon = Icons.Default.VisibilityOff,
+                        onClick = {},
+                        showChevron = false,
+                        trailing = {
+                            Switch(
+                                checked = privacyHideEnabled,
+                                onClick = onPrivacyHideToggle
+                            )
+                        }
+                    )
+                }
             }
             item {
-                ActionCard(
-                    icon = {
-                        AppIcon24(
-                            Icons.Default.Category,
-                            contentDescription = null,
-                            tint = FinanceTheme.colors.infoDefault
-                        )
-                    },
-                    iconBackground = FinanceTheme.colors.infoMuted,
-                    title = stringResource(R.string.nav_categories),
-                    subtitle = stringResource(R.string.settings_categories_subtitle),
-                    onClick = { navController.navigate(Screen.Categories.route) }
-                )
+                SettingsGroupCard(title = stringResource(R.string.settings_group_data)) {
+                    SettingsRow(
+                        title = stringResource(R.string.settings_backup),
+                        subtitle = stringResource(R.string.settings_backup_subtitle),
+                        icon = Icons.Default.Backup,
+                        onClick = { navController.navigate(Screen.Backup.route) }
+                    )
+                    SettingsRow(
+                        title = stringResource(R.string.nav_categories),
+                        subtitle = stringResource(R.string.settings_categories_subtitle),
+                        icon = Icons.Default.Category,
+                        onClick = { navController.navigate(Screen.Categories.route) }
+                    )
+                }
             }
             item {
-                ActionCard(
-                    icon = {
-                        AppIcon24(
-                            Icons.Default.DarkMode,
-                            contentDescription = null,
-                            tint = FinanceTheme.colors.successDefault
-                        )
-                    },
-                    iconBackground = FinanceTheme.colors.successMuted,
-                    title = stringResource(R.string.settings_theme),
-                    subtitle = stringResource(R.string.settings_theme_subtitle),
-                    onClick = { navController.navigate(Screen.Theme.route) }
-                )
-            }
-            item {
-                ActionCard(
-                    icon = {
-                        AppIcon24(
-                            Icons.Default.Language,
-                            contentDescription = null,
-                            tint = FinanceTheme.colors.extraDefault
-                        )
-                    },
-                    iconBackground = FinanceTheme.colors.extraMuted,
-                    title = stringResource(R.string.settings_language),
-                    subtitle = stringResource(R.string.settings_language_subtitle),
-                    onClick = { navController.navigate(Screen.Language.route) }
-                )
-            }
-            item {
-                ActionCard(
-                    icon = {
-                        AppIcon24(
-                            Icons.Default.NotificationsActive,
-                            contentDescription = null,
-                            tint = FinanceTheme.colors.infoDefault
-                        )
-                    },
-                    iconBackground = FinanceTheme.colors.infoMuted,
-                    title = stringResource(R.string.settings_notifications),
-                    subtitle = stringResource(R.string.settings_notifications_subtitle),
-                    onClick = { navController.navigate(Screen.Reminders.route) }
-                )
-            }
-            item {
-                ActionCard(
-                    icon = {
-                        AppIcon24(
-                            Icons.Default.Info,
-                            contentDescription = null,
-                            tint = FinanceTheme.colors.extraDefault
-                        )
-                    },
-                    iconBackground = FinanceTheme.colors.extraMuted,
-                    title = stringResource(R.string.settings_about),
-                    subtitle = stringResource(R.string.settings_about_subtitle),
-                    onClick = { navController.navigate(Screen.About.route) }
-                )
-            }
-            item {
-                ActionCard(
-                    icon = {
-                        AppIcon24(
-                            Icons.Default.VisibilityOff,
-                            contentDescription = null,
-                            tint = FinanceTheme.colors.infoDefault
-                        )
-                    },
-                    iconBackground = FinanceTheme.colors.infoMuted,
-                    title = stringResource(R.string.settings_privacy_hide),
-                    subtitle = stringResource(R.string.settings_privacy_hide_subtitle),
-                    showChevron = false,
-                    trailing = {
-                        Switch(
-                            checked = privacyHideEnabled,
-                            onClick = onPrivacyHideToggle
-                        )
-                    }
-                )
+                SettingsGroupCard(title = stringResource(R.string.settings_group_misc)) {
+                    SettingsRow(
+                        title = stringResource(R.string.settings_notifications),
+                        subtitle = stringResource(R.string.settings_notifications_subtitle),
+                        icon = Icons.Default.NotificationsActive,
+                        onClick = { navController.navigate(Screen.Reminders.route) }
+                    )
+                    SettingsRow(
+                        title = stringResource(R.string.settings_about),
+                        subtitle = stringResource(R.string.settings_about_subtitle),
+                        icon = Icons.Default.Info,
+                        onClick = { navController.navigate(Screen.About.route) }
+                    )
+                }
             }
         }
     }
