@@ -297,7 +297,13 @@ class BackupViewModelTest {
     fun `exportCSV failure does not record last backup date`() = runTest {
         every { CSVHelper.exportToCSV(any(), any(), any(), any()) } returns null
 
-        viewModel.exportCSV()
+        viewModel.isExportingCSV.test {
+            awaitItem() shouldBe false
+            viewModel.exportCSV()
+            awaitItem() shouldBe true
+            awaitItem() shouldBe false
+            cancelAndIgnoreRemainingEvents()
+        }
 
         coVerify(exactly = 0) { userPreferencesRepository.setLastBackupAtEpochDay(any()) }
     }

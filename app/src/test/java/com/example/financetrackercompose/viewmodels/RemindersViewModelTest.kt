@@ -10,6 +10,7 @@ import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -85,9 +86,9 @@ class RemindersViewModelTest {
 
     @Test
     fun `threshold and toggle flows expose stored values`() = runTest {
-        viewModel.idleEnabled.value shouldBe false
-        viewModel.idleThresholdDays.value shouldBe 7
-        viewModel.backupEnabled.value shouldBe false
-        viewModel.backupThresholdDays.value shouldBe 30
+        viewModel.idleEnabled.first() shouldBe false
+        viewModel.idleThresholdDays.first() shouldBe 7
+        viewModel.backupEnabled.first() shouldBe false
+        viewModel.backupThresholdDays.first() shouldBe 30
     }
 }
