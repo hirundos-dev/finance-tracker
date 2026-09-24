@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-25 — refactor: группа настроек на 3 секционные карточки (SettingsGroupCard), SettingsRow вместо ActionCard (SDD task 3)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Настройки рендерились 7 отдельными `ActionCard` с индивидуальными иконками/подписями — нечитаемый список без группировки. План SDD: regroup в 3 секции (Общие/Данные/Прочее) карточками `SettingsGroupCard` и строками `SettingsRow` (Task 1 — строки `settings_group_*`, Task 2 — компоненты). **Дефект плана:** в Task 3 бриф для privacy-строки опускал обязательный параметр `SettingsRow.onClick` (в `ActionCard` он был опционален `= null`) — первая компиляция падала `NO_VALUE_FOR_PARAMETER`; привитой `androidx.compose.ui.unit.dp` импорт был уже мёртв до задачи. |
+| 🔧 Fix | `SettingsScreenContent`: 7 `ActionCard` → 3 `item { SettingsGroupCard(settings_group_general/data/misc) }`, 7 строк `SettingsRow` c `icon = Icons.Default.*` и прежними роутами (Theme/Language/Backup/Categories/Reminders/About), privacy-строка — `showChevron = false` + `Switch(checked = privacyHideEnabled, onClick = onPrivacyHideToggle)` + `onClick = {}` (строка инертна — ровно как в старом `ActionCard` без onClick; переключает только Switch). Imports: −`ActionCard` −`AppIcon24` −`size` −мёртвый `dp`, +`SettingsGroupCard` +`SettingsRow`. Публичные `SettingsScreen`, VM-проводка, `SettingsScreenPreview` не тронуты. |
+| 📡 Blast Zone | `screens/SettingsScreen.kt` (только `SettingsScreenContent` + импорты). Callers: `SettingsScreen` (обёртка) и превью — прежние сигнатуры. Компоненты Task 2 (`SettingsGroupCard`/`SettingsRow`) не менялись. Route-карта: Theme/Language/Backup/Categories/Reminders/About — идентична старой, Навигация не тронута. Строки `settings_group_*` уже в `values`/`values-en` (Task 1). |
+| ⚠️ Risks | 1) `onClick = {}` у privacy-строки — осознанное отклонение от вербатима бриф (бриф не компилировался); поведение идентично старому `ActionCard` (без клика по карточке). 2) Визуально иконки в `SettingsRow` используют единый нейтральный акцент вместо прежних цветных (brand/info/success/extra) — решение Task 2, не этого диффа. 3) Роуты остались теми же — риск регрессии навигации минимален (проверено компиляцией трёх тасков). |
+| ✅ How to Verify | 1) `:app:compileDebugKotlin` — BUILD SUCCESSFUL. 2) `:app:testDebugUnitTest` — BUILD SUCCESSFUL, 259/0 (первый прогон: известный флейк `BackupViewModelTest.importFile IMPORT deduplicates` — Turbine-таймаут, в изоляции PASS). 3) `:app:compileDebugAndroidTestKotlin` — BUILD SUCCESSFUL. 4) Устройство: Настройки → 3 карточки (Общие: Тема/Язык/Скрыть суммы со Switch без стрелки; Данные: Резервная копия/Категории; Прочее: Уведомления/О приложении); все роуты переходят на свои экраны. |
+
 ### 2026-09-24 — refactor: разделение Chip на Chip (простой) и ChipSelect (фильтр со шторкой); стрелка только у невыбранного фильтра, бейдж количества, опциональная ведущая иконка
 
 | | |
