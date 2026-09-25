@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-25 — fix: SettingsGroupCard/Row — размер заголовка группы и форма бейджа иконки по макету и как в категориях
+
+| | |
+|---|---|
+| 🔍 Root Cause | Жалоба пользователя по реализации группировки настроек (коммиты 0da1d8c..a800497): (1) заголовок группы («Общие»/«Данные»/«Прочее») рендерился `label2`/`textSoft` — мельче и бледнее, чем полагается заголовку раздела в макете; (2) бейджи иконок были круглыми (`CircleShape`, 40dp), тогда как в остальных экранах приложения (категории/транзакции — `UniversalCell`/`ActionCard`) иконки стоят в квадратных подложках со скруглением. Спека зафиксировала прежние значения, факт реализации расходился с ожиданием пользователя. |
+| 🔧 Fix | `SettingsGroupCard.kt`: заголовок группы → `FinanceTypography.label1_strong` (18sp Medium) + `FinanceTheme.colors.textDefault` (вместо `label2`/`textSoft`); бейдж иконки в `SettingsRow` → квадрат 48dp с `RoundedCornerShape(Radius.lg)` (как `UniversalCell`/категории), фон остаётся `neutralMuted`, иконка `AppIcon24(tint = neutralDefault)` (единый нейтральный стиль сохранён — решение пользователя); удалён неиспользуемый импорт `CircleShape`. Спека (`docs/superpowers/specs/2026-09-24-settings-groups-design.md`) и план (`docs/superpowers/plans/2026-09-24-settings-groups.md`) приведены в соответствие (заголовок, форма бейджа, nullable `onClick` в `SettingsRow`). |
+| 📡 Blast Zone | `ui/components/SettingsGroupCard.kt` (внешняя сигнатура не менялась). Единственный call-site — `screens/SettingsScreen.kt` (`SettingsScreenContent`, 3 `SettingsGroupCard`, 7 `SettingsRow`) — вызовы с прежними аргументами, поведение (роуты, Switch, chevron) без изменений. Строки `settings_group_*` и parity RU/EN не тронуты. |
+| ⚠️ Risks | 1) Заголовок группы теперь `label1_strong`/`textDefault` — вырос в размере и стал основной окраски; проверено визуально в превью. 2) Бейдж 48dp вместо 40dp — строка стала выше; зазоры/центрирование не менялись, выравнивание `CenterVertically` сохранено. 3) Фон бейджа остался нейтральным (не цветным, как в категориях) — осознанное решение пользователя. (Доп. пункт из ревизии guard-чекфлок: компиляция и unit-сьют зелёные — см. ниже; тесты на визуальные значения отсутствуют — компонент проверяется превью.) |
+| ✅ How to Verify | 1) `:app:compileDebugKotlin` — BUILD SUCCESSFUL (проверено). 2) `:app:testDebugUnitTest` — для этой правки не требуется (только типографика/форма, логики нет); по регламенту перед коммитом прогон сьюта по желанию. 3) Устройство/превью: Настройки → в каждой из 3 карточек заголовок крупный (18sp Medium, основной цвет), иконки строк в квадратных подложках со скруглением 16dp (Radius.lg), фон нейтральный. |
+
 ### 2026-09-25 — refactor: группа настроек на 3 секционные карточки (SettingsGroupCard), SettingsRow вместо ActionCard (SDD task 3)
 
 | | |

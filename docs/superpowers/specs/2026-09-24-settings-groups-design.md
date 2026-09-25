@@ -55,7 +55,7 @@ Scaffold
  └─ CustomNavigationBar("Настройки")        ← общий заголовок (как сейчас)
  └─ LazyColumn (contentPadding md, вертикальный отступ sm)
      ├─ Card «Общие»
-     │   ├─ заголовок-строка: «Общие» (label2, textSoft, без иконки, некликабельно)
+     │   ├─ заголовок-строка: «Общие» (label1_strong, textDefault, без иконки, некликабельно)
      │   ├─ строка: Тема · Светлая, тёмная или системная        >  → Theme
      │   ├─ строка: Язык · Русский, английский или системный    >  → Language
      │   └─ строка: Скрывать суммы · <существ. подпись>   [Switch] (без >)
@@ -88,11 +88,11 @@ fun SettingsGroupCard(
         elevation = CardDefaults.cardElevation(FinanceTheme.elevations.xsmall)
     ) {
         Column(Modifier.padding(vertical = Spacing.sm)) {
-            // заголовок-строка: padding(start=md, end=md), label2/textSoft, некликабельно
+            // заголовок-строка: padding(start=md, end=md), label1_strong/textDefault, некликабельно
             Text(
                 text = title,
-                style = FinanceTypography.label2,
-                color = FinanceTheme.colors.textSoft,
+                style = FinanceTypography.label1_strong,
+                color = FinanceTheme.colors.textDefault,
                 modifier = Modifier.padding(horizontal = Spacing.md)
             )
             Spacer(modifier = Modifier.height(Spacing.xs))
@@ -117,7 +117,7 @@ fun SettingsRow(
 )
 ```
 
-- **Бейдж**: кружок 40dp (`CircleShape`), фон `neutralMuted`, внутри `AppIcon24(tint = neutralDefault)`. **Единый нейтральный стиль** для всех строк (решение пользователя; цветовая кодировка не применяется).
+- **Бейдж**: квадрат 48dp со скруглением `RoundedCornerShape(Radius.lg)` (как в `UniversalCell`/категориях), фон `neutralMuted`, внутри `AppIcon24(tint = neutralDefault)`. **Единый нейтральный стиль** для всех строк (решение пользователя; цветовая кодировка не применяется).
 - Текст: `label1`/`textDefault` (title) + `caption`/`textSoft` (subtitle), как в `ActionCard`.
 - Справа: `trailing` (если задан) + chevron `KeyboardArrowRight` только при `showChevron`.
 - Чего НЕТ: разделителей между строками (решение пользователя), зазоры только `Spacing.sm`.

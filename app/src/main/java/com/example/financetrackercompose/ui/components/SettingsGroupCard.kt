@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -54,8 +53,8 @@ fun SettingsGroupCard(
         Column(Modifier.padding(vertical = Spacing.sm)) {
             Text(
                 text = title,
-                style = FinanceTypography.label2,
-                color = FinanceTheme.colors.textSoft,
+                style = FinanceTypography.label1_strong,
+                color = FinanceTheme.colors.textDefault,
                 modifier = Modifier.padding(horizontal = Spacing.md)
             )
             Spacer(modifier = Modifier.height(Spacing.xs))
@@ -93,8 +92,9 @@ fun SettingsRow(
         if (icon != null) {
             Box(
                 modifier = Modifier
-                    .size(40.dp)
-                    .background(FinanceTheme.colors.neutralMuted, CircleShape),
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(Radius.lg))
+                    .background(FinanceTheme.colors.neutralMuted),
                 contentAlignment = Alignment.Center
             ) {
                 AppIcon24(
