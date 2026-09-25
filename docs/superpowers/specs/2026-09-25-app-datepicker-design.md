@@ -73,8 +73,9 @@ fun AppDatePicker(
 )
 ```
 
-- Stateless по внешнему виду: `displayedMonth` — внутренний `rememberSaveable { displayedYearMonth }`,
-  инициализируется месяцем `initialSelectedDate` либо текущим.
+- Stateless по внешнему виду: токены `displayedYear` + `displayedMonth` — внутренние
+  `rememberSaveable { mutableIntStateOf(...) }` (YearMonth инициализируется месяцем
+  `initialSelectedDate` либо текущим; в Bundle хранятся два Int, не YearMonth).
 - Структура:
   - Шапка: стрелка ‹ (disabled на прошлых месяцах нельзя опустить ниже разумного предела —
     нижняя граница отсутствует), заголовок `«Май 2026»` (tap-to-today), стрелка › (disabled,

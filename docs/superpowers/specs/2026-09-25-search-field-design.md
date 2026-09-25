@@ -24,9 +24,9 @@
   (`FocusRequester.requestFocus()` находит focusable-цель внутри).
 - Остальное без изменений: back-иконка, фон `backgroundSurface02`, `windowInsets`,
   сигнатура `NavBarSearch(query, onQueryChange, onBack, modifier, focusRequester)`.
-- Caller `SearchScreen.kt:121-128` не меняется (аргументы прежние).
-- Параметр `placeholder` из сигнатуры `NavBarSearch` удаляется (метку несёт `AppTextField`);
-  строки `search_placeholder` переиспользуются в роли label.
+- Caller `SearchScreen.kt:121-128` — правка минимальна: убрать аргумент
+  `placeholder = stringResource(R.string.search_placeholder)` (метку несёт `AppTextField`,
+  строку `search_placeholder` используем как `label` внутри `NavBarSearch`).
 
 **Замечание:** `AppTextField.leadingIcon` отрисовывается в боксе `CenterStart` с
 `padding(start = 8.dp)` — совпадает с текущим позиционированием иконки; новых строк не нужно.
@@ -41,9 +41,9 @@
 
 ## Затрагиваемые файлы
 
-- Modify: `ui/components/NavBarSearch.kt` (title-слот → `AppTextField`)
+- Modify: `ui/components/NavBarSearch.kt` (title-слот → `AppTextField`, `placeholder`-параметр удалён)
 - Modify: `res/values/strings.xml`, `res/values-en/strings.xml` (`app_name` → `marle`)
-- Caller `SearchScreen.kt` — без правок (проверить, что не ругается на удалённый `placeholder`)
+- Modify: `screens/SearchScreen.kt` (убрать аргумент `placeholder`)
 
 ## Проверка
 
