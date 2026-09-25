@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FinanceTrackerCompose</string>
+    <string name="app_name">marle</string>
 
     <!-- Навигация / Заголовки -->
     <string name="nav_overview">Обзор операций</string>
@@ -85,8 +85,8 @@
     <string name="settings_about_subtitle">Версия, лицензия, данные</string>
     <string name="settings_theme">Тема</string>
     <string name="settings_theme_subtitle">Светлая, тёмная или системная</string>
-    <string name="settings_privacy_hide">Скрывать суммы поворотом экрана</string>
-    <string name="settings_privacy_hide_subtitle">Переверните телефон экраном вниз — суммы скроются на всех экранах</string>
+    <string name="settings_privacy_hide">Скрыть баланс жестом</string>
+    <string name="settings_privacy_hide_subtitle">Переверните телефон экраном вниз, чтобы скрыть или показать баланс</string>
     <string name="privacy_hint_title">Суммы скрыты</string>
     <string name="privacy_hint_message">Когда экран повёрнут вниз, суммы скрыты на всех экранах.\nПереверните телефон ещё раз — суммы появятся снова.</string>
     <string name="privacy_hint_got_it">Понятно</string>
@@ -120,8 +120,8 @@
     <string name="settings_about">О приложении</string>
     <string name="settings_version">Версия 1.0.0</string>
     <string name="settings_csv_format">CSV и JSON</string>
-    <string name="settings_save_location">В папке Downloads/FinanceTracker</string>
-    <string name="settings_export_complete">Экспорт завершен!\nФайл: %s\nПапка: Downloads/FinanceTracker</string>
+    <string name="settings_save_location">В папке Downloads/marle</string>
+    <string name="settings_export_complete">Экспорт завершен!\nФайл: %s\nПапка: Downloads/marle</string>
     <string name="settings_export_error">Ошибка при экспорте данных</string>
     <string name="settings_permission_denied">Нет доступа к файлам. Разрешите доступ в настройках приложения</string>
     <string name="settings_import_restore_title">Режим импорта</string>

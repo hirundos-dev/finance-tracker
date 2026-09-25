@@ -1,0 +1,123 @@
+package com.example.marle.ui.components
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview
+import com.example.marle.R
+import com.example.marle.ui.theme.FinanceTheme
+import com.example.marle.ui.theme.MarleTheme
+import com.example.marle.ui.theme.FinanceTypography
+import com.example.marle.ui.tokens.Radius
+
+@Composable
+fun AccordionItem(
+    title: String,
+    value: String,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    expandDesc: String,
+    collapseDesc: String,
+    modifier: Modifier = Modifier,
+    masked: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val maskedPlaceholder = stringResource(R.string.privacy_amount_placeholder)
+    Column(
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(Radius.lg))
+                .toggleable(
+                    value = expanded,
+                    role = Role.Button,
+                    onValueChange = { onToggle() }
+                )
+                .semantics {
+                    contentDescription = buildString {
+                        append(title).append(", ")
+                        append(if (masked) maskedPlaceholder else value)
+                    }
+                    stateDescription = if (expanded) collapseDesc else expandDesc
+                }
+                .padding(vertical = 8.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = title,
+                        style = FinanceTypography.h4,
+                        color = FinanceTheme.colors.textDefault,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    MaskedAmountText(
+                        text = value,
+                        masked = masked,
+                        style = FinanceTypography.h3,
+                        color = FinanceTheme.colors.textDefault
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                AppIcon24(
+                    imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    contentDescription = null,
+                    tint = FinanceTheme.colors.textSoft
+                )
+            }
+        }
+        if (expanded) {
+            content()
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun AccordionItemPreview() {
+    MarleTheme {
+        AccordionItem(
+            title = "РџСЂРѕРґСѓРєС‚С‹",
+            value = "12 500 в‚Ѕ",
+            expanded = true,
+            onToggle = {},
+            expandDesc = "РџРѕРєР°Р·Р°С‚СЊ РґРµС‚Р°Р»Рё",
+            collapseDesc = "РЎРєСЂС‹С‚СЊ РґРµС‚Р°Р»Рё"
+        ) {
+            Text(
+                text = "РЎРїРёСЃРѕРє РїРѕРєСѓРїРѕРє",
+                style = FinanceTypography.body2,
+                color = FinanceTheme.colors.textSoft,
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
+        }
+    }
+}

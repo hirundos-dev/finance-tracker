@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FinanceTrackerCompose</string>
+    <string name="app_name">marle</string>
 
     <!-- Навигация / Заголовки -->
     <string name="nav_overview">Transactions Overview</string>
@@ -120,8 +120,8 @@
     <string name="settings_about">About the app</string>
     <string name="settings_version">Version 1.0.0</string>
     <string name="settings_csv_format">CSV and JSON</string>
-    <string name="settings_save_location">In Downloads/FinanceTracker folder</string>
-    <string name="settings_export_complete">Export finished!\nFile: %s\nFolder: Downloads/FinanceTracker</string>
+    <string name="settings_save_location">In Downloads/marle folder</string>
+    <string name="settings_export_complete">Export finished!\nFile: %s\nFolder: Downloads/marle</string>
     <string name="settings_export_error">Error exporting data</string>
     <string name="settings_permission_denied">No access to files. Grant access in the app settings</string>
     <string name="settings_import_restore_title">Import mode</string>

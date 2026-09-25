@@ -24,7 +24,7 @@
         tools:node="remove" />
 
     <application
-        android:name=".FinanceTrackerApplication"
+        android:name=".MarleApplication"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -32,7 +32,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.FinanceTrackerCompose"
+        android:theme="@style/Theme.Marle"
         tools:targetApi="31" >
 
         <!-- WorkManager: кастомная HiltWorkerFactory через Configuration.Provider (backlog 9.6) -->
@@ -47,7 +47,7 @@
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher_round"
             android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.FinanceTrackerCompose">
+            android:theme="@style/Theme.Marle">
         </activity>
 
         <activity-alias

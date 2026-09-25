@@ -6,11 +6,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.financetrackercompose"
+    namespace = "com.example.marle"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.example.financetrackercompose"
+        applicationId = "com.example.marle"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

@@ -1,4 +1,4 @@
-﻿# Finance Tracker — Android
+﻿# marle — Android
 
 Personal finance tracking app (income/expenses) for Android.
 Stack: Kotlin, Jetpack Compose, Room, Coroutines, Flow, Hilt.

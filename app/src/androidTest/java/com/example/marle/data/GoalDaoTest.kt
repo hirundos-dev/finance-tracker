@@ -1,0 +1,169 @@
+package com.example.marle.data
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.cash.turbine.test
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
+
+@RunWith(AndroidJUnit4::class)
+class GoalDaoTest {
+
+    private lateinit var db: FinanceDatabase
+    private lateinit var goalDao: GoalDao
+    private lateinit var transactionDao: TransactionDao
+
+    @Before
+    fun createDb() {
+        db = TestDatabase.create()
+        goalDao = db.goalDao()
+        transactionDao = db.transactionDao()
+    }
+
+    @After
+    fun closeDb() {
+        db.close()
+    }
+
+    private fun goal(
+        name: String = "На отпуск",
+        keyword: String = "отпуск",
+        targetAmount: Double = 100000.0,
+        iconName: String = "Flight",
+        colorIndex: Int = 0
+    ) = Goal(name = name, keyword = keyword, targetAmount = targetAmount, iconName = iconName, colorIndex = colorIndex)
+
+    @Test
+    fun insertGoal_and_getAllGoals() = runTest {
+        goalDao.insertGoal(goal(name = "На отпуск"))
+        goalDao.insertGoal(goal(name = "На телефон"))
+
+        goalDao.getAllGoals().test {
+            awaitItem() shouldHaveSize 2
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun getGoalById_returns_correct() = runTest {
+        val id = goalDao.insertGoal(goal(name = "Цель"))
+
+        val result = goalDao.getGoalById(id)
+        result.shouldNotBeNull()
+        result.name shouldBe "Цель"
+    }
+
+    @Test
+    fun getGoalById_returns_null_for_unknown() = runTest {
+        goalDao.getGoalById(999).shouldBeNull()
+    }
+
+    @Test
+    fun deleteGoalById_removes() = runTest {
+        val id = goalDao.insertGoal(goal())
+
+        goalDao.deleteGoalById(id)
+
+        goalDao.getAllGoals().test {
+            awaitItem() shouldHaveSize 0
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun updateGoal_changes_fields() = runTest {
+        val id = goalDao.insertGoal(goal(name = "Старое"))
+
+        goalDao.updateGoal(id, name = "Новое", keyword = "новое", targetAmount = 50000.0, iconName = "Star", colorIndex = 1)
+
+        val result = goalDao.getGoalById(id)
+        result.shouldNotBeNull()
+        result.name shouldBe "Новое"
+        result.keyword shouldBe "новое"
+        result.targetAmount shouldBe 50000.0
+    }
+
+    @Test
+    fun getAllGoalsProgress_calculates_from_transactions() = runTest {
+        val goalId = goalDao.insertGoal(goal(keyword = "отпуск"))
+
+        transactionDao.insert(
+            Transaction(
+                amount = 50000.0,
+                category = "Накопления",
+                type = TransactionType.EXPENSE,
+                date = System.currentTimeMillis(),
+                note = "отпуск"
+            )
+        )
+
+        goalDao.getAllGoalsProgress(TransactionType.INCOME, TransactionType.EXPENSE).test {
+            val progress = awaitItem()
+            progress shouldHaveSize 1
+            progress[0].id shouldBe goalId
+            progress[0].progress shouldBe 50000.0
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun getAllGoalsProgress_no_matching_transactions() = runTest {
+        goalDao.insertGoal(goal(keyword = "отпуск"))
+
+        goalDao.getAllGoalsProgress(TransactionType.INCOME, TransactionType.EXPENSE).test {
+            val progress = awaitItem()
+            progress shouldHaveSize 1
+            progress[0].progress shouldBe 0.0
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun getAllGoalsProgress_ignores_income() = runTest {
+        goalDao.insertGoal(goal(keyword = "отпуск"))
+
+        transactionDao.insert(
+            Transaction(
+                amount = 100000.0,
+                category = "Зарплата",
+                type = TransactionType.INCOME,
+                date = System.currentTimeMillis(),
+                note = "отпуск"
+            )
+        )
+
+        goalDao.getAllGoalsProgress(TransactionType.INCOME, TransactionType.EXPENSE).test {
+            val progress = awaitItem()
+            progress[0].progress shouldBe 0.0
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun getAllGoalsOnce_returnsInsertedGoals() = runTest {
+        goalDao.insertGoal(goal(name = "Цель 1"))
+        goalDao.insertGoal(goal(name = "Цель 2"))
+
+        val result = goalDao.getAllGoalsOnce()
+        result shouldHaveSize 2
+        result[0].name shouldBe "Цель 1"
+        result[1].name shouldBe "Цель 2"
+    }
+
+    @Test
+    fun deleteAll_removesEverything() = runTest {
+        goalDao.insertGoal(goal(name = "Цель 1"))
+        goalDao.insertGoal(goal(name = "Цель 2"))
+
+        goalDao.deleteAll()
+
+        val result = goalDao.getAllGoalsOnce()
+        result shouldHaveSize 0
+    }
+}

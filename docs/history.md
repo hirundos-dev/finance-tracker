@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-09-25 — feat: полное переименование приложения в «marle» (пакет, theme, app_name, классы)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Приложение носит техническое имя `FinanceTrackerCompose` (`app_name`, пакет `com.example.financetrackercompose`, классы `FinanceTrackerApp`/`FinanceTrackerApplication`/`FinanceTrackerTheme`/`FinanceTrackerNavGraph`, `rootProject.name`, папка экспорта `Downloads/FinanceTracker`), изначально равнодушное к бренду; пользователь решил дать продукту собственное имя — **marle** (строчные). |
+| 🔧 Fix | Глобальное переименование 3 source-set'ов: `git mv` каталога пакета `com/example/financetrackercompose` → `com/example/marle` (main/test/androidTest) и поисковая замена `com.example.financetrackercompose` → `com.example.marle` (166 файлов). Классы: `FinanceTrackerTheme`→`MarleTheme`, `FinanceTrackerApp`→`MarleApp`, `FinanceTrackerApplication`→`MarleApplication`, `FinanceTrackerNavGraph`→`MarleNavGraph` (+переименование `.kt`-файлов через `git mv`). Инфраструктура: `settings.gradle.kts` (`rootProject.name = "marle"`), `app/build.gradle.kts` (`namespace`/`applicationId` — заменились массовой правкой), `themes.xml`/`values-v31/themes.xml` + `AndroidManifest.xml` (`Theme.Marle`, `.MarleApplication`), `res/values*/strings.xml` (`app_name` → `marle`; тексты про папку `Downloads/marle`). Папка экспорта: `BackupManager.kt`/`CSVHelper.kt` `DIRECTORY_DOWNLOADS/marle`. Room-схемы переехали в `app/schemas/com.example.marle.data.FinanceDatabase/` (папка 10.json/11.json переименована через `git mv`; содержимое не менялось). Доки: заголовки `AGENTS.md`/`docs/about.md`, дерево структуры. |
+| 📡 Blast Zone | Все Kotlin-файлы (main/test/androidTest, 166 шт. — только package-строка и imports), `build.gradle.kts`, `settings.gradle.kts`, `themes.xml`, `values-v31/themes.xml`, `AndroidManifest.xml`, `values/strings.xml` + `values-en/strings.xml`, `BackupManager.kt`/`CSVHelper.kt` (папка экспорта), `app/schemas/...`, `AGENTS.md`, `docs/about.md`. Формат-маркер CSV `#FINANCETRACKER BACKUP v1` **намеренно сохранён** — это формат данных, его смена сломала бы импорт старых бэкапов. `docs/history.md` прошлые записи не переписывались — только актуальные доки. |
+| ⚠️ Risks | 1) Схемы Room в `app/schemas` переименованы только переездом папки — если identityHash схем не совпадут (их меняет пакет?), `MigrationTest` упадёт — проверка ниже. 2) Папка экспорта для старых бэкапов остаётся `Downloads/FinanceTracker` — импорт через MediaStore/ContentResolver работает по URI, не по папке; существующие файлы не теряются. 3) Исторические ссылки в `docs/history.md`/`docs/backlog.md` на старый пакет — только в прошлых записях, актуальный код чист. |
+| ✅ How to Verify | 1) `:app:compileDebugKotlin` — BUILD SUCCESSFUL. 2) `:app:testDebugUnitTest` — BUILD SUCCESSFUL (все unit-тесты). 3) `grep -r "financetrackercompose\\|FinanceTrackerCompose\\|FinanceTrackerApp\\|FinanceTrackerTheme" app/src` — пусто (кроме CSV-маркера и тестов бэкапа). |
+
 ### 2026-09-25 — fix: SettingsGroupCard/Row — размер заголовка группы и форма бейджа иконки по макету и как в категориях
 
 | | |

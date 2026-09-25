@@ -1,4 +1,4 @@
-﻿# FinanceTrackerCompose — Project Documentation
+﻿# marle — Project Documentation
 
 Personal finance tracking app (income/expenses) for Android.
 Stack: Kotlin, Jetpack Compose, Room, Coroutines, Flow, Hilt.
@@ -241,8 +241,8 @@ app/src/main/java/.../
 +-- ui/theme/          # Theme, Primitives, Typography
 +-- utils/             # FormatUtils, DateUtils, CSVHelper, etc.
 +-- viewmodels/        # FinanceVM, CategoriesVM, GoalsVM, BackupVM, SettingsVM, ThemeVM
-+-- FinanceTrackerApp.kt
-+-- FinanceTrackerApplication.kt
++-- MarleApp.kt
++-- MarleApplication.kt
 +-- MainActivity.kt
 +-- ComponentPreview.kt
 ```

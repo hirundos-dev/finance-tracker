@@ -1,0 +1,48 @@
+package com.example.marle.data
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.compose.runtime.Stable
+import kotlinx.coroutines.flow.Flow
+
+@Stable
+data class GoalProgress(
+    val id: Long,
+    val progress: Double
+)
+
+@Dao
+interface GoalDao {
+    @Query("SELECT * FROM goals ORDER BY id ASC")
+    fun getAllGoals(): Flow<List<Goal>>
+
+    @Query("SELECT * FROM goals WHERE id = :id")
+    suspend fun getGoalById(id: Long): Goal?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertGoal(goal: Goal): Long
+
+    @Query("UPDATE goals SET name = :name, keyword = :keyword, targetAmount = :targetAmount, iconName = :iconName, colorIndex = :colorIndex WHERE id = :id")
+    suspend fun updateGoal(id: Long, name: String, keyword: String, targetAmount: Double, iconName: String, colorIndex: Int)
+
+    @Query("DELETE FROM goals WHERE id = :id")
+    suspend fun deleteGoalById(id: Long)
+
+    @Query("SELECT * FROM goals")
+    suspend fun getAllGoalsOnce(): List<Goal>
+
+    @Query("DELETE FROM goals")
+    suspend fun deleteAll()
+
+    @Query("""
+        SELECT g.id AS id,
+               COALESCE(SUM(CASE WHEN t.type = :expenseType THEN t.amount ELSE 0 END), 0)
+                 - COALESCE(SUM(CASE WHEN t.type = :incomeType THEN t.amount ELSE 0 END), 0) AS progress
+        FROM goals g
+        LEFT JOIN transactions t ON LOWER(t.note) = g.keyword
+        GROUP BY g.id
+    """)
+    fun getAllGoalsProgress(incomeType: TransactionType, expenseType: TransactionType): Flow<List<GoalProgress>>
+}
