@@ -378,10 +378,11 @@ All items follow the template from `docs/improvement.md`.
 ---
 
 ### 9.2 Кастомные компоненты ввода
-**Status:** idea → deferred (2026-09-22). Поля ввода (текст/дата) уже кастомные (`AppTextField`, `AppDateField`), как и Checkbox/RadioButton/Switch/Chip. Осталось 2 raw Material-точки — отложено, не актуально:
+**Status:** done (search-поле 2026-09-25); календарь — deferred (спека `docs/superpowers/specs/2026-09-25-app-datepicker-design.md`, реализация отдельным заходом)
+**Источник:** идея → deferred (2026-09-22). Поля ввода (текст/дата) уже кастомные (`AppTextField`, `AppDateField`), как и Checkbox/RadioButton/Switch/Chip.
 
-- **Свой search-поле:** `NavBarSearch.kt:34` использует `BasicTextField` внутри `TopAppBar` (h5-стиль, placeholder, `ImeAction.Done`, `FocusRequester`). Нужен фирменный серч-компонент.
-- **Свой календарь:** `EditTransactionScreen.kt:243` использует Material3 `DatePicker` в `UniversalBottomSheet` (календарь + Apply/Cancel). Нужжен свой грид месяцев/дней, темизация под `FinanceTheme` — задача L/XL, делать отдельно.
+- **Свой search-поле — done (2026-09-25):** `NavBarSearch.kt` переведён на `AppTextField` (UNDERLINE, плавающая метка, `SearchIcon` слева, `isClearable`, `ImeAction.Done`, автофокус сохранён). Спека `docs/superpowers/specs/2026-09-25-search-field-design.md`.
+- **Свой календарь — deferred (спека утверждена 2026-09-25, реализация отложена):** `EditTransactionScreen.kt:243` использует Material3 `DatePicker` в `UniversalBottomSheet` (календарь + Apply/Cancel). Нужен свой грид месяцев/дней, темизация под `FinanceTheme` — задача L/XL, делать отдельно. Дизайн-решения: месяц+стрелки ‹ ›, ограничение «до сегодня включительно», Apply/Cancel, первый день недели по локали (RU — Пн, EN — Вс), приглушённые соседние дни (6×7), подсветка «сегодня» + возврат к текущему месяцу тапом по заголовку, выбранный день заливкой brand, тап по чужому дню выбирает и переключает месяц.
 
 ---
 
