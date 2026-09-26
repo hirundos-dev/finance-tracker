@@ -4,6 +4,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,7 +29,6 @@ import com.example.marle.ui.components.ButtonVariant
 import com.example.marle.ui.components.RadioButton
 import com.example.marle.data.availableColors
 import com.example.marle.data.availableIconsByName
-import com.example.marle.data.PeriodSummaryDto
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
 import com.example.marle.ui.CategoryVisuals
@@ -48,6 +49,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.marle.navigation.Screen
 import com.example.marle.ui.tokens.Spacing
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -57,6 +59,8 @@ private val transactionTypeSaver = Saver<TransactionType?, String>(
     save = { it?.name },
     restore = { TransactionType.valueOf(it) }
 )
+
+private const val SEARCH_DEBOUNCE_MS = 300L
 
 private class GroupCache {
     var count: Int = 0
@@ -83,8 +87,7 @@ fun HistoryScreen(
         masked = masked,
         visuals = visuals,
         onDeleteTransaction = viewModel::deleteTransaction,
-        pagedFlowFactory = viewModel::getTransactionsForPeriodPaged,
-        periodSummaryFactory = viewModel::getPeriodSummary,
+        pagedFlowFactory = viewModel::getTransactionsSearchPaged,
         navController = navController
     )
 }
@@ -95,8 +98,7 @@ private fun HistoryScreenContent(
     masked: Boolean,
     visuals: CategoryVisuals,
     onDeleteTransaction: (Transaction) -> Unit,
-    pagedFlowFactory: (startDate: Long, endDate: Long, type: TransactionType?) -> Flow<PagingData<Transaction>>,
-    periodSummaryFactory: (startDate: Long, endDate: Long) -> Flow<PeriodSummaryDto>,
+    pagedFlowFactory: (startDate: Long, endDate: Long, type: TransactionType?, query: String) -> Flow<PagingData<Transaction>>,
     navController: NavController
 ) {
     val colors = FinanceTheme.colors
@@ -112,6 +114,15 @@ private fun HistoryScreenContent(
     var showPeriodPicker by rememberSaveable { mutableStateOf(false) }
     var showTypePicker by rememberSaveable { mutableStateOf(false) }
 
+    // ===== ПОИСК =====
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var debouncedQuery by remember { mutableStateOf("") }
+    LaunchedEffect(searchQuery) {
+        if (searchQuery == debouncedQuery) return@LaunchedEffect
+        delay(SEARCH_DEBOUNCE_MS)
+        debouncedQuery = searchQuery
+    }
+
     val selectedPeriodLabel = remember(selectedPeriodMode, selectedStartDate, selectedEndDate) {
         periodLabel(selectedPeriodMode, selectedStartDate, selectedEndDate)
     }
@@ -122,23 +133,19 @@ private fun HistoryScreenContent(
         }
     }
 
-    val pagedTransactions = remember(selectedStartDate, selectedEndDate, selectedType) {
-        pagedFlowFactory(selectedStartDate, selectedEndDate, selectedType)
+    val pagedTransactions = remember(selectedStartDate, selectedEndDate, selectedType, debouncedQuery) {
+        pagedFlowFactory(selectedStartDate, selectedEndDate, selectedType, debouncedQuery)
     }.collectAsLazyPagingItems()
-
-    val periodSummary by remember(selectedStartDate, selectedEndDate) {
-        periodSummaryFactory(selectedStartDate, selectedEndDate)
-    }.collectAsStateWithLifecycle(initialValue = PeriodSummaryDto(0.0, 0.0))
 
     Scaffold(
         contentWindowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Top),
         topBar = {
+            // Заголовка в баре нет — он вынесен в контент крупным, как в макете.
+            // Иконка поиска тоже убрана: поиск теперь инлайн, под фильтрами.
             CustomNavigationBar(
-                title = stringResource(R.string.nav_history),
-                rightIcon1 = { SearchIcon() },
-                rightAction1 = { navController.navigate(Screen.Search.route) { launchSingleTop = true } },
-                rightIcon2 = { CategoryIcon() },
-                rightAction2 = { navController.navigate(Screen.Categories.route) { launchSingleTop = true } }
+                title = null,
+                rightIcon1 = { CategoryIcon() },
+                rightAction1 = { navController.navigate(Screen.Categories.route) { launchSingleTop = true } }
             )
         },
         containerColor = colors.backgroundSurface02
@@ -153,6 +160,28 @@ private fun HistoryScreenContent(
                     bottom = 16.dp
                 )
         ) {
+            // ===== КРУПНЫЙ ЗАГОЛОВОК + ОБНОВЛЕНИЕ =====
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = Spacing.xs),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.nav_history),
+                    style = FinanceTypography.h2,
+                    color = colors.textDefault,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = { scope.launch { pagedTransactions.refresh() } }) {
+                    AppIcon24(
+                        imageVector = Icons.Default.Refresh,
+                        contentDescription = stringResource(R.string.refresh),
+                        tint = colors.textDefault
+                    )
+                }
+            }
+
             // ===== ЧИПСЫ ФИЛЬТРОВ =====
             BarCloud(
                 modifier = Modifier
@@ -191,57 +220,13 @@ private fun HistoryScreenContent(
                 )
             }
 
-            // ===== СВОДКА ДОХОДЫ/РАСХОДЫ =====
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 8.dp)
-                    .elevationShadow(ElevationLevel.LARGE, RoundedCornerShape(24.dp)),
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.neutralDefault)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(24.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = stringResource(R.string.income_title),
-                            style = FinanceTypography.label2,
-                            color = FinanceTheme.colors.neutralOnDefault
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        MaskedAmountText(
-                            text = formatMoney(periodSummary.income),
-                            masked = masked,
-                            style = FinanceTypography.h3,
-                            color = FinanceTheme.colors.neutralOnDefault
-                        )
-                    }
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = stringResource(R.string.expense_title),
-                            style = FinanceTypography.label2,
-                            color = FinanceTheme.colors.neutralOnDefault
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        MaskedAmountText(
-                            text = formatMoney(periodSummary.expense),
-                            masked = masked,
-                            style = FinanceTypography.h3,
-                            color = FinanceTheme.colors.neutralOnDefault
-                        )
-                    }
-                }
-            }
+            // ===== ПОИСК =====
+            AppSearchField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                placeholder = stringResource(R.string.search_placeholder),
+                modifier = Modifier.padding(bottom = Spacing.md)
+            )
 
             when {
                 pagedTransactions.loadState.refresh is LoadState.Loading && pagedTransactions.itemCount == 0 -> {
@@ -257,16 +242,22 @@ private fun HistoryScreenContent(
                 }
 
                 pagedTransactions.itemCount == 0 && pagedTransactions.loadState.refresh !is LoadState.Loading -> {
+                    // Пусто по-разному звучит для пустого периода и для запроса, который ничего не нашёл
+                    val isSearching = debouncedQuery.isNotBlank()
                     EmptyState(
                         painter = painterResource(R.drawable.empty_state),
-                        title = stringResource(R.string.empty_no_transactions_period),
-                        description = stringResource(R.string.empty_advise),
+                        title = stringResource(
+                            if (isSearching) R.string.empty_no_results else R.string.empty_no_transactions_period
+                        ),
+                        description = stringResource(
+                            if (isSearching) R.string.empty_no_results_hint else R.string.empty_advise
+                        ),
                         modifier = Modifier.fillMaxSize()
                     )
                 }
 
                 else -> {
-                    val cache = remember(selectedStartDate, selectedEndDate, selectedType) {
+                    val cache = remember(selectedStartDate, selectedEndDate, selectedType, debouncedQuery) {
                         GroupCache()
                     }
                     val dayGroups = remember(pagedTransactions.itemCount, pagedTransactions.loadState.refresh) {
@@ -319,7 +310,7 @@ private fun HistoryScreenContent(
 
                                     Text(
                                         text = group.label,
-                                        style = FinanceTypography.h3,
+                                        style = FinanceTypography.h4,
                                         color = colors.textDefault,
                                         modifier = Modifier.padding(top = if (index == 0) 0.dp else 24.dp, bottom = 8.dp)
                                     )
@@ -529,11 +520,8 @@ private fun HistoryScreenPreview() {
             masked = false,
             visuals = CategoryVisuals(emptyMap(), emptyMap()),
             onDeleteTransaction = {},
-            pagedFlowFactory = { _, _, _ ->
+            pagedFlowFactory = { _, _, _, _ ->
                 MutableStateFlow(PagingData.empty<Transaction>()).asStateFlow()
-            },
-            periodSummaryFactory = { _, _ ->
-                MutableStateFlow(PeriodSummaryDto(0.0, 0.0)).asStateFlow()
             },
             navController = rememberNavController()
         )

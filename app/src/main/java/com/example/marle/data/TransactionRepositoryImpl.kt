@@ -11,13 +11,23 @@ import kotlinx.coroutines.flow.flowOf
 import com.example.marle.utils.AndroidLogger
 import com.example.marle.utils.Level
 
-private val ftsEscapeRegex = Regex("[\"'*^(){}!~\\\\]")
+// Служебные символы FTS4: кавычки, звёздочка, скобки, каретка, фигурные скобки,
+// !, ~, обратный слэш, а также двоеточие — по нему FTS4 трактует запрос как фильтр
+// по колонке («note:abc»). Без его экранирования запрос вроде «встреча 10:30» упал бы
+// с SQLiteException прямо в MATCH.
+private val ftsEscapeRegex = Regex("[\"'*^(){}!~\\\\:]")
 private val ftsSplitRegex = Regex("\\s+")
 
 class TransactionRepositoryImpl(
     private val transactionDao: TransactionDao
 ) : TransactionRepository {
     private val logger = AndroidLogger.getLogger(TransactionRepositoryImpl::class.java.name)
+
+    private val pagingConfig = PagingConfig(
+        pageSize = 30,
+        prefetchDistance = 10,
+        enablePlaceholders = false
+    )
 
     private val _onError = MutableSharedFlow<Unit>(extraBufferCapacity = 64)
     override val onError: SharedFlow<Unit> = _onError.asSharedFlow()
@@ -48,11 +58,7 @@ class TransactionRepositoryImpl(
         endDate: Long,
         type: TransactionType?
     ): Flow<PagingData<Transaction>> = Pager(
-        config = PagingConfig(
-            pageSize = 30,
-            prefetchDistance = 10,
-            enablePlaceholders = false
-        ),
+        config = pagingConfig,
         pagingSourceFactory = {
             transactionDao.getTransactionsFilteredPaged(
                 startDate = startDate,
@@ -62,6 +68,47 @@ class TransactionRepositoryImpl(
         }
     ).flow
 
+    override fun getTransactionsSearchPaged(
+        startDate: Long,
+        endDate: Long,
+        type: TransactionType?,
+        query: String
+    ): Flow<PagingData<Transaction>> {
+        val normalized = query.trim()
+        if (normalized.isBlank()) {
+            return getTransactionsFilteredPaged(startDate, endDate, type)
+        }
+        val numeric = normalized.toDoubleOrNull()
+        if (numeric != null) {
+            return Pager(
+                config = pagingConfig,
+                pagingSourceFactory = {
+                    transactionDao.getTransactionsSearchAmountPaged(
+                        startDate = startDate,
+                        endDate = endDate,
+                        type = type,
+                        amount = numeric
+                    )
+                }
+            ).flow
+        }
+        // Запрос состоит только из экранируемых символов — искать нечего.
+        // Возвращаем пустой список, а не весь период: запрос не пустой.
+        val ftsQuery = buildFtsQuery(normalized)
+            ?: return flowOf(PagingData.empty<Transaction>())
+        return Pager(
+            config = pagingConfig,
+            pagingSourceFactory = {
+                transactionDao.getTransactionsSearchFtsPaged(
+                    startDate = startDate,
+                    endDate = endDate,
+                    type = type,
+                    match = ftsQuery
+                )
+            }
+        ).flow
+    }
+
     override fun searchTransactions(query: String): Flow<List<Transaction>> {
         val normalized = query.trim()
         if (normalized.isBlank()) return flowOf(emptyList())
@@ -70,10 +117,7 @@ class TransactionRepositoryImpl(
             return transactionDao.searchByAmount(numeric)
                 .catchDbErrors(logger, "searchByAmount", emptyList(), _onError)
         }
-        val ftsQuery = normalized
-            .replace(ftsEscapeRegex, "")
-            .split(ftsSplitRegex)
-            .joinToString(" ") { "$it*" }
+        val ftsQuery = buildFtsQuery(normalized) ?: return flowOf(emptyList())
         return transactionDao.searchTransactions(ftsQuery)
             .catchDbErrors(logger, "searchTransactions", emptyList(), _onError)
     }
@@ -203,4 +247,18 @@ class TransactionRepositoryImpl(
         _onError.tryEmit(Unit)
         0
     }
+
+    /**
+     * Строит MATCH-выражение FTS4 из пользовательского запроса.
+     * Экранирует служебные символы, разбивает по пробелам, добавляет префикс `*`
+     * к каждому слову. Возвращает null, если после очистки не осталось ни одного слова —
+     * вызывающий обязан трактовать это как «ничего не найдено», а не как пустой фильтр.
+     */
+    internal fun buildFtsQuery(normalized: String): String? =
+        normalized
+            .replace(ftsEscapeRegex, "")
+            .split(ftsSplitRegex)
+            .filter { it.isNotEmpty() }
+            .joinToString(" ") { "$it*" }
+            .ifEmpty { null }
 }

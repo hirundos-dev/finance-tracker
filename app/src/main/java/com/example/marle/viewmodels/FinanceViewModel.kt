@@ -169,6 +169,21 @@ class FinanceViewModel @Inject constructor(
         type = type
     )
 
+    /**
+     * Поиск внутри выбранного периода и типа. Пустой [query] — обычный отфильтрованный список.
+     */
+    fun getTransactionsSearchPaged(
+        startDate: Long,
+        endDate: Long,
+        type: TransactionType?,
+        query: String
+    ): Flow<PagingData<Transaction>> = repository.getTransactionsSearchPaged(
+        startDate = startDate,
+        endDate = endDate,
+        type = type,
+        query = query
+    )
+
     // ===== ДЕЙСТВИЯ (ВЫЗЫВАЮТСЯ ИЗ UI) =====
 
     // Добавить транзакцию

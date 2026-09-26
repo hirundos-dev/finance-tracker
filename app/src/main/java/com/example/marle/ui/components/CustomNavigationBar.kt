@@ -19,7 +19,7 @@ import com.example.marle.ui.tokens.Spacing
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CustomNavigationBar(
-    title: String,
+    title: String?,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     leftIcon: @Composable (() -> Unit)? = null,
@@ -32,20 +32,25 @@ fun CustomNavigationBar(
 ) {
     TopAppBar(
         title = {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(Spacing.xs)
-            ) {
-                Text(
-                    text = title,
-                    color = FinanceTheme.colors.textDefault,
-                    style = FinanceTypography.h5,
-                )
-                if (subtitle != null) {
-                    Text(
-                        text = subtitle,
-                        color = FinanceTheme.colors.textSoft,
-                        style = FinanceTypography.label2,
-                    )
+            // null — экран сам рисует крупный заголовок в контенте (см. History)
+            if (title != null || subtitle != null) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+                ) {
+                    if (title != null) {
+                        Text(
+                            text = title,
+                            color = FinanceTheme.colors.textDefault,
+                            style = FinanceTypography.h5,
+                        )
+                    }
+                    if (subtitle != null) {
+                        Text(
+                            text = subtitle,
+                            color = FinanceTheme.colors.textSoft,
+                            style = FinanceTypography.label2,
+                        )
+                    }
                 }
             }
         },

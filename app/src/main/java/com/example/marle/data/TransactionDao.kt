@@ -69,6 +69,42 @@ interface TransactionDao {
         type: TransactionType?
     ): PagingSource<Int, Transaction>
 
+    // 7.4 ПОИСК ПО КЛЮЧЕВОМУ СЛОВУ ВНУТРИ ПЕРИОДА И ТИПА (для экрана «История»)
+    @Query(
+        """
+        SELECT * FROM transactions
+        WHERE rowid IN (
+            SELECT rowid FROM transactions_fts WHERE transactions_fts MATCH :match
+        )
+          AND date BETWEEN :startDate AND :endDate
+          AND (:type IS NULL OR type = :type)
+        ORDER BY date DESC
+        """
+    )
+    fun getTransactionsSearchFtsPaged(
+        startDate: Long,
+        endDate: Long,
+        type: TransactionType?,
+        match: String
+    ): PagingSource<Int, Transaction>
+
+    // 7.5 ПОИСК ПО ТОЧНОЙ СУММЕ ВНУТРИ ПЕРИОДА И ТИПА
+    @Query(
+        """
+        SELECT * FROM transactions
+        WHERE amount = :amount
+          AND date BETWEEN :startDate AND :endDate
+          AND (:type IS NULL OR type = :type)
+        ORDER BY date DESC
+        """
+    )
+    fun getTransactionsSearchAmountPaged(
+        startDate: Long,
+        endDate: Long,
+        type: TransactionType?,
+        amount: Double
+    ): PagingSource<Int, Transaction>
+
     @Query(
         """
         SELECT * FROM transactions WHERE rowid IN (

@@ -11,6 +11,7 @@ interface TransactionRepository {
     fun getTransactionsByCategory(category: String): Flow<List<Transaction>>
     fun getTransactionsByCategoryAndDate(category: String, startDate: Long, endDate: Long): Flow<List<Transaction>>
     fun getTransactionsFilteredPaged(startDate: Long, endDate: Long, type: TransactionType?): Flow<PagingData<Transaction>>
+    fun getTransactionsSearchPaged(startDate: Long, endDate: Long, type: TransactionType?, query: String): Flow<PagingData<Transaction>>
     fun searchTransactions(query: String): Flow<List<Transaction>>
     fun searchByAmount(amount: Double): Flow<List<Transaction>>
     fun getTransactionsByKeyword(keyword: String): Flow<List<Transaction>>

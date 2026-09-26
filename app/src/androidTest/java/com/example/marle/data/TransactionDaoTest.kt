@@ -1,5 +1,6 @@
 package com.example.marle.data
 
+import androidx.paging.PagingSource
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.cash.turbine.test
 import kotlinx.coroutines.test.runTest
@@ -204,5 +205,77 @@ class TransactionDaoTest {
             totals shouldHaveSize 2
             cancelAndIgnoreRemainingEvents()
         }
+    }
+
+    // ===== ПОИСК ВНУТРИ ПЕРИОДА И ТИПА (экран «История») =====
+
+    @Test
+    fun searchFtsPaged_finds_by_note_within_period() = runTest {
+        dao.insert(tx(note = "обед в кафе", date = 2000L))
+        dao.insert(tx(note = "проезд", date = 2000L))
+
+        val page = loadAll(dao.getTransactionsSearchFtsPaged(0L, Long.MAX_VALUE, null, "обед*"))
+
+        page shouldHaveSize 1
+        page[0].note shouldBe "обед в кафе"
+    }
+
+    @Test
+    fun searchFtsPaged_excludes_matches_outside_period() = runTest {
+        dao.insert(tx(note = "обед", date = 1000L))
+        dao.insert(tx(note = "обед", date = 5000L))
+
+        val page = loadAll(dao.getTransactionsSearchFtsPaged(2000L, 4000L, null, "обед*"))
+
+        page shouldHaveSize 0
+    }
+
+    @Test
+    fun searchFtsPaged_respects_type_filter() = runTest {
+        dao.insert(tx(note = "обед", type = TransactionType.EXPENSE, date = 2000L))
+        dao.insert(tx(note = "обед", type = TransactionType.INCOME, date = 2000L))
+
+        val page = loadAll(
+            dao.getTransactionsSearchFtsPaged(0L, Long.MAX_VALUE, TransactionType.EXPENSE, "обед*")
+        )
+
+        page shouldHaveSize 1
+        page[0].type shouldBe TransactionType.EXPENSE
+    }
+
+    @Test
+    fun searchAmountPaged_matches_exact_amount_only() = runTest {
+        dao.insert(tx(amount = 500.0, date = 2000L))
+        dao.insert(tx(amount = 500.5, date = 2000L))
+
+        val page = loadAll(dao.getTransactionsSearchAmountPaged(0L, Long.MAX_VALUE, null, 500.0))
+
+        page shouldHaveSize 1
+        page[0].amount shouldBe 500.0
+    }
+
+    @Test
+    fun searchAmountPaged_applies_period_and_type() = runTest {
+        // подходит по сумме, но вне периода
+        dao.insert(tx(amount = 500.0, type = TransactionType.EXPENSE, date = 1000L))
+        // подходит по периоду, но не по типу
+        dao.insert(tx(amount = 500.0, type = TransactionType.INCOME, date = 2000L))
+        // подходит по всем фильтрам
+        dao.insert(tx(amount = 500.0, type = TransactionType.EXPENSE, date = 2000L))
+
+        val page = loadAll(
+            dao.getTransactionsSearchAmountPaged(2000L, 3000L, TransactionType.EXPENSE, 500.0)
+        )
+
+        page shouldHaveSize 1
+        page[0].date shouldBe 2000L
+    }
+
+    /** Загружает одну страницу PagingSource без добавления зависимости paging-testing. */
+    private suspend fun <T : Any> loadAll(source: PagingSource<Int, T>): List<T> {
+        val result = source.load(
+            PagingSource.LoadParams.Refresh(key = null, loadSize = 50, placeholdersEnabled = false)
+        )
+        return (result as PagingSource.LoadResult.Page).data
     }
 }
