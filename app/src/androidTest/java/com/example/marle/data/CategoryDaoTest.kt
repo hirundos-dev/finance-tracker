@@ -92,8 +92,9 @@ class CategoryDaoTest {
 
     @Test
     fun deleteAll_clears_table() = runTest {
-        dao.insert(cat())
-        dao.insert(cat())
+        // имена различаются: categories.name — уникальный индекс
+        dao.insert(cat(name = "Первая"))
+        dao.insert(cat(name = "Вторая"))
         dao.deleteAll()
         dao.getAllOnce() shouldHaveSize 0
     }

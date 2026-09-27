@@ -115,9 +115,11 @@ class TransactionDaoTest {
 
     @Test
     fun getTransactionsByCategory_filters() = runTest {
+        // третья строка отличается датой: уникальный индекс transactions
+        // (date, amount, category, note) не включает category
         dao.insert(tx(category = "Еда"))
         dao.insert(tx(category = "Транспорт"))
-        dao.insert(tx(category = "Еда"))
+        dao.insert(tx(category = "Еда", date = 2000L))
 
         dao.getTransactionsByCategory("Еда").test {
             awaitItem() shouldHaveSize 2
@@ -185,9 +187,11 @@ class TransactionDaoTest {
 
     @Test
     fun deleteAll_clears_table() = runTest {
-        dao.insert(tx())
-        dao.insert(tx())
-        dao.insert(tx())
+        // строки различаются датой: уникальный индекс transactions
+        // (date, amount, category, note) не даёт вставить одинаковые
+        dao.insert(tx(date = 1000L))
+        dao.insert(tx(date = 2000L))
+        dao.insert(tx(date = 3000L))
 
         dao.deleteAll()
 
@@ -232,8 +236,10 @@ class TransactionDaoTest {
 
     @Test
     fun searchFtsPaged_respects_type_filter() = runTest {
+        // примечания различаются, т.к. уникальный индекс transactions
+        // (date, amount, category, note) не включает type — иначе фикстуры слиплись бы
         dao.insert(tx(note = "обед", type = TransactionType.EXPENSE, date = 2000L))
-        dao.insert(tx(note = "обед", type = TransactionType.INCOME, date = 2000L))
+        dao.insert(tx(note = "обед в кафе", type = TransactionType.INCOME, date = 2000L))
 
         val page = loadAll(
             dao.getTransactionsSearchFtsPaged(0L, Long.MAX_VALUE, TransactionType.EXPENSE, "обед*")
@@ -256,12 +262,14 @@ class TransactionDaoTest {
 
     @Test
     fun searchAmountPaged_applies_period_and_type() = runTest {
+        // примечания различаются, т.к. уникальный индекс transactions
+        // (date, amount, category, note) не включает type
         // подходит по сумме, но вне периода
-        dao.insert(tx(amount = 500.0, type = TransactionType.EXPENSE, date = 1000L))
+        dao.insert(tx(amount = 500.0, type = TransactionType.EXPENSE, date = 1000L, note = "а"))
         // подходит по периоду, но не по типу
-        dao.insert(tx(amount = 500.0, type = TransactionType.INCOME, date = 2000L))
+        dao.insert(tx(amount = 500.0, type = TransactionType.INCOME, date = 2000L, note = "б"))
         // подходит по всем фильтрам
-        dao.insert(tx(amount = 500.0, type = TransactionType.EXPENSE, date = 2000L))
+        dao.insert(tx(amount = 500.0, type = TransactionType.EXPENSE, date = 2000L, note = "в"))
 
         val page = loadAll(
             dao.getTransactionsSearchAmountPaged(2000L, 3000L, TransactionType.EXPENSE, 500.0)

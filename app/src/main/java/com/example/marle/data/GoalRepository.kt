@@ -12,5 +12,5 @@ interface GoalRepository {
     suspend fun getGoalById(id: Long): Goal?
     suspend fun updateGoal(goal: Goal)
     suspend fun clearAll()
-    fun getAllGoalsProgress(incomeType: TransactionType, expenseType: TransactionType): Flow<List<GoalProgress>>
+    fun getAllGoalsProgress(expenseType: TransactionType): Flow<List<GoalProgress>>
 }

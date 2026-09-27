@@ -26,6 +26,8 @@ interface CategoryDao {
     @Query("DELETE FROM categories")
     suspend fun deleteAll()
 
-    @Query("SELECT * FROM categories")
+    // ORDER BY name — как у getAll() и getByType(): без него порядок выдачи не
+    // определён, и экспорт бэкапа получается в произвольном порядке.
+    @Query("SELECT * FROM categories ORDER BY name")
     suspend fun getAllOnce(): List<Category>
 }

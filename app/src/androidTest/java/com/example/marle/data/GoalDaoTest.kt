@@ -103,7 +103,7 @@ class GoalDaoTest {
             )
         )
 
-        goalDao.getAllGoalsProgress(TransactionType.INCOME, TransactionType.EXPENSE).test {
+        goalDao.getAllGoalsProgress(TransactionType.EXPENSE).test {
             val progress = awaitItem()
             progress shouldHaveSize 1
             progress[0].id shouldBe goalId
@@ -116,7 +116,7 @@ class GoalDaoTest {
     fun getAllGoalsProgress_no_matching_transactions() = runTest {
         goalDao.insertGoal(goal(keyword = "отпуск"))
 
-        goalDao.getAllGoalsProgress(TransactionType.INCOME, TransactionType.EXPENSE).test {
+        goalDao.getAllGoalsProgress(TransactionType.EXPENSE).test {
             val progress = awaitItem()
             progress shouldHaveSize 1
             progress[0].progress shouldBe 0.0
@@ -138,7 +138,7 @@ class GoalDaoTest {
             )
         )
 
-        goalDao.getAllGoalsProgress(TransactionType.INCOME, TransactionType.EXPENSE).test {
+        goalDao.getAllGoalsProgress(TransactionType.EXPENSE).test {
             val progress = awaitItem()
             progress[0].progress shouldBe 0.0
             cancelAndIgnoreRemainingEvents()

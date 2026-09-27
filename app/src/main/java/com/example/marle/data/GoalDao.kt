@@ -36,13 +36,15 @@ interface GoalDao {
     @Query("DELETE FROM goals")
     suspend fun deleteAll()
 
+    // Прогресс цели — только расходы по её ключевому слову. Доход, попавший в
+    // ключевое слово (зарплата с примечанием «отпуск»), прогресс не меняет: раньше
+    // он вычитался и накопленная сумма уходила в минус.
     @Query("""
         SELECT g.id AS id,
-               COALESCE(SUM(CASE WHEN t.type = :expenseType THEN t.amount ELSE 0 END), 0)
-                 - COALESCE(SUM(CASE WHEN t.type = :incomeType THEN t.amount ELSE 0 END), 0) AS progress
+               COALESCE(SUM(CASE WHEN t.type = :expenseType THEN t.amount ELSE 0 END), 0) AS progress
         FROM goals g
         LEFT JOIN transactions t ON LOWER(t.note) = g.keyword
         GROUP BY g.id
     """)
-    fun getAllGoalsProgress(incomeType: TransactionType, expenseType: TransactionType): Flow<List<GoalProgress>>
+    fun getAllGoalsProgress(expenseType: TransactionType): Flow<List<GoalProgress>>
 }

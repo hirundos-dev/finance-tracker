@@ -45,7 +45,7 @@ class GoalsViewModel @Inject constructor(
 
     val goalsWithProgress: StateFlow<List<GoalWithProgress>?> = combine(
         goalRepository.getAllGoals(),
-        goalRepository.getAllGoalsProgress(TransactionType.INCOME, TransactionType.EXPENSE)
+        goalRepository.getAllGoalsProgress(TransactionType.EXPENSE)
     ) { goals, progressList ->
         val progressMap = progressList.associate { it.id to it.progress }
         goals.map { goal ->

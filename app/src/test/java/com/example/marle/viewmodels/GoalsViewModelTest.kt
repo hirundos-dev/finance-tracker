@@ -55,7 +55,7 @@ class GoalsViewModelTest {
         every { context.getString(any(), any()) } returns "stub"
         every { goalRepository.onError } returns MutableSharedFlow<Unit>()
         every { goalRepository.getAllGoals() } returns flowOf(listOf(testGoal))
-        every { goalRepository.getAllGoalsProgress(TransactionType.INCOME, TransactionType.EXPENSE) } returns flowOf(listOf(testProgress))
+        every { goalRepository.getAllGoalsProgress(TransactionType.EXPENSE) } returns flowOf(listOf(testProgress))
 
         eventHelper = EventHelper()
         viewModel = GoalsViewModel(goalRepository, transactionRepository, context, eventHelper)
@@ -79,7 +79,7 @@ class GoalsViewModelTest {
 
     @Test
     fun `goalsWithProgress uses 0_0 for missing progress`() = runTest {
-        every { goalRepository.getAllGoalsProgress(TransactionType.INCOME, TransactionType.EXPENSE) } returns flowOf(emptyList())
+        every { goalRepository.getAllGoalsProgress(TransactionType.EXPENSE) } returns flowOf(emptyList())
 
         val vm = GoalsViewModel(goalRepository, transactionRepository, context, eventHelper)
         vm.goalsWithProgress.test {

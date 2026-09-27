@@ -64,8 +64,8 @@ class GoalRepositoryImpl(
         }
     }
 
-    override fun getAllGoalsProgress(incomeType: TransactionType, expenseType: TransactionType): Flow<List<GoalProgress>> =
-        goalDao.getAllGoalsProgress(incomeType, expenseType)
+    override fun getAllGoalsProgress(expenseType: TransactionType): Flow<List<GoalProgress>> =
+        goalDao.getAllGoalsProgress(expenseType)
             .catchDbErrors(logger, "getAllGoalsProgress", emptyList(), _onError)
 
     override suspend fun clearAll() {
