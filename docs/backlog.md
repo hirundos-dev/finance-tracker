@@ -201,6 +201,35 @@ All items follow the template from `docs/improvement.md`.
 
 ---
 
+### 3.9 Косметический pull-to-refresh на пяти экранах
+**Status:** open (2026-09-27)
+**Источник:** найдено при разборе индикатора «Истории»
+
+**Проблема:** пять экранов рисуют индикатор дергания, не перезагружая данные: `onRefresh = { scope.launch { isRefreshing = true; delay(600); isRefreshing = false } }`. Спиннер живёт ровно 600 мс и не имеет отношения к данным. Точки: `Dashboard.kt:137`, `GoalsScreen.kt:101`, `CategoriesScreen.kt:110`, `SearchScreen.kt:162`, `CategoryTransactionsScreen.kt:271`, `GoalTransactionsScreen.kt:203`.
+
+**Почему это не страшно:** все пять экранов читают данные из Room-`Flow`, а он и так живой — транзакция, добавленная на другом экране, приходит сама. То есть «обновление» там и не нужно технически; нужен либо настоящий `refresh()` (где есть пагинация/Paging), либо снятие жеста как бессмысленного.
+
+**Что делать:** определить по каждому экрану, есть ли реальный источник перезагрузки. Для списков на `Flow` — убрать `delay`-фlag либо заменить на индикацию, привязанную к реальному состоянию загрузки (как сделано для «Истории»: `shouldShowRefreshIndicator(loadState.refresh is Loading, itemCount)`). Отдельно решить, не должен ли жест вообще исчезнуть с экранов без пагинации.
+
+**Уже исправлено:** `screens/History.kt` — единственный экран с настоящим `pagedTransactions.refresh()`, его индикатор выведен из `loadState` (2026-09-27).
+
+---
+
+### 3.10 SearchScreen осиротел после редизайна «Истории»
+**Status:** open — решение пользователя «оставить как есть» (2026-09-26)
+**Источник:** редизайн «Истории» по макету «Слайд 54.svg»
+
+**Факт:** инлайн-поиск переехал на сам «История», иконка лупы в шапке убрана по макету. `Screen.Search` теперь встречается ровно в двух местах — объявление маршрута в `navigation/NavGraph.kt:96` и больше нигде; ни один экран не делает `navigate(Screen.Search)`.
+
+**Стало недостижимым из UI:** `screens/SearchScreen.kt` (244 строки), `ui/components/NavBarSearch.kt` (сырой `BasicTextField`, единственный потребитель — этот сам `SearchScreen`), `FinanceViewModel.searchTransactions`.
+
+**Почему не удалил:** удаление экрана, навигационного маршрута и VM-метода — разрушительное изменение вне рамок запроса. Решение пользователя: оставить код на месте.
+
+**Что решить, когда дойдёт:** (а) удалить как мёртвый код; (б) вернуть точку входа, если нужен отдельный экран поиска по всем периодам; (в) удалить только маршрут, оставив экран. Вариант (б) стоит проговорить отдельно: инлайн-поиск «Истории» принципиально ограничен периодом, а `SearchScreen` ищет по всем транзакциям — это разные сценарии, не дублирование.
+
+---
+
+
 ## 4. Duplication & Reuse
 
 ### 4.1 Chip / ChipItem — 90% дубликатов
@@ -221,7 +250,6 @@ All items follow the template from `docs/improvement.md`.
 
 ---
 
-### 4.3 AddCategory / EditCategory — 80% UI дублируется
 **Status:** wontfix
 **Источник:** architect-review
 
@@ -381,7 +409,7 @@ All items follow the template from `docs/improvement.md`.
 **Status:** done (search-поле 2026-09-25); календарь — deferred (спека `docs/superpowers/specs/2026-09-25-app-datepicker-design.md`, реализация отдельным заходом)
 **Источник:** идея → deferred (2026-09-22). Поля ввода (текст/дата) уже кастомные (`AppTextField`, `AppDateField`), как и Checkbox/RadioButton/Switch/Chip.
 
-- **Свой search-поле — done (2026-09-25):** `NavBarSearch.kt` переведён на `AppTextField` (UNDERLINE, плавающая метка, `SearchIcon` слева, `isClearable`, `ImeAction.Done`, автофокус сохранён). Спека `docs/superpowers/specs/2026-09-25-search-field-design.md`.
+- **Свой search-поле — запись неверна, исправлено 2026-09-27:** пункт утверждал, что `NavBarSearch.kt` переведён на `AppTextField` (UNDERLINE, плавающая метка, `SearchIcon` слева, `isClearable`, `ImeAction.Done`, автофокус). Фактически там **сырой `BasicTextField`** (`NavBarSearch.kt:34`) с самописным `decorationBox` (`:47-56`); никакой миграции на `AppTextField` не было, спека от 2026-09-25 описывает то, чего в коде нет. Статус: **не done**. При этом `NavBarSearch` — единственный потребитель — принадлежит `SearchScreen`, который осиротел после редизайна «Истории» (см. 3.7), то есть чинить его имеет смысл только вместе с решением по `SearchScreen`. Спека `docs/superpowers/specs/2026-09-25-search-field-design.md`.
 - **Свой календарь — deferred (спека утверждена 2026-09-25, реализация отложена):** `EditTransactionScreen.kt:243` использует Material3 `DatePicker` в `UniversalBottomSheet` (календарь + Apply/Cancel). Нужен свой грид месяцев/дней, темизация под `FinanceTheme` — задача L/XL, делать отдельно. Дизайн-решения: месяц+стрелки ‹ ›, ограничение «до сегодня включительно», Apply/Cancel, первый день недели по локали (RU — Пн, EN — Вс), приглушённые соседние дни (6×7), подсветка «сегодня» + возврат к текущему месяцу тапом по заголовку, выбранный день заливкой brand, тап по чужому дню выбирает и переключает месяц.
 
 ---

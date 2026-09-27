@@ -62,6 +62,18 @@ private val transactionTypeSaver = Saver<TransactionType?, String>(
 
 private const val SEARCH_DEBOUNCE_MS = 300L
 
+/**
+ * Показывать ли индикатор дергания внизу списка.
+ *
+ * Требуется одновременно: Paging реально грузит (`refresh is Loading`) и список уже не пуст.
+ * Первичная загрузка пустого списка отсекается по `itemCount == 0` — её рисует LoadingBlock,
+ * а с пустым содержимым тянуть нечего, показывать нечего.
+ */
+internal fun shouldShowRefreshIndicator(
+    isRefreshLoading: Boolean,
+    itemCount: Int
+): Boolean = isRefreshLoading && itemCount > 0
+
 private class GroupCache {
     var count: Int = 0
     var groups: List<DayGroup> = emptyList()
@@ -103,7 +115,6 @@ private fun HistoryScreenContent(
 ) {
     val colors = FinanceTheme.colors
 
-    var isRefreshing by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     // ===== СОСТОЯНИЯ ФИЛЬТРОВ =====
@@ -136,6 +147,15 @@ private fun HistoryScreenContent(
     val pagedTransactions = remember(selectedStartDate, selectedEndDate, selectedType, debouncedQuery) {
         pagedFlowFactory(selectedStartDate, selectedEndDate, selectedType, debouncedQuery)
     }.collectAsLazyPagingItems()
+
+    // Индикатор дергания берётся из реального состояния Paging, а не из ручного флага:
+    // refresh() сам переводит loadState.refresh в Loading и возвращает его обратно.
+    // Первичная загрузка (itemCount == 0) исключена — её показывает LoadingBlock,
+    // иначе при каждом открытии экрана мигал бы индикатор дергания вместо заставки.
+    val isRefreshing = shouldShowRefreshIndicator(
+        isRefreshLoading = pagedTransactions.loadState.refresh is LoadState.Loading,
+        itemCount = pagedTransactions.itemCount
+    )
 
     Scaffold(
         contentWindowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Top),

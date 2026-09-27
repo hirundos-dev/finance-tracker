@@ -16,7 +16,13 @@ import com.example.marle.utils.Level
 // по колонке («note:abc»). Без его экранирования запрос вроде «встреча 10:30» упал бы
 // с SQLiteException прямо в MATCH.
 private val ftsEscapeRegex = Regex("[\"'*^(){}!~\\\\:]")
-private val ftsSplitRegex = Regex("\\s+")
+
+// Дефис разбивает слово, а не выбрасывается: токенизатор FTS4 сам делит «well-known»
+// на токены well + known и дефис отбрасывает, поэтому в MATCH надо уйти ровно так же —
+// «well known*». Отсюда два следствия, из-за которых дефис нельзя просто удалять:
+// «wellknown*» не нашёл бы ничего, а дефис в начале («-5») FTS4 прочитал бы как
+// унарное «не» и упал бы с malformed MATCH expression.
+private val ftsSplitRegex = Regex("[\\s-]+")
 
 class TransactionRepositoryImpl(
     private val transactionDao: TransactionDao
@@ -250,7 +256,7 @@ class TransactionRepositoryImpl(
 
     /**
      * Строит MATCH-выражение FTS4 из пользовательского запроса.
-     * Экранирует служебные символы, разбивает по пробелам, добавляет префикс `*`
+     * Экранирует служебные символы, разбивает по пробелам и дефисам, добавляет префикс `*`
      * к каждому слову. Возвращает null, если после очистки не осталось ни одного слова —
      * вызывающий обязан трактовать это как «ничего не найдено», а не как пустой фильтр.
      */

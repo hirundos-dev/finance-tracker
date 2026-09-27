@@ -56,6 +56,26 @@ class TransactionRepositoryImplTest {
         repository.buildFtsQuery("встреча 10:30") shouldBe "встреча* 1030*"
     }
 
+    @Test
+    fun buildFtsQuery_drops_leading_minus_so_never_reaches_match_as_unary_not() {
+        // дефис в начале FTS4 читал как унарное «не» и падал с malformed MATCH expression
+        repository.buildFtsQuery("-кофе") shouldBe "кофе*"
+    }
+
+    @Test
+    fun buildFtsQuery_splits_hyphenated_word_into_two_prefixed_tokens() {
+        // токенизатор FTS4 сам разбивает «well-known» на well + known и дефис отбрасывает,
+        // поэтому в MATCH должен уйти ровно такой же запрос — иначе слово не найдётся
+        repository.buildFtsQuery("well-known") shouldBe "well* known*"
+        repository.buildFtsQuery("e-mail") shouldBe "e* mail*"
+    }
+
+    @Test
+    fun buildFtsQuery_returns_null_when_query_is_only_minus() {
+        // дефис не оставляет ни одного токена — искать нечего
+        repository.buildFtsQuery("---") shouldBe null
+    }
+
     // ===== getTransactionsSearchPaged: выбор ветки запроса =====
 
     @Test
