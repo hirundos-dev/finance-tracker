@@ -3,7 +3,7 @@
     <string name="app_name">marle</string>
 
     <!-- Навигация / Заголовки -->
-    <string name="nav_overview">Обзор операций</string>
+    <string name="nav_overview">Финансы</string>
     <string name="nav_history">История операций</string>
     <string name="nav_categories">Категории расходов</string>
     <string name="nav_search">Поиск</string>
@@ -167,8 +167,8 @@
     <string name="category_delete_dialog_title">Удалить категорию?</string>
     <string name="category_delete_dialog_message">Категория будет удалена. Существующие записи останутся, но без категории.</string>
 
-    <!-- Финансы (цели и долги) -->
-    <string name="goals_title">Финансы</string>
+    <!-- Цели -->
+    <string name="goals_title">Цели</string>
     <string name="goal_new">Новая цель</string>
     <string name="goal_name_label">Название</string>
     <string name="goal_keyword_label">Ключевое слово</string>
