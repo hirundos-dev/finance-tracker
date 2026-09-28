@@ -234,7 +234,7 @@ All items follow the template from `docs/improvement.md`.
 - `TransactionDao.searchTransactions` (непагинированный FTS-запрос) — осиротел третьим. Живой путь поиска — `getTransactionsSearchFtsPaged`.
 - Строки `empty_search_prompt`, `empty_search_hint`, `search_results_count` (ru + en, паритет сохранён: 166 = 166) — использовались только удаляемыми файлами.
 
-**Что специально не удалено:** `TransactionRepository.searchByAmount` / `TransactionDao.searchByAmount` — они были мёртвыми **до** этой правки, см. 3.11.
+**Отдельно (не в этой правке):** `TransactionRepository.searchByAmount` / `TransactionDao.searchByAmount` были мёртвыми **до** решения по `SearchScreen` — их удаление вынесено в 3.11, чтобы каскад оставался аудируемым («удалено ровно то, что осиротело»).
 
 **Покрытие тестами не потеряно:** FTS-таблица `transactions_fts` индексирует **и категорию, и примечание**, а существовавшие тесты `searchTransactions_finds_by_category` / `_finds_by_note` проверяли старый непагинированный запрос — то есть покрытие живого пути было неполным. Тесты переписаны на боевой путь: `searchFtsPaged_finds_by_category` и `searchFtsPaged_finds_by_note` на `getTransactionsSearchFtsPaged`. Ни один ранее проверяемый сценарий не исчез, а поиск по категории в инлайн-поле теперь покрыт впервые.
 
@@ -243,14 +243,14 @@ All items follow the template from `docs/improvement.md`.
 ---
 
 ### 3.11 `searchByAmount` — мёртвый код, существовавший до 3.10
-**Status:** open
+**Status:** done — удалён (2026-09-28)
 **Источник:** найдено при каскадной чистке поиска 2026-09-28 (не следствие 3.10)
 
-**Факт:** `TransactionRepository.searchByAmount` объявлен, переопределён в `TransactionRepositoryImpl` и уходит в `TransactionDao.searchByAmount` — но ни одного вызывающего в `main` нет ни сейчас, ни до удаления `SearchScreen`. Ни одного теста на этот метод тоже нет.
+**Факт:** `TransactionRepository.searchByAmount` объявлен, переопределён в `TransactionRepositoryImpl` и уходит в `TransactionDao.searchByAmount` — но ни одного вызывающего в `main` не было ни до удаления `SearchScreen`, ни после. Ни одного теста на этот метод тоже не было.
 
-**Почему не удалил сразу:** это предсуществующий мёртвый код, а не осиротевший от решения по `SearchScreen`; вынес отдельно, чтобы чистка 3.10 оставалась аудируемой (удалено ровно то, что осиротело).
+**Причина, почему провисело:** это предшественник секции 7.5 (`getTransactionsSearchAmountPaged` — «поиск по точной сумме внутри периода и типа»), добавленной при переводе инлайн-поиска «Истории» на Paging. Старый непагинированный запрос остался в DAO без номера секции и без вызывающих.
 
-**Нужна ли вообще эта функциональность:** «поиск по сумме» покрыт боевым путём — инлайн-поиск «Истории» определяет чисто числовой ввод и уходит в `getTransactionsSearchAmountPaged`. То есть метод — дубликат существующей логики, а не недостающая возможность. Рекомендация: удалить все три слоя (интерфейс + реализация + DAO-запрос), ~10 строк.
+**Решение:** удалены все три слоя — `TransactionRepository.searchByAmount`, реализация в `TransactionRepositoryImpl`, запрос `TransactionDao.searchByAmount` (8 строк). Функциональность не потеряна: числовой ввод в инлайн-поиске разбирается в `TransactionRepositoryImpl.getTransactionsSearchPaged:88-99` и уходит в `getTransactionsSearchAmountPaged`. Решение пользователя — удалить.
 
 ---
 

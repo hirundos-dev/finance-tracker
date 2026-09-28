@@ -115,10 +115,6 @@ class TransactionRepositoryImpl(
         ).flow
     }
 
-    override fun searchByAmount(amount: Double): Flow<List<Transaction>> =
-        transactionDao.searchByAmount(amount)
-            .catchDbErrors(logger, "searchByAmount", emptyList(), _onError)
-
     override fun getTransactionsByKeyword(keyword: String): Flow<List<Transaction>> =
         transactionDao.getTransactionsByKeyword(keyword)
             .catchDbErrors(logger, "getTransactionsByKeyword", emptyList(), _onError)

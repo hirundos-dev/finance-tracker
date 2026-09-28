@@ -105,9 +105,6 @@ interface TransactionDao {
         amount: Double
     ): PagingSource<Int, Transaction>
 
-    @Query("SELECT * FROM transactions WHERE amount = :amount ORDER BY date DESC")
-    fun searchByAmount(amount: Double): Flow<List<Transaction>>
-
     // 7.3 ПОЛУЧИТЬ СВОДКУ доходов/расходов за период (один запрос)
     @Query("""
         SELECT COALESCE(SUM(CASE WHEN type = :incomeType THEN amount ELSE 0 END), 0) AS income,
