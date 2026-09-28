@@ -164,6 +164,8 @@ private fun HistoryScreenContent(
             // Иконка поиска тоже убрана: поиск теперь инлайн, под фильтрами.
             CustomNavigationBar(
                 title = null,
+                leftIcon = { BackIcon() },
+                leftAction = { navController.popBackStack() },
                 rightIcon1 = { CategoryIcon() },
                 rightAction1 = { navController.navigate(Screen.Categories.route) { launchSingleTop = true } }
             )

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -122,6 +123,16 @@ fun MenuIcon() {
 @Composable
 fun CategoryIcon() {
     AppIcon24(Icons.Default.Category, contentDescription = stringResource(R.string.categories_title))
+}
+
+@Composable
+fun HistoryIcon() {
+    AppIcon24(Icons.AutoMirrored.Filled.List, contentDescription = stringResource(R.string.tab_history))
+}
+
+@Composable
+fun GoalsIcon() {
+    AppIcon24(Icons.Default.AccountBalance, contentDescription = stringResource(R.string.goals_title))
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

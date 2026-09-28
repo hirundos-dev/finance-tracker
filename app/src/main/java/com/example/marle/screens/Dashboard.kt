@@ -30,6 +30,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.marle.ui.components.CustomNavigationBar
 import com.example.marle.ui.components.DonutChart
+import com.example.marle.ui.components.GoalsIcon
+import com.example.marle.ui.components.HistoryIcon
 import com.example.marle.ui.components.Segment
 import com.example.marle.ui.components.SegmentedControl
 import com.example.marle.ui.components.UniversalCell
@@ -121,6 +123,14 @@ private fun DashboardContent(
         topBar = {
             CustomNavigationBar(
                 title = stringResource(R.string.nav_overview),
+                rightIcon1 = { HistoryIcon() },
+                rightAction1 = {
+                    navController.navigate(Screen.History.route) { launchSingleTop = true }
+                },
+                rightIcon2 = { GoalsIcon() },
+                rightAction2 = {
+                    navController.navigate(Screen.Goals.route) { launchSingleTop = true }
+                }
             )
         }
     ) { paddingValues ->

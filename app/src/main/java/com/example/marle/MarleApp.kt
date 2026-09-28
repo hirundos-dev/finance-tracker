@@ -47,8 +47,6 @@ fun MarleApp(
 
     val mainRoutes = setOf(
         Screen.Overview.route,
-        Screen.History.route,
-        Screen.Goals.route,
         Screen.Settings.route,
         Screen.AddTransaction.route
     )

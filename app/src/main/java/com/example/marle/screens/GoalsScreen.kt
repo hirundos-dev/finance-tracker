@@ -20,6 +20,7 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.marle.R
 import com.example.marle.ui.components.AppIcon24
+import com.example.marle.ui.components.BackIcon
 import com.example.marle.ui.components.Button
 import com.example.marle.ui.components.ButtonBar
 import com.example.marle.ui.components.ButtonSize
@@ -68,7 +69,9 @@ private fun GoalsScreenContent(
         containerColor = FinanceTheme.colors.backgroundSurface02,
         topBar = {
             CustomNavigationBar(
-                title = stringResource(R.string.goals_title)
+                title = stringResource(R.string.goals_title),
+                leftIcon = { BackIcon() },
+                leftAction = { navController.popBackStack() }
             )
         }
     ) { paddingValues ->

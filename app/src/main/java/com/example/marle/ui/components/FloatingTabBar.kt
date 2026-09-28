@@ -20,10 +20,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -173,8 +171,6 @@ private fun AddSlot(
 
 private val bottomNavItems = listOf(
     Screen.Overview,
-    Screen.History,
-    Screen.Goals,
     Screen.Settings
 )
 
@@ -205,17 +201,13 @@ fun MainNavigationBar(
 
 @Composable
 private fun navigationTitle(screen: Screen): String = when (screen) {
-    Screen.Overview -> stringResource(R.string.tab_overview)
-    Screen.History -> stringResource(R.string.tab_history)
-    Screen.Goals -> stringResource(R.string.goals_title)
+    Screen.Overview -> stringResource(R.string.nav_overview)
     Screen.Settings -> stringResource(R.string.nav_settings)
     else -> ""
 }
 
 private val previewItems = listOf(
-    TabItem("Обзор", Icons.Default.Home),
-    TabItem("История", Icons.AutoMirrored.Filled.List),
-    TabItem("Финансы", Icons.Default.AccountBalance),
+    TabItem("Финансы", Icons.Default.Home),
     TabItem("Настройки", Icons.Default.Settings)
 )
 

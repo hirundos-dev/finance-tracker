@@ -1,5 +1,11 @@
 # Плавающая капсульная нижняя навигация — Implementation Plan
 
+> **Устарело в части состава табов (2026-09-28).** План описывает 4 навигационных
+> таба. Каркас (`FloatingTabBar`, `TabItem`, `tabIndexForRoute`, круглое «+»)
+> реализован и действует, но таббар сейчас на 2 пункта — «Финансы» (Обзор) и
+> «Настройки»; «История» и «Цели» открываются иконками в шапке Обзора.
+> Пункты этого плана про четыре таба выполнять не нужно. См. `docs/history.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Заменить Material `NavigationBar` на плавающую капсулу 60дп по спеке `bs.tabBar.svg`: 4 навигационных таба + круглый «+» с брендовой заливкой по центру.
