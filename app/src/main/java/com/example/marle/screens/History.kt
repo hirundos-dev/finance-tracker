@@ -4,8 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -182,27 +180,17 @@ private fun HistoryScreenContent(
                     bottom = 16.dp
                 )
         ) {
-            // ===== КРУПНЫЙ ЗАГОЛОВОК + ОБНОВЛЕНИЕ =====
-            Row(
+            // ===== КРУПНЫЙ ЗАГОЛОВОК =====
+            // Обновление — только жестом дергания: он и так бьёт в тот же
+            // refresh(), а индикатор выводится из loadState (см. isRefreshing).
+            Text(
+                text = stringResource(R.string.nav_history),
+                style = FinanceTypography.h2,
+                color = colors.textDefault,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = Spacing.xs),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(R.string.nav_history),
-                    style = FinanceTypography.h2,
-                    color = colors.textDefault,
-                    modifier = Modifier.weight(1f)
-                )
-                IconButton(onClick = { scope.launch { pagedTransactions.refresh() } }) {
-                    AppIcon24(
-                        imageVector = Icons.Default.Refresh,
-                        contentDescription = stringResource(R.string.refresh),
-                        tint = colors.textDefault
-                    )
-                }
-            }
+                    .padding(top = Spacing.xs)
+            )
 
             // ===== ЧИПСЫ ФИЛЬТРОВ =====
             BarCloud(
