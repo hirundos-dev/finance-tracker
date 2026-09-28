@@ -105,16 +105,6 @@ interface TransactionDao {
         amount: Double
     ): PagingSource<Int, Transaction>
 
-    @Query(
-        """
-        SELECT * FROM transactions WHERE rowid IN (
-            SELECT rowid FROM transactions_fts WHERE transactions_fts MATCH :query
-        )
-        ORDER BY date DESC
-        """
-    )
-    fun searchTransactions(query: String): Flow<List<Transaction>>
-
     @Query("SELECT * FROM transactions WHERE amount = :amount ORDER BY date DESC")
     fun searchByAmount(amount: Double): Flow<List<Transaction>>
 

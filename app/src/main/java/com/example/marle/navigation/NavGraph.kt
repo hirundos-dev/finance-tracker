@@ -93,15 +93,6 @@ fun MarleNavGraph(
             )
         }
 
-        composable(Screen.Search.route) {
-            SearchScreen(
-                navController = navController,
-                viewModel = viewModel,
-                categoriesViewModel = categoriesViewModel,
-                settingsViewModel = settingsViewModel
-            )
-        }
-
         composable(Screen.Categories.route) {
             CategoriesScreen(
                 navController = navController,

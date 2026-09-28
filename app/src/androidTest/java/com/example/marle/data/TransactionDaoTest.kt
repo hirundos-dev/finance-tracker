@@ -127,28 +127,28 @@ class TransactionDaoTest {
         }
     }
 
+    // Поиск по категории и по примечанию через FTS-таблицу transactions_fts
+    // (она индексирует оба поля). Проверяется на боевом пути экрана «История».
+
     @Test
-    fun searchTransactions_finds_by_category() = runTest {
+    fun searchFtsPaged_finds_by_category() = runTest {
         dao.insert(tx(category = "Рестораны"))
         dao.insert(tx(category = "Транспорт"))
 
-        dao.searchTransactions("Ресторан*").test {
-            val results = awaitItem()
-            results shouldHaveSize 1
-            results[0].category shouldBe "Рестораны"
-            cancelAndIgnoreRemainingEvents()
-        }
+        val page = loadAll(dao.getTransactionsSearchFtsPaged(0L, Long.MAX_VALUE, null, "Ресторан*"))
+
+        page shouldHaveSize 1
+        page[0].category shouldBe "Рестораны"
     }
 
     @Test
-    fun searchTransactions_finds_by_note() = runTest {
+    fun searchFtsPaged_finds_by_note() = runTest {
         dao.insert(tx(note = "обед в кафе"))
         dao.insert(tx(note = "проезд"))
 
-        dao.searchTransactions("обед").test {
-            awaitItem() shouldHaveSize 1
-            cancelAndIgnoreRemainingEvents()
-        }
+        val page = loadAll(dao.getTransactionsSearchFtsPaged(0L, Long.MAX_VALUE, null, "обед*"))
+
+        page shouldHaveSize 1
     }
 
     @Test

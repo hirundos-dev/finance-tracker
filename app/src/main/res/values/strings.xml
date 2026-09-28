@@ -69,12 +69,9 @@
     <!-- Пустые состояния -->
     <string name="empty_no_transactions_period">За данный период нет операций</string>
     <string name="empty_advise">Измените фильтр или запрос</string>
-    <string name="empty_search_prompt">Поиск по категориям, заметкам…</string>
-    <string name="empty_search_hint">Поиск по категориям, заметкам и суммам</string>
     <string name="empty_no_results">Ничего не найдено</string>
     <string name="empty_no_results_hint">Попробуйте другой запрос</string>
     <string name="empty_no_category_transactions">Нет транзакций в этой категории</string>
-    <string name="search_results_count">Найдено: %d</string>
 
     <!-- Настройки -->
     <string name="settings_backup">Бэкап</string>

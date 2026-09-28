@@ -115,19 +115,6 @@ class TransactionRepositoryImpl(
         ).flow
     }
 
-    override fun searchTransactions(query: String): Flow<List<Transaction>> {
-        val normalized = query.trim()
-        if (normalized.isBlank()) return flowOf(emptyList())
-        val numeric = normalized.toDoubleOrNull()
-        if (numeric != null) {
-            return transactionDao.searchByAmount(numeric)
-                .catchDbErrors(logger, "searchByAmount", emptyList(), _onError)
-        }
-        val ftsQuery = buildFtsQuery(normalized) ?: return flowOf(emptyList())
-        return transactionDao.searchTransactions(ftsQuery)
-            .catchDbErrors(logger, "searchTransactions", emptyList(), _onError)
-    }
-
     override fun searchByAmount(amount: Double): Flow<List<Transaction>> =
         transactionDao.searchByAmount(amount)
             .catchDbErrors(logger, "searchByAmount", emptyList(), _onError)

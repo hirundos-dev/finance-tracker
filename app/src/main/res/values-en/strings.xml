@@ -69,12 +69,9 @@
     <!-- Пустые состояния -->
     <string name="empty_no_transactions_period">No transactions for this period</string>
     <string name="empty_advise">Change the filter or query</string>
-    <string name="empty_search_prompt">Search categories, notes…</string>
-    <string name="empty_search_hint">Search by categories, notes and amounts</string>
     <string name="empty_no_results">Nothing found</string>
     <string name="empty_no_results_hint">Try another query</string>
     <string name="empty_no_category_transactions">No transactions in this category</string>
-    <string name="search_results_count">Found: %d</string>
 
     <!-- Настройки -->
     <string name="settings_backup">Backup</string>

@@ -156,9 +156,6 @@ class FinanceViewModel @Inject constructor(
     suspend fun getCategorySumByTypeAndPeriod(category: String, type: TransactionType, startDate: Long, endDate: Long): Double =
         repository.getCategorySumByTypeAndPeriod(category, type, startDate, endDate)
 
-    fun searchTransactions(query: String): Flow<List<Transaction>> =
-        repository.searchTransactions(query)
-
     fun getTransactionsForPeriodPaged(
         startDate: Long,
         endDate: Long,
