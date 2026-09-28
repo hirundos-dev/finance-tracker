@@ -9,7 +9,6 @@ import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -19,8 +18,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import com.example.marle.R
 import com.example.marle.ui.components.AppIcon24
 import com.example.marle.ui.components.Button
@@ -67,9 +64,6 @@ private fun GoalsScreenContent(
     onDeleteGoal: (Goal) -> Unit
 ) {
 
-    var isRefreshing by rememberSaveable { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
         topBar = {
@@ -97,8 +91,9 @@ private fun GoalsScreenContent(
                 val swipeState = rememberSwipeState()
                 PullToRefresh(
                     modifier = Modifier.weight(1f),
-                    isRefreshing = isRefreshing,
-                    onRefresh = { scope.launch { isRefreshing = true; delay(600); isRefreshing = false } }
+                    isRefreshing = false,
+                    // Заглушка: у экрана нет источника перезагрузки, Room-Flow живой сам
+                    onRefresh = {}
                 ) {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),

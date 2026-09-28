@@ -11,7 +11,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,12 +35,10 @@ import com.example.marle.ui.components.MaskedAmountText
 import com.example.marle.ui.components.SwipeTransactionRow
 import com.example.marle.ui.components.LoadingBlock
 import com.example.marle.ui.components.PullToRefresh
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.launch
 import com.example.marle.ui.components.rememberSwipeState
 import com.example.marle.ui.theme.ElevationLevel
 import com.example.marle.ui.theme.FinanceTheme
@@ -94,9 +91,6 @@ private fun GoalTransactionsScreenContent(
         LoadingBlock(modifier = Modifier.fillMaxSize())
         return
     }
-
-    var isRefreshing by rememberSaveable { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
 
     val txFlow = remember(g.keyword) { txFlowFactory(g.keyword) }
     val transactions by txFlow.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -199,8 +193,9 @@ private fun GoalTransactionsScreenContent(
                 val swipeState = rememberSwipeState()
                 PullToRefresh(
                     modifier = Modifier.fillMaxSize(),
-                    isRefreshing = isRefreshing,
-                    onRefresh = { scope.launch { isRefreshing = true; delay(600); isRefreshing = false } }
+                    isRefreshing = false,
+                    // Заглушка: у экрана нет источника перезагрузки, Room-Flow живой сам
+                    onRefresh = {}
                 ) {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),

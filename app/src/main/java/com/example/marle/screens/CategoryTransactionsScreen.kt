@@ -26,8 +26,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import androidx.compose.foundation.shape.RoundedCornerShape
 
 import com.example.marle.ui.components.BackIcon
@@ -161,9 +159,6 @@ private fun CategoryTransactionsScreenContent(
 ) {
     val decodedName = categoryName
 
-    var isRefreshing by rememberSaveable { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-
     val txFlow = remember(decodedName, year, month) { txFlowFactory(decodedName, year, month) }
     val transactions by txFlow.collectAsStateWithLifecycle(initialValue = emptyList())
     var loaded by remember { mutableStateOf(false) }
@@ -267,8 +262,9 @@ private fun CategoryTransactionsScreenContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f),
-                        isRefreshing = isRefreshing,
-                        onRefresh = { scope.launch { isRefreshing = true; delay(600); isRefreshing = false } }
+                        isRefreshing = false,
+                        // Заглушка: у экрана нет источника перезагрузки, Room-Flow живой сам
+                        onRefresh = {}
                     ) {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),

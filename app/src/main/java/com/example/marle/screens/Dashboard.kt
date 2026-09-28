@@ -19,8 +19,6 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.ui.res.painterResource
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import com.example.marle.R
 import com.example.marle.ui.components.AppIcon24
 import com.example.marle.ui.components.EmptyState
@@ -98,9 +96,6 @@ private fun DashboardContent(
     val expenseColorLong = FinanceTheme.colors.errorDefault.toArgb().toLong()
     val incomeColorLong = FinanceTheme.colors.successDefault.toArgb().toLong()
 
-    var isRefreshing by rememberSaveable { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
 
     val isYearMode = selectedTab == 1
@@ -133,8 +128,9 @@ private fun DashboardContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues),
-            isRefreshing = isRefreshing,
-            onRefresh = { scope.launch { isRefreshing = true; delay(600); isRefreshing = false } }
+            isRefreshing = false,
+            // Заглушка: у экрана нет источника перезагрузки, Room-Flow живой сам
+            onRefresh = {}
         ) {
             Column(
                 modifier = Modifier

@@ -7,7 +7,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,8 +42,6 @@ import com.example.marle.ui.theme.elevationShadow
 import com.example.marle.viewmodels.CategoriesViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.marle.navigation.Screen
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,9 +65,6 @@ private fun CategoriesScreenContent(
     expenseCategories: List<Category>?,
     incomeCategories: List<Category>?
 ) {
-
-    var isRefreshing by rememberSaveable { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
 
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
@@ -106,8 +100,9 @@ private fun CategoriesScreenContent(
             } else {
                 PullToRefresh(
                     modifier = Modifier.weight(1f),
-                    isRefreshing = isRefreshing,
-                    onRefresh = { scope.launch { isRefreshing = true; delay(600); isRefreshing = false } }
+                    isRefreshing = false,
+                    // Заглушка: у экрана нет источника перезагрузки, Room-Flow живой сам
+                    onRefresh = {}
                 ) {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
