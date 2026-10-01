@@ -265,9 +265,21 @@ private fun DashboardContent(
                             shape = RoundedCornerShape(24.dp),
                             colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
                         ) {
-                            Column(Modifier.padding(Spacing.md)) {
+                            // Горизонтальный отступ — только у шапки. У строк ниже своя
+                            // вставка по горизонтали уже есть в UniversalCell (startPadding),
+                            // и обёртка добавляла бы вторую: строки уезжали на 16dp вправо
+                            // относительно блока категорий. Вертикаль: 16 сверху под заголовок,
+                            // 4 снизу — от нижнего края иконки до края карточки выходит 12 + 4 = 16.
+                            Column(
+                                modifier = Modifier.padding(
+                                    top = Spacing.md,
+                                    bottom = Spacing.xs
+                                )
+                            ) {
                                 Row(
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = Spacing.md),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
