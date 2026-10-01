@@ -7,6 +7,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import com.example.marle.utils.AndroidLogger
 import com.example.marle.utils.Level
@@ -41,6 +43,13 @@ class TransactionRepositoryImpl(
     override fun getAllTransactions(): Flow<List<Transaction>> =
         transactionDao.getAllTransactions()
             .catchDbErrors(logger, "getAllTransactions", emptyList(), _onError)
+
+    override fun getRecentTransactions(limit: Int): Flow<List<Transaction>> =
+        // Вызов DAO обёрнут в flow{}, а не отдан напрямую: DAO бросает исключение сразу
+        // при вызове метода, а catchDbErrors ловит только ошибки уже собранного Flow.
+        flow {
+            emitAll(transactionDao.getRecentTransactions(limit))
+        }.catchDbErrors(logger, "getRecentTransactions", emptyList(), _onError)
 
     override suspend fun getAllTransactionsOnce(): List<Transaction> =
         try {

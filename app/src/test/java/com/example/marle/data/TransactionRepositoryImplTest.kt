@@ -1,8 +1,13 @@
 package com.example.marle.data
 
+import android.database.sqlite.SQLiteException
 import io.kotest.matchers.shouldBe
+import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -77,6 +82,24 @@ class TransactionRepositoryImplTest {
     }
 
     // ===== getTransactionsSearchPaged: выбор ветки запроса =====
+
+    // ===== getRecentTransactions =====
+
+    @Test
+    fun getRecentTransactions_passes_limit_to_dao() = runTest {
+        val expected = listOf(Transaction(id = 3, amount = 10.0, category = "Продукты", type = TransactionType.EXPENSE, date = 3))
+        every { dao.getRecentTransactions(any()) } returns flowOf(expected)
+
+        repository.getRecentTransactions(3).first() shouldBe expected
+        coVerify(exactly = 1) { dao.getRecentTransactions(3) }
+    }
+
+    @Test
+    fun getRecentTransactions_emits_empty_list_on_db_error() = runTest {
+        every { dao.getRecentTransactions(any()) } throws SQLiteException("boom")
+
+        repository.getRecentTransactions(3).first() shouldBe emptyList()
+    }
 
     @Test
     fun searchPaged_query_of_only_escapable_chars_touches_no_dao_query() = runTest {

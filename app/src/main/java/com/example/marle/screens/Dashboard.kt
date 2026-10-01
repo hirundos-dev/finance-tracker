@@ -1,5 +1,6 @@
 package com.example.marle.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -28,6 +29,7 @@ import com.example.marle.ui.components.PullToRefresh
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.marle.ui.components.AppIcon24
 import com.example.marle.ui.components.CustomNavigationBar
 import com.example.marle.ui.components.DonutChart
 import com.example.marle.ui.components.GoalsIcon
@@ -36,7 +38,13 @@ import com.example.marle.ui.components.Segment
 import com.example.marle.ui.components.SegmentedControl
 import com.example.marle.ui.components.UniversalCell
 import com.example.marle.data.CategoryExpense
+import com.example.marle.data.Transaction
+import com.example.marle.data.TransactionType
 import com.example.marle.data.availableIconsByName
+import com.example.marle.data.getCategoryIcon
+import com.example.marle.ui.CategoryVisuals
+import com.example.marle.ui.rememberCategoryVisuals
+import com.example.marle.ui.tokens.Spacing
 import com.example.marle.ui.theme.ElevationLevel
 import com.example.marle.ui.theme.FinanceTheme
 import com.example.marle.ui.theme.MarleTheme
@@ -79,10 +87,16 @@ fun Dashboard(
     val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
     val masked = privacyHideEnabled && privacyHidden
 
+    val recentTransactions by viewModel.recentTransactions.collectAsStateWithLifecycle()
+    val categories by viewModel.allCategories.collectAsStateWithLifecycle()
+    val categoryVisuals = rememberCategoryVisuals(categories, null)
+
     DashboardContent(
         masked = masked,
         monthSummaryList = monthSummaryList,
         yearSummaryList = yearSummaryList,
+        recentTransactions = recentTransactions,
+        categoryVisuals = categoryVisuals,
         navController = navController
     )
 }
@@ -93,6 +107,8 @@ private fun DashboardContent(
     masked: Boolean,
     monthSummaryList: List<MonthData>?,
     yearSummaryList: List<MonthData>?,
+    recentTransactions: List<Transaction>? = null,
+    categoryVisuals: CategoryVisuals = CategoryVisuals(emptyMap(), emptyMap()),
     navController: NavController
 ) {
     val expenseColorLong = FinanceTheme.colors.errorDefault.toArgb().toLong()
@@ -234,6 +250,91 @@ private fun DashboardContent(
                         masked = masked,
                         navController = navController
                     )
+
+                    // Блок «Недавние операции» — глобальный, не привязан к месяцу в пагере.
+                    // При null (загрузка) и пустом списке не рисуем: на экране уже есть
+                    // EmptyState для случая «операций вообще нет».
+                    val recent = recentTransactions
+                    if (recent != null && recent.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
+                            shape = RoundedCornerShape(24.dp),
+                            colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
+                        ) {
+                            Column(Modifier.padding(Spacing.md)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.recent_operations_title),
+                                        style = FinanceTypography.h3,
+                                        color = FinanceTheme.colors.textDefault,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.show_all),
+                                        style = FinanceTypography.label2_strong,
+                                        color = FinanceTheme.colors.brandDefault,
+                                        modifier = Modifier.clickable {
+                                            navController.navigate(Screen.History.route) { launchSingleTop = true }
+                                        }
+                                    )
+                                }
+
+                                Spacer(modifier = Modifier.height(Spacing.md))
+
+                                recent.forEach { transaction ->
+                                    val formattedValue = if (transaction.type == TransactionType.INCOME) {
+                                        formatMoney(transaction.amount, showSign = true)
+                                    } else {
+                                        formatMoney(-transaction.amount, showSign = true)
+                                    }
+                                    val valueColor = if (transaction.type == TransactionType.INCOME) {
+                                        FinanceTheme.colors.successDefault
+                                    } else {
+                                        FinanceTheme.colors.textDefault
+                                    }
+                                    val maskedValue = @Composable {
+                                        MaskedAmountText(
+                                            text = formattedValue,
+                                            masked = true,
+                                            style = FinanceTypography.label1_strong,
+                                            color = valueColor,
+                                            blurRadius = 8.dp
+                                        )
+                                    }
+
+                                    UniversalCell(
+                                        icon = {
+                                            AppIcon24(
+                                                imageVector = categoryVisuals.iconMap[transaction.category]
+                                                    ?: getCategoryIcon(transaction.category),
+                                                contentDescription = transaction.category,
+                                                tint = Color.White
+                                            )
+                                        },
+                                        iconBackground = categoryVisuals.colorMap[transaction.category]
+                                            ?: FinanceTheme.colors.brandMuted,
+                                        title = transaction.note.ifEmpty { transaction.category },
+                                        subtitle = transaction.category,
+                                        value = formattedValue,
+                                        valueColor = valueColor,
+                                        valueContent = if (masked) maskedValue else null,
+                                        onClick = {
+                                            navController.navigate(Screen.EditTransaction(transaction.id).route) {
+                                                launchSingleTop = true
+                                            }
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

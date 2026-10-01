@@ -140,6 +140,8 @@
 
     <!-- Дашборд -->
     <string name="expenses_title">Expenses</string>
+    <string name="recent_operations_title">Recent transactions</string>
+    <string name="show_all">All</string>
     <string name="tab_months">Months</string>
     <string name="tab_years">Years</string>
     <plurals name="transactions_count_percent">

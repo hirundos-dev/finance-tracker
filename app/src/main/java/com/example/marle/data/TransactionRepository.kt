@@ -8,6 +8,7 @@ interface TransactionRepository {
     val onError: SharedFlow<Unit>
     fun getAllTransactions(): Flow<List<Transaction>>
     suspend fun getAllTransactionsOnce(): List<Transaction>
+    fun getRecentTransactions(limit: Int): Flow<List<Transaction>>
     fun getTransactionsByCategory(category: String): Flow<List<Transaction>>
     fun getTransactionsByCategoryAndDate(category: String, startDate: Long, endDate: Long): Flow<List<Transaction>>
     fun getTransactionsFilteredPaged(startDate: Long, endDate: Long, type: TransactionType?): Flow<PagingData<Transaction>>

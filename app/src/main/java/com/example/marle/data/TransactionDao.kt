@@ -32,6 +32,12 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions ORDER BY date DESC")
     fun getAllTransactions(): Flow<List<Transaction>>
 
+    // 4.1 НЕДАВНИЕ транзакции для виджета на Обзоре.
+    // Вторичная сортировка по id обязательна: дата хранится с точностью до дня,
+    // поэтому без неё порядок операций за один день не детерминирован.
+    @Query("SELECT * FROM transactions ORDER BY date DESC, id DESC LIMIT :limit")
+    fun getRecentTransactions(limit: Int): Flow<List<Transaction>>
+
     @Query("SELECT * FROM transactions ORDER BY date DESC")
     suspend fun getAllTransactionsOnce(): List<Transaction>
 

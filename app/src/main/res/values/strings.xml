@@ -140,6 +140,8 @@
 
     <!-- Дашборд -->
     <string name="expenses_title">Расходы</string>
+    <string name="recent_operations_title">Недавние операции</string>
+    <string name="show_all">Все</string>
     <string name="tab_months">Месяцы</string>
     <string name="tab_years">Годы</string>
     <plurals name="transactions_count_percent">

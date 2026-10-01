@@ -66,6 +66,10 @@ class FinanceViewModel @Inject constructor(
         (expense.orEmpty() + income.orEmpty())
     }
 
+    /** Все категории обоих типов — источник иконок и цветов для строк операций. */
+    val allCategories: StateFlow<List<Category>> = allCategoriesFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     val allMonthsDisplayData: StateFlow<List<MonthData>?> = combine(
         allMonthsData,
         allCategoriesFlow
@@ -136,6 +140,15 @@ class FinanceViewModel @Inject constructor(
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
+    /**
+     * Последние операции для виджета на Обзоре. null — ещё грузится, пустой список — данных нет;
+     * вызывающий обязан различать эти два случая, иначе блок мигнёт при загрузке.
+     */
+    val recentTransactions: StateFlow<List<Transaction>?> = repository.getRecentTransactions(RECENT_TRANSACTIONS_LIMIT)
+        .distinctUntilChanged()
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
     suspend fun getTransactionById(id: Long) = repository.getTransactionById(id)
 
     fun getTransactionsByCategory(category: String): Flow<List<Transaction>> =
@@ -203,5 +216,10 @@ class FinanceViewModel @Inject constructor(
             repository.updateTransaction(transaction)
             eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.transaction_updated), SnackbarType.INFO))
         }
+    }
+
+    companion object {
+        /** Сколько операций показывает виджет «Недавние операции» на Обзоре. */
+        const val RECENT_TRANSACTIONS_LIMIT = 3
     }
 }
