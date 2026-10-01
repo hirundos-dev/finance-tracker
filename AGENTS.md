@@ -44,17 +44,19 @@ See `docs/history.md` for past changes and `docs/backlog.md` for open issues.
 - `data/` — Room DAOs, Repository, entities
 - `di/` — Hilt DI модули
 - `navigation/` — Screen routes, NavGraph
-- `viewmodels/` — ViewModels (6 штук на 17 экранов)
-- `screens/` — Compose экраны
-- `ui/components/` — переиспользуемые компоненты (35 файлов)
+- `viewmodels/` — ViewModels (8 классов ViewModel на 18 экранов; всего 11 файлов в папке: 3 вспомогательных — DashboardDecorator.kt, DashboardMonthAggregator.kt, SafeLaunch.kt)
+- `screens/` — Compose экраны (18 файлов)
+- `ui/components/` — переиспользуемые компоненты (41 файл)
 - `ui/tokens/` — Spacing, Radius токены
 - `ui/theme/` — Theme, Primitives, Typography
 - `utils/` — утилиты (DateUtils, FormatUtils, CSVHelper)
 - `res/` — строки, темы
 - `docs/` — документация (about.md — полный справочник проекта)
 
+Счётчики в этом списке пересчитываются при изменении структуры. Файлов в папке — не то же, что ViewModel'ов или экранов: считать нужно то, что названо в строке.
+
 ## Architecture
-- MVVM with unidirectional data flow (UDF). Состав: 6 ViewModels на 17 экранов.
+- MVVM with unidirectional data flow (UDF). Состав: 8 ViewModels на 18 экранов.
 - ViewModel exposes one or more `StateFlow`, collected via `collectAsStateWithLifecycle()` (2 исключения: `MainActivity`, `ThemeScreen` — `collectAsState()`). Класса `UiState` нет.
 - UI events are sent via `UiEvent` (sealed interface) through singleton `EventHelper` (`utils/EventHelper.kt`, `Channel<UiEvent>`), collected in `ui/components/Snackbar.kt` (`AppSnackbarHost`, `collectLatest`).
 - Business logic lives in ViewModels directly (no use cases layer).
