@@ -52,6 +52,7 @@ See `docs/history.md` for past changes and `docs/backlog.md` for open issues.
 - `utils/` — утилиты (DateUtils, FormatUtils, CSVHelper)
 - `res/` — строки, темы
 - `docs/` — документация (about.md — полный справочник проекта)
+- `docs/superpowers/plans/` и `docs/superpowers/specs/` — планы и спеки, здесь им место; имена `YYYY-MM-DD-тема.md` и `YYYY-MM-DD-тема-design.md`
 
 Счётчики в этом списке пересчитываются при изменении структуры. Файлов в папке — не то же, что ViewModel'ов или экранов: считать нужно то, что названо в строке.
 
