@@ -27,8 +27,7 @@ fun MarleApp(
     goalsViewModel: GoalsViewModel,
     backupViewModel: BackupViewModel,
     settingsViewModel: SettingsViewModel,
-    eventHelper: EventHelper,
-    vibrateOnError: () -> Unit
+    eventHelper: EventHelper
 ) {
     val navController = rememberNavController()
 
@@ -79,8 +78,7 @@ fun MarleApp(
 
             AppSnackbarHost(
                 eventHelper = eventHelper,
-                modifier = Modifier,
-                vibrateOnError = vibrateOnError
+                modifier = Modifier
             )
         }
     }

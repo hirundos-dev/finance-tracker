@@ -46,6 +46,7 @@ import com.example.marle.ui.theme.MarleTheme
 import com.example.marle.ui.theme.FinanceTypography
 import com.example.marle.ui.tokens.Radius
 import com.example.marle.ui.tokens.Spacing
+import com.example.marle.utils.LocalHaptics
 
 data class Segment(
     val label: String? = null,
@@ -66,6 +67,8 @@ fun SegmentedControl(
 ) {
     require(segments.size in 2..3) { "SegmentedControl supports 2..3 segments" }
     require(selectedIndex in segments.indices) { "selectedIndex out of bounds" }
+
+    val haptics = LocalHaptics.current
 
     val selectedEnabled = segments[selectedIndex].enabled
     var size by remember { mutableStateOf(IntSize.Zero) }
@@ -117,7 +120,7 @@ fun SegmentedControl(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
                             enabled = segment.enabled
-                        ) { onSelect(index) }
+                        ) { haptics.select(); onSelect(index) }
                         .padding(horizontal = Spacing.sm),
                     contentAlignment = Alignment.Center
                 ) {

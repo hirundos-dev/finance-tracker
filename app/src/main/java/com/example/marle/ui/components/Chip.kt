@@ -27,6 +27,7 @@ import com.example.marle.ui.theme.MarleTheme
 import com.example.marle.ui.theme.FinanceTypography
 import com.example.marle.ui.tokens.Radius
 import com.example.marle.ui.tokens.Spacing
+import com.example.marle.utils.LocalHaptics
 
 @Composable
 fun Chip(
@@ -36,6 +37,7 @@ fun Chip(
     modifier: Modifier = Modifier,
     leadingIcon: ImageVector? = null
 ) {
+    val haptics = LocalHaptics.current
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(Radius.full))
@@ -47,7 +49,7 @@ fun Chip(
                 role = Role.Checkbox,
                 interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
                 indication = null,
-                onValueChange = { onClick() }
+                onValueChange = { haptics.select(); onClick() }
             )
             .padding(horizontal = Spacing.ms)
             .height(40.dp),
@@ -87,6 +89,8 @@ fun ChipSelect(
     val showCountBadge = selected && (selectedCount ?: 0) > 1
     val isUnselected = !selected
 
+    val haptics = LocalHaptics.current
+
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(Radius.full))
@@ -98,7 +102,7 @@ fun ChipSelect(
                 role = Role.Checkbox,
                 interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
                 indication = null,
-                onValueChange = { onClick() }
+                onValueChange = { haptics.select(); onClick() }
             )
             .padding(horizontal = Spacing.ms)
             .height(40.dp),

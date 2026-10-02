@@ -27,6 +27,7 @@ import com.example.marle.ui.theme.FinanceTheme
 import com.example.marle.ui.theme.MarleTheme
 import com.example.marle.ui.theme.FinanceTypography
 import com.example.marle.ui.tokens.Radius
+import com.example.marle.utils.LocalHaptics
 
 private val CheckboxBoxSize = 24.dp
 private val CheckboxBorderWidth = 2.dp
@@ -39,6 +40,7 @@ fun Checkbox(
     label: String? = null,
     enabled: Boolean = true
 ) {
+    val haptics = LocalHaptics.current
     val backgroundColor by animateColorAsState(
         targetValue = when {
             !enabled -> FinanceTheme.colors.neutralMuted
@@ -64,7 +66,7 @@ fun Checkbox(
                 value = selected,
                 enabled = enabled,
                 role = Role.Checkbox,
-                onValueChange = { onClick() }
+                onValueChange = { haptics.select(); onClick() }
             ),
         verticalAlignment = Alignment.CenterVertically
     ) {

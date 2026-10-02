@@ -26,6 +26,7 @@ import com.example.marle.ui.theme.FinanceTheme
 import com.example.marle.ui.theme.FinanceTypography
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.marle.ui.theme.MarleTheme
+import com.example.marle.utils.LocalHaptics
 
 private val SwitchThumbSize = 20.dp
 private val SwitchTrackWidth = 40.dp
@@ -41,6 +42,7 @@ fun Switch(
     label: String? = null,
     enabled: Boolean = true
 ) {
+    val haptics = LocalHaptics.current
     val trackColor by animateColorAsState(
         targetValue = when {
             !enabled -> FinanceTheme.colors.neutralMuted
@@ -62,7 +64,7 @@ fun Switch(
                 value = checked,
                 enabled = enabled,
                 role = Role.Switch,
-                onValueChange = { onClick() }
+                onValueChange = { haptics.select(); onClick() }
             ),
         verticalAlignment = Alignment.CenterVertically
     ) {

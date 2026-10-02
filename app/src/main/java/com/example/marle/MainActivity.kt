@@ -8,10 +8,13 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.core.view.WindowCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -25,7 +28,8 @@ import com.example.marle.ui.components.AppStartSplash
 import com.example.marle.ui.theme.MarleTheme
 import com.example.marle.ui.theme.ThemeMode
 import com.example.marle.utils.EventHelper
-import com.example.marle.utils.VibrationController
+import com.example.marle.utils.Haptics
+import com.example.marle.utils.LocalHaptics
 import com.example.marle.utils.endOfCurrentMonth
 import com.example.marle.utils.startOfCurrentMonth
 import com.example.marle.utils.LauncherIconController
@@ -45,7 +49,6 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
 
     @Inject lateinit var eventHelper: EventHelper
-    @Inject lateinit var vibrationController: VibrationController
     @Inject lateinit var transactionRepository: TransactionRepository
 
     private var desiredIconState: LauncherIconState? = null
@@ -105,16 +108,19 @@ class MainActivity : ComponentActivity() {
                     lifecycleOwner.lifecycle.addObserver(observer)
                     onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
                 }
+                val hapticFeedback = LocalHapticFeedback.current
+                val haptics = remember(hapticFeedback) { Haptics(hapticFeedback) }
                 Box(modifier = Modifier.fillMaxSize()) {
-                    MarleApp(
-                        viewModel = viewModel,
-                        categoriesViewModel = categoriesViewModel,
-                        goalsViewModel = goalsViewModel,
-                        backupViewModel = backupViewModel,
-                        settingsViewModel = settingsViewModel,
-                        eventHelper = eventHelper,
-                        vibrateOnError = { vibrationController.shortTick() }
-                    )
+                    CompositionLocalProvider(LocalHaptics provides haptics) {
+                        MarleApp(
+                            viewModel = viewModel,
+                            categoriesViewModel = categoriesViewModel,
+                            goalsViewModel = goalsViewModel,
+                            backupViewModel = backupViewModel,
+                            settingsViewModel = settingsViewModel,
+                            eventHelper = eventHelper
+                        )
+                    }
                     AppStartSplash(
                         viewModel = viewModel,
                         modifier = Modifier.fillMaxSize()

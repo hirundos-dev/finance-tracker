@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.example.marle.ui.theme.FinanceTheme
 import com.example.marle.ui.theme.MarleTheme
 import com.example.marle.ui.theme.FinanceTypography
+import com.example.marle.utils.LocalHaptics
 
 private val RadioBoxSize = 24.dp
 private val RadioDotSize = 12.dp
@@ -38,6 +39,7 @@ fun RadioButton(
     label: String? = null,
     enabled: Boolean = true
 ) {
+    val haptics = LocalHaptics.current
     val borderColor by animateColorAsState(
         targetValue = when {
             !enabled -> FinanceTheme.colors.neutralMuted
@@ -59,7 +61,7 @@ fun RadioButton(
                 selected = selected,
                 enabled = enabled,
                 role = Role.RadioButton,
-                onClick = { onClick() }
+                onClick = { haptics.select(); onClick() }
             ),
         verticalAlignment = Alignment.CenterVertically
     ) {

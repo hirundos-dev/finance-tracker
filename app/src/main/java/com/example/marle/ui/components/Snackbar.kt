@@ -20,6 +20,7 @@ import com.example.marle.ui.theme.FinanceTypography
 import com.example.marle.ui.tokens.Radius
 import com.example.marle.ui.tokens.Spacing
 import com.example.marle.utils.EventHelper
+import com.example.marle.utils.LocalHaptics
 import com.example.marle.utils.SnackbarType
 import com.example.marle.utils.UiEvent
 import kotlinx.coroutines.delay
@@ -28,9 +29,9 @@ import kotlin.time.Duration.Companion.seconds
 @Composable
 fun AppSnackbarHost(
     eventHelper: EventHelper,
-    modifier: Modifier = Modifier,
-    vibrateOnError: () -> Unit = {}
+    modifier: Modifier = Modifier
 ) {
+    val haptics = LocalHaptics.current
     var currentMessage by remember { mutableStateOf<String?>(null) }
     var currentType by remember { mutableStateOf(SnackbarType.INFO) }
     var isVisible by remember { mutableStateOf(false) }
@@ -38,7 +39,7 @@ fun AppSnackbarHost(
     LaunchedEffect(eventHelper) {
         eventHelper.events.collect { event ->
             if (event is UiEvent.ShowSnackbar) {
-                if (event.type == SnackbarType.ERROR) vibrateOnError()
+                if (event.type == SnackbarType.ERROR) haptics.error()
                 currentMessage = event.message
                 currentType = event.type
                 isVisible = true
