@@ -97,8 +97,8 @@ See `docs/history.md` for past changes and `docs/backlog.md` for open issues.
 - Hilt code generation via KSP (not kapt).
 
 ### Testing
-- Unit tests: 276 тестов, 31 файл (FormatUtils, DateUtils, CSVHelper, BackupManager, `*ViewModel`, DashboardMonthAggregator, история, тема, launcher, date-mask, note-buckets и др.).
-- Instrumented tests: 52 теста, 7 классов в 8 файлах (`TestDatabase.kt` — хелпер, тестов не содержит): `TransactionDaoTest` (20), `GoalDaoTest` (10), `CategoryDaoTest` (8), `ToggleSemanticsAccessibilityTest` (6), `MigrationTest` (4), `SwipeButtonLayoutAccessibilityTest` (3), `ExampleInstrumentedTest` (1). Гоняются на эмуляторе: `./gradlew connectedDebugAndroidTest`.
+- Unit tests: 281 тестов, 32 файла (FormatUtils, DateUtils, CSVHelper, BackupManager, `*ViewModel`, DashboardMonthAggregator, Haptics, история, тема, launcher, date-mask, note-buckets и др.).
+- Instrumented tests: 57 тестов, 8 классов в 9 файлах (`TestDatabase.kt` — хелпер, тестов не содержит): `TransactionDaoTest` (20), `GoalDaoTest` (10), `CategoryDaoTest` (8), `ToggleSemanticsAccessibilityTest` (6), `MigrationTest` (4), `SwipeButtonLayoutAccessibilityTest` (3), `PrivacyHintDialogTest` (5), `ExampleInstrumentedTest` (1). Гоняются на эмуляторе: `./gradlew connectedDebugAndroidTest`.
 - New code should be covered with unit tests (JUnit4 + Kotest assertions, Turbine for Flow, MockK for ViewModel mocking) and instrumented tests for DAOs where feasible.
 - Run `./gradlew testDebugUnitTest` before committing.
 
