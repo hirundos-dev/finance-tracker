@@ -33,8 +33,28 @@ class NotificationController @Inject constructor(
         }
     }
 
+    /**
+     * Дойдёт ли уведомление до пользователя.
+     *
+     * Две независимые блокировки, и обе должны быть сняты:
+     * - переключатель уведомлений приложения выключен (в том числе отозванное
+     *   `POST_NOTIFICATIONS` — на Android 13+ тумблер можно включить, а разрешение
+     *   потом отозвать в настройках системы);
+     * - сам канал «Напоминания» заглушен пользователем. `areNotificationsEnabled()`
+     *   смотрит только переключатель приложения, поэтому канал он не ловит.
+     *
+     * Канала ещё может не быть — тогда он не заблокирован, и `show()` его создаст.
+     */
+    fun areNotificationsAvailable(): Boolean {
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return true
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return false
+        val channel = manager.getNotificationChannel(REMINDERS_CHANNEL_ID) ?: return true
+        return channel.importance != NotificationManager.IMPORTANCE_NONE
+    }
+
     fun show(type: ReminderType, title: String, text: String) {
-        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
+        if (!areNotificationsAvailable()) return
         ensureChannel()
 
         val pendingIntent = PendingIntent.getActivity(
