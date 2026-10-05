@@ -1,11 +1,13 @@
 package com.example.marle.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.marle.ui.theme.FinanceTheme
@@ -60,7 +62,15 @@ fun UniversalBottomSheet(
                         PanelHeader(
                             state = if (isScrollable) PanelHeaderState.DEFAULT else PanelHeaderState.DRAG,
                             onClose = dismissSheet,
-                            title = { Text(title, style = FinanceTypography.h2) }
+                            title = {
+                                Text(
+                                    text = title,
+                                    style = FinanceTypography.panelTitle,
+                                    color = FinanceTheme.colors.textDefault,
+                                    maxLines = 3,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                         )
                     }
                 } else {
@@ -69,6 +79,16 @@ fun UniversalBottomSheet(
                         onClose = null
                     )
                 }
+
+                // Разделитель шапки и содержимого: в Figma границу даёт top-обводка
+                // #FFFFFF поверх тела #F7F7F7. Тело оставлено белым, поэтому линия
+                // идёт в outlineSoft — на белом фоне белая линия не видна.
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(1.dp)
+                        .background(FinanceTheme.colors.outlineSoft)
+                )
 
                 val contentModifier = Modifier
                     .fillMaxWidth()

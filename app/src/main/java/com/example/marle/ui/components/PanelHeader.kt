@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandMore
@@ -20,14 +19,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.marle.ui.theme.FinanceTheme
 import com.example.marle.ui.theme.MarleTheme
 import com.example.marle.ui.theme.FinanceTypography
-import com.example.marle.ui.tokens.Radius
 import com.example.marle.ui.tokens.Spacing
 
 enum class PanelHeaderState { DEFAULT, DRAG, DOWN_POINT }
@@ -44,7 +41,6 @@ fun PanelHeader(
             .fillMaxWidth()
             .background(FinanceTheme.colors.backgroundElevated01)
     ) {
-        // РџРѕР»РѕСЃР° РґСЂР°Рі-С…СЌРЅРґР»Р°: 16dp, С†РµРЅС‚СЂР°Р»СЊРЅС‹Р№ РїРёР» РїРѕ С†РµРЅС‚СЂСѓ (Material-СЃС‚Р°РЅРґР°СЂС‚)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -53,9 +49,8 @@ fun PanelHeader(
         ) {
             Box(
                 modifier = Modifier
-                    .width(40.dp)
+                    .width(32.dp)
                     .height(4.dp)
-                    .clip(RoundedCornerShape(Radius.full))
                     .background(
                         when (state) {
                             PanelHeaderState.DRAG -> FinanceTheme.colors.brandDefault
@@ -65,12 +60,10 @@ fun PanelHeader(
             )
         }
 
-        // РЎР°Рј header 56dp
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(56.dp)
-                .padding(start = Spacing.lg, end = Spacing.sm),
+                .padding(start = Spacing.md, end = Spacing.xs, top = Spacing.sm, bottom = Spacing.md),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (title != null) {
