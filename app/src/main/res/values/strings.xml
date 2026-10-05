@@ -35,6 +35,8 @@
     <string name="select_period">Выберите период</string>
     <string name="select_type">Выберите тип</string>
     <string name="filter_type_all">Тип операции</string>
+    <!-- Название чипа периода, когда поиск идёт без границ: период выдачу не ограничивает -->
+    <string name="period_all">Период</string>
     <string name="filter_income">Доходы</string>
     <string name="filter_expense">Расходы</string>
     <string name="period_today">Сегодня</string>

@@ -9,6 +9,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
@@ -72,6 +78,79 @@ internal fun shouldShowRefreshIndicator(
     itemCount: Int
 ): Boolean = isRefreshLoading && itemCount > 0
 
+/**
+ * Границы выборки для пагинированного потока истории.
+ *
+ * [Long.MIN_VALUE]/[Long.MAX_VALUE] проходят через существующий `date BETWEEN` в DAO
+ * как «вся история» — новые запросы и изменения схемы не нужны.
+ */
+internal data class SearchScope(val start: Long, val end: Long)
+
+/**
+ * Идёт ли поиск без ограничения по периоду.
+ *
+ * Истина только когда запрос непустой и фильтры стоят в дефолте. Стоит выбрать
+ * период или тип — и поиск идёт в рамках фильтра.
+ */
+internal fun isSearchGlobal(query: String, filtersAreDefault: Boolean): Boolean =
+    query.isNotBlank() && filtersAreDefault
+
+/**
+ * Фильтры не заданы: период — текущий месяц, выбранный способом «текущий месяц»,
+ * тип — «все».
+ *
+ * Режим периода входит в проверку намеренно: если пользователь сам открыл пикер и
+ * применил диапазон, совпавший с текущим месяцем, это явный выбор, а не дефолт.
+ */
+internal fun isFiltersDefault(
+    periodMode: PeriodLabelMode,
+    periodStart: Long,
+    periodEnd: Long,
+    currentMonthStart: Long,
+    currentMonthEnd: Long,
+    type: TransactionType?
+): Boolean =
+    periodMode == PeriodLabelMode.CURRENT_MONTH &&
+        periodStart == currentMonthStart &&
+        periodEnd == currentMonthEnd &&
+        type == null
+
+/**
+ * Период для выборки: при поиске без границ — вся история, иначе выбранный период.
+ *
+ * Пустой запрос расширять нельзя: без него показывается обычный отфильтрованный
+ * список, и «дефолтный фильтр» там означает ровно то, что написано на чипе.
+ */
+internal fun resolveSearchScope(
+    periodStart: Long,
+    periodEnd: Long,
+    query: String,
+    filtersAreDefault: Boolean
+): SearchScope =
+    if (isSearchGlobal(query, filtersAreDefault)) {
+        SearchScope(Long.MIN_VALUE, Long.MAX_VALUE)
+    } else {
+        SearchScope(periodStart, periodEnd)
+    }
+
+/**
+ * Снимать ли фокус по тапу.
+ *
+ * Перетаскивание отсекается: иначе скролл списка и жест дергания отправляли бы
+ * клавиатуру при каждом движении пальца. Границы поля включаются: пиксель на кромке
+ * ещё принадлежит полю.
+ */
+internal fun shouldClearFocusOnTap(
+    dragged: Boolean,
+    searchBounds: SearchBounds?,
+    tapX: Float,
+    tapY: Float
+): Boolean {
+    if (dragged) return false
+    if (searchBounds == null) return true
+    return !(tapX in searchBounds.left..searchBounds.right && tapY in searchBounds.top..searchBounds.bottom)
+}
+
 private class GroupCache {
     var count: Int = 0
     var groups: List<DayGroup> = emptyList()
@@ -115,6 +194,12 @@ private fun HistoryScreenContent(
 
     val scope = rememberCoroutineScope()
 
+    val focusManager = LocalFocusManager.current
+    val softwareKeyboardController = LocalSoftwareKeyboardController.current
+
+    // Границы поля поиска: их отдаёт сам компонент, знающий про крестик очистки.
+    var searchBounds by remember { mutableStateOf<SearchBounds?>(null) }
+
     // ===== СОСТОЯНИЯ ФИЛЬТРОВ =====
     var selectedType by rememberSaveable(stateSaver = transactionTypeSaver) { mutableStateOf<TransactionType?>(null) }
     var selectedPeriodMode by rememberSaveable { mutableStateOf(PeriodLabelMode.CURRENT_MONTH) }
@@ -142,8 +227,35 @@ private fun HistoryScreenContent(
         }
     }
 
-    val pagedTransactions = remember(selectedStartDate, selectedEndDate, selectedType, debouncedQuery) {
-        pagedFlowFactory(selectedStartDate, selectedEndDate, selectedType, debouncedQuery)
+    // Дефолтные фильтры — период текущего месяца, выбранный как дефолт, и тип «все».
+    // При них введённый запрос ищет по всей истории: иначе поиск молча остаётся внутри
+    // месяца, и это главная причина, по которой его перестают находить.
+    val filtersAreDefault by remember {
+        derivedStateOf {
+            isFiltersDefault(
+                periodMode = selectedPeriodMode,
+                periodStart = selectedStartDate,
+                periodEnd = selectedEndDate,
+                currentMonthStart = startOfCurrentMonth(),
+                currentMonthEnd = endOfCurrentMonth(),
+                type = selectedType
+            )
+        }
+    }
+
+    val searchIsGlobal = isSearchGlobal(debouncedQuery, filtersAreDefault)
+
+    val searchScope = remember(selectedStartDate, selectedEndDate, debouncedQuery, filtersAreDefault) {
+        resolveSearchScope(
+            periodStart = selectedStartDate,
+            periodEnd = selectedEndDate,
+            query = debouncedQuery,
+            filtersAreDefault = filtersAreDefault
+        )
+    }
+
+    val pagedTransactions = remember(searchScope, selectedType, debouncedQuery) {
+        pagedFlowFactory(searchScope.start, searchScope.end, selectedType, debouncedQuery)
     }.collectAsLazyPagingItems()
 
     // Индикатор дергания берётся из реального состояния Paging, а не из ручного флага:
@@ -170,196 +282,247 @@ private fun HistoryScreenContent(
         },
         containerColor = colors.backgroundSurface02
     ) { paddingValues ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(
-                    start = 16.dp,
-                    end = 16.dp,
-                    bottom = 16.dp
-                )
+                // Тап мимо поля поиска снимает фокус и прячет клавиатуру.
+                //
+                // Детектор висит на ПРЕДКЕ контента и слушает PointerEventPass.Initial,
+                // а не на слое под контентом: список перехватывает событие в своей
+                // области (включая пустое место под последней карточкой), и сосед под ним
+                // такой тап вообще не увидит. Initial проходит до детей, поэтому тап
+                // виден всегда — и в шапке, и в списке.
+                //
+                // Перетаскивание отсекается по touch slop, иначе скролл списка и жест
+                // дергания отправляли бы клавиатуру при каждом движении пальца.
+                //
+                // pointerInput, а не clickable: clickable добавил бы фокусируемый узел
+                // без подписи, и TalkBack увидел бы безымянную полноэкранную кнопку.
+                .pointerInput(searchBounds) {
+                    val slop = viewConfiguration.touchSlop
+                    val bounds = searchBounds
+                    awaitPointerEventScope {
+                        while (true) {
+                            val down = awaitFirstDown(
+                                requireUnconsumed = false,
+                                pass = PointerEventPass.Initial
+                            )
+                            var dragged = false
+                            while (true) {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                if (!dragged && (change.position - down.position).getDistance() > slop) {
+                                    dragged = true
+                                }
+                                val lifted = change.changedToUpIgnoreConsumed()
+                                if (lifted || !change.pressed) {
+                                    if (shouldClearFocusOnTap(dragged, bounds, change.position.x, change.position.y)) {
+                                        focusManager.clearFocus()
+                                        softwareKeyboardController?.hide()
+                                    }
+                                    break
+                                }
+                            }
+                        }
+                    }
+                }
         ) {
-            // ===== КРУПНЫЙ ЗАГОЛОВОК =====
-            // Обновление — только жестом дергания: он и так бьёт в тот же
-            // refresh(), а индикатор выводится из loadState (см. isRefreshing).
-            Text(
-                text = stringResource(R.string.nav_history),
-                style = FinanceTypography.h2,
-                color = colors.textDefault,
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = Spacing.xs)
-            )
-
-            // ===== ЧИПСЫ ФИЛЬТРОВ =====
-            BarCloud(
-                modifier = Modifier
-                    .fillMaxWidth()
+                    .fillMaxSize()
                     .padding(
-                        top = 8.dp,
+                        start = 16.dp,
+                        end = 16.dp,
                         bottom = 16.dp
                     )
             ) {
-                // Чипс периода
-                ChipSelect(
-                    text = selectedPeriodLabel,
-                    selected = true,
-                    onClick = { showPeriodPicker = true },
-                    onReset = {
-                        selectedStartDate = startOfCurrentMonth()
-                        selectedEndDate = endOfCurrentMonth()
-                        selectedPeriodMode = PeriodLabelMode.CURRENT_MONTH
-                    },
-                    showResetIcon = !isPeriodDefault
+                // ===== КРУПНЫЙ ЗАГОЛОВОК =====
+                // Обновление — только жестом дергания: он и так бьёт в тот же
+                // refresh(), а индикатор выводится из loadState (см. isRefreshing).
+                Text(
+                    text = stringResource(R.string.nav_history),
+                    style = FinanceTypography.h2,
+                    color = colors.textDefault,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = Spacing.xs)
                 )
 
-                // Чипс типа операций
-                val typeLabel = when (selectedType) {
-                    null -> stringResource(R.string.filter_type_all)
-                    TransactionType.INCOME -> stringResource(R.string.filter_income)
-                    TransactionType.EXPENSE -> stringResource(R.string.filter_expense)
-                }
+                // ===== ЧИПСЫ ФИЛЬТРОВ =====
+                BarCloud(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(
+                            top = 8.dp,
+                            bottom = 16.dp
+                        )
+                ) {
+                    // Чипс периода
+                    // Пока идёт поиск без границ, чип неактивен и подписан «Период»:
+                    // период выдачу не ограничивает, показывать на нём название месяца
+                    // значило бы показывать неверное значение. Сброс запроса возвращает
+                    // чип в выбранное состояние сам — здесь отдельного кода не нужно.
+                    ChipSelect(
+                        text = if (searchIsGlobal) stringResource(R.string.period_all) else selectedPeriodLabel,
+                        selected = !searchIsGlobal,
+                        onClick = { showPeriodPicker = true },
+                        onReset = {
+                            selectedStartDate = startOfCurrentMonth()
+                            selectedEndDate = endOfCurrentMonth()
+                            selectedPeriodMode = PeriodLabelMode.CURRENT_MONTH
+                        },
+                        showResetIcon = !isPeriodDefault
+                    )
 
-                ChipSelect(
-                    text = typeLabel,
-                    selected = selectedType != null,
-                    onClick = { showTypePicker = true },
-                    onReset = { selectedType = null },
-                    showResetIcon = selectedType != null
-                )
-            }
+                    // Чипс типа операций
+                    val typeLabel = when (selectedType) {
+                        null -> stringResource(R.string.filter_type_all)
+                        TransactionType.INCOME -> stringResource(R.string.filter_income)
+                        TransactionType.EXPENSE -> stringResource(R.string.filter_expense)
+                    }
 
-            // ===== ПОИСК =====
-            AppSearchField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                placeholder = stringResource(R.string.search_placeholder),
-                modifier = Modifier.padding(bottom = Spacing.md)
-            )
-
-            when {
-                pagedTransactions.loadState.refresh is LoadState.Loading && pagedTransactions.itemCount == 0 -> {
-                    LoadingBlock(modifier = Modifier.fillMaxSize())
-                }
-
-                pagedTransactions.loadState.refresh is LoadState.Error -> {
-                    ErrorBlock(
-                        title = stringResource(R.string.error_load),
-                        onRetry = { pagedTransactions.retry() },
-                        modifier = Modifier.fillMaxSize()
+                    ChipSelect(
+                        text = typeLabel,
+                        selected = selectedType != null,
+                        onClick = { showTypePicker = true },
+                        onReset = { selectedType = null },
+                        showResetIcon = selectedType != null
                     )
                 }
 
-                pagedTransactions.itemCount == 0 && pagedTransactions.loadState.refresh !is LoadState.Loading -> {
-                    // Пусто по-разному звучит для пустого периода и для запроса, который ничего не нашёл
-                    val isSearching = debouncedQuery.isNotBlank()
-                    EmptyState(
-                        painter = painterResource(R.drawable.empty_state),
-                        title = stringResource(
-                            if (isSearching) R.string.empty_no_results else R.string.empty_no_transactions_period
-                        ),
-                        description = stringResource(
-                            if (isSearching) R.string.empty_no_results_hint else R.string.empty_advise
-                        ),
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
+                // ===== ПОИСК =====
+                AppSearchField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    placeholder = stringResource(R.string.search_placeholder),
+                    onBoundsChanged = { searchBounds = it },
+                    modifier = Modifier.padding(bottom = Spacing.md)
+                )
 
-                else -> {
-                    val cache = remember(selectedStartDate, selectedEndDate, selectedType, debouncedQuery) {
-                        GroupCache()
-                    }
-                    val dayGroups = remember(pagedTransactions.itemCount, pagedTransactions.loadState.refresh) {
-                        val snapshot = pagedTransactions.itemSnapshotList
-                        val now = java.time.LocalDate.now()
-                        val groups = when {
-                            snapshot.size <= cache.count -> buildDayGroups(
-                                snapshot.mapNotNull { it },
-                                now
-                            )
-                            cache.count == 0 || cache.groups.isEmpty() -> buildDayGroups(
-                                snapshot.mapNotNull { it },
-                                now
-                            )
-                            else -> appendDayGroups(
-                                prev = cache.groups,
-                                newTransactions = (cache.count until snapshot.size)
-                                    .map { snapshot[it]!! },
-                                now = now
-                            )
-                        }
-                        cache.count = snapshot.size
-                        cache.groups = groups
-                        groups
+                when {
+                    pagedTransactions.loadState.refresh is LoadState.Loading && pagedTransactions.itemCount == 0 -> {
+                        LoadingBlock(modifier = Modifier.fillMaxSize())
                     }
 
-                    val swipeState = rememberSwipeState()
+                    pagedTransactions.loadState.refresh is LoadState.Error -> {
+                        ErrorBlock(
+                            title = stringResource(R.string.error_load),
+                            onRetry = { pagedTransactions.retry() },
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
 
-                    PullToRefresh(
-                        modifier = Modifier.fillMaxSize(),
-                        isRefreshing = isRefreshing,
-                        onRefresh = { scope.launch { pagedTransactions.refresh() } }
-                    ) {
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(
-                                top = Spacing.lg,
-                                bottom = Spacing.lg
+                    pagedTransactions.itemCount == 0 && pagedTransactions.loadState.refresh !is LoadState.Loading -> {
+                        // Пусто по-разному звучит для пустого периода и для запроса, который ничего не нашёл
+                        val isSearching = debouncedQuery.isNotBlank()
+                        EmptyState(
+                            painter = painterResource(R.drawable.empty_state),
+                            title = stringResource(
+                                if (isSearching) R.string.empty_no_results else R.string.empty_no_transactions_period
                             ),
-                            verticalArrangement = Arrangement.spacedBy(0.dp)
+                            description = stringResource(
+                                if (isSearching) R.string.empty_no_results_hint else R.string.empty_advise
+                            ),
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+
+                    else -> {
+                        val cache = remember(selectedStartDate, selectedEndDate, selectedType, debouncedQuery) {
+                            GroupCache()
+                        }
+                        val dayGroups = remember(pagedTransactions.itemCount, pagedTransactions.loadState.refresh) {
+                            val snapshot = pagedTransactions.itemSnapshotList
+                            val now = java.time.LocalDate.now()
+                            val groups = when {
+                                snapshot.size <= cache.count -> buildDayGroups(
+                                    snapshot.mapNotNull { it },
+                                    now
+                                )
+                                cache.count == 0 || cache.groups.isEmpty() -> buildDayGroups(
+                                    snapshot.mapNotNull { it },
+                                    now
+                                )
+                                else -> appendDayGroups(
+                                    prev = cache.groups,
+                                    newTransactions = (cache.count until snapshot.size)
+                                        .map { snapshot[it]!! },
+                                    now = now
+                                )
+                            }
+                            cache.count = snapshot.size
+                            cache.groups = groups
+                            groups
+                        }
+
+                        val swipeState = rememberSwipeState()
+
+                        PullToRefresh(
+                            modifier = Modifier.fillMaxSize(),
+                            isRefreshing = isRefreshing,
+                            onRefresh = { scope.launch { pagedTransactions.refresh() } }
                         ) {
-                            dayGroups.forEachIndexed { index, group ->
-                                item(key = "day_${group.transactions.first().id}") {
-                                    val lastAccessibleIndex = pagedTransactions.itemCount - 1
-                                    if (group.firstIndex <= lastAccessibleIndex) {
-                                        for (i in group.firstIndex..minOf(group.lastIndex, lastAccessibleIndex)) {
-                                            pagedTransactions[i]
-                                        }
-                                    }
-
-                                    Text(
-                                        text = group.label,
-                                        style = FinanceTypography.h4,
-                                        color = colors.textDefault,
-                                        modifier = Modifier.padding(top = if (index == 0) 0.dp else 24.dp, bottom = 8.dp)
-                                    )
-                                }
-
-                                item(key = "card_${group.transactions.first().id}") {
-                                    Card(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
-                                        shape = RoundedCornerShape(24.dp),
-                                        colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
-                                    ) {
-                                        Column(Modifier.padding(vertical = 4.dp)) {
-                                            group.transactions.forEach { transaction ->
-                                                SwipeTransactionRow(
-                                                    transaction = transaction,
-                                                    swipeState = swipeState,
-                                                    categoryVisuals = visuals,
-                                                    onEdit = { navController.navigate(Screen.EditTransaction(transaction.id).route) { launchSingleTop = true } },
-                                                    onDelete = { onDeleteTransaction(transaction) },
-                                                    masked = masked
-                                                )
+                            LazyColumn(
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = PaddingValues(
+                                    top = Spacing.lg,
+                                    bottom = Spacing.lg
+                                ),
+                                verticalArrangement = Arrangement.spacedBy(0.dp)
+                            ) {
+                                dayGroups.forEachIndexed { index, group ->
+                                    item(key = "day_${group.transactions.first().id}") {
+                                        val lastAccessibleIndex = pagedTransactions.itemCount - 1
+                                        if (group.firstIndex <= lastAccessibleIndex) {
+                                            for (i in group.firstIndex..minOf(group.lastIndex, lastAccessibleIndex)) {
+                                                pagedTransactions[i]
                                             }
                                         }
-                                    }
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                }
-                            }
 
-                            if (pagedTransactions.loadState.append is LoadState.Loading) {
-                                item {
-                                    LoadingBlock(modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp))
+                                        Text(
+                                            text = group.label,
+                                            style = FinanceTypography.h4,
+                                            color = colors.textDefault,
+                                            modifier = Modifier.padding(top = if (index == 0) 0.dp else 24.dp, bottom = 8.dp)
+                                        )
+                                    }
+
+                                    item(key = "card_${group.transactions.first().id}") {
+                                        Card(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
+                                            shape = RoundedCornerShape(24.dp),
+                                            colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
+                                        ) {
+                                            Column(Modifier.padding(vertical = 4.dp)) {
+                                                group.transactions.forEach { transaction ->
+                                                    SwipeTransactionRow(
+                                                        transaction = transaction,
+                                                        swipeState = swipeState,
+                                                        categoryVisuals = visuals,
+                                                        onEdit = { navController.navigate(Screen.EditTransaction(transaction.id).route) { launchSingleTop = true } },
+                                                        onDelete = { onDeleteTransaction(transaction) },
+                                                        masked = masked
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        Spacer(modifier = Modifier.height(8.dp))
+                                    }
+                                }
+
+                                if (pagedTransactions.loadState.append is LoadState.Loading) {
+                                    item {
+                                        LoadingBlock(modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp))
+                                    }
                                 }
                             }
                         }
                     }
-                }
             }
+        }
         }
     }
 

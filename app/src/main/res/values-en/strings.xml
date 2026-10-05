@@ -35,6 +35,8 @@
     <string name="select_period">Select period</string>
     <string name="select_type">Select type</string>
     <string name="filter_type_all">Transaction type</string>
+    <!-- Название чипа периода, когда поиск идёт без границ: период выдачу не ограничивает -->
+    <string name="period_all">Period</string>
     <string name="filter_income">Income</string>
     <string name="filter_expense">Expenses</string>
     <string name="period_today">Today</string>

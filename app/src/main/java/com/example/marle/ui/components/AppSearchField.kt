@@ -20,12 +20,19 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -46,6 +53,21 @@ import com.example.marle.ui.tokens.Spacing
 private val SearchFieldShape = RoundedCornerShape(Radius.btn)
 
 /**
+ * Рамка поля поиска в координатах экрана.
+ *
+ * Тип живёт здесь, а не у экрана: рамку отдаёт компонент, потому что только он знает
+ * про крестик очистки справа. Если измерять снаружи, через `modifier` вызывающей
+ * стороны, крестик окажется за пределами измеренного прямоугольника, и тап по нему
+ * будет считаться тапом мимо поля.
+ */
+data class SearchBounds(
+    val left: Float,
+    val top: Float,
+    val right: Float,
+    val bottom: Float
+)
+
+/**
  * Поле поиска: залитая поверхность без обводки, лупа слева, крестик очистки справа.
  *
  * Отдельный компонент, а не новый вариант в AppTextField: у AppTextField плавающая
@@ -62,13 +84,26 @@ fun AppSearchField(
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     placeholder: String = "",
-    onSearch: (() -> Unit)? = null
+    onSearch: (() -> Unit)? = null,
+    onBoundsChanged: ((SearchBounds) -> Unit)? = null
 ) {
     val colors = FinanceTheme.colors
     val focusManager = LocalFocusManager.current
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
     val hasValue = value.isNotEmpty()
+    val focusRequester = remember { FocusRequester() }
+    var restoreFocusAfterClear by remember { mutableStateOf(false) }
+
+    // Крестик забирает фокус на себя, а вслед за очисткой текста исчезает вместе с
+    // собой — фокусу не остаётся носителя, и клавиатура уходит. Возвращаем фокус
+    // полю уже после пересборки, когда кнопки на экране больше нет.
+    LaunchedEffect(value) {
+        if (restoreFocusAfterClear) {
+            restoreFocusAfterClear = false
+            focusRequester.requestFocus()
+        }
+    }
 
     Box(
         modifier = modifier
@@ -77,6 +112,21 @@ fun AppSearchField(
             .elevationShadow(ElevationLevel.SMALL, SearchFieldShape)
             .clip(SearchFieldShape)
             .background(colors.backgroundElevated01)
+            // Замер ДО горизонтального padding: рамка отдаётся наружу и должна
+            // покрывать всю капсулу вместе с крестиком очистки.
+            .onGloballyPositioned { coords ->
+                onBoundsChanged?.let { report ->
+                    val origin = coords.positionInRoot()
+                    report(
+                        SearchBounds(
+                            left = origin.x,
+                            top = origin.y,
+                            right = origin.x + coords.size.width,
+                            bottom = origin.y + coords.size.height
+                        )
+                    )
+                }
+            }
             .padding(horizontal = Spacing.sm),
         contentAlignment = Alignment.CenterStart
     ) {
@@ -106,6 +156,7 @@ fun AppSearchField(
                     onValueChange = onValueChange,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .focusRequester(focusRequester)
                         .semantics { contentDescription = placeholder },
                     singleLine = true,
                     textStyle = FinanceTypography.body2.copy(color = colors.textDefault),
@@ -122,7 +173,10 @@ fun AppSearchField(
             }
             if (hasValue) {
                 IconButton(
-                    onClick = { onValueChange("") },
+                    onClick = {
+                        onValueChange("")
+                        restoreFocusAfterClear = true
+                    },
                     modifier = Modifier.size(40.dp)
                 ) {
                     AppIcon24(
