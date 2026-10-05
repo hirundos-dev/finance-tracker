@@ -9,8 +9,8 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="29"
         tools:ignore="ScopedStorage" />
-    <!-- Короткий вибро-тик на ERROR/face-down (9.5) -->
-    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Хаптика (9.5, 11.42) идёт через performHapticFeedback, а он VIBRATE не требует.
+         Разрешение было нужно только для удалённого VibrationController поверх Vibrator. -->
     <!-- Уведомления-напоминания (backlog 9.6) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
