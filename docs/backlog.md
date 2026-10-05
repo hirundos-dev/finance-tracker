@@ -479,9 +479,10 @@ All items follow the template from `docs/improvement.md`.
 ---
 
 ### 9.5 Виброотклик
-**Status:** done (2026-09-22)
+**Status:** done (2026-09-22), реализация заменена 2026-10-02 → 11.42
 
-**Реализовано:** короткий одиночный тик (~20 мс) в двух точках: ERROR-snackbar (`AppSnackbarHost`, параметр `vibrateOnError`) и face-down-переворот при включённой маскировке (`SettingsViewModel.onSensorChanged` при срабатывании gate). Единый класс `VibrationController` (Hilt-синглтон): `VibrationEffect.createOneShot`, вибратор через `VibratorManager.defaultVibrator` (API 31+) / `VIBRATOR_SERVICE` (26–30), `runCatching`-no-op при отсутствии вибратора/permission. Permission `VIBRATE` (normal). SUCCESS/WARNING/INFO не вибрируют. Переключатель/настройка амплитуды — осознанно не добавлены (не раздражать).
+**Реализовано (2026-09-22, снято 2026-10-05):** короткий одиночный тик (~20 мс) в двух точках: ERROR-snackbar (`AppSnackbarHost`, параметр `vibrateOnError`) и face-down-переворот при включённой маскировке (`SettingsViewModel.onSensorChanged` при срабатывании gate). Единый класс `VibrationController` (Hilt-синглтон): `VibrationEffect.createOneShot`, вибратор через `VibratorManager.defaultVibrator` (API 31+) / `VIBRATOR_SERVICE` (26–30), `runCatching`-no-op при отсутствии вибратора/permission. Permission `VIBRATE` (normal). SUCCESS/WARNING/INFO не вибрируют. Переключатель/настройка амплитуды — осознанно не добавлены (не раздражать).
+**Действует сейчас:** подробное описание — в 11.42 (закрытом). Коротко: `utils/Haptics.kt` на Compose `HapticFeedback` вместо `Vibrator`, потому что `Vibrator.vibrate(effect)` обходит системную настройку вибрации, а `performHapticFeedback` её уважает. `VibrationController`, цепочка `vibrateOnError` и permission `VIBRATE` удалены; тот же отклик теперь на чипах, тумблерах, чекбоксах, радио, сегментах, действиях модалок и на face-down-перевороте.
 
 ---
 
@@ -897,10 +898,11 @@ All items follow the template from `docs/improvement.md`.
 **Защита от регрессии:** `ColorContrastTest.kt` покрывает только контраст **текста** (4.5:1); контраста поверхностей он не проверяет, поэтому текущие 2% ничем не зафиксированы. Стоит добавить assert на контраст поверхности к фону.
 
 ### 11.42 Тактильная обратная связь: незакрытые хвосты
-**Status:** open
+**Status:** closed (закрыто 2026-10-05)
 **Сделано (2026-10-02):** `utils/Haptics.kt` — `select()` / `confirm()` / `error()` на Compose `HapticFeedback` + `LocalHaptics`; `select()` в `Chip`, `ChipSelect`, `Switch`, `Checkbox`, `RadioButton`, `SegmentedControl`; `error()` в `AppSnackbarHost`. Цепочка `vibrateOnError` (MainActivity → MarleApp → AppSnackbarHost) удалена как ненужная прокладка.
-**Осталось:**
-1. **`SettingsViewModel.kt:70`** по-прежнему бьёт через `VibrationController`, то есть (а) обходит системную настройку вибрации — в отличие от всех новых вызовов, и (б) вызывается из ViewModel, что нарушает слои. Перенос в UI-слой требует расширения `EventHelper`/`UiEvent` (вариант «событие `Haptic`» в существующем `Channel<UiEvent>`, собираемом в `AppSnackbarHost`).
-2. **`confirm()` нигде не подключён.** Нужны действия в модалках (удаление категории, импорт/восстановление) — то есть `ModalCard.kt` / `ActionButton`. Отложено сознательно: в `ModalCard.kt` есть незакоммиченные правки пользователя (заголовок `h3`, убранный `Spacer`), коммитить файл целиком нельзя. Разблокируется после коммита этих правок.
-3. **`heroImage` не заполнен** в двух существующих вызовах `ModalCard` — `BackupScreen.kt:125` и `EditCategoryScreen.kt:257`. Слот в компоненте есть (`ModalCard.kt:94,230-235`), вызывающие просто его не передают. Тот же дефект, на который жаловался пользователь на модалках.
-**Риски:** тактильное ощущение на эмуляторе не проверяется в принципе — подтвердить может только человек на реальном устройстве.
+**Закрыто (2026-10-05), все три хвоста:**
+1. ~~**`SettingsViewModel.kt:70`** бьёт через `VibrationController`~~ — ViewModel больше не вибрирует (`SettingsViewModel.kt:67-71`: только комментарий, вызов убран), `VibrationController.kt` удалён вместе с тестом. **Сделано не так, как планировалось здесь же в бэклоге:** вместо расширения `EventHelper`/`UiEvent` («событие `Haptic`» в `Channel<UiEvent>`) оказалось достаточно реакции прямо в `MarleApp.kt:53-56` — он и так уже наблюдает `privacyHidden`, поэтому `LaunchedEffect(privacyHidden) { if (privacyHidden) haptics.confirm() }`. Событийная шина не потребовалась; предложенный здесь ранее способ был лишним шагом. Там же ловится только переход в `true`: сброс флага при выключении настройки тикать не должен.
+2. ~~**`confirm()` нигде не подключён**~~ — подключён в `BackupScreen.kt:143,153`, `EditCategoryScreen.kt:276`, `PrivacyHintDialog.kt:37,44`.
+3. ~~**`heroImage` не заполнен**~~ — заполнен в `BackupScreen.kt:137` и `EditCategoryScreen.kt:265`, для этого добавлен компонент `ModalHero.kt`.
+**Следствия:** из `AndroidManifest.xml` снято разрешение `VIBRATE` — после удаления `VibrationController` оно осиротело, а `performHapticFeedback` его не требует. Удалены тесты «не вибрирует» из `SettingsViewModelTest`: свойство «ViewModel не трогает вибромотор» теперь гарантировано типами (`Haptics` требует `HapticFeedback`, доступный только в композиции), но явной фиксации в тестах больше нет.
+**Риски (остаются):** тактильное ощущение на эмуляторе не проверяется в принципе — подтвердить может только человек на реальном устройстве.
