@@ -97,15 +97,21 @@ private fun EditTransactionScreenContent(
     var dateText by rememberSaveable { mutableStateOf("") }
     var dateError by rememberSaveable { mutableStateOf(false) }
 
+    // Заполнение из БД должно случиться один раз на запись. Без этого поворот экрана
+    // затирал несохранённые правки: `transaction` живёт в `remember` и после
+    // пересоздания Activity загружается заново, ключ эффекта меняется null → id,
+    // и эффект перезаписывает поля (они-то как раз восстановлены из saveable).
+    var filledForTransactionId by rememberSaveable { mutableLongStateOf(-1L) }
+
     LaunchedEffect(transaction?.id) {
-        val t = transaction
-        if (t != null) {
-            amount = formatAmountEdit(t.amount)
-            note = t.note
-            category = t.category
-            selectedDate = t.date
-            dateText = DateMask.formatMillis(t.date)
-        }
+        val t = transaction ?: return@LaunchedEffect
+        if (filledForTransactionId == t.id) return@LaunchedEffect
+        amount = formatAmountEdit(t.amount)
+        note = t.note
+        category = t.category
+        selectedDate = t.date
+        dateText = DateMask.formatMillis(t.date)
+        filledForTransactionId = t.id
     }
 
     Scaffold(

@@ -924,7 +924,7 @@ All items follow the template from `docs/improvement.md`.
 **Status:** open
 **Проблема:** единственный сохранённый результат — `app/build/outputs/androidTest-results/connected/debug/TEST-Pixel_9_Pro(AVD) - 16-_app-.xml`: `tests="0"`, `test-result.textproto` = `ABORTED`/`TEST_INTERRUPTED`, `test-result-exit-code.txt` = `1`. При этом `AGENTS.md:101` заявляет 57 тестов в 9 файлах, а в дереве 63 `@Test` в 10 файлах (добавлен `ModalHeroTest`, `PrivacyHintDialogTest` 5→7).
 **Fix:** прогнать `./gradlew connectedDebugAndroidTest` на эмуляторе, зафиксировать результат и обновить счётчики в `AGENTS.md`. Без этого DAO-, миграционные и Compose-семантика-тесты ничем не подтверждены.
-**Добавить в тот же прогон:** instrumented-тест атомарности восстановления (12.1) — in-memory Room + `RoomTransactionRunner`, `insertAllOrIgnore` падает после очистки, проверка что предварительно вставленная строка на месте.
+**Добавить в тот же прогон:** instrumented-тест атомарности восстановления (12.1) — in-memory Room + `RoomTransactionRunner`, `insertAllOrIgnore` падает после очистки, проверка что предварительно вставленная строка на месте. И Compose-тест восстановления состояния формы (12.12): `StateRestorationTester` на `EditTransactionScreenContent` — правки после загрузки обязаны пережить восстановление и не быть затёртыми значением из БД.
 
 ### P1
 
@@ -974,9 +974,9 @@ All items follow the template from `docs/improvement.md`.
 **Fix:** вынести в корутину с явным состоянием загрузки либо кэшировать.
 
 **12.12 Формы теряют несохранённые правки при повороте**
-**Status:** open
-**Проблема:** `EditTransactionScreen.kt:58` (`remember`, не saveable) + `:59` (`loaded` в saveable) + `LaunchedEffect(transaction?.id)` (`:100-109`) затирают восстановленные поля данными из БД. То же в `EditCategoryScreen.kt:54-105` и `EditGoalScreen.kt:49-95`. Отдельно `RemindersScreen.kt:92`: `pendingToggle` в `remember` → запрос `POST_NOTIFICATIONS` теряется при повороте.
-**Fix:** сохранять исходный id/`rememberSaveable`, не перезапускать эффект заполнения после восстановления.
+**Status:** closed (закрыто 2026-10-06)
+**Сделано:** в `EditTransactionScreen`, `EditCategoryScreen`, `EditGoalScreen` добавлен saveable-маркер «для какой записи поля уже заполнены» — эффект заполнения срабатывает один раз на запись и больше не затирает восстановленные правки; в `RemindersScreen` лямбда-намерение заменено на saveable-`PendingReminderToggle`, поэтому согласие в диалоге разрешения не теряется при повороте. См. `docs/history.md` за 2026-10-06.
+**Осталось (не входило в правку):** 1) отказ в разрешении на уведомления по-прежнему молчит — нет объяснения и ссылки в системные настройки; 2) окно, когда форма уже показана с кнопкой «Сохранить», а объект ещё грузится; 3) тест восстановления состояния (`StateRestorationTester`) — в 12.2.
 
 **12.13 `LoadingBlock` недостижим на двух экранах**
 **Status:** open

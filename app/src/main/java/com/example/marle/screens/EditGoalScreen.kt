@@ -83,15 +83,19 @@ private fun EditGoalScreenContent(
     var selectedIconName by rememberSaveable { mutableStateOf(availableIcons.firstOrNull()?.name ?: "") }
     var selectedColorIndex by rememberSaveable { mutableIntStateOf(0) }
 
+    // Заполнение из БД — один раз на цель: иначе поворот экрана затирает
+    // несохранённые правки (goal перезагружается, поля восстановлены из saveable).
+    var filledForGoalId by rememberSaveable { mutableLongStateOf(-1L) }
+
     LaunchedEffect(goal?.id) {
-        val g = goal
-        if (g != null) {
-            name = g.name
-            keyword = g.keyword
-            targetAmount = if (g.targetAmount % 1.0 == 0.0) g.targetAmount.toLong().toString() else g.targetAmount.toString()
-            selectedIconName = g.iconName
-            selectedColorIndex = g.colorIndex
-        }
+        val g = goal ?: return@LaunchedEffect
+        if (filledForGoalId == g.id) return@LaunchedEffect
+        name = g.name
+        keyword = g.keyword
+        targetAmount = if (g.targetAmount % 1.0 == 0.0) g.targetAmount.toLong().toString() else g.targetAmount.toString()
+        selectedIconName = g.iconName
+        selectedColorIndex = g.colorIndex
+        filledForGoalId = g.id
     }
 
     Scaffold(

@@ -24,7 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +50,14 @@ import androidx.core.content.ContextCompat
 
 private val IDLE_OPTIONS = listOf(3, 7, 14)
 private val BACKUP_OPTIONS = listOf(14, 30, 60)
+
+/**
+ * Какое напоминание пользователь включает прямо сейчас — запоминается до ответа
+ * на запрос разрешения. Хранить здесь лямбду (`remember`) нельзя: после поворота
+ * экрана во время системного диалога она терялась, и согласие пользователя
+ * пропадало — тумблер оставался выключенным без объяснений.
+ */
+private enum class PendingReminderToggle { NONE, IDLE, BACKUP }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -89,16 +97,27 @@ private fun RemindersScreenContent(
     onBackupThreshold: (Int) -> Unit
 ) {
     val context = LocalContext.current
-    var pendingToggle by remember { mutableStateOf<((Boolean) -> Unit)?>(null) }
+    var pendingToggle by rememberSaveable { mutableStateOf(PendingReminderToggle.NONE) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
-        if (granted) pendingToggle?.invoke(true)
-        pendingToggle = null
+        val target = pendingToggle
+        pendingToggle = PendingReminderToggle.NONE
+        if (granted) {
+            when (target) {
+                PendingReminderToggle.IDLE -> onIdleToggle(true)
+                PendingReminderToggle.BACKUP -> onBackupToggle(true)
+                PendingReminderToggle.NONE -> Unit
+            }
+        }
     }
 
-    fun requestOrEnable(desiredState: Boolean, onSet: (Boolean) -> Unit) {
+    fun requestOrEnable(
+        desiredState: Boolean,
+        target: PendingReminderToggle,
+        onSet: (Boolean) -> Unit
+    ) {
         if (!desiredState) {
             onSet(false)
             return
@@ -109,7 +128,7 @@ private fun RemindersScreenContent(
         if (granted) {
             onSet(true)
         } else {
-            pendingToggle = onSet
+            pendingToggle = target
             permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
@@ -139,7 +158,7 @@ private fun RemindersScreenContent(
                 enabled = idleEnabled,
                 options = IDLE_OPTIONS,
                 selected = idleThreshold,
-                onToggle = { desired -> requestOrEnable(desired, onIdleToggle) },
+                onToggle = { desired -> requestOrEnable(desired, PendingReminderToggle.IDLE, onIdleToggle) },
                 onSelect = onIdleThreshold
             )
             ReminderSection(
@@ -148,7 +167,7 @@ private fun RemindersScreenContent(
                 enabled = backupEnabled,
                 options = BACKUP_OPTIONS,
                 selected = backupThreshold,
-                onToggle = { desired -> requestOrEnable(desired, onBackupToggle) },
+                onToggle = { desired -> requestOrEnable(desired, PendingReminderToggle.BACKUP, onBackupToggle) },
                 onSelect = onBackupThreshold
             )
         }

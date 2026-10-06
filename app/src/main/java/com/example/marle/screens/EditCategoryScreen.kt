@@ -33,6 +33,8 @@ import com.example.marle.ui.components.ButtonVariant
 import com.example.marle.ui.components.CustomNavigationBar
 import com.example.marle.ui.components.ModalCard
 import com.example.marle.ui.components.ModalCardAction
+import com.example.marle.ui.components.ModalHero
+import com.example.marle.utils.LocalHaptics
 import com.example.marle.data.Category
 import com.example.marle.data.TransactionType
 import com.example.marle.data.availableColors
@@ -92,14 +94,18 @@ private fun EditCategoryScreenContent(
     var selectedColorIndex by rememberSaveable { mutableIntStateOf(0) }
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
 
+    // Заполнение из БД — один раз на категорию: иначе поворот экрана затирает
+    // несохранённые правки (category перезагружается, поля восстановлены из saveable).
+    var filledForCategoryId by rememberSaveable { mutableLongStateOf(-1L) }
+
     LaunchedEffect(category?.id) {
-        val cat = category
-        if (cat != null) {
-            name = cat.name
-            keywords = cat.keywords
-            selectedIconName = cat.iconName
-            selectedColorIndex = cat.colorIndex
-        }
+        val cat = category ?: return@LaunchedEffect
+        if (filledForCategoryId == cat.id) return@LaunchedEffect
+        name = cat.name
+        keywords = cat.keywords
+        selectedIconName = cat.iconName
+        selectedColorIndex = cat.colorIndex
+        filledForCategoryId = cat.id
     }
 
     Scaffold(
@@ -254,14 +260,24 @@ private fun EditCategoryScreenContent(
 
     if (showDeleteDialog) {
         val cat = category
+        val haptics = LocalHaptics.current
         ModalCard(
             visible = showDeleteDialog,
             onDismiss = { showDeleteDialog = false },
             title = stringResource(R.string.category_delete_dialog_title),
             description = stringResource(R.string.category_delete_dialog_message),
+            heroImage = {
+                // Разрушающее подтверждение — герой в цветах ошибки, а не бренда.
+                ModalHero(
+                    imageVector = Icons.Default.Delete,
+                    backgroundColor = FinanceTheme.colors.errorSoft,
+                    tint = FinanceTheme.colors.errorDefault
+                )
+            },
             primaryAction = ModalCardAction(
                 text = stringResource(R.string.delete),
                 onClick = {
+                    haptics.confirm()
                     showDeleteDialog = false
                     if (cat != null) {
                         onDelete(cat)
@@ -270,6 +286,7 @@ private fun EditCategoryScreenContent(
             ),
             secondaryAction = ModalCardAction(
                 text = stringResource(R.string.cancel),
+                // Отмена ничего не фиксирует — тактильного отклика не получает.
                 onClick = { showDeleteDialog = false }
             )
         )
