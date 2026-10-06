@@ -1,7 +1,9 @@
 package com.example.marle.data
 
 import android.database.sqlite.SQLiteException
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
+import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
@@ -111,5 +113,17 @@ class TransactionRepositoryImplTest {
         verify(exactly = 0) { dao.getTransactionsFilteredPaged(any(), any(), any()) }
         verify(exactly = 0) { dao.getTransactionsSearchFtsPaged(any(), any(), any(), any()) }
         verify(exactly = 0) { dao.getTransactionsSearchAmountPaged(any(), any(), any(), any()) }
+    }
+
+    // ===== insertAllOrIgnore: сбой вставки не должен выглядеть как «всё дубликаты» =====
+
+    @Test
+    fun insertAllOrIgnore_propagates_db_error() = runTest {
+        val transactions = listOf(
+            Transaction(id = 0, amount = 10.0, category = "Продукты", type = TransactionType.EXPENSE, date = 1)
+        )
+        coEvery { dao.insertAllOrIgnore(any()) } throws SQLiteException("disk full")
+
+        shouldThrow<SQLiteException> { repository.insertAllOrIgnore(transactions) }
     }
 }

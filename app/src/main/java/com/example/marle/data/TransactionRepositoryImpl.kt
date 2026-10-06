@@ -206,8 +206,11 @@ class TransactionRepositoryImpl(
         return try {
             transactionDao.insertAllOrIgnore(transactions)
         } catch (e: Exception) {
+            // Возврат пустого списка делал сбой БД неотличимым от «все строки —
+            // дубликаты»: пользователь видел «пропущено дублей: N» вместо ошибки,
+            // а в режиме RESTORE это происходило уже после очистки базы.
             logger.log(Level.SEVERE, "insertAllOrIgnore failed", e)
-            emptyList()
+            throw e
         }
     }
 

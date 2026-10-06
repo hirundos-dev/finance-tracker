@@ -279,6 +279,26 @@ class BackupViewModelTest {
     }
 
     @Test
+    fun `importFile reports error when insert fails`() = runTest {
+        every { BackupManager.importFromJSON(any()) } returns
+            BackupData(transactions = listOf(testTransaction))
+        every { contentResolver.openInputStream(any()) } returns
+            ByteArrayInputStream("{}".toByteArray())
+        coEvery { repository.insertAllOrIgnore(any()) } throws IllegalStateException("db failure")
+
+        val uri = mockk<Uri>()
+        viewModel.events.test {
+            viewModel.importFile(uri, ImportMode.IMPORT)
+            val event = awaitItem()
+            event.shouldBeInstanceOf<UiEvent.ShowSnackbar>()
+            (event as UiEvent.ShowSnackbar).type shouldBe SnackbarType.ERROR
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        coVerify(exactly = 0) { userPreferencesRepository.setLastBackupAtEpochDay(any()) }
+    }
+
+    @Test
     fun `importFile RESTORE with empty payload does not clear data`() = runTest {
         every { BackupManager.importFromJSON(any()) } returns BackupData()
         every { contentResolver.openInputStream(any()) } returns
