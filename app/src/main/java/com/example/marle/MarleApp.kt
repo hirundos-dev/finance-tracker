@@ -57,8 +57,7 @@ fun MarleApp(
 
     val mainRoutes = setOf(
         Screen.Overview.route,
-        Screen.Settings.route,
-        Screen.AddTransaction.route
+        Screen.Settings.route
     )
     val isMainScreen = currentRoute in mainRoutes
 

@@ -1,4 +1,13 @@
 # Change History
+### 2026-10-06 — fix: убран двойной нижний бар на экране добавления операции (backlog 5.4)
+
+| | |
+|---|---|
+| 🔍 Root Cause | `MarleApp.mainRoutes` содержал `Screen.AddTransaction.route`, поэтому на экране добавления поверх собственного `bottomBar` (`ButtonBar` с кнопкой «Сохранить», `AddTransaction.kt:212`) рисовался `MainNavigationBar` из `MarleApp` — два бара подряд. Подтверждено на устройстве 2026-09-28 (дамп дерева доступности). |
+| 🔧 Fix | **`MarleApp.kt`** — `AddTransaction.route` удалён из `mainRoutes` (остались `Overview` и `Settings`). Таббар на экране добавления больше не рисуется, остаётся один `ButtonBar`. `BackIcon()` в шапке решено оставить: экран перестал быть «табом», стрелка логична, `leftAction` уже вызывает `onSaved()`. |
+| 📡 Blast Zone | Только `MarleApp.kt` (`bottomBar` видимость). `MainNavigationBar`/`FloatingTabBar`/`AddTransaction` не менялись. Открытый вопрос по росту back stack снят: при скрытом таббаре кнопка «+» на экране добавления недоступна, повторно навигировать туда нельзя. |
+| ⚠️ Risks | Низкий. Возврат из `AddTransaction` по-прежнему `popBackStack` (`onSaved`) → Обзор. Визуальная проверка — на устройстве. |
+| ✅ How to Verify | 1) `:app:compileDebugKotlin` — BUILD SUCCESSFUL. 2) `./gradlew testDebugUnitTest` — 348/0. 3) `emulator-5554`: после тапа «+» в дампе дерева доступности один бар (`Save`), таббара нет; после `Save` — Обзор. |
 ### 2026-10-06 — feat: замена валюты UAH на BYN (белорусский рубль)
 
 | | |
