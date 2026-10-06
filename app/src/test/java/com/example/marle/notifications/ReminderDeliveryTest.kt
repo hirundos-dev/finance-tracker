@@ -84,6 +84,7 @@ class ReminderDeliveryTest {
     fun `notifications available show and remember the reminder`() = runTest {
         stubIdleOverdue()
         every { controller.areNotificationsAvailable() } returns true
+        every { controller.show(any(), any(), any()) } returns true
 
         deliver() shouldBe ListenableWorker.Result.success()
 
@@ -95,6 +96,89 @@ class ReminderDeliveryTest {
                 backupShownAtEpochDay = -1L
             )
         }
+    }
+
+    @Test
+    fun `undelivered reminder does not burn its flag`() = runTest {
+        // Система отказала в публикации: show() вернул false — напоминание обязано
+        // остаться «невиданным», иначе оно сгорит и больше не появится.
+        stubIdleOverdue()
+        every { controller.areNotificationsAvailable() } returns true
+        every { controller.show(any(), any(), any()) } returns false
+
+        deliver() shouldBe ListenableWorker.Result.success()
+
+        verify(exactly = 1) { controller.show(ReminderType.IDLE, any(), any()) }
+        coVerify(exactly = 1) {
+            prefs.updateReminderFlags(
+                idleShownForEpochDay = -1L,
+                emptyReminderShown = false,
+                backupShownAtEpochDay = -1L
+            )
+        }
+    }
+
+    @Test
+    fun `only delivered reminders move their flags`() = runTest {
+        // Поводов два (давно нет операций + пора сделать бэкап), дошёл только первый.
+        stubIdleOverdue()
+        every { prefs.backupRemindersEnabled } returns flowOf(true)
+        every { prefs.backupThresholdDays } returns flowOf(30)
+        every { controller.areNotificationsAvailable() } returns true
+        every { controller.show(any(), any(), any()) } answers {
+            firstArg<ReminderType>() == ReminderType.IDLE
+        }
+
+        deliver() shouldBe ListenableWorker.Result.success()
+
+        verify(exactly = 1) { controller.show(ReminderType.IDLE, any(), any()) }
+        verify(exactly = 1) { controller.show(ReminderType.BACKUP, any(), any()) }
+        coVerify(exactly = 1) {
+            prefs.updateReminderFlags(
+                idleShownForEpochDay = today - 10,
+                emptyReminderShown = false,
+                backupShownAtEpochDay = -1L
+            )
+        }
+    }
+
+    @Test
+    fun `resolved reminder is cancelled`() = runTest {
+        // Операция внесена сегодня: напоминание «давно не было операций» больше не правда,
+        // и висящее в шторке уведомление надо снять.
+        stubIdleOverdue()
+        coEvery { transactions.getLastTransactionDate() } returns millisOf(today)
+        every { controller.areNotificationsAvailable() } returns true
+
+        deliver() shouldBe ListenableWorker.Result.success()
+
+        verify(exactly = 1) { controller.cancel(ReminderType.IDLE) }
+        verify(exactly = 1) { controller.cancel(ReminderType.EMPTY_DB) }
+        verify(exactly = 1) { controller.cancel(ReminderType.BACKUP) }
+    }
+
+    @Test
+    fun `active reminder is not cancelled`() = runTest {
+        stubIdleOverdue()
+        every { controller.areNotificationsAvailable() } returns true
+
+        deliver() shouldBe ListenableWorker.Result.success()
+
+        verify(exactly = 0) { controller.cancel(ReminderType.IDLE) }
+        verify(exactly = 1) { controller.cancel(ReminderType.EMPTY_DB) }
+        verify(exactly = 1) { controller.cancel(ReminderType.BACKUP) }
+    }
+
+    @Test
+    fun `reminder of a disabled type is cancelled`() = runTest {
+        stubIdleOverdue()
+        every { prefs.idleRemindersEnabled } returns flowOf(false)
+        every { controller.areNotificationsAvailable() } returns true
+
+        deliver() shouldBe ListenableWorker.Result.success()
+
+        verify(exactly = 1) { controller.cancel(ReminderType.IDLE) }
+        verify(exactly = 1) { controller.cancel(ReminderType.EMPTY_DB) }
     }
 
     @Test

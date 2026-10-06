@@ -42,6 +42,57 @@ class ReminderPolicyTest {
         decision.backupShownAtEpochDay shouldBe -1L
     }
 
+    // ===== activeReminders: что обязано висеть в шторке прямо сейчас =====
+
+    @Test
+    fun `idle reminder is active while the threshold is exceeded`() = runTest {
+        activeReminders(idleState(lastTxEpochDay = day(10)), today) shouldBe setOf(ReminderType.IDLE)
+    }
+
+    @Test
+    fun `idle reminder stops being active after a new operation`() = runTest {
+        activeReminders(idleState(lastTxEpochDay = today), today) shouldBe emptySet()
+    }
+
+    @Test
+    fun `already shown idle reminder is still active`() = runTest {
+        // Условие выполнено, просто пользователь его уже видел. Уведомление не устарело,
+        // поэтому отменять его нельзя — повторным показом занимается evaluate().
+        val state = idleState(lastTxEpochDay = day(10), idleShownFor = day(10))
+        activeReminders(state, today) shouldBe setOf(ReminderType.IDLE)
+    }
+
+    @Test
+    fun `empty db reminder is active until the first operation`() = runTest {
+        activeReminders(idleState(lastTxEpochDay = null), today) shouldBe setOf(ReminderType.EMPTY_DB)
+    }
+
+    @Test
+    fun `empty db reminder stops being active after the first operation`() = runTest {
+        activeReminders(idleState(lastTxEpochDay = today), today) shouldBe emptySet()
+    }
+
+    @Test
+    fun `backup reminder stops being active after a backup`() = runTest {
+        val due = idleState(lastTxEpochDay = today).copy(
+            backupEnabled = true,
+            backupThresholdDays = 30,
+            lastBackupAtEpochDay = null,
+            firstInstallAtEpochDay = today - 40
+        )
+        activeReminders(due, today) shouldBe setOf(ReminderType.BACKUP)
+        activeReminders(due.copy(lastBackupAtEpochDay = today), today) shouldBe emptySet()
+    }
+
+    @Test
+    fun `disabled reminder types are never active`() = runTest {
+        val state = idleState(lastTxEpochDay = day(10)).copy(
+            idleEnabled = false,
+            backupEnabled = false
+        )
+        activeReminders(state, today) shouldBe emptySet()
+    }
+
     @Test
     fun `idle shows above threshold`() = runTest {
         val state = idleState(lastTxEpochDay = day(10), idleShownFor = -1L)

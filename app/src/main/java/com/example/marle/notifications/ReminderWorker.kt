@@ -36,14 +36,16 @@ class ReminderWorker @AssistedInject constructor(
 /**
  * Тело воркера, вынесенное из `doWork()` ради тестируемости.
  *
- * Ключевое здесь — **запоминается только то, что действительно отправлено.** Показывать
- * и запоминать — разные вещи. Если уведомление недоставить, `NotificationController.show()`
- * выходит молча, и без этой связки воркер всё равно записал бы флаги подавления:
- * EMPTY_DB погас бы навсегда, IDLE — до появления новой операции, BACKUP — на порог дней.
- * Возврат разрешения уже не вернул бы показ.
+ * Два правила, и оба про то, чтобы напоминание не врало.
  *
- * Поэтому запись флагов идёт после показа: если показ упадёт, флаг не сгорит и WorkManager
- * повторит работу.
+ * 1. **Запоминается только доставленное.** `NotificationController.show()` возвращает
+ *    `Boolean`: показ может не состояться — уведомления выключены, отозвано разрешение,
+ *    система отказала в публикации. Флаги подавления двигаются только для тех типов,
+ *    которые действительно показаны, иначе EMPTY_DB сгорел бы навсегда, IDLE — до появления
+ *    новой операции, BACKUP — на порог дней, и возврат разрешения уже не вернул бы показ.
+ * 2. **Устаревшее снимается.** Типы, чьё условие перестало выполняться (`activeReminders`),
+ *    отменяются: уведомление, продолжающее утверждать «давно не было операций» после того,
+ *    как операции внесены, — это ложь в шторке, а `setAutoCancel(true)` убирает его только по тапу.
  */
 internal suspend fun deliverReminders(
     appContext: Context,
@@ -69,18 +71,35 @@ internal suspend fun deliverReminders(
     )
     val decision = evaluate(state, today)
 
+    val active = activeReminders(state, today)
+    ReminderType.entries
+        .filterNot { it in active }
+        .forEach { notificationController.cancel(it) }
+
     if (notificationController.areNotificationsAvailable()) {
         val localized = appLocaleManager.wrapLocale(appContext)
-        decision.toShow.forEach { type ->
+        val shownTypes = decision.toShow.filter { type ->
             val title = localized.getString(type.titleRes())
             val text = localized.getString(type.textRes())
             notificationController.show(type, title, text)
-        }
+        }.toSet()
 
         userPreferencesRepository.updateReminderFlags(
-            idleShownForEpochDay = decision.idleShownForEpochDay,
-            emptyReminderShown = decision.emptyReminderShown,
-            backupShownAtEpochDay = decision.backupShownAtEpochDay
+            idleShownForEpochDay = if (ReminderType.IDLE in shownTypes) {
+                decision.idleShownForEpochDay
+            } else {
+                state.idleShownForEpochDay
+            },
+            emptyReminderShown = if (ReminderType.EMPTY_DB in shownTypes) {
+                decision.emptyReminderShown
+            } else {
+                state.emptyReminderShown
+            },
+            backupShownAtEpochDay = if (ReminderType.BACKUP in shownTypes) {
+                decision.backupShownAtEpochDay
+            } else {
+                state.backupShownAtEpochDay
+            }
         )
     }
     ListenableWorker.Result.success()

@@ -29,6 +29,46 @@ data class ReminderDecision(
 fun millisToEpochDay(millis: Long): Long =
     Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()
 
+/** Условие «давно не было операций», без учёта флага «уже показывали». */
+private fun idleDue(state: ReminderState, todayEpochDay: Long): Boolean {
+    val lastTxDay = state.lastTransactionDateMillis?.let { millisToEpochDay(it) } ?: return false
+    return todayEpochDay - lastTxDay >= state.idleThresholdDays
+}
+
+/** Условие «учёт так и не начат»: операций нет вовсе. */
+private fun emptyDbDue(state: ReminderState, todayEpochDay: Long): Boolean {
+    if (state.lastTransactionDateMillis != null) return false
+    return todayEpochDay - state.firstInstallAtEpochDay >= state.idleThresholdDays
+}
+
+/** Условие «пора сделать бэкап». */
+private fun backupDue(state: ReminderState, todayEpochDay: Long): Boolean {
+    val base = state.lastBackupAtEpochDay ?: state.firstInstallAtEpochDay
+    return todayEpochDay - base >= state.backupThresholdDays
+}
+
+/**
+ * Типы напоминаний, чьё условие выполнено **сейчас** — без учёта флагов «уже показывали».
+ *
+ * Нужно для отмены устаревших уведомлений: как только условие перестало выполняться
+ * (появилась первая операция, сделан бэкап, выключен тумблер), висящее в шторке
+ * уведомление обязано исчезнуть — иначе оно продолжает утверждать неправду.
+ * Отдельная функция, а не вывод из [evaluate], потому что [evaluate] отвечает на другой
+ * вопрос: «пора ли показать то, чего пользователь ещё не видел».
+ */
+fun activeReminders(state: ReminderState, todayEpochDay: Long): Set<ReminderType> = buildSet {
+    if (state.idleEnabled) {
+        if (idleDue(state, todayEpochDay)) {
+            add(ReminderType.IDLE)
+        } else if (emptyDbDue(state, todayEpochDay)) {
+            add(ReminderType.EMPTY_DB)
+        }
+    }
+    if (state.backupEnabled && backupDue(state, todayEpochDay)) {
+        add(ReminderType.BACKUP)
+    }
+}
+
 fun evaluate(state: ReminderState, todayEpochDay: Long): ReminderDecision {
     var idleShownFor = state.idleShownForEpochDay
     var emptyShown = state.emptyReminderShown
@@ -38,14 +78,12 @@ fun evaluate(state: ReminderState, todayEpochDay: Long): ReminderDecision {
     if (state.idleEnabled) {
         val lastTxDay = state.lastTransactionDateMillis?.let { millisToEpochDay(it) }
         if (lastTxDay != null) {
-            val idleDays = todayEpochDay - lastTxDay
-            if (idleDays >= state.idleThresholdDays && state.idleShownForEpochDay != lastTxDay) {
+            if (idleDue(state, todayEpochDay) && state.idleShownForEpochDay != lastTxDay) {
                 toShow += ReminderType.IDLE
                 idleShownFor = lastTxDay
             }
         } else {
-            val sinceInstallDays = todayEpochDay - state.firstInstallAtEpochDay
-            if (sinceInstallDays >= state.idleThresholdDays && !state.emptyReminderShown) {
+            if (emptyDbDue(state, todayEpochDay) && !state.emptyReminderShown) {
                 toShow += ReminderType.EMPTY_DB
                 emptyShown = true
             }
@@ -53,11 +91,9 @@ fun evaluate(state: ReminderState, todayEpochDay: Long): ReminderDecision {
     }
 
     if (state.backupEnabled) {
-        val base = state.lastBackupAtEpochDay ?: state.firstInstallAtEpochDay
-        val backupDays = todayEpochDay - base
         val canShowAgain = state.backupShownAtEpochDay == -1L ||
             (todayEpochDay - state.backupShownAtEpochDay) >= state.backupThresholdDays
-        if (backupDays >= state.backupThresholdDays && canShowAgain) {
+        if (backupDue(state, todayEpochDay) && canShowAgain) {
             toShow += ReminderType.BACKUP
             backupShownAt = todayEpochDay
         }

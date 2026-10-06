@@ -53,8 +53,15 @@ class NotificationController @Inject constructor(
         return channel.importance != NotificationManager.IMPORTANCE_NONE
     }
 
-    fun show(type: ReminderType, title: String, text: String) {
-        if (!areNotificationsAvailable()) return
+    /**
+     * Показать напоминание и честно сказать, дошло ли оно.
+     *
+     * Возврат `Boolean` нужен вызывающему: показ может не состояться (уведомления
+     * выключены, отозвано разрешение, система отказала в публикации), и тогда
+     * запоминать «напоминание показано» нельзя — иначе оно сгорит навсегда.
+     */
+    fun show(type: ReminderType, title: String, text: String): Boolean {
+        if (!areNotificationsAvailable()) return false
         ensureChannel()
 
         val pendingIntent = PendingIntent.getActivity(
@@ -73,9 +80,21 @@ class NotificationController @Inject constructor(
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .build()
 
-        runCatching {
+        return runCatching {
             NotificationManagerCompat.from(context).notify(type.notificationId, notification)
-        }
+        }.isSuccess
+    }
+
+    /**
+     * Снять напоминание, условие которого перестало выполняться.
+     *
+     * `setAutoCancel(true)` убирает уведомление только по тапу, поэтому без явной
+     * отмены «давно не было операций» продолжало висеть в шторке и после того,
+     * как пользователь внёс операции.
+     */
+    fun cancel(type: ReminderType) {
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        manager.cancel(type.notificationId)
     }
 
     private val ReminderType.notificationId: Int

@@ -24,6 +24,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.marle.data.TransactionRepository
 import com.example.marle.data.TransactionType
+import com.example.marle.notifications.ReminderScheduler
 import com.example.marle.ui.components.AppStartSplash
 import com.example.marle.ui.theme.MarleTheme
 import com.example.marle.ui.theme.ThemeMode
@@ -50,6 +51,7 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var eventHelper: EventHelper
     @Inject lateinit var transactionRepository: TransactionRepository
+    @Inject lateinit var reminderScheduler: ReminderScheduler
 
     private var desiredIconState: LauncherIconState? = null
 
@@ -78,6 +80,10 @@ class MainActivity : ComponentActivity() {
         val iconObserver = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP) {
                 desiredIconState?.let { LauncherIconController.apply(this@MainActivity, it) }
+                // Напоминания пересчитываются на выходе из приложения: уведомление,
+                // чьё условие пользователь только что закрыл действием (внёс операцию,
+                // сделал бэкап), снимается сразу, а не на следующем суточном прогоне.
+                reminderScheduler.scheduleImmediate()
             }
         }
         lifecycle.addObserver(iconObserver)
