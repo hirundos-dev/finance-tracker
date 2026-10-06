@@ -6,6 +6,8 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
+import com.example.marle.data.BackupRestoreRepository
+import com.example.marle.data.BackupRestoreRepositoryImpl
 import com.example.marle.data.CategoryDao
 import com.example.marle.data.CategoryRepository
 import com.example.marle.data.CategoryRepositoryImpl
@@ -27,6 +29,8 @@ import com.example.marle.data.GoalRepositoryImpl
 import com.example.marle.data.TransactionDao
 import com.example.marle.data.TransactionRepository
 import com.example.marle.data.TransactionRepositoryImpl
+import com.example.marle.data.RoomTransactionRunner
+import com.example.marle.data.TransactionRunner
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -88,6 +92,28 @@ object AppModule {
     @Singleton
     fun provideGoalRepository(goalDao: GoalDao): GoalRepository {
         return GoalRepositoryImpl(goalDao)
+    }
+
+    @Provides
+    @Singleton
+    fun provideTransactionRunner(database: FinanceDatabase): TransactionRunner {
+        return RoomTransactionRunner(database)
+    }
+
+    @Provides
+    @Singleton
+    fun provideBackupRestoreRepository(
+        transactionRunner: TransactionRunner,
+        transactionRepository: TransactionRepository,
+        categoryRepository: CategoryRepository,
+        goalRepository: GoalRepository
+    ): BackupRestoreRepository {
+        return BackupRestoreRepositoryImpl(
+            transactionRunner = transactionRunner,
+            transactionRepository = transactionRepository,
+            categoryRepository = categoryRepository,
+            goalRepository = goalRepository
+        )
     }
 
     @Provides

@@ -4,10 +4,12 @@ import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
 import app.cash.turbine.test
+import com.example.marle.data.BackupRestoreRepository
 import com.example.marle.data.Category
 import com.example.marle.data.CategoryRepository
 import com.example.marle.data.Goal
 import com.example.marle.data.GoalRepository
+import com.example.marle.data.RestoreReport
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionRepository
 import com.example.marle.data.TransactionType
@@ -44,6 +46,7 @@ class BackupViewModelTest {
     private lateinit var repository: TransactionRepository
     private lateinit var categoryRepository: CategoryRepository
     private lateinit var goalRepository: GoalRepository
+    private lateinit var restoreRepository: BackupRestoreRepository
     private lateinit var context: Context
     private lateinit var contentResolver: ContentResolver
     private lateinit var eventHelper: EventHelper
@@ -70,6 +73,7 @@ class BackupViewModelTest {
         repository = mockk(relaxed = true)
         categoryRepository = mockk(relaxed = true)
         goalRepository = mockk(relaxed = true)
+        restoreRepository = mockk(relaxed = true)
         context = mockk(relaxed = true)
         contentResolver = mockk(relaxed = true)
 
@@ -84,7 +88,9 @@ class BackupViewModelTest {
 
         eventHelper = EventHelper()
         userPreferencesRepository = mockk(relaxed = true)
-        viewModel = BackupViewModel(repository, categoryRepository, goalRepository, context, eventHelper, userPreferencesRepository)
+        coEvery { restoreRepository.replaceAll(any(), any(), any()) } returns
+            RestoreReport(categoriesCount = 1, transactionsCount = 1, goalsCount = 1, duplicates = 0)
+        viewModel = BackupViewModel(repository, categoryRepository, goalRepository, restoreRepository, context, eventHelper, userPreferencesRepository)
     }
 
     @After
@@ -134,7 +140,7 @@ class BackupViewModelTest {
     }
 
     @Test
-    fun `importFile RESTORE clears and inserts`() = runTest {
+    fun `importFile RESTORE delegates to atomic replace`() = runTest {
         val backupData = BackupData(
             categories = listOf(testCategory),
             transactions = listOf(testTransaction),
@@ -149,12 +155,16 @@ class BackupViewModelTest {
 
         awaitImportCompletion()
 
-        coVerify { repository.clearAll() }
-        coVerify { categoryRepository.clearAll() }
-        coVerify { goalRepository.clearAll() }
-        coVerify { categoryRepository.addCategory(testCategory) }
-        coVerify { repository.insertAllOrIgnore(listOf(testTransaction)) }
-        coVerify { goalRepository.addGoal(testGoal) }
+        coVerify {
+            restoreRepository.replaceAll(
+                categories = listOf(testCategory),
+                transactions = listOf(testTransaction),
+                goals = listOf(testGoal)
+            )
+        }
+        coVerify(exactly = 0) { repository.clearAll() }
+        coVerify(exactly = 0) { categoryRepository.clearAll() }
+        coVerify(exactly = 0) { goalRepository.clearAll() }
     }
 
     @Test
@@ -205,7 +215,7 @@ class BackupViewModelTest {
     }
 
     @Test
-    fun `importFile RESTORE with empty goals clears goals`() = runTest {
+    fun `importFile RESTORE passes empty goals list through`() = runTest {
         val backupData = BackupData(
             categories = listOf(testCategory),
             transactions = listOf(testTransaction),
@@ -220,8 +230,16 @@ class BackupViewModelTest {
 
         awaitImportCompletion()
 
-        coVerify { goalRepository.clearAll() }
-        coVerify(exactly = 0) { goalRepository.addGoal(any()) }
+        // Очистка таблицы целей и пропуск вставок при пустом списке — забота
+        // BackupRestoreRepositoryImpl (см. его тест); здесь проверяется, что
+        // ViewModel передаёт пустой список как есть, а не подменяет его.
+        coVerify {
+            restoreRepository.replaceAll(
+                categories = listOf(testCategory),
+                transactions = listOf(testTransaction),
+                goals = emptyList()
+            )
+        }
     }
 
     @Test
@@ -313,9 +331,28 @@ class BackupViewModelTest {
             cancelAndIgnoreRemainingEvents()
         }
 
-        coVerify(exactly = 0) { repository.clearAll() }
-        coVerify(exactly = 0) { categoryRepository.clearAll() }
-        coVerify(exactly = 0) { goalRepository.clearAll() }
+        coVerify(exactly = 0) { restoreRepository.replaceAll(any(), any(), any()) }
+        coVerify(exactly = 0) { userPreferencesRepository.setLastBackupAtEpochDay(any()) }
+    }
+
+    @Test
+    fun `importFile RESTORE reports error when atomic replace fails`() = runTest {
+        every { BackupManager.importFromJSON(any()) } returns
+            BackupData(transactions = listOf(testTransaction))
+        every { contentResolver.openInputStream(any()) } returns
+            ByteArrayInputStream("{}".toByteArray())
+        coEvery { restoreRepository.replaceAll(any(), any(), any()) } throws
+            IllegalStateException("transaction rolled back")
+
+        val uri = mockk<Uri>()
+        viewModel.events.test {
+            viewModel.importFile(uri, ImportMode.RESTORE)
+            val event = awaitItem()
+            event.shouldBeInstanceOf<UiEvent.ShowSnackbar>()
+            (event as UiEvent.ShowSnackbar).type shouldBe SnackbarType.ERROR
+            cancelAndIgnoreRemainingEvents()
+        }
+
         coVerify(exactly = 0) { userPreferencesRepository.setLastBackupAtEpochDay(any()) }
     }
 

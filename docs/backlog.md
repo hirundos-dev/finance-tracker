@@ -916,21 +916,22 @@ All items follow the template from `docs/improvement.md`.
 ### P0-остаток
 
 **12.1 Восстановление из бэкапа не атомарно**
-**Status:** open
-**Проблема:** `BackupViewModel.restoreAll` (`:159-162`) вызывает `clearAll()` трёх таблиц, затем вставляет по одной записи — без транзакции, без снапшота. Сбой БД между очисткой и вставкой оставляет базу пустой (теперь хотя бы с честным ERROR-снакбаром, но данные потеряны).
-**Fix:** обернуть всю последовательность в `RoomDatabase.withTransaction` через отдельный репозиторий/сервис (не через конструктор ViewModel — иначе распадутся mock-тесты `BackupViewModelTest`). Обязательно тест «сбой на середине → данные на месте».
+**Status:** closed (закрыто 2026-10-06)
+**Сделано:** введены `data/TransactionRunner` + `RoomTransactionRunner` (`database.withTransaction`) и `data/BackupRestoreRepository(Impl).replaceAll(...)`: очистка трёх таблиц и все вставки идут в одной транзакции; `BackupViewModel.restoreAll` проверяет только политику (пустой разбор → отказ) и маппит отчёт. Пропуск битых категорий/целей сохранён, `CancellationException` и отказы БД пробрасываются → откат. Проверено JVM-тестами + mutation check (см. `docs/history.md` за 2026-10-06).
+**Осталось:** откат на устройстве не наблюдался (структурный тест + семантика Room). Нужен instrumented-тест «вставка падает после очистки → наполнение на месте» — добавлен в 12.2.
 
 **12.2 Прогон instrumented-тестов не подтверждён**
 **Status:** open
 **Проблема:** единственный сохранённый результат — `app/build/outputs/androidTest-results/connected/debug/TEST-Pixel_9_Pro(AVD) - 16-_app-.xml`: `tests="0"`, `test-result.textproto` = `ABORTED`/`TEST_INTERRUPTED`, `test-result-exit-code.txt` = `1`. При этом `AGENTS.md:101` заявляет 57 тестов в 9 файлах, а в дереве 63 `@Test` в 10 файлах (добавлен `ModalHeroTest`, `PrivacyHintDialogTest` 5→7).
 **Fix:** прогнать `./gradlew connectedDebugAndroidTest` на эмуляторе, зафиксировать результат и обновить счётчики в `AGENTS.md`. Без этого DAO-, миграционные и Compose-семантика-тесты ничем не подтверждены.
+**Добавить в тот же прогон:** instrumented-тест атомарности восстановления (12.1) — in-memory Room + `RoomTransactionRunner`, `insertAllOrIgnore` падает после очистки, проверка что предварительно вставленная строка на месте.
 
 ### P1
 
 **12.3 Поиск не находит старые операции (FTS без бэкфилла)**
-**Status:** open
-**Проблема:** `MIGRATION_6_7` (`FinanceDatabase.kt:90-121`) создаёт `transactions_fts` и триггеры, но не заполняет индекс существующими строками; `onPreMigrate` Room снимает прежние `room_fts_content_sync_*`. После апгрейда с v6 поиск по истории (`getTransactionsSearchFtsPaged`) не находит ничего.
-**Fix:** новая миграция v11→v12 с `INSERT INTO transactions_fts(docid, category, note) SELECT rowid, category, note FROM transactions`. Правка самой `MIGRATION_6_7` проблему не решает — у части установок она уже применена (это же зафиксировано в `docs/improvement.md`).
+**Status:** wontfix (2026-10-06 — пользователей на версиях ≤8 нет, бэкфилл никому не нужен)
+**Проблема (для истории):** `MIGRATION_6_7` (`FinanceDatabase.kt:90-121`) создаёт `transactions_fts` и триггеры, но не заполняет индекс существующими строками; `onPreMigrate` Room снимает прежние `room_fts_content_sync_*`. После апгрейда с v6 поиск по истории (`getTransactionsSearchFtsPaged`) не находит ничего.
+**Если появятся установки со старых версий:** новая миграция v11→v12 с `INSERT INTO transactions_fts(docid, category, note) SELECT rowid, category, note FROM transactions`. Правка самой `MIGRATION_6_7` проблему не решает — у части установок она уже применена (это же зафиксировано в `docs/improvement.md`).
 
 **12.4 Двоеточие в поисковом запросе ломает поиск**
 **Status:** open
@@ -1020,9 +1021,10 @@ All items follow the template from `docs/improvement.md`.
 **Fix:** убрать неиспользуемую зависимость, привести комментарии к факту.
 
 **12.21 Миграции: покрытие и расхождения**
-**Status:** open
+**Status:** open (часть — wontfix 2026-10-06)
 **Проблема:** из 10 миграций отдельно тестируются только 8→9, 9→10, 10→11 и цепочка 1→11; схем v1…v9 нет (стартовые состояния — рукописные фикстуры в `MigrationTest.kt`, и фикстуры v9/v10 создают индекс `index_transactions_date_amount_category_note`, а `MIGRATION_8_9` — `index_transactions_unique`; краша нет только потому, что Room сравнивает индексы с префиксом `index_` по составу, а не по имени). `MIGRATION_8_9` удаляет пользовательские строки-«дубликаты», `seedDefaultCategory` не выполняется при апгрейде (категория «Доход» может отсутствовать), `MIGRATION_8_9` объявлена в файле не по порядку версий.
-**Fix:** добавить схемы/тесты для пропущенных переходов, выровнять имена индексов, решить вопрос сида «Доход» при апгрейде.
+**Отклонено (wontfix):** тесты и схемы исторических переходов 1→…→7 — установок со старых версий нет, ценность нулевая.
+**Fix (остаётся):** выровнять имя индекса в `MIGRATION_8_9` под схему, решить вопрос сида «Доход» при апгрейде, привести порядок объявлений к возрастанию версий.
 
 **12.22 Паритет тестов и воспроизводимость**
 **Status:** open

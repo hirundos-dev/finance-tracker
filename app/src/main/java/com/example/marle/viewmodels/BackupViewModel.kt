@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.marle.R
+import com.example.marle.data.BackupRestoreRepository
 import com.example.marle.data.CategoryRepository
 import com.example.marle.data.GoalRepository
 import com.example.marle.data.TransactionRepository
@@ -36,6 +37,7 @@ class BackupViewModel @Inject constructor(
     private val repository: TransactionRepository,
     private val categoryRepository: CategoryRepository,
     private val goalRepository: GoalRepository,
+    private val backupRestoreRepository: BackupRestoreRepository,
     @ApplicationContext private val context: Context,
     private val eventHelper: EventHelper,
     private val userPreferencesRepository: UserPreferencesRepository
@@ -163,39 +165,19 @@ class BackupViewModel @Inject constructor(
             return ImportResult(error = context.getString(R.string.settings_import_invalid_file))
         }
 
-        repository.clearAll()
-        categoryRepository.clearAll()
-        goalRepository.clearAll()
-
-        var insertedCategories = 0
-        for (cat in data.categories) {
-            try {
-                categoryRepository.addCategory(cat)
-                insertedCategories++
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) { }
-        }
-
-        val insertedIds = repository.insertAllOrIgnore(data.transactions)
-        val insertedTransactions = insertedIds.count { it != -1L }
-        val duplicates = data.transactions.size - insertedTransactions
-
-        var insertedGoals = 0
-        for (goal in data.goals) {
-            try {
-                goalRepository.addGoal(goal)
-                insertedGoals++
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) { }
-        }
+        // Очистка и вставка — одна транзакция внутри репозитория: сбой в середине
+        // откатывает всё, и база остаётся в прежнем состоянии.
+        val report = backupRestoreRepository.replaceAll(
+            categories = data.categories,
+            transactions = data.transactions,
+            goals = data.goals
+        )
 
         return ImportResult(
-            categoriesCount = insertedCategories,
-            transactionsCount = insertedTransactions,
-            goalsCount = insertedGoals,
-            duplicates = duplicates,
+            categoriesCount = report.categoriesCount,
+            transactionsCount = report.transactionsCount,
+            goalsCount = report.goalsCount,
+            duplicates = report.duplicates,
             skippedRows = data.errors.size
         )
     }
