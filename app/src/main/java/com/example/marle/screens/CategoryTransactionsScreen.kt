@@ -37,7 +37,6 @@ import com.example.marle.ui.components.SwipeTransactionRow
 import com.example.marle.ui.components.rememberSwipeState
 import com.example.marle.ui.components.CellTag
 import com.example.marle.ui.components.LoadingBlock
-import com.example.marle.ui.components.PullToRefresh
 import com.example.marle.ui.components.UniversalCell
 import com.example.marle.ui.components.SwipeState
 import com.example.marle.ui.CategoryVisuals
@@ -258,13 +257,10 @@ private fun CategoryTransactionsScreenContent(
                 )
             } else {
                 if (buckets.isNotEmpty()) {
-                    PullToRefresh(
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .weight(1f),
-                        isRefreshing = false,
-                        // Заглушка: у экрана нет источника перезагрузки, Room-Flow живой сам
-                        onRefresh = {}
+                            .weight(1f)
                     ) {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),

@@ -28,7 +28,6 @@ import com.example.marle.ui.components.ButtonVariant
 import com.example.marle.ui.components.CustomNavigationBar
 import com.example.marle.ui.components.EmptyState
 import com.example.marle.ui.components.LoadingBlock
-import com.example.marle.ui.components.PullToRefresh
 import com.example.marle.ui.components.GoalProgressCell
 import com.example.marle.ui.components.SwipeButtonLayoutBase
 import com.example.marle.ui.components.rememberSwipeState
@@ -92,11 +91,8 @@ private fun GoalsScreenContent(
                 )
             } else {
                 val swipeState = rememberSwipeState()
-                PullToRefresh(
-                    modifier = Modifier.weight(1f),
-                    isRefreshing = false,
-                    // Заглушка: у экрана нет источника перезагрузки, Room-Flow живой сам
-                    onRefresh = {}
+                Box(
+                    modifier = Modifier.weight(1f)
                 ) {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),

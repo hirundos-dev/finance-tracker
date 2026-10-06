@@ -34,7 +34,6 @@ import com.example.marle.ui.components.EmptyState
 import com.example.marle.ui.components.MaskedAmountText
 import com.example.marle.ui.components.SwipeTransactionRow
 import com.example.marle.ui.components.LoadingBlock
-import com.example.marle.ui.components.PullToRefresh
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -191,11 +190,8 @@ private fun GoalTransactionsScreenContent(
                 )
             } else {
                 val swipeState = rememberSwipeState()
-                PullToRefresh(
-                    modifier = Modifier.fillMaxSize(),
-                    isRefreshing = false,
-                    // Заглушка: у экрана нет источника перезагрузки, Room-Flow живой сам
-                    onRefresh = {}
+                Box(
+                    modifier = Modifier.fillMaxSize()
                 ) {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),

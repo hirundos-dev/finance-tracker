@@ -25,7 +25,6 @@ import com.example.marle.ui.components.AppIcon24
 import com.example.marle.ui.components.EmptyState
 import com.example.marle.ui.components.LoadingBlock
 import com.example.marle.ui.components.MaskedAmountText
-import com.example.marle.ui.components.PullToRefresh
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -150,13 +149,10 @@ private fun DashboardContent(
             )
         }
     ) { paddingValues ->
-        PullToRefresh(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues),
-            isRefreshing = false,
-            // Заглушка: у экрана нет источника перезагрузки, Room-Flow живой сам
-            onRefresh = {}
+                .padding(paddingValues)
         ) {
             Column(
                 modifier = Modifier

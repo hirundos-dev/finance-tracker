@@ -989,9 +989,9 @@ All items follow the template from `docs/improvement.md`.
 **Fix:** вернуть выбор типа в экран или явно зафиксировать ограничение как продуктовое решение.
 
 **12.15 `PullToRefresh` — заглушка на 5 экранах**
-**Status:** open
-**Проблема:** `Dashboard.kt:153-159`, `CategoriesScreen.kt:101-105`, `CategoryTransactionsScreen.kt:261-267`, `GoalTransactionsScreen.kt:194-198`, `GoalsScreen.kt:95-99` — `isRefreshing = false, onRefresh = {}`: жест проигрывает анимацию и ничего не делает. Рабочая реализация только в `History.kt:461-464`.
-**Fix:** убрать жест там, где он бессмысленен, либо подключить перезапрос.
+**Status:** closed (закрыто 2026-10-06)
+**Сделано:** заглушка (`isRefreshing = false, onRefresh = {}`) убрана с `Dashboard`, `CategoriesScreen`, `GoalsScreen`, `CategoryTransactionsScreen`, `GoalTransactionsScreen` — обёртка заменена на `Box` с тем же модификатором, разметка сохранена. Реальный refresh в `History.kt:461` и сам компонент `PullToRefresh.kt` не тронуты. См. `docs/history.md` за 2026-10-06.
+**Осталось:** если появится реальный источник перезагрузки (например, сетевой), жест можно вернуть — компонент в проекте.
 
 **12.16 Датчик гравитации может остаться зарегистрированным в фоне**
 **Status:** open
