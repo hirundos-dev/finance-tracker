@@ -14,6 +14,7 @@ import com.example.marle.ui.CategoryVisuals
 import com.example.marle.ui.theme.FinanceTheme
 import com.example.marle.ui.theme.MarleTheme
 import com.example.marle.ui.theme.FinanceTypography
+import com.example.marle.utils.LocalCurrency
 import com.example.marle.utils.formatMoney
 
 @Composable
@@ -34,10 +35,11 @@ fun SwipeTransactionRow(
         ?: if (transaction.type == TransactionType.INCOME) FinanceTheme.colors.successDefault
         else FinanceTheme.colors.textDefault
 
+    val currency = LocalCurrency.current
     val formattedValue = if (transaction.type == TransactionType.INCOME)
-        formatMoney(transaction.amount, showSign = true)
+        formatMoney(transaction.amount, showSign = true, currency = currency)
     else
-        formatMoney(-transaction.amount, showSign = true)
+        formatMoney(-transaction.amount, showSign = true, currency = currency)
 
     val cellSubtitle = subtitle ?: transaction.category
     val cellContentDescription = contentDescription ?: transaction.category

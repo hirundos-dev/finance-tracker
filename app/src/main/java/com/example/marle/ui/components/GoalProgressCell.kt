@@ -21,6 +21,7 @@ import com.example.marle.ui.theme.MarleTheme
 import com.example.marle.ui.theme.FinanceTypography
 import com.example.marle.ui.tokens.Radius
 import com.example.marle.ui.tokens.Spacing
+import com.example.marle.utils.LocalCurrency
 import com.example.marle.utils.formatMoney
 
 @Composable
@@ -102,13 +103,13 @@ fun GoalProgressCell(
                         )
                     } else {
                         Text(
-                            text = formatMoney(currentAmount),
+                            text = formatMoney(currentAmount, currency = LocalCurrency.current),
                             style = FinanceTypography.caption,
                             color = FinanceTheme.colors.textSoft
                         )
                     }
                     Text(
-                        text = formatMoney(targetAmount),
+                        text = formatMoney(targetAmount, currency = LocalCurrency.current),
                         style = FinanceTypography.caption,
                         color = FinanceTheme.colors.textSoft
                     )

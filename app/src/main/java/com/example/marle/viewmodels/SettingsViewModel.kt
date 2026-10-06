@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.marle.R
 import com.example.marle.data.UserPreferencesRepository
 import com.example.marle.ui.components.FaceDownToggleGate
+import com.example.marle.utils.Currency
 import com.example.marle.utils.EventHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -37,6 +38,12 @@ class SettingsViewModel @Inject constructor(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = false
+    )
+
+    val currency: StateFlow<Currency> = userPreferencesRepository.currency.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = Currency.DEFAULT
     )
 
     private val _privacyHidden = MutableStateFlow(false)
@@ -109,6 +116,12 @@ class SettingsViewModel @Inject constructor(
     fun setPrivacyHintNever() {
         viewModelScope.safeLaunch(eventHelper, context.getString(R.string.settings_save_error)) {
             userPreferencesRepository.setPrivacyHintNever()
+        }
+    }
+
+    fun setCurrency(currency: Currency) {
+        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.settings_save_error)) {
+            userPreferencesRepository.setCurrency(currency)
         }
     }
 }

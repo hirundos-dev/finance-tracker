@@ -23,6 +23,7 @@ sealed class Screen(val route: String, val icon: ImageVector? = null) {
     object About : Screen("about")
     object Theme : Screen("theme")
     object Language : Screen("language")
+    object Currency : Screen("currency")
     object Reminders : Screen("reminders")
 
     data class EditGoal(val id: Long) : Screen("edit_goal/$id") {

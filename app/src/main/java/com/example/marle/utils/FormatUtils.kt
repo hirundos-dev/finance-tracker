@@ -11,22 +11,13 @@ private val moneyFormat = NumberFormat.getNumberInstance(ruLocale).apply {
 }
 
 /**
- * Форматирует число в валюту с пробелами каждые 3 цифры
- * @param amount Сумма для форматирования
- * @param showSign Показывать ли знак (+/-)
- * @param currency Валюта (по умолчанию "₽")
- * @return Отформатированная строка
- * 
- * Примеры:
- * formatMoney(1234.56) -> "1 234.56 ₽"
- * formatMoney(1000.0) -> "1 000 ₽"
- * formatMoney(1234.56, showSign = true) -> "+1 234.56 ₽"
- * formatMoney(1000000, currency = "$") -> "1 000 000 $"
+ * Форматирует сумму с учётом валюты отображения. Символ ставится перед числом
+ * ($100) или после него (100 ₽) по правилу [currency].
  */
 fun formatMoney(
     amount: Double,
     showSign: Boolean = false,
-    currency: String = "₽"
+    currency: Currency = Currency.DEFAULT
 ): String {
     val sign = when {
         !showSign -> ""
@@ -34,15 +25,12 @@ fun formatMoney(
         amount < 0 -> "-"
         else -> ""
     }
-    val absoluteAmount = kotlin.math.abs(amount)
-
-    val formattedAmount = moneyFormat.format(absoluteAmount)
-
-    return buildString {
-        if (sign.isNotEmpty()) append(sign)
-        append(formattedAmount)
-        append(" ")
-        append(currency)
+    val formattedAmount = moneyFormat.format(kotlin.math.abs(amount))
+    val separator = if (currency.spaced) " " else ""
+    return if (currency.prefix) {
+        "$sign${currency.symbol}$separator$formattedAmount"
+    } else {
+        "$sign$formattedAmount$separator${currency.symbol}"
     }
 }
 

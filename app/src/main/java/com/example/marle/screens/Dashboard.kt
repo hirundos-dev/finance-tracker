@@ -49,6 +49,7 @@ import com.example.marle.ui.theme.FinanceTheme
 import com.example.marle.ui.theme.MarleTheme
 import com.example.marle.ui.theme.FinanceTypography
 import com.example.marle.ui.theme.elevationShadow
+import com.example.marle.utils.LocalCurrency
 import com.example.marle.utils.formatMoney
 import com.example.marle.utils.monthOrYearLabel
 import com.example.marle.viewmodels.FinanceViewModel
@@ -171,7 +172,8 @@ private fun DashboardContent(
                     )
                 } else {
                     val currentData = activeData[pagerState.currentPage]
-                    val formattedExpense = remember(currentData.expense) { formatMoney(currentData.expense) }
+                    val currency = LocalCurrency.current
+                    val formattedExpense = remember(currentData.expense, currency) { formatMoney(currentData.expense, currency = currency) }
 
                     // Total expense for the month
                     MaskedAmountText(
@@ -298,9 +300,9 @@ private fun DashboardContent(
 
                                 recent.forEach { transaction ->
                                     val formattedValue = if (transaction.type == TransactionType.INCOME) {
-                                        formatMoney(transaction.amount, showSign = true)
+                                        formatMoney(transaction.amount, showSign = true, currency = LocalCurrency.current)
                                     } else {
-                                        formatMoney(-transaction.amount, showSign = true)
+                                        formatMoney(-transaction.amount, showSign = true, currency = LocalCurrency.current)
                                     }
                                     val valueColor = if (transaction.type == TransactionType.INCOME) {
                                         FinanceTheme.colors.successDefault
@@ -379,11 +381,12 @@ private fun MonthCategoriesList(
                     val totalTransactions = data.categories.sumOf { it.count }
                     val totalAmount = data.income + data.expense
 
-                    val categoryItems = remember(data) {
+                    val currency = LocalCurrency.current
+                    val categoryItems = remember(data, currency) {
                         data.categories.map { cat ->
                             val catIcon = availableIconsByName[cat.iconName]
                             val percentage = if (totalAmount > 0) (kotlin.math.abs(cat.amount) / totalAmount * 100).toInt() else 0
-                            val formattedValue = formatMoney(cat.amount)
+                            val formattedValue = formatMoney(cat.amount, currency = currency)
                             CategoryItemDisplay(cat, catIcon, percentage, formattedValue)
                         }
                     }

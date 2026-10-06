@@ -50,6 +50,7 @@ import com.example.marle.ui.theme.FinanceTheme
 import com.example.marle.ui.theme.MarleTheme
 import com.example.marle.ui.theme.FinanceTypography
 import com.example.marle.ui.theme.elevationShadow
+import com.example.marle.utils.LocalCurrency
 import com.example.marle.utils.formatMoney
 import com.example.marle.utils.NoteBucket
 import com.example.marle.utils.aggregateNoteBuckets
@@ -212,7 +213,7 @@ private fun CategoryTransactionsScreenContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 MaskedAmountText(
-                    text = formatMoney(total),
+                    text = formatMoney(total, currency = LocalCurrency.current),
                     masked = masked,
                     style = FinanceTypography.h1,
                     color = FinanceTheme.colors.textDefault,
@@ -229,7 +230,7 @@ private fun CategoryTransactionsScreenContent(
                     Spacer(modifier = Modifier.width(12.dp)) // Отступ между суммой и тегом
 
                     CellTag(
-                        text = if (masked) "$arrow ${stringResource(R.string.privacy_amount_placeholder)}" else "$arrow ${formatMoney(absDiff)}",
+                        text = if (masked) "$arrow ${stringResource(R.string.privacy_amount_placeholder)}" else "$arrow ${formatMoney(absDiff, currency = LocalCurrency.current)}",
                         color = diffColor,
                         modifier = Modifier.padding(top = 2.dp)
                     )
@@ -327,7 +328,7 @@ private fun LeaderboardCard(
         ) {
             AccordionItem(
                 title = bucket.label,
-                value = formatMoney(bucket.amount),
+                value = formatMoney(bucket.amount, currency = LocalCurrency.current),
                 masked = masked,
                 expanded = expanded,
                 onToggle = { expanded = !expanded },

@@ -6,6 +6,7 @@ import androidx.datastore.core.DataStore
 import app.cash.turbine.test
 import com.example.marle.ui.theme.LanguageMode
 import com.example.marle.ui.theme.ThemeMode
+import com.example.marle.utils.Currency
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -157,6 +158,57 @@ class UserPreferencesRepositoryTest {
         )
         second.languageMode.test {
             awaitItem() shouldBe LanguageMode.EN
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `currency defaults to RUB`() = runTest {
+        val (_, repository) = createRepository(backgroundScope)
+        repository.currency.test {
+            awaitItem() shouldBe Currency.RUB
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `setCurrency persists and emits selected currency`() = runTest {
+        val (_, repository) = createRepository(backgroundScope)
+        repository.currency.test {
+            awaitItem() shouldBe Currency.RUB
+
+            repository.setCurrency(Currency.USD)
+            awaitItem() shouldBe Currency.USD
+
+            repository.setCurrency(Currency.EUR)
+            awaitItem() shouldBe Currency.EUR
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `currency survives re-creation of repository`() = runTest {
+        val file = File(temporaryFolder.root, "test.preferences_pb")
+
+        val firstScope = CoroutineScope(UnconfinedTestDispatcher())
+        val first = UserPreferencesRepository(
+            PreferenceDataStoreFactory.create(
+                scope = firstScope,
+                produceFile = { file }
+            )
+        )
+        first.setCurrency(Currency.GBP)
+        firstScope.cancel()
+
+        // New repository backed by the same file
+        val second = UserPreferencesRepository(
+            PreferenceDataStoreFactory.create(
+                scope = backgroundScope,
+                produceFile = { file }
+            )
+        )
+        second.currency.test {
+            awaitItem() shouldBe Currency.GBP
             cancelAndIgnoreRemainingEvents()
         }
     }

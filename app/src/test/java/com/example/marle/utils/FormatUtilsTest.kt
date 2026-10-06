@@ -36,8 +36,19 @@ class FormatUtilsTest {
     }
 
     @Test
-    fun `formatMoney custom currency`() {
-        formatMoney(100.0, currency = "$") shouldBe "100 $"
+    fun `formatMoney prefix currency`() {
+        formatMoney(100.0, currency = Currency.USD) shouldBe "$100"
+    }
+
+    @Test
+    fun `formatMoney prefix currency with sign`() {
+        formatMoney(1000.0, showSign = true, currency = Currency.EUR) shouldBe "+€1\u00A0000"
+        formatMoney(-1000.0, showSign = true, currency = Currency.USD) shouldBe "-$1\u00A0000"
+    }
+
+    @Test
+    fun `formatMoney suffix currency keeps space`() {
+        formatMoney(100.0, currency = Currency.KZT) shouldBe "100 ₸"
     }
 
     @Test

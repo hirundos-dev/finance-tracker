@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.example.marle.ui.theme.LanguageMode
 import com.example.marle.ui.theme.ThemeMode
+import com.example.marle.utils.Currency
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -23,6 +24,7 @@ class UserPreferencesRepository @Inject constructor(
     private object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val LANGUAGE_MODE = stringPreferencesKey("language_mode")
+        val CURRENCY = stringPreferencesKey("currency")
         val PRIVACY_HIDE_ENABLED = booleanPreferencesKey("privacy_hide_enabled")
         val PRIVACY_HINT_NEVER = booleanPreferencesKey("privacy_hint_never")
         val IDLE_REMINDERS_ENABLED = booleanPreferencesKey("idle_reminders_enabled")
@@ -46,6 +48,12 @@ class UserPreferencesRepository @Inject constructor(
         preferences[Keys.LANGUAGE_MODE]?.let { stored ->
             LanguageMode.entries.firstOrNull { it.name == stored }
         } ?: LanguageMode.SYSTEM
+    }
+
+    val currency: Flow<Currency> = dataStore.data.map { preferences ->
+        preferences[Keys.CURRENCY]?.let { stored ->
+            Currency.entries.firstOrNull { it.name == stored }
+        } ?: Currency.DEFAULT
     }
 
     val privacyHideEnabled: Flow<Boolean> = dataStore.data.map { preferences ->
@@ -101,6 +109,12 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun setLanguageMode(mode: LanguageMode) {
         dataStore.edit { preferences ->
             preferences[Keys.LANGUAGE_MODE] = mode.name
+        }
+    }
+
+    suspend fun setCurrency(currency: Currency) {
+        dataStore.edit { preferences ->
+            preferences[Keys.CURRENCY] = currency.name
         }
     }
 

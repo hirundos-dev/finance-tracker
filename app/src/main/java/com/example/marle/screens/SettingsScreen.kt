@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.CurrencyExchange
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Language
@@ -89,6 +90,12 @@ private fun SettingsScreenContent(
                         subtitle = stringResource(R.string.settings_language_subtitle),
                         icon = Icons.Default.Language,
                         onClick = { navController.navigate(Screen.Language.route) }
+                    )
+                    SettingsRow(
+                        title = stringResource(R.string.settings_currency),
+                        subtitle = stringResource(R.string.settings_currency_subtitle),
+                        icon = Icons.Default.CurrencyExchange,
+                        onClick = { navController.navigate(Screen.Currency.route) }
                     )
                     SettingsRow(
                         title = stringResource(R.string.settings_privacy_hide),

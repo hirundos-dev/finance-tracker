@@ -30,6 +30,7 @@ import com.example.marle.ui.theme.MarleTheme
 import com.example.marle.ui.theme.ThemeMode
 import com.example.marle.utils.EventHelper
 import com.example.marle.utils.Haptics
+import com.example.marle.utils.LocalCurrency
 import com.example.marle.utils.LocalHaptics
 import com.example.marle.utils.endOfCurrentMonth
 import com.example.marle.utils.startOfCurrentMonth
@@ -116,8 +117,12 @@ class MainActivity : ComponentActivity() {
                 }
                 val hapticFeedback = LocalHapticFeedback.current
                 val haptics = remember(hapticFeedback) { Haptics(hapticFeedback) }
+                val currency by settingsViewModel.currency.collectAsState()
                 Box(modifier = Modifier.fillMaxSize()) {
-                    CompositionLocalProvider(LocalHaptics provides haptics) {
+                    CompositionLocalProvider(
+                        LocalHaptics provides haptics,
+                        LocalCurrency provides currency
+                    ) {
                         MarleApp(
                             viewModel = viewModel,
                             categoriesViewModel = categoriesViewModel,

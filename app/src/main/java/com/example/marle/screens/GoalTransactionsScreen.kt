@@ -45,6 +45,7 @@ import com.example.marle.ui.theme.MarleTheme
 import com.example.marle.ui.theme.FinanceTypography
 import com.example.marle.ui.theme.elevationShadow
 import com.example.marle.utils.formatDateTime
+import com.example.marle.utils.LocalCurrency
 import com.example.marle.utils.formatMoney
 import com.example.marle.viewmodels.FinanceViewModel
 import com.example.marle.viewmodels.GoalsViewModel
@@ -159,13 +160,13 @@ private fun GoalTransactionsScreenContent(
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         MaskedAmountText(
-                            text = formatMoney(total),
+                            text = formatMoney(total, currency = LocalCurrency.current),
                             masked = masked,
                             style = FinanceTypography.label1_strong,
                             color = if (total >= 0) FinanceTheme.colors.successDefault else FinanceTheme.colors.errorDefault
                         )
                         MaskedAmountText(
-                            text = stringResource(R.string.of_target, formatMoney(g.targetAmount)),
+                            text = stringResource(R.string.of_target, formatMoney(g.targetAmount, currency = LocalCurrency.current)),
                             masked = masked,
                             style = FinanceTypography.label1,
                             color = FinanceTheme.colors.textSoft

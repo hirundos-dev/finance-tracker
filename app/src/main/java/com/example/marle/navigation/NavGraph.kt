@@ -159,6 +159,19 @@ fun MarleNavGraph(
         }
 
         composable(
+            route = Screen.Currency.route,
+            enterTransition = { forwardTransition() },
+            exitTransition = { backwardTransition() },
+            popEnterTransition = { popBackwardTransition() },
+            popExitTransition = { popForwardTransition() }
+        ) {
+            CurrencyScreen(
+                settingsViewModel = settingsViewModel,
+                navController = navController
+            )
+        }
+
+        composable(
             route = Screen.Reminders.route,
             enterTransition = { forwardTransition() },
             exitTransition = { backwardTransition() },
