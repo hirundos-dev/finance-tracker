@@ -28,13 +28,21 @@ object BackupManager {
 
             val json = buildJSON(categories, transactions, goals)
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val saved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 saveToMediaStore(context, json, fileName)
             } else {
                 saveToDownloadsOld(context, json, fileName)
             }
 
-            fileName
+            // Файл мог не записаться без исключения: insert/openOutputStream
+            // возвращают null при недоступном томе или переполнении хранилища.
+            // Раньше это выглядело как успех, а счётчик бэкапа сбрасывался.
+            if (saved) {
+                fileName
+            } else {
+                logger.warning("exportToJSON: file was not written")
+                null
+            }
         } catch (e: Exception) {
             logger.log(Level.SEVERE, "exportToJSON failed", e)
             null
@@ -175,7 +183,7 @@ object BackupManager {
         return BackupData(categories, transactions, goals)
     }
 
-    private fun saveToMediaStore(context: Context, json: String, fileName: String) {
+    private fun saveToMediaStore(context: Context, json: String, fileName: String): Boolean {
         val resolver = context.contentResolver
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
@@ -187,16 +195,16 @@ object BackupManager {
         }
 
         val uri = resolver.insert(MediaStore.Files.getContentUri("external"), values)
-        uri?.let {
-            resolver.openOutputStream(it)?.use { outputStream ->
-                outputStream.bufferedWriter().use { writer ->
-                    writer.write(json)
-                }
-            }
+            ?: return false
+        val outputStream = resolver.openOutputStream(uri)
+            ?: return false
+        outputStream.bufferedWriter().use { writer ->
+            writer.write(json)
         }
+        return true
     }
 
-    private fun saveToDownloadsOld(context: Context, json: String, fileName: String) {
+    private fun saveToDownloadsOld(context: Context, json: String, fileName: String): Boolean {
         val downloadsDir =
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
         if (!downloadsDir.exists()) {
@@ -207,5 +215,6 @@ object BackupManager {
         file.printWriter().use { writer ->
             writer.write(json)
         }
+        return true
     }
 }

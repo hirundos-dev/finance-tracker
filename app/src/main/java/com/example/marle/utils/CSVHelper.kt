@@ -41,13 +41,21 @@ object CSVHelper {
         return try {
             val fileName = "backup_${System.currentTimeMillis()}.csv"
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val saved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 saveToMediaStore(context, categories, transactions, goals, fileName)
             } else {
                 saveToDownloadsOld(context, categories, transactions, goals, fileName)
             }
 
-            fileName
+            // Файл мог не записаться без исключения: insert/openOutputStream
+            // возвращают null при недоступном томе или переполнении хранилища.
+            // Раньше это выглядело как успех, а счётчик бэкапа сбрасывался.
+            if (saved) {
+                fileName
+            } else {
+                logger.warning("exportToCSV: file was not written")
+                null
+            }
         } catch (e: Exception) {
             logger.log(Level.SEVERE, "exportToCSV failed", e)
             null
@@ -124,7 +132,7 @@ object CSVHelper {
         transactions: List<Transaction>,
         goals: List<Goal>,
         fileName: String
-    ) {
+    ): Boolean {
         val resolver = context.contentResolver
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
@@ -136,13 +144,13 @@ object CSVHelper {
         }
 
         val uri = resolver.insert(MediaStore.Files.getContentUri("external"), values)
-        uri?.let {
-            resolver.openOutputStream(it)?.use { outputStream ->
-                outputStream.bufferedWriter().use { writer ->
-                    writeContent(writer, categories, transactions, goals)
-                }
-            }
+            ?: return false
+        val outputStream = resolver.openOutputStream(uri)
+            ?: return false
+        outputStream.bufferedWriter().use { writer ->
+            writeContent(writer, categories, transactions, goals)
         }
+        return true
     }
 
     private fun saveToDownloadsOld(
@@ -151,7 +159,7 @@ object CSVHelper {
         transactions: List<Transaction>,
         goals: List<Goal>,
         fileName: String
-    ) {
+    ): Boolean {
         val downloadsDir =
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
         if (!downloadsDir.exists()) {
@@ -162,6 +170,7 @@ object CSVHelper {
         file.printWriter().use { writer ->
             writeContent(writer, categories, transactions, goals)
         }
+        return true
     }
 
     private fun writeContent(writer: java.io.Writer, categories: List<Category>, transactions: List<Transaction>, goals: List<Goal> = emptyList()) {
