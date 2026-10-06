@@ -25,6 +25,10 @@ data class BackupData(
 object CSVHelper {
 
     private val logger = AndroidLogger.getLogger(CSVHelper::class.java.name)
+    // Экспорт пишет миллисекунды: без них round-trip CSV менял дату, а с ней и ключ
+    // уникального индекса (date, amount, category, note) — импорт того же файла после
+    // восстановления из JSON давал дубликаты.
+    private val msDateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss.SSS")
     private val dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss")
     private val legacyDateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
 
@@ -210,14 +214,22 @@ object CSVHelper {
     private fun formatDate(epochMillis: Long): String {
         return Instant.ofEpochMilli(epochMillis)
             .atZone(ZoneId.systemDefault())
-            .format(dateFormatter)
+            .format(msDateFormatter)
     }
 
+    /**
+     * Принимает три формата: с миллисекундами (текущий экспорт), с секундами и
+     * legacy без секунд. Файлы, выгруженные предыдущими версиями, читаются дальше.
+     */
     private fun parseDate(dateStr: String): Long {
         val localDateTime = try {
-            java.time.LocalDateTime.parse(dateStr, dateFormatter)
+            java.time.LocalDateTime.parse(dateStr, msDateFormatter)
         } catch (e: java.time.format.DateTimeParseException) {
-            java.time.LocalDateTime.parse(dateStr, legacyDateFormatter)
+            try {
+                java.time.LocalDateTime.parse(dateStr, dateFormatter)
+            } catch (e2: java.time.format.DateTimeParseException) {
+                java.time.LocalDateTime.parse(dateStr, legacyDateFormatter)
+            }
         }
         return localDateTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
     }
@@ -320,18 +332,38 @@ object CSVHelper {
         val result = mutableListOf<String>()
         val current = StringBuilder()
         var inQuotes = false
+        var quotedField = false
 
-        for (char in row) {
+        fun finishField() {
+            // Поле в кавычках берётся как есть: пробелы по краям значимы, они часть
+            // заметки и участвуют в ключе уникального индекса. Без кавычек — trim,
+            // как и раньше: так читаются файлы, где после «;» стоит пробел.
+            result.add(if (quotedField) current.toString() else current.toString().trim())
+            current.clear()
+            quotedField = false
+        }
+
+        var index = 0
+        while (index < row.length) {
+            val char = row[index]
             when {
-                char == '"' -> inQuotes = !inQuotes
-                char == ';' && !inQuotes -> {
-                    result.add(current.toString().trim())
-                    current.clear()
+                char == '"' -> {
+                    if (inQuotes && index + 1 < row.length && row[index + 1] == '"') {
+                        // Удвоенная кавычка внутри поля — одна литеральная кавычка
+                        // (раньше обе просто выбрасывались, и текст терял «"»).
+                        current.append('"')
+                        index++
+                    } else {
+                        inQuotes = !inQuotes
+                        quotedField = true
+                    }
                 }
+                char == ';' && !inQuotes -> finishField()
                 else -> current.append(char)
             }
+            index++
         }
-        result.add(current.toString().trim())
+        finishField()
 
         return result
     }

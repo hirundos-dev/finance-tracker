@@ -237,4 +237,75 @@ class CSVHelperImportTest {
             .parse("17.07.2026 14:30:45", java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss"))
             .atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
     }
+
+    @Test
+    fun `import CSV with milliseconds keeps full timestamp`() {
+        // Так пишет экспорт начиная с этой версии: без миллисекунд round-trip менял дату,
+        // а с ней и ключ уникального индекса (date, amount, category, note).
+        val csv = """
+            #FINANCETRACKER BACKUP v1
+            #CATEGORIES
+            name;type;keywords;iconName;colorIndex
+            #TRANSACTIONS
+            date;type;category;amount;note
+            17.07.2026 14:30:45.123;EXPENSE;Еда;100.00;кофе
+        """.trimIndent().toInputStream()
+
+        val result = CSVHelper.importFromCSV(csv)
+
+        result.transactions shouldHaveSize 1
+        result.transactions[0].date shouldBe java.time.LocalDateTime
+            .parse("17.07.2026 14:30:45.123", java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss.SSS"))
+            .atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+    }
+
+    @Test
+    fun `import CSV with doubled quotes restores the original text`() {
+        // Экспорт экранирует кавычку удвоением; парсер обязан вернуть одну кавычку,
+        // а не выбросить обе. Строка собрана конкатенацией: три кавычки подряд
+        // внутри raw-строки Kotlin оборвали бы литерал.
+        val csv = (
+            "#FINANCETRACKER BACKUP v1\n" +
+                "#TRANSACTIONS\n" +
+                "date;type;category;amount;note\n" +
+                "17.07.2026 12:00;EXPENSE;Еда;100.00;\"Он сказал \"\"привет\"\"\"\n"
+            ).toInputStream()
+
+        val result = CSVHelper.importFromCSV(csv)
+
+        result.transactions shouldHaveSize 1
+        result.transactions[0].note shouldBe "Он сказал \"привет\""
+    }
+
+    @Test
+    fun `import CSV keeps spaces inside quoted field`() {
+        val csv = """
+            #FINANCETRACKER BACKUP v1
+            #TRANSACTIONS
+            date;type;category;amount;note
+            17.07.2026 12:00;EXPENSE;Еда;100.00;"  чай  "
+        """.trimIndent().toInputStream()
+
+        val result = CSVHelper.importFromCSV(csv)
+
+        result.transactions[0].note shouldBe "  чай  "
+    }
+
+    @Test
+    fun `import CSV without quotes still trims surrounding spaces`() {
+        // Обратная совместимость: файл, отредактированный руками («Еда ; EXPENSE»),
+        // читается как раньше — пробелы у неквотированных полей отбрасываются.
+        val csv = """
+            #FINANCETRACKER BACKUP v1
+            #TRANSACTIONS
+            date;type;category;amount;note
+            17.07.2026 12:00; EXPENSE ; Еда ;100.00; кофе
+        """.trimIndent().toInputStream()
+
+        val result = CSVHelper.importFromCSV(csv)
+
+        result.transactions shouldHaveSize 1
+        result.transactions[0].category shouldBe "Еда"
+        result.transactions[0].note shouldBe "кофе"
+    }
 }
