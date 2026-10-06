@@ -354,7 +354,7 @@ private fun HistoryScreenContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(
-                            top = 8.dp,
+                            top = 16.dp,
                             bottom = 16.dp
                         )
                 ) {

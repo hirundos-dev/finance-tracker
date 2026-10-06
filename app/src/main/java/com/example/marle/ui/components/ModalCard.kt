@@ -236,7 +236,7 @@ private fun ModalCardBody(
 
             Text(
                 text = title,
-                style = FinanceTypography.label1_strong,
+                style = FinanceTypography.h3,
                 color = FinanceTheme.colors.textDefault,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
@@ -244,7 +244,7 @@ private fun ModalCardBody(
             )
 
             if (description != null) {
-                Spacer(modifier = Modifier.height(Spacing.md))
+
                 Text(
                     text = description,
                     style = FinanceTypography.body2,

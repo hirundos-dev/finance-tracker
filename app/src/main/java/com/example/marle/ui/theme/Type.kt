@@ -41,15 +41,6 @@ object FinanceTypography {
         lineHeight = 30.sp
     )
 
-    // Заголовок панели: 24/32 Semibold по спецификации Figma fig.panelHeader.
-    // h2 (26/34) не подходит — используется в History и EmptyState, где нужен свой размер.
-    val panelTitle = TextStyle(
-        fontFamily = OnestFont,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 24.sp,
-        lineHeight = 32.sp
-    )
-
     val h4 = TextStyle(
         fontFamily = OnestFont,
         fontWeight = FontWeight.SemiBold,

@@ -106,7 +106,7 @@ fun UniversalBottomSheet(
                         title = {
                             Text(
                                 text = title,
-                                style = FinanceTypography.panelTitle,
+                                style = FinanceTypography.h2,
                                 color = FinanceTheme.colors.textDefault,
                                 maxLines = 3,
                                 overflow = TextOverflow.Ellipsis
