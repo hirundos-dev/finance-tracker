@@ -103,6 +103,7 @@ object BackupManager {
             obj.put("name", goal.name)
             obj.put("keyword", goal.keyword)
             obj.put("targetAmount", goal.targetAmount)
+            obj.put("initialAmount", goal.initialAmount)
             obj.put("iconName", goal.iconName)
             obj.put("colorIndex", goal.colorIndex)
             goalsArray.put(obj)
@@ -173,6 +174,7 @@ object BackupManager {
                     name = obj.getString("name"),
                     keyword = obj.getString("keyword"),
                     targetAmount = obj.optDouble("targetAmount", 0.0),
+                    initialAmount = obj.optDouble("initialAmount", 0.0),
                     iconName = obj.optString("iconName", ""),
                     colorIndex = obj.optInt("colorIndex", 0)
                 )

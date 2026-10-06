@@ -144,4 +144,24 @@ class BackupManagerImportTest {
 
         BackupManager.importFromJSON(json)
     }
+
+    @Test
+    fun `import JSON reads goal initial amount`() {
+        val json = """{"formatVersion":2,"exportDate":0,"categories":[],"transactions":[],"goals":[{"name":"Отпуск","keyword":"отпуск","targetAmount":100000.0,"initialAmount":40000.0,"iconName":"Flight","colorIndex":1}]}""".toInputStream()
+
+        val result = BackupManager.importFromJSON(json)
+
+        result.goals shouldHaveSize 1
+        result.goals[0].initialAmount shouldBe 40000.0
+    }
+
+    @Test
+    fun `import JSON without goal initial amount defaults to zero`() {
+        val json = """{"formatVersion":2,"exportDate":0,"categories":[],"transactions":[],"goals":[{"name":"Отпуск","keyword":"отпуск","targetAmount":100000.0,"iconName":"","colorIndex":0}]}""".toInputStream()
+
+        val result = BackupManager.importFromJSON(json)
+
+        result.goals shouldHaveSize 1
+        result.goals[0].initialAmount shouldBe 0.0
+    }
 }

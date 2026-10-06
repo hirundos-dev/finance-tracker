@@ -46,8 +46,8 @@ fun AddGoalScreen(
 ) {
     AddGoalScreenContent(
         navController = navController,
-        onAddGoal = { name, keyword, amount, iconName, colorIndex ->
-            goalsViewModel.addGoal(name, keyword, amount, iconName, colorIndex)
+        onAddGoal = { name, keyword, amount, initialAmount, iconName, colorIndex ->
+            goalsViewModel.addGoal(name, keyword, amount, initialAmount, iconName, colorIndex)
         }
     )
 }
@@ -56,11 +56,12 @@ fun AddGoalScreen(
 @Composable
 private fun AddGoalScreenContent(
     navController: NavController,
-    onAddGoal: (name: String, keyword: String, amount: Double, iconName: String, colorIndex: Int) -> Unit
+    onAddGoal: (name: String, keyword: String, amount: Double, initialAmount: Double, iconName: String, colorIndex: Int) -> Unit
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     var keyword by rememberSaveable { mutableStateOf("") }
     var targetAmount by rememberSaveable { mutableStateOf("") }
+    var initialAmount by rememberSaveable { mutableStateOf("") }
     var selectedIconName by rememberSaveable { mutableStateOf(availableIcons.firstOrNull()?.name ?: "") }
     var selectedColorIndex by rememberSaveable { mutableIntStateOf(0) }
 
@@ -81,13 +82,14 @@ private fun AddGoalScreenContent(
                         onClick = {
                             val amount = targetAmount.toDoubleOrNull()
                             if (name.isNotBlank() && keyword.isNotBlank() && amount != null && amount > 0) {
-                                onAddGoal(name, keyword, amount, selectedIconName, selectedColorIndex)
+                                onAddGoal(name, keyword, amount, initialAmount.toDoubleOrNull() ?: 0.0, selectedIconName, selectedColorIndex)
                                 navController.popBackStack()
                             }
                         },
                         size = ButtonSize.L,
                         variant = ButtonVariant.PRIMARY,
-                        enabled = name.isNotBlank() && keyword.isNotBlank() && targetAmount.toDoubleOrNull() != null
+                        enabled = name.isNotBlank() && keyword.isNotBlank() && targetAmount.toDoubleOrNull() != null &&
+                                (initialAmount.isBlank() || initialAmount.toDoubleOrNull() != null)
                     ) { Text(stringResource(R.string.goal_add_button)) }
                 }
             )
@@ -123,6 +125,16 @@ private fun AddGoalScreenContent(
                 value = targetAmount,
                 onValueChange = { targetAmount = it.filter { c -> c.isDigit() || c == '.' } },
                 label = stringResource(R.string.goal_target_amount_label),
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+            AppTextField(
+                value = initialAmount,
+                onValueChange = { initialAmount = it.filter { c -> c.isDigit() || c == '.' } },
+                label = stringResource(R.string.goal_initial_amount_label),
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
@@ -198,7 +210,7 @@ private fun AddGoalScreenPreview() {
     MarleTheme {
         AddGoalScreenContent(
             navController = rememberNavController(),
-            onAddGoal = { _, _, _, _, _ -> }
+            onAddGoal = { _, _, _, _, _, _ -> }
         )
     }
 }

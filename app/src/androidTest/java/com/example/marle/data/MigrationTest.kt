@@ -84,7 +84,7 @@ class MigrationTest {
         }
 
         val db = helper.runMigrationsAndValidate(
-            TEST_DB, 11, true,
+            TEST_DB, 12, true,
             FinanceDatabase.MIGRATION_1_2,
             FinanceDatabase.MIGRATION_2_3,
             FinanceDatabase.MIGRATION_3_4,
@@ -94,7 +94,8 @@ class MigrationTest {
             FinanceDatabase.MIGRATION_7_8,
             FinanceDatabase.MIGRATION_8_9,
             FinanceDatabase.MIGRATION_9_10,
-            FinanceDatabase.MIGRATION_10_11
+            FinanceDatabase.MIGRATION_10_11,
+            FinanceDatabase.MIGRATION_11_12
         )
 
         val catCursor = db.query("SELECT name FROM sqlite_master WHERE type='table' AND name='categories'")
@@ -158,6 +159,23 @@ class MigrationTest {
         }
         idxCursor.close()
         foundUniqueName shouldBe true
+
+        db.close()
+    }
+
+    @Test
+    fun migration_11_to_12_adds_initial_amount() {
+        helper.createDatabase(TEST_DB, 11).apply {
+            execSQL("INSERT INTO goals (name, keyword, targetAmount, iconName, colorIndex) VALUES ('Отпуск', 'отпуск', 200000.0, 'Flight', 1)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 12, true, FinanceDatabase.MIGRATION_11_12)
+
+        val cursor = db.query("SELECT initialAmount FROM goals")
+        cursor.moveToFirst() shouldBe true
+        cursor.getDouble(0) shouldBe 0.0
+        cursor.close()
 
         db.close()
     }

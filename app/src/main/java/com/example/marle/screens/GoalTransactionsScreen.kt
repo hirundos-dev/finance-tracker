@@ -99,10 +99,10 @@ private fun GoalTransactionsScreenContent(
     val transactions = transactionsOrNull.orEmpty()
     val loaded = transactionsOrNull != null
 
-    val total = remember(transactions) {
+    val total = remember(transactions, g.initialAmount) {
         val expenseSum = transactions.filter { it.type == TransactionType.EXPENSE }.sumOf { it.amount }
         val incomeSum = transactions.filter { it.type == TransactionType.INCOME }.sumOf { it.amount }
-        incomeSum - expenseSum
+        incomeSum - expenseSum + g.initialAmount
     }
 
     val goalColor = availableColors.getOrNull(g.colorIndex) ?: FinanceTheme.colors.brandDefault

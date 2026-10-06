@@ -35,9 +35,10 @@ class GoalDaoTest {
         name: String = "На отпуск",
         keyword: String = "отпуск",
         targetAmount: Double = 100000.0,
+        initialAmount: Double = 0.0,
         iconName: String = "Flight",
         colorIndex: Int = 0
-    ) = Goal(name = name, keyword = keyword, targetAmount = targetAmount, iconName = iconName, colorIndex = colorIndex)
+    ) = Goal(name = name, keyword = keyword, targetAmount = targetAmount, initialAmount = initialAmount, iconName = iconName, colorIndex = colorIndex)
 
     @Test
     fun insertGoal_and_getAllGoals() = runTest {
@@ -80,13 +81,14 @@ class GoalDaoTest {
     fun updateGoal_changes_fields() = runTest {
         val id = goalDao.insertGoal(goal(name = "Старое"))
 
-        goalDao.updateGoal(id, name = "Новое", keyword = "новое", targetAmount = 50000.0, iconName = "Star", colorIndex = 1)
+        goalDao.updateGoal(id, name = "Новое", keyword = "новое", targetAmount = 50000.0, initialAmount = 15000.0, iconName = "Star", colorIndex = 1)
 
         val result = goalDao.getGoalById(id)
         result.shouldNotBeNull()
         result.name shouldBe "Новое"
         result.keyword shouldBe "новое"
         result.targetAmount shouldBe 50000.0
+        result.initialAmount shouldBe 15000.0
     }
 
     @Test

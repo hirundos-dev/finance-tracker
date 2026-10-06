@@ -39,7 +39,7 @@ object CSVHelper {
     private const val GOALS_SECTION = "#GOALS"
     private const val CATEGORIES_COLUMNS = "name;type;keywords;iconName;colorIndex"
     private const val TRANSACTIONS_COLUMNS = "date;type;category;amount;note"
-    private const val GOALS_COLUMNS = "name;keyword;targetAmount;iconName;colorIndex"
+    private const val GOALS_COLUMNS = "name;keyword;targetAmount;iconName;colorIndex;initialAmount"
 
     fun exportToCSV(context: Context, categories: List<Category>, transactions: List<Transaction>, goals: List<Goal> = emptyList()): String? {
         return try {
@@ -309,7 +309,8 @@ object CSVHelper {
                 "${csvEscape(goal.keyword)};" +
                 "${goal.targetAmount};" +
                 "${csvEscape(goal.iconName)};" +
-                "${goal.colorIndex}\n"
+                "${goal.colorIndex};" +
+                "${goal.initialAmount}\n"
     }
 
     private fun parseGoalRow(row: String): Goal? {
@@ -323,7 +324,8 @@ object CSVHelper {
                 keyword = parts[1],
                 targetAmount = parts[2].toDoubleOrNull() ?: 0.0,
                 iconName = parts[3],
-                colorIndex = parts[4].toIntOrNull() ?: 0
+                colorIndex = parts[4].toIntOrNull() ?: 0,
+                initialAmount = parts.getOrNull(5)?.toDoubleOrNull() ?: 0.0
             )
         } catch (e: Exception) {
             logger.log(Level.WARNING, "Failed to parse goal row (${row.length} chars)", e)

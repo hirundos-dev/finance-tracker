@@ -57,7 +57,7 @@ class GoalRepositoryImpl(
 
     override suspend fun updateGoal(goal: Goal) {
         try {
-            goalDao.updateGoal(goal.id, goal.name, goal.keyword, goal.targetAmount, goal.iconName, goal.colorIndex)
+            goalDao.updateGoal(goal.id, goal.name, goal.keyword, goal.targetAmount, goal.initialAmount, goal.iconName, goal.colorIndex)
         } catch (e: Exception) {
             logger.log(Level.SEVERE, "updateGoal failed", e)
             throw e

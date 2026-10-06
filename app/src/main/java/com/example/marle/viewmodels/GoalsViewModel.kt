@@ -49,7 +49,7 @@ class GoalsViewModel @Inject constructor(
     ) { goals, progressList ->
         val progressMap = progressList.associate { it.id to it.progress }
         goals.map { goal ->
-            GoalWithProgress(goal = goal, currentAmount = progressMap[goal.id] ?: 0.0)
+            GoalWithProgress(goal = goal, currentAmount = (progressMap[goal.id] ?: 0.0) + goal.initialAmount)
         }
     }
         .distinctUntilChanged()
@@ -64,13 +64,14 @@ class GoalsViewModel @Inject constructor(
     fun getTransactionsForGoal(keyword: String): Flow<List<Transaction>> =
         transactionRepository.getTransactionsByKeyword(keyword)
 
-    fun updateGoal(name: String, keyword: String, targetAmount: Double, iconName: String, colorIndex: Int, goalId: Long) {
+    fun updateGoal(name: String, keyword: String, targetAmount: Double, initialAmount: Double, iconName: String, colorIndex: Int, goalId: Long) {
         viewModelScope.safeLaunch(eventHelper, context.getString(R.string.goal_save_error)) {
             val goal = Goal(
                 id = goalId,
                 name = name.trim(),
                 keyword = keyword.trim().lowercase(),
                 targetAmount = targetAmount,
+                initialAmount = initialAmount,
                 iconName = iconName,
                 colorIndex = colorIndex
             )
@@ -79,12 +80,13 @@ class GoalsViewModel @Inject constructor(
         }
     }
 
-    fun addGoal(name: String, keyword: String, targetAmount: Double, iconName: String, colorIndex: Int) {
+    fun addGoal(name: String, keyword: String, targetAmount: Double, initialAmount: Double, iconName: String, colorIndex: Int) {
         viewModelScope.safeLaunch(eventHelper, context.getString(R.string.goal_save_error)) {
             val goal = Goal(
                 name = name.trim(),
                 keyword = keyword.trim().lowercase(),
                 targetAmount = targetAmount,
+                initialAmount = initialAmount,
                 iconName = iconName,
                 colorIndex = colorIndex
             )

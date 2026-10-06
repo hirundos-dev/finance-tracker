@@ -308,4 +308,35 @@ class CSVHelperImportTest {
         result.transactions[0].category shouldBe "Еда"
         result.transactions[0].note shouldBe "кофе"
     }
+
+    @Test
+    fun `import CSV goals with initial amount`() {
+        val csv = """
+            #FINANCETRACKER BACKUP v1
+            #GOALS
+            name;keyword;targetAmount;iconName;colorIndex;initialAmount
+            Отпуск;отпуск;200000.0;Flight;1;85000.0
+        """.trimIndent().toInputStream()
+
+        val result = CSVHelper.importFromCSV(csv)
+
+        result.goals shouldHaveSize 1
+        result.goals[0].targetAmount shouldBe 200000.0
+        result.goals[0].initialAmount shouldBe 85000.0
+    }
+
+    @Test
+    fun `import legacy CSV goals without initial amount defaults to zero`() {
+        val csv = """
+            #FINANCETRACKER BACKUP v1
+            #GOALS
+            name;keyword;targetAmount;iconName;colorIndex
+            Отпуск;отпуск;200000.0;Flight;1
+        """.trimIndent().toInputStream()
+
+        val result = CSVHelper.importFromCSV(csv)
+
+        result.goals shouldHaveSize 1
+        result.goals[0].initialAmount shouldBe 0.0
+    }
 }

@@ -24,8 +24,8 @@ interface GoalDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertGoal(goal: Goal): Long
 
-    @Query("UPDATE goals SET name = :name, keyword = :keyword, targetAmount = :targetAmount, iconName = :iconName, colorIndex = :colorIndex WHERE id = :id")
-    suspend fun updateGoal(id: Long, name: String, keyword: String, targetAmount: Double, iconName: String, colorIndex: Int)
+    @Query("UPDATE goals SET name = :name, keyword = :keyword, targetAmount = :targetAmount, initialAmount = :initialAmount, iconName = :iconName, colorIndex = :colorIndex WHERE id = :id")
+    suspend fun updateGoal(id: Long, name: String, keyword: String, targetAmount: Double, initialAmount: Double, iconName: String, colorIndex: Int)
 
     @Query("DELETE FROM goals WHERE id = :id")
     suspend fun deleteGoalById(id: Long)

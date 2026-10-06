@@ -40,7 +40,7 @@ class GoalsViewModelTest {
 
     private val testGoal = Goal(
         id = 1, name = "Отпуск", keyword = "путешествие",
-        targetAmount = 100000.0, iconName = "Flight", colorIndex = 0
+        targetAmount = 100000.0, initialAmount = 0.0, iconName = "Flight", colorIndex = 0
     )
     private val testProgress = GoalProgress(id = 1, progress = 25000.0)
 
@@ -91,10 +91,35 @@ class GoalsViewModelTest {
     }
 
     @Test
+    fun `goalsWithProgress adds initial amount to progress`() = runTest {
+        every { goalRepository.getAllGoals() } returns flowOf(listOf(testGoal.copy(initialAmount = 40000.0)))
+
+        val vm = GoalsViewModel(goalRepository, transactionRepository, context, eventHelper)
+        vm.goalsWithProgress.test {
+            val items = awaitItem()!!
+            items[0].currentAmount shouldBe 65000.0
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `addGoal passes initial amount`() = runTest {
+        viewModel.addGoal(
+            name = "Отпуск", keyword = "путешествие",
+            targetAmount = 100000.0, initialAmount = 40000.0, iconName = "Flight", colorIndex = 0
+        )
+        coVerify {
+            goalRepository.addGoal(match {
+                it.initialAmount == 40000.0
+            })
+        }
+    }
+
+    @Test
     fun `addGoal normalizes keyword lowercase and trimmed`() = runTest {
         viewModel.addGoal(
             name = "Отпуск", keyword = "  ПУТЕШЕСТВИЕ  ",
-            targetAmount = 100000.0, iconName = "Flight", colorIndex = 0
+            targetAmount = 100000.0, initialAmount = 0.0, iconName = "Flight", colorIndex = 0
         )
         coVerify {
             goalRepository.addGoal(match {
@@ -107,7 +132,7 @@ class GoalsViewModelTest {
     fun `addGoal trims name`() = runTest {
         viewModel.addGoal(
             name = "  Отпуск  ", keyword = "путешествие",
-            targetAmount = 100000.0, iconName = "Flight", colorIndex = 0
+            targetAmount = 100000.0, initialAmount = 0.0, iconName = "Flight", colorIndex = 0
         )
         coVerify {
             goalRepository.addGoal(match {
@@ -120,7 +145,7 @@ class GoalsViewModelTest {
     fun `addGoal calls repository with constructed goal`() = runTest {
         viewModel.addGoal(
             name = "Отпуск", keyword = "путешествие",
-            targetAmount = 100000.0, iconName = "Flight", colorIndex = 0
+            targetAmount = 100000.0, initialAmount = 0.0, iconName = "Flight", colorIndex = 0
         )
         coVerify {
             goalRepository.addGoal(match {
@@ -138,7 +163,7 @@ class GoalsViewModelTest {
         viewModel.events.test {
             viewModel.addGoal(
                 name = "Отпуск", keyword = "путешествие",
-                targetAmount = 100000.0, iconName = "Flight", colorIndex = 0
+                targetAmount = 100000.0, initialAmount = 0.0, iconName = "Flight", colorIndex = 0
             )
             val event = awaitItem()
             event.shouldBeInstanceOf<UiEvent.ShowSnackbar>()
@@ -154,7 +179,7 @@ class GoalsViewModelTest {
         viewModel.events.test {
             viewModel.addGoal(
                 name = "Отпуск", keyword = "путешествие",
-                targetAmount = 100000.0, iconName = "Flight", colorIndex = 0
+                targetAmount = 100000.0, initialAmount = 0.0, iconName = "Flight", colorIndex = 0
             )
             val event = awaitItem()
             event.shouldBeInstanceOf<UiEvent.ShowSnackbar>()
@@ -167,7 +192,7 @@ class GoalsViewModelTest {
     fun `updateGoal normalizes keyword and name`() = runTest {
         viewModel.updateGoal(
             name = "  Отпуск  ", keyword = "  ПУТЕШЕСТВИЕ  ",
-            targetAmount = 150000.0, iconName = "Flight", colorIndex = 1, goalId = 1L
+            targetAmount = 150000.0, initialAmount = 0.0, iconName = "Flight", colorIndex = 1, goalId = 1L
         )
         coVerify {
             goalRepository.updateGoal(match {
@@ -181,7 +206,7 @@ class GoalsViewModelTest {
         viewModel.events.test {
             viewModel.updateGoal(
                 name = "Отпуск", keyword = "путешествие",
-                targetAmount = 150000.0, iconName = "Flight", colorIndex = 1, goalId = 1L
+                targetAmount = 150000.0, initialAmount = 0.0, iconName = "Flight", colorIndex = 1, goalId = 1L
             )
             val event = awaitItem()
             event.shouldBeInstanceOf<UiEvent.ShowSnackbar>()
@@ -197,7 +222,7 @@ class GoalsViewModelTest {
         viewModel.events.test {
             viewModel.updateGoal(
                 name = "Отпуск", keyword = "путешествие",
-                targetAmount = 150000.0, iconName = "Flight", colorIndex = 1, goalId = 1L
+                targetAmount = 150000.0, initialAmount = 0.0, iconName = "Flight", colorIndex = 1, goalId = 1L
             )
             val event = awaitItem()
             event.shouldBeInstanceOf<UiEvent.ShowSnackbar>()

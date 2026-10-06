@@ -62,8 +62,8 @@ fun EditGoalScreen(
         goal = currentGoal,
         loaded = loaded,
         navController = navController,
-        onUpdateGoal = { name, keyword, amount, iconName, colorIndex ->
-            goalsViewModel.updateGoal(name, keyword, amount, iconName, colorIndex, goalId)
+        onUpdateGoal = { name, keyword, amount, initialAmount, iconName, colorIndex ->
+            goalsViewModel.updateGoal(name, keyword, amount, initialAmount, iconName, colorIndex, goalId)
         }
     )
 }
@@ -75,11 +75,12 @@ private fun EditGoalScreenContent(
     goal: Goal?,
     loaded: Boolean,
     navController: NavController,
-    onUpdateGoal: (name: String, keyword: String, amount: Double, iconName: String, colorIndex: Int) -> Unit
+    onUpdateGoal: (name: String, keyword: String, amount: Double, initialAmount: Double, iconName: String, colorIndex: Int) -> Unit
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     var keyword by rememberSaveable { mutableStateOf("") }
     var targetAmount by rememberSaveable { mutableStateOf("") }
+    var initialAmount by rememberSaveable { mutableStateOf("") }
     var selectedIconName by rememberSaveable { mutableStateOf(availableIcons.firstOrNull()?.name ?: "") }
     var selectedColorIndex by rememberSaveable { mutableIntStateOf(0) }
 
@@ -93,6 +94,7 @@ private fun EditGoalScreenContent(
         name = g.name
         keyword = g.keyword
         targetAmount = if (g.targetAmount % 1.0 == 0.0) g.targetAmount.toLong().toString() else g.targetAmount.toString()
+        initialAmount = if (g.initialAmount == 0.0) "" else if (g.initialAmount % 1.0 == 0.0) g.initialAmount.toLong().toString() else g.initialAmount.toString()
         selectedIconName = g.iconName
         selectedColorIndex = g.colorIndex
         filledForGoalId = g.id
@@ -115,13 +117,14 @@ private fun EditGoalScreenContent(
                         onClick = {
                             val amount = targetAmount.toDoubleOrNull()
                             if (name.isNotBlank() && keyword.isNotBlank() && amount != null && amount > 0) {
-                                onUpdateGoal(name, keyword, amount, selectedIconName, selectedColorIndex)
+                                onUpdateGoal(name, keyword, amount, initialAmount.toDoubleOrNull() ?: 0.0, selectedIconName, selectedColorIndex)
                                 navController.popBackStack()
                             }
                         },
                         size = ButtonSize.L,
                         variant = ButtonVariant.PRIMARY,
-                        enabled = name.isNotBlank() && keyword.isNotBlank() && targetAmount.toDoubleOrNull() != null
+                        enabled = name.isNotBlank() && keyword.isNotBlank() && targetAmount.toDoubleOrNull() != null &&
+                                (initialAmount.isBlank() || initialAmount.toDoubleOrNull() != null)
                     ) { Text(stringResource(R.string.save)) }
                 },
                 secondaryButton = {
@@ -166,6 +169,16 @@ private fun EditGoalScreenContent(
                 value = targetAmount,
                 onValueChange = { targetAmount = it.filter { c -> c.isDigit() || c == '.' } },
                 label = stringResource(R.string.goal_target_amount_label),
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+            AppTextField(
+                value = initialAmount,
+                onValueChange = { initialAmount = it.filter { c -> c.isDigit() || c == '.' } },
+                label = stringResource(R.string.goal_initial_amount_label),
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
@@ -247,12 +260,13 @@ private fun EditGoalScreenPreview() {
                 name = "РћС‚РїСѓСЃРє",
                 keyword = "РѕС‚РїСѓСЃРє",
                 targetAmount = 200_000.0,
+                initialAmount = 85_000.0,
                 iconName = "",
                 colorIndex = 1
             ),
             loaded = true,
             navController = rememberNavController(),
-            onUpdateGoal = { _, _, _, _, _ -> }
+            onUpdateGoal = { _, _, _, _, _, _ -> }
         )
     }
 }
