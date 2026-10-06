@@ -1,22 +1,13 @@
 package com.example.marle.ui.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.example.marle.R
-import com.example.marle.ui.theme.FinanceTheme
 import com.example.marle.ui.theme.MarleTheme
+import com.example.marle.utils.LocalHaptics
 
 /**
  * Подсказка о скрытии сумм.
@@ -31,39 +22,28 @@ fun PrivacyHintDialog(
     onGotIt: () -> Unit,
     onNeverAgain: () -> Unit
 ) {
+    val haptics = LocalHaptics.current
     ModalCard(
         visible = true,
         onDismiss = onGotIt,
         title = stringResource(R.string.privacy_hint_title),
         description = stringResource(R.string.privacy_hint_message),
         heroImage = {
-            // Слот hero — контейнер 120.dp без выравнивания, поэтому центр задаём здесь.
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(72.dp)
-                        .clip(CircleShape)
-                        .background(FinanceTheme.colors.brandSoft),
-                    contentAlignment = Alignment.Center
-                ) {
-                    AppIcon24(
-                        imageVector = Icons.Default.VisibilityOff,
-                        contentDescription = null,
-                        tint = FinanceTheme.colors.brandDefault
-                    )
-                }
-            }
+            ModalHero(imageVector = Icons.Default.VisibilityOff)
         },
         primaryAction = ModalCardAction(
             text = stringResource(R.string.privacy_hint_got_it),
-            onClick = onGotIt
+            onClick = {
+                haptics.confirm()
+                onGotIt()
+            }
         ),
         secondaryAction = ModalCardAction(
             text = stringResource(R.string.privacy_hint_never),
-            onClick = onNeverAgain,
+            onClick = {
+                haptics.confirm()
+                onNeverAgain()
+            },
             type = ModalCardActionType.SECONDARY
         )
     )

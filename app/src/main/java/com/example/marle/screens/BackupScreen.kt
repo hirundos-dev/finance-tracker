@@ -12,6 +12,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -49,12 +51,14 @@ import com.example.marle.ui.components.ButtonVariant
 import com.example.marle.ui.components.CustomNavigationBar
 import com.example.marle.ui.components.ModalCard
 import com.example.marle.ui.components.ModalCardAction
+import com.example.marle.ui.components.ModalHero
 import com.example.marle.ui.theme.FinanceTheme
 import com.example.marle.ui.theme.MarleTheme
 import com.example.marle.ui.theme.FinanceTypography
 import com.example.marle.viewmodels.BackupViewModel
 import com.example.marle.viewmodels.ImportMode
 import com.example.marle.utils.AndroidLogger
+import com.example.marle.utils.LocalHaptics
 
 private val backupLogger = AndroidLogger.getLogger("BackupScreen")
 
@@ -122,14 +126,21 @@ fun BackupScreen(
     }
 
     if (showModeDialog && pendingImportUri != null) {
+        // Обе кнопки здесь — реальные операции с данными (восстановление с
+        // перезаписью и слияние), поэтому обе подтверждаются тактильно.
+        val haptics = LocalHaptics.current
         ModalCard(
             visible = showModeDialog,
             onDismiss = { showModeDialog = false },
             title = stringResource(R.string.settings_import_restore_title),
             description = stringResource(R.string.settings_import_restore_msg),
+            heroImage = {
+                ModalHero(imageVector = Icons.Default.Backup)
+            },
             primaryAction = ModalCardAction(
                 text = stringResource(R.string.settings_import_restore),
                 onClick = {
+                    haptics.confirm()
                     showModeDialog = false
                     pendingImportUri?.let { uri ->
                         backupViewModel.importFile(uri, ImportMode.RESTORE)
@@ -139,6 +150,7 @@ fun BackupScreen(
             secondaryAction = ModalCardAction(
                 text = stringResource(R.string.settings_import_merge),
                 onClick = {
+                    haptics.confirm()
                     showModeDialog = false
                     pendingImportUri?.let { uri ->
                         backupViewModel.importFile(uri, ImportMode.IMPORT)

@@ -9,8 +9,9 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
  *
  * Осознанно построен на [HapticFeedback], а не на `Vibrator`: `performHapticFeedback`
  * уважает системную настройку вибрации, тогда как `Vibrator.vibrate(effect)` её
- * обходит. Поэтому в [VibrationController] базо тикает даже при выключенных
- * вибрациях в системе.
+ * обходит и тикает даже при выключенных в системе вибрациях. Прямой вызов
+ * `Vibrator` удалён вместе с `VibrationController` — последний вызывающий
+ * (переворот экраном вниз) переведён на этот слой.
  *
  * [LocalHaptics] по умолчанию — no-op, чтобы `@Preview` и инструментальные тесты
  * работали без провайдера.
@@ -35,7 +36,7 @@ class Haptics(private val feedback: HapticFeedback) {
     companion object {
         val NoOp: Haptics = Haptics(
             object : HapticFeedback {
-                override fun performHapticFeedback(type: HapticFeedbackType) = Unit
+                override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) = Unit
             }
         )
     }

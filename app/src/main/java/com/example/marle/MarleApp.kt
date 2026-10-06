@@ -13,6 +13,7 @@ import com.example.marle.ui.components.PrivacyHintDialog
 import com.example.marle.navigation.MarleNavGraph
 import com.example.marle.navigation.Screen
 import com.example.marle.utils.EventHelper
+import com.example.marle.utils.LocalHaptics
 
 import com.example.marle.viewmodels.BackupViewModel
 import com.example.marle.viewmodels.CategoriesViewModel
@@ -42,6 +43,16 @@ fun MarleApp(
         if (privacyHidden && !privacyHintNever && !hintDismissedThisSession) {
             showPrivacyHint = true
         }
+    }
+
+    // Тактильный отклик на переворот экраном вниз. Раньше это делал сам
+    // SettingsViewModel через Vibrator — из ViewModel и мимо системной настройки
+    // вибрации. FaceDownToggleGate срабатывает только на переходе «вниз»
+    // (обратного переворота он не касается), поэтому ловим ровно privacyHidden == true,
+    // а не любое его изменение: сброс флага при выключении настройки не должен тикать.
+    val haptics = LocalHaptics.current
+    LaunchedEffect(privacyHidden) {
+        if (privacyHidden) haptics.confirm()
     }
 
     val mainRoutes = setOf(
