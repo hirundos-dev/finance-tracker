@@ -1,4 +1,44 @@
 # Change History
+### 2026-10-06 — fix: тактильная обратная связь доведена, компонент ModalHero, VibrationController удалён (backlog 11.42)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Хвосты 11.42 были описаны как закрытые, но лежали незакоммиченными, и один из них делал репозиторий несобираемым: `EditCategoryScreen.kt` уже импортировал `com.example.marle.ui.components.ModalHero`, а `ModalHero.kt` в git не было (untracked) — на чистом клоне HEAD не компилировался. Кроме того, `VibrationController.kt` оставался в дереве без единого вызывающего (единственного потребителя — переворот экраном вниз — вынесли из ViewModel раньше), а `confirm()` не был подключён ни в `BackupScreen`, ни в `PrivacyHintDialog`. |
+| 🔧 Fix | **`ui/components/ModalHero.kt`** — новый компонент слота `heroImage`: круг 72.dp, `clip(CircleShape)` + `background`, `AppIcon24`; центрирование задаёт сам (`fillMaxSize` + `contentAlignment`), потому что слот `ModalCard` выравнивания не навязывает. **`PrivacyHintDialog.kt`**, **`BackupScreen.kt`** — старые инлайн-круги заменены на `ModalHero`, обе ветки действий каждого диалога вызывают `LocalHaptics.current.confirm()`. **`MarleApp.kt`** — переворот экраном вниз: `LaunchedEffect(privacyHidden) { if (privacyHidden) haptics.confirm() }` (ловим только переход в `true`). **`Haptics.kt`** — KDoc и имя параметра адаптера приведены к Compose 1.7. **Удалены** `utils/VibrationController.kt` и его тест. |
+| 📡 Blast Zone | `ui/components/ModalHero.kt` (новый), `ui/components/PrivacyHintDialog.kt`, `screens/BackupScreen.kt`, `MarleApp.kt`, `utils/Haptics.kt`, удалён `utils/VibrationController.kt` + `test/.../VibrationControllerTest.kt`. Тесты: +2 в `PrivacyHintDialogTest` (recording-хаптики: обе кнопки тикают `Confirm`), новый `ModalHeroTest` (4). `EditCategoryScreen.kt` (уже закоммиченный вызов `ModalHero`) не трогался — теперь компилируется. `SettingsViewModel` уже не вибрировал; `VIBRATE` в манифесте снят раньше. |
+| ⚠️ Risks | 1) Тактильное ощущение на эмуляторе не проверяется — подтвердить может только человек на устройстве. 2) Побочно исправлен новый `ModalHeroTest.hero_circle_uses_brand_colors_by_default`: `captureToImage()` узла возвращал весь корень композиции (1280×2856), поэтому процентильные сэмплы били мимо круга 72.dp; тест переписан на координаты от bounds иконки и `density`. 3) Удаление `VibrationController` убирает единственный путь прямого `Vibrator.vibrate()` — теперь весь отклик уважает системную настройку вибрации. |
+| ✅ How to Verify | 1) `./gradlew testDebugUnitTest` — 337/0. 2) `./gradlew connectedDebugAndroidTest` на `Pixel_9_Pro` — **63/0** (см. запись про 12.2). 3) Проверка по коду: `git grep VibrationController` в main не находит. |
+
+### 2026-10-06 — fix: аудит 12.11/12.17/12.18/12.19 — R8, разрешения, startup, логи, runBlocking
+
+| | |
+|---|---|
+| 🔍 Root Cause | Четыре пункта аудита из раздела 12. (1) 12.11: `MarleApplication.onCreate` держал `runBlocking` вокруг двух обращений к DataStore — чтения локали и `getOrInitFirstInstallAt()`, где возможна запись, то есть риск ANR. (2) 12.17: `proguard-rules.pro` держал `-keep` для пакета `com.example.financetrackercompose`, которого в проекте нет (namespace `com.example.marle`) — правила не защищали ничего; `CSVHelper` писал в logcat содержимое разбираемых строк (сумма/категория/заметка). (3) 12.18: `tools:node="remove"` на всём `InitializationProvider` выносил из merged-манифеста `ProfileInstallerInitializer` и `EmojiCompatInitializer` вместе с `WorkManagerInitializer`. (4) 12.19: `READ_EXTERNAL_STORAGE` не использовался, `WRITE_EXTERNAL_STORAGE` объявлен до 29, `ACCESS_NETWORK_STATE` тянется `androidx.work` без `NetworkType`. |
+| 🔧 Fix | **`MarleApplication.kt`** — `applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)`; `localeManager.initFromPreferences()` оставлен в `runBlocking` осознанно (нужен `cachedLocale` в `MainActivity.attachBaseContext` до первого кадра), `userPreferencesRepository.getOrInitFirstInstallAt()` унесён в `applicationScope.launch`. **`proguard-rules.pro`** — пакет заменён на `com.example.marle.data`/`viewmodels`. **`CSVHelper.kt`** — три лога строк переведены на `(${row.length} chars)`. **`AndroidManifest.xml`** — `InitializationProvider tools:node="merge"` + точечный `remove` на `WorkManagerInitializer`; `READ_EXTERNAL_STORAGE` удалён, `WRITE_EXTERNAL_STORAGE` maxSdk 29→28, `ACCESS_NETWORK_STATE tools:node="remove"`. |
+| 📡 Blast Zone | `MarleApplication.kt`, `app/proguard-rules.pro`, `utils/CSVHelper.kt`, `AndroidManifest.xml`. Поведение приложения не менялось: WorkManager по-прежнему инициализируется on-demand (`Configuration.Provider` + `getInstance()` в `onCreate`), экспорт/импорт CSV не тронуты, `runBlocking` локали сохранён. Merged-манифест проверен фактически: `ProfileInstallerInitializer`/`EmojiCompatInitializer` на месте, `WorkManagerInitializer` отсутствует. |
+| ⚠️ Risks | 1) `getOrInitFirstInstallAt()` теперь может выполниться позже первого кадра — его читают только напоминания, гонки нет. 2) Три `-keep data.**/viewmodels.**` остаются широкими (сужать отдельно). 3) `-assumenosideeffects` не добавлялся — вместо вырезания логов убраны сами чувствительные данные. |
+| ✅ How to Verify | 1) `./gradlew testDebugUnitTest` — 337/0. 2) Merged-манифест: `ProfileInstallerInitializer`/`EmojiCompatInitializer` присутствуют, `WorkManagerInitializer` нет. 3) На устройстве (не проверено): в системных настройках больше нет разрешения на чтение файлов и состояния сети. |
+
+### 2026-10-06 — fix: заголовок шторки h2, удалён panelTitle, мелочи модалок и истории
+
+| | |
+|---|---|
+| 🔍 Root Cause | В незакоммиченной работе заголовок шторки был переведён с `panelTitle` (24/32) на `h2` (26/34); после этого токен `panelTitle` не использовался нигде. |
+| 🔧 Fix | **`ui/components/BottomSheet.kt`** — заголовок `h2`. **`ui/theme/Type.kt`** — `panelTitle` удалён (мёртвый токен). **`ui/components/ModalCard.kt`** — заголовок `label1_strong` (18/26 Medium) → `h3` (22/30 SemiBold), убран `Spacer(md)` перед описанием. **`screens/History.kt`** — верхний отступ контента 8→16.dp. |
+| 📡 Blast Zone | Только типографика/отступы: `BottomSheet.kt`, `Type.kt`, `ModalCard.kt` (затрагивает все модальные карточки), `History.kt`. Логика, ресурсы, навигация не тронуты. Решение о 24/32 (`panelTitle`) сознательно отменено владельцем продукта. |
+| ⚠️ Risks | 1) Заголовок шторки и заголовки модалок стали крупнее — визуально проверено пользователем. 2) `panelTitle` больше нет: если снова понадобится 24/32, токен придётся вернуть. |
+| ✅ How to Verify | `./gradlew testDebugUnitTest` — 337/0; `./gradlew connectedDebugAndroidTest` — 63/0. |
+
+### 2026-10-06 — test: instrumented-прогон подтверждён (backlog 12.2)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Сохранённый результат `connectedDebugAndroidTest` был прерван (`tests="0"`, `ABORTED`), а в дереве уже набралось 63 `@Test` — счётчики `AGENTS.md` (57 тестов / 8 классов / 9 файлов) устарели. |
+| 🔧 Fix | Прогон `./gradlew connectedDebugAndroidTest` на `Pixel_9_Pro`. Счётчики в `AGENTS.md` → 63 теста, 9 классов в 10 файлах; `PrivacyHintDialogTest` 5→7, добавлен `ModalHeroTest` (4). |
+| 📡 Blast Zone | Документация (`AGENTS.md`, `docs/backlog.md`) и один тест-файл (`ModalHeroTest.kt`, см. запись 11.42). Код main не тронут. |
+| ⚠️ Risks | Прогон на одном эмуляторе. Три дополнительных instrumented-теста, которые 12.2 просил добавить (атомарность восстановления, восстановление состояния формы, порядок «загрузка → пусто»), так и не написаны — оставлены в 12.2. |
+| ✅ How to Verify | **63 теста / 0 падений** на `Pixel_9_Pro`. |
+
 ### 2026-10-06 — fix: ошибка чтения БД не оставляет экран пустым и не выдаётся за пустую базу
 
 | | |

@@ -98,7 +98,7 @@ See `docs/history.md` for past changes and `docs/backlog.md` for open issues.
 
 ### Testing
 - Unit tests: 337 тестов, 37 файлов (FormatUtils, DateUtils, CSVHelper, BackupManager, `*ViewModel`, DashboardMonthAggregator, Haptics, история, тема, launcher, date-mask, note-buckets, напоминания и др.).
-- Instrumented tests: 57 тестов, 8 классов в 9 файлах (`TestDatabase.kt` — хелпер, тестов не содержит): `TransactionDaoTest` (20), `GoalDaoTest` (10), `CategoryDaoTest` (8), `ToggleSemanticsAccessibilityTest` (6), `MigrationTest` (4), `SwipeButtonLayoutAccessibilityTest` (3), `PrivacyHintDialogTest` (5), `ExampleInstrumentedTest` (1). Гоняются на эмуляторе: `./gradlew connectedDebugAndroidTest`.
+- Instrumented tests: 63 тестов, 9 классов в 10 файлах (`TestDatabase.kt` — хелпер, тестов не содержит): `TransactionDaoTest` (20), `GoalDaoTest` (10), `CategoryDaoTest` (8), `ToggleSemanticsAccessibilityTest` (6), `MigrationTest` (4), `SwipeButtonLayoutAccessibilityTest` (3), `PrivacyHintDialogTest` (7), `ModalHeroTest` (4), `ExampleInstrumentedTest` (1). Гоняются на эмуляторе: `./gradlew connectedDebugAndroidTest`.
 - New code should be covered with unit tests (JUnit4 + Kotest assertions, Turbine for Flow, MockK for ViewModel mocking) and instrumented tests for DAOs where feasible.
 - Run `./gradlew testDebugUnitTest` before committing.
 

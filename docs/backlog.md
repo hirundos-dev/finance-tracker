@@ -921,10 +921,9 @@ All items follow the template from `docs/improvement.md`.
 **Осталось:** откат на устройстве не наблюдался (структурный тест + семантика Room). Нужен instrumented-тест «вставка падает после очистки → наполнение на месте» — добавлен в 12.2.
 
 **12.2 Прогон instrumented-тестов не подтверждён**
-**Status:** open
-**Проблема:** единственный сохранённый результат — `app/build/outputs/androidTest-results/connected/debug/TEST-Pixel_9_Pro(AVD) - 16-_app-.xml`: `tests="0"`, `test-result.textproto` = `ABORTED`/`TEST_INTERRUPTED`, `test-result-exit-code.txt` = `1`. При этом `AGENTS.md:101` заявляет 57 тестов в 9 файлах, а в дереве 63 `@Test` в 10 файлах (добавлен `ModalHeroTest`, `PrivacyHintDialogTest` 5→7).
-**Fix:** прогнать `./gradlew connectedDebugAndroidTest` на эмуляторе, зафиксировать результат и обновить счётчики в `AGENTS.md`. Без этого DAO-, миграционные и Compose-семантика-тесты ничем не подтверждены.
-**Добавить в тот же прогон:** instrumented-тест атомарности восстановления (12.1) — in-memory Room + `RoomTransactionRunner`, `insertAllOrIgnore` падает после очистки, проверка что предварительно вставленная строка на месте. Compose-тест восстановления состояния формы (12.12): `StateRestorationTester` на `EditTransactionScreenContent` — правки после загрузки обязаны пережить восстановление и не быть затёртыми значением из БД. Compose-тест порядка состояний на экране операций (12.13): до первого эмита Flow виден `LoadingBlock`, после эмита пустого списка — `EmptyState`.
+**Status:** closed (закрыто 2026-10-06)
+**Сделано:** `./gradlew connectedDebugAndroidTest` на эмуляторе `Pixel_9_Pro` — **63 теста / 0 падений** (10 файлов). Счётчики в `AGENTS.md` обновлены: 57/8 классов/9 файлов → 63/9/10 (добавлен `ModalHeroTest` (4), `PrivacyHintDialogTest` 5→7). Попутно исправлен новый `ModalHeroTest.hero_circle_uses_brand_colors_by_default`: `captureToImage()` узла вернул весь корень композиции (1280×2856), поэтому процентильные сэмплы били мимо круга 72.dp — координаты пересчитаны от bounds иконки и `density`, тест проверен на эмуляторе.
+**Осталось (в этот прогон не вошло):** три теста, которые 12.2 просил добавить, всё ещё не написаны — атомарность восстановления (12.1), восстановление состояния формы (`StateRestorationTester`, 12.12), порядок «загрузка → пусто» на экране операций (12.13). Прогон подтверждает существующий набор, но эти три сценария остаются не покрытыми.
 
 ### P1
 
@@ -989,9 +988,9 @@ All items follow the template from `docs/improvement.md`.
 **Fix:** при следующем касании этих ViewModel — перевести на `safeLaunch` единообразно, либо зафиксировать инвариант тестом («репозиторий не бросает из этих методов»).
 
 **12.11 `runBlocking` в `MarleApplication.onCreate`**
-**Status:** open
-**Проблема:** `MarleApplication.kt:35-38` читает DataStore на главном потоке при каждом старте процесса — ANR-риск и нарушение StrictMode.
-**Fix:** вынести в корутину с явным состоянием загрузки либо кэшировать.
+**Status:** closed (закрыто 2026-10-06, осознанно частично)
+**Сделано:** `getOrInitFirstInstallAt()` (чтение и возможная запись в DataStore) вынесено из `runBlocking` в `applicationScope` (`SupervisorJob() + Dispatchers.IO`) — потенциальная запись больше не на главном потоке. `localeManager.initFromPreferences()` оставлен блокирующим осознанно: `MainActivity.attachBaseContext` берёт `cachedLocale` до первого кадра, и асинхронное чтение дало бы запуск интерфейса на системном языке с исправлением только при следующем создании Activity; это одно чтение маленького файла настроек (комментарий в коде).
+**Осталось:** если в `onCreate` появится ещё один блокирующий вызов с побочной записью — выносить в `applicationScope` так же.
 
 **12.12 Формы теряют несохранённые правки при повороте**
 **Status:** closed (закрыто 2026-10-06)
@@ -1021,19 +1020,18 @@ All items follow the template from `docs/improvement.md`.
 ### P2
 
 **12.17 Release-сборка без страховки R8**
-**Status:** open
-**Проблема:** `app/proguard-rules.pro:4-5` держит классы пакета `com.example.financetrackercompose.data/viewmodels`, которого в проекте нет (namespace `com.example.marle`), при `isMinifyEnabled = true` (`app/build.gradle.kts:24`). Правила мёртвые. Там же нет `-assumenosideeffects` для `android.util.Log`, а `AndroidLogger` пишет суммы и заметки в logcat (`CSVHelper.kt:235,266,294`).
-**Fix:** заменить пакет на реальный (или убрать правила как ненужные), решить вопрос логирования финансовых данных.
+**Status:** closed (закрыто 2026-10-06)
+**Сделано:** в `app/proguard-rules.pro` мёртвый пакет `com.example.financetrackercompose.data/viewmodels` заменён на реальный `com.example.marle.data` / `com.example.marle.viewmodels` — правила `-keep` снова что-то защищают. `CSVHelper.kt` больше не пишет содержимое строк в logcat: три `logger.log(...)` логируют `(${row.length} chars)` вместо `$row` (в строке — сумма, категория и заметка пользователя). `-assumenosideeffects` для Log не добавлен: чувствительные данные убраны не вырезанием логирования, а отказом логировать их.
+**Осталось:** правила `-keep …data.**/viewmodels.**` остаются широкими; сужение — при первом реальном release-прогоне (не входило в правку).
 
 **12.18 `tools:node="remove"` на `InitializationProvider` снимает все `androidx.startup`-инициализаторы**
-**Status:** open
-**Проблема:** `AndroidManifest.xml:39-42` — в merged-манифесте провайдера нет вообще, то есть вместе с `WorkManagerInitializer` удалены `ProfileInstallerInitializer` (baseline-профили) и `EmojiCompatInitializer`.
-**Fix:** удалять точечно (`tools:node="remove"` на конкретный `meta-data`/использовать `WorkManagerInitializer`-override), проверить merged-манифест.
+**Status:** closed (закрыто 2026-10-06)
+**Сделано:** в `AndroidManifest.xml` снятие всего `InitializationProvider` заменено на `tools:node="merge"` + точечный `tools:node="remove"` на `meta-data androidx.work.WorkManagerInitializer`. Проверено по фактическому merged-манифесту (`app/build/intermediates/merged_manifests/debug/processDebugManifest/AndroidManifest.xml`): `ProfileInstallerInitializer` и `EmojiCompatInitializer` на месте, `WorkManagerInitializer` отсутствует. On-demand инициализация WorkManager сохранена: `MarleApplication` реализует `Configuration.Provider`, `getInstance()` вызывается в `onCreate` через `schedulePeriodic()`.
+**Fix:** `tools:node="remove"` на конкретный `meta-data`.
 
 **12.19 Аудит разрешений**
-**Status:** open
-**Проблема:** `READ_EXTERNAL_STORAGE` (`maxSdkVersion=32`) не используется — импорт идёт через SAF `GetContent` (единственное упоминание — сам манифест); `WRITE_EXTERNAL_STORAGE` нужен максимум для API 28, а объявлен до 29; `ACCESS_NETWORK_STATE` протащен `androidx.work`, но ни один `WorkRequest` не задаёт `NetworkType`.
-**Fix:** снять лишние разрешения (`tools:node="remove"` для `ACCESS_NETWORK_STATE`), уточнить `maxSdkVersion`.
+**Status:** closed (закрыто 2026-10-06)
+**Сделано:** `READ_EXTERNAL_STORAGE` удалён (не использовался — импорт идёт через SAF `GetContent`, разрешение не запрашивалось нигде); `WRITE_EXTERNAL_STORAGE` `maxSdkVersion` 29→28 (нужен максимум для legacy-экспорта на API ≤28, на 29+ используется MediaStore); `ACCESS_NETWORK_STATE` снят `tools:node="remove"` (тянется `androidx.work`, но ни один `WorkRequest` не задаёт `NetworkType`).
 
 **12.20 Лишняя и недостающая зависимости**
 **Status:** open
