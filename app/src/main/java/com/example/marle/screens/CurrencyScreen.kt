@@ -93,7 +93,7 @@ private fun Currency.labelRes(): Int = when (this) {
     Currency.USD -> R.string.currency_usd
     Currency.EUR -> R.string.currency_eur
     Currency.KZT -> R.string.currency_kzt
-    Currency.UAH -> R.string.currency_uah
+    Currency.BYN -> R.string.currency_byn
     Currency.GBP -> R.string.currency_gbp
     Currency.JPY -> R.string.currency_jpy
 }

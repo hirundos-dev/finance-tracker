@@ -19,7 +19,7 @@ enum class Currency(
     USD("$", prefix = true, spaced = false),
     EUR("€", prefix = true, spaced = false),
     KZT("₸", prefix = false, spaced = true),
-    UAH("₴", prefix = false, spaced = true),
+    BYN("Br", prefix = false, spaced = true),
     GBP("£", prefix = true, spaced = false),
     JPY("¥", prefix = true, spaced = false);
 
