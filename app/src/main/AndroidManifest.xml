@@ -2,19 +2,23 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools" >
 
-    <!-- Разрешения для работы с файлами -->
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32" />
-    <!-- API 26–28 legacy-экспорт в Downloads (см. 11.34); на 29+ используется MediaStore -->
+    <!-- Разрешения для работы с файлами.
+         READ_EXTERNAL_STORAGE не нужен: импорт идёт через SAF (`ActivityResultContracts.GetContent`),
+         доступ выдаётся на конкретный URI, а разрешение не использовалось ни в одном участке кода. -->
+    <!-- API 26–28 legacy-экспорт в Downloads (см. 11.34); на 29+ используется MediaStore,
+         поэтому максимум здесь 28 — на 29 разрешение только пугало бы пользователя в списке. -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
-        android:maxSdkVersion="29"
+        android:maxSdkVersion="28"
         tools:ignore="ScopedStorage" />
     <!-- Хаптика (9.5, 11.42) идёт через performHapticFeedback, а он VIBRATE не требует.
          Разрешение было нужно только для удалённого VibrationController поверх Vibrator. -->
     <!-- Уведомления-напоминания (backlog 9.6) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-
+    <!-- `androidx.work` тянет ACCESS_NETWORK_STATE, но приложение не ставит ни одному
+         WorkRequest ограничение NetworkType (см. ReminderScheduler), поэтому разрешение лишнее. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"
+        tools:node="remove" />
 
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"
         tools:node="remove" />
@@ -35,11 +39,22 @@
         android:theme="@style/Theme.Marle"
         tools:targetApi="31" >
 
-        <!-- WorkManager: кастомная HiltWorkerFactory через Configuration.Provider (backlog 9.6) -->
+        <!-- WorkManager: кастомная HiltWorkerFactory через Configuration.Provider (backlog 9.6).
+             Снимаем только автоматический `WorkManagerInitializer`: `tools:node="remove"` на самом
+             InitializationProvider выключал заодно ProfileInstallerInitializer и остальные
+             androidx.startup-инициализаторы (12.18). On-demand инициализация WorkManager при этом
+             сохраняется — MarleApplication реализует Configuration.Provider и вызывает
+             WorkManager.getInstance() в onCreate (schedulePeriodic). -->
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"
-            tools:node="remove" />
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
 
         <activity
             android:name=".MainActivity"

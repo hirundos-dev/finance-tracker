@@ -264,7 +264,7 @@ object CSVHelper {
                 colorIndex = parts.getOrElse(4) { "0" }.toIntOrNull() ?: 0
             )
         } catch (e: Exception) {
-            logger.log(Level.WARNING, "Failed to parse category row: $row", e)
+            logger.log(Level.WARNING, "Failed to parse category row (${row.length} chars)", e)
             null
         }
     }
@@ -295,7 +295,10 @@ object CSVHelper {
                 note = parts.getOrElse(4) { "" }
             )
         } catch (e: Exception) {
-            logger.log(Level.WARNING, "Failed to parse transaction row: $row", e)
+            // Содержимое строки в лог не пишем: это сумма, категория и заметка
+            // пользователя, а logcat доступен любому с adb. Сама строка попадает
+            // в errors и показывается пользователю как «пропущено строк: N».
+            logger.log(Level.WARNING, "Failed to parse transaction row (${row.length} chars)", e)
             errors.add(row)
             null
         }
@@ -323,7 +326,7 @@ object CSVHelper {
                 colorIndex = parts[4].toIntOrNull() ?: 0
             )
         } catch (e: Exception) {
-            logger.log(Level.WARNING, "Failed to parse goal row: $row", e)
+            logger.log(Level.WARNING, "Failed to parse goal row (${row.length} chars)", e)
             null
         }
     }
