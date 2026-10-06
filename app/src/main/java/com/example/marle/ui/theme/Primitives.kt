@@ -28,6 +28,7 @@ object ColorPrimitives {
     val Gray80 = Color(0xFFE0E0E0)
     val Gray85 = Color(0xFFEBEBEB)
     val Gray90 = Color(0xFFF4F4F4)
+    val Gray95 = Color(0xFFF7F7F7)
     val Gray98 = Color(0xFFFAFAFA)
     val GrayWhite = Color(0xFFFFFFFF)
 

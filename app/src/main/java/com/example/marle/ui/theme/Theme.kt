@@ -93,6 +93,11 @@ data class SemanticColors(
     val backgroundElevated04: Color,
     val backgroundElevated05: Color,
 
+    // Тело нижней шторки (Figma bs.bottomSheet, platform iOS/android: #F7F7F7)
+    val backgroundSheetBody: Color,
+    // Плашка драг-хэндла и подложка кнопки закрытия (Figma fig.handle: #E9EBEC)
+    val backgroundSheetHandle: Color,
+
     val backgroundNone: Color,
 
     // state props
@@ -266,6 +271,9 @@ val LightTheme = SemanticColors(
     backgroundElevated04 = ColorPrimitives.GrayWhite,
     backgroundElevated05 = ColorPrimitives.GrayWhite,
 
+    backgroundSheetBody = ColorPrimitives.Gray95,
+    backgroundSheetHandle = ColorPrimitives.Gray85,
+
     backgroundNone = Color(0x00FFFFFF),
 
     // state props
@@ -363,6 +371,9 @@ val DarkTheme = SemanticColors(
     backgroundElevated03 = ColorPrimitives.Gray20,
     backgroundElevated04 = ColorPrimitives.Gray30,
     backgroundElevated05 = ColorPrimitives.Gray40,
+
+    backgroundSheetBody = ColorPrimitives.Gray10,
+    backgroundSheetHandle = ColorPrimitives.Gray20,
 
     backgroundNone = Color(0x00FFFFFF),
 

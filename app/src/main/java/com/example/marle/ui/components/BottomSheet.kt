@@ -3,9 +3,11 @@ package com.example.marle.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -16,6 +18,24 @@ import com.example.marle.ui.theme.FinanceTypography
 import com.example.marle.ui.tokens.Spacing
 import kotlinx.coroutines.launch
 
+/**
+ * Универсальная модальная нижняя шторка (ModalBottomSheet).
+ *
+ * @param isOpen управляет видимостью шторки. Изменение с `true` на `false` извне
+ *   убирает шторку из композиции без анимации скрытия — для анимированного
+ *   закрытия используйте пути, идущие через [onDismiss] (кнопка закрытия, свайп).
+ * @param onDismiss вызывается после того, как шторка полностью скрыта.
+ * @param skipPartiallyExpanded пропускает полураскрытое состояние — шторка
+ *   открывается сразу полностью.
+ * @param isScrollable оборачивает контент в [verticalScroll]. При этом
+ *   `Modifier.weight(...)` внутри [content] работать не будет — используйте
+ *   `isScrollable = false`, если нужен вес.
+ * @param fillMaxHeight заставляет контент заполнить высоту шторки. Внутри
+ *   [ModalBottomSheet] применять осторожно: максимум ограничения шторки может
+ *   не совпадать с высотой экрана.
+ * @param title опциональный заголовок. При `null` отображается только драг-хэндл.
+ * @param content содержимое шторки. Receiver — [ColumnScope].
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UniversalBottomSheet(
@@ -32,7 +52,10 @@ fun UniversalBottomSheet(
     val sheetState = rememberModalBottomSheetState(
         skipPartiallyExpanded = skipPartiallyExpanded
     )
-    val dismissSheet: () -> Unit = {
+
+    // Анимированное скрытие + вызов onDismiss после завершения анимации.
+    // Используется как для кнопки закрытия, так и для onDismissRequest.
+    val hideAndDismiss: () -> Unit = {
         scope.launch { sheetState.hide() }.invokeOnCompletion {
             if (!sheetState.isVisible) {
                 onDismiss()
@@ -42,64 +65,70 @@ fun UniversalBottomSheet(
 
     if (isOpen) {
         ModalBottomSheet(
-            onDismissRequest = dismissSheet,
+            onDismissRequest = hideAndDismiss,
             sheetState = sheetState,
-            containerColor = FinanceTheme.colors.backgroundElevated01,
-            dragHandle = { /* hidden — panelHeader предоставляет свой драг-хэндл */ },
+            containerColor = FinanceTheme.colors.backgroundSheetBody,
+            // Figma bs.bottomSheet: скругление только сверху 24dp, снизу 0.
+            shape = RoundedCornerShape(
+                topStart = 24.dp,
+                topEnd = 24.dp,
+                bottomStart = 0.dp,
+                bottomEnd = 0.dp
+            ),
+            // Хэндл рисуем сами по Figma fig.handle, а не средствами Material.
+            dragHandle = { },
             modifier = modifier.fillMaxWidth()
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-            ) {
-                if (title != null) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = Spacing.lg)
-                            .padding(bottom = Spacing.sm)
-                    ) {
-                        PanelHeader(
-                            state = if (isScrollable) PanelHeaderState.DEFAULT else PanelHeaderState.DRAG,
-                            onClose = dismissSheet,
-                            title = {
-                                Text(
-                                    text = title,
-                                    style = FinanceTypography.panelTitle,
-                                    color = FinanceTheme.colors.textDefault,
-                                    maxLines = 3,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        )
-                    }
-                } else {
-                    PanelHeader(
-                        state = if (isScrollable) PanelHeaderState.DEFAULT else PanelHeaderState.DRAG,
-                        onClose = null
-                    )
-                }
-
-                // Разделитель шапки и содержимого: в Figma границу даёт top-обводка
-                // #FFFFFF поверх тела #F7F7F7. Тело оставлено белым, поэтому линия
-                // идёт в outlineSoft — на белом фоне белая линия не видна.
+            Column(modifier = Modifier.fillMaxWidth()) {
+                // fig.handle — плашка 32×4 на сером теле шторки.
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(1.dp)
-                        .background(FinanceTheme.colors.outlineSoft)
-                )
+                        .height(16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .width(32.dp)
+                            .height(4.dp)
+                            .background(FinanceTheme.colors.backgroundSheetHandle)
+                    )
+                }
+
+                val headerState =
+                    if (isScrollable) PanelHeaderState.DEFAULT else PanelHeaderState.DRAG
+
+                if (title != null) {
+                    PanelHeader(
+                        state = headerState,
+                        onClose = hideAndDismiss,
+                        modifier = Modifier.fillMaxWidth(),
+                        title = {
+                            Text(
+                                text = title,
+                                style = FinanceTypography.panelTitle,
+                                color = FinanceTheme.colors.textDefault,
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    )
+                } else {
+                    PanelHeader(
+                        state = headerState,
+                        onClose = null,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
 
                 val contentModifier = Modifier
                     .fillMaxWidth()
                     .then(if (fillMaxHeight) Modifier.fillMaxHeight() else Modifier)
-                    .padding(horizontal = Spacing.lg)
-                    .padding(bottom = Spacing.lg)
+                    .padding(start = Spacing.md, end = Spacing.md, bottom = Spacing.md)
 
                 if (isScrollable) {
                     Column(
-                        modifier = contentModifier
-                            .verticalScroll(rememberScrollState())
+                        modifier = contentModifier.verticalScroll(rememberScrollState())
                     ) {
                         content()
                     }
