@@ -130,4 +130,18 @@ class BackupManagerImportTest {
 
         result.categories[0].isDefault shouldBe true
     }
+
+    @Test(expected = Exception::class)
+    fun `import JSON without expected keys throws`() {
+        val json = """{"some":"config","value":1}""".toInputStream()
+
+        BackupManager.importFromJSON(json)
+    }
+
+    @Test(expected = Exception::class)
+    fun `import JSON object without arrays throws`() {
+        val json = "{}".toInputStream()
+
+        BackupManager.importFromJSON(json)
+    }
 }

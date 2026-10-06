@@ -130,6 +130,8 @@
     <string name="settings_import_success">Добавлено: %1$d транзакций, %2$d категорий, %3$d целей (пропущено дублей: %4$d)</string>
     <string name="settings_import_error">Ошибка импорта</string>
     <string name="settings_import_skipped">Пропущено строк с ошибками формата: %1$d</string>
+    <string name="settings_import_invalid_file">В файле нет данных бэкапа — изменения не применены</string>
+    <string name="settings_import_open_error">Не удалось открыть файл</string>
 
     <!-- Поиск -->
     <string name="search_placeholder">Поиск по категориям, заметкам…</string>

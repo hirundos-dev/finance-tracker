@@ -59,6 +59,8 @@ object CSVHelper {
         val transactions = mutableListOf<Transaction>()
         val goals = mutableListOf<Goal>()
         val errors = mutableListOf<String>()
+        var sectionsFound = 0
+        var sawContent = false
 
         try {
             inputStream.bufferedReader().use { reader ->
@@ -72,12 +74,13 @@ object CSVHelper {
                         .trim()
 
                     if (trimmed.isBlank()) continue
+                    sawContent = true
                     if (trimmed == HEADER || trimmed == "sep=;") continue
 
                     when (trimmed) {
-                        CATEGORIES_SECTION -> { currentSection = "categories"; headerSkipped = false; continue }
-                        TRANSACTIONS_SECTION -> { currentSection = "transactions"; headerSkipped = false; continue }
-                        GOALS_SECTION -> { currentSection = "goals"; headerSkipped = false; continue }
+                        CATEGORIES_SECTION -> { currentSection = "categories"; headerSkipped = false; sectionsFound++; continue }
+                        TRANSACTIONS_SECTION -> { currentSection = "transactions"; headerSkipped = false; sectionsFound++; continue }
+                        GOALS_SECTION -> { currentSection = "goals"; headerSkipped = false; sectionsFound++; continue }
                     }
 
                     when (currentSection) {
@@ -102,6 +105,14 @@ object CSVHelper {
         } catch (e: Exception) {
             logger.log(Level.SEVERE, "importFromCSV failed", e)
             throw e
+        }
+
+        // Содержимое есть, а ни одного маркера секции нет — это не бэкап, а
+        // произвольный CSV, начинающийся с "sep=;" (экспорт из таблицы). Пустой
+        // разбор в режиме RESTORE раньше приводил к очистке базы, поэтому такой
+        // файл отвергаем. Полностью пустой файл остаётся валидным «пустым» вводом.
+        if (sectionsFound == 0 && sawContent) {
+            throw IllegalArgumentException("Not a marle backup file")
         }
 
         return BackupData(categories, transactions, goals, errors)

@@ -112,6 +112,14 @@ object BackupManager {
             throw IllegalArgumentException("Unsupported format version: $formatVersion")
         }
 
+        // Произвольный JSON без единого ожидаемого массива (например, чужой
+        // конфиг) раньше молча превращался в пустой BackupData, а в режиме
+        // RESTORE пустой разбор стирал базу. Настоящий бэкап всегда содержит
+        // хотя бы один из этих ключей — buildJSON пишет все три.
+        if (!root.has("categories") && !root.has("transactions") && !root.has("goals")) {
+            throw IllegalArgumentException("Not a marle backup file")
+        }
+
         val categories = mutableListOf<Category>()
         val catsArray = root.optJSONArray("categories")
         if (catsArray != null) {

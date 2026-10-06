@@ -48,6 +48,28 @@ class CSVHelperImportTest {
     }
 
     @Test
+    fun `import CSV with transactions section only is accepted`() {
+        val csv = """
+            #FINANCETRACKER BACKUP v1
+            #TRANSACTIONS
+            date;type;category;amount;note
+            17.07.2026 09:00;EXPENSE;Еда;60.00;проезд
+        """.trimIndent().toInputStream()
+
+        val result = CSVHelper.importFromCSV(csv)
+
+        result.transactions shouldHaveSize 1
+    }
+
+    @Test(expected = Exception::class)
+    fun `import CSV without section markers throws`() {
+        val csv = "sep=;\nДата;Тип;Категория;Сумма;Заметка\n05.01.2024;EXPENSE;Еда;100,00;обед\n"
+            .toInputStream()
+
+        CSVHelper.importFromCSV(csv)
+    }
+
+    @Test
     fun `import CSV with BOM and sep header`() {
         val csv = "\uFEFFsep=;\n#FINANCETRACKER BACKUP v1\n#CATEGORIES\nname;type;keywords;iconName;colorIndex\nТранспорт;EXPENSE;metro,авто;Bus;1\n#TRANSACTIONS\ndate;type;category;amount;note\n17.07.2026 09:00;EXPENSE;Транспорт;60.00;проезд\n"
             .toInputStream()

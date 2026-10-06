@@ -105,7 +105,7 @@ class BackupViewModel @Inject constructor(
             val result = withContext(Dispatchers.IO) {
                 try {
                     val inputStream = context.contentResolver.openInputStream(uri)
-                        ?: return@withContext ImportResult(error = "Cannot open file")
+                        ?: return@withContext ImportResult(error = context.getString(R.string.settings_import_open_error))
                     val backupData = detectAndParse(inputStream)
                     when (mode) {
                         ImportMode.RESTORE -> restoreAll(backupData)
@@ -115,7 +115,7 @@ class BackupViewModel @Inject constructor(
                     throw e
                 } catch (e: Exception) {
                     logger.severe("Import parse failed: ${e.message}")
-                    ImportResult(error = "Import failed")
+                    ImportResult(error = context.getString(R.string.settings_import_error))
                 }
             }
             _totalTransactions.value = repository.getTransactionCount()
@@ -157,6 +157,12 @@ class BackupViewModel @Inject constructor(
     }
 
     private suspend fun restoreAll(data: BackupData): ImportResult {
+        // Страховка на самом месте разрушения: пустой разбор (чужой файл или
+        // бэкап без данных) не должен очищать базу, даже если парсер его пропустил.
+        if (data.categories.isEmpty() && data.transactions.isEmpty() && data.goals.isEmpty()) {
+            return ImportResult(error = context.getString(R.string.settings_import_invalid_file))
+        }
+
         repository.clearAll()
         categoryRepository.clearAll()
         goalRepository.clearAll()

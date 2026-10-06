@@ -279,6 +279,27 @@ class BackupViewModelTest {
     }
 
     @Test
+    fun `importFile RESTORE with empty payload does not clear data`() = runTest {
+        every { BackupManager.importFromJSON(any()) } returns BackupData()
+        every { contentResolver.openInputStream(any()) } returns
+            ByteArrayInputStream("{}".toByteArray())
+
+        val uri = mockk<Uri>()
+        viewModel.events.test {
+            viewModel.importFile(uri, ImportMode.RESTORE)
+            val event = awaitItem()
+            event.shouldBeInstanceOf<UiEvent.ShowSnackbar>()
+            (event as UiEvent.ShowSnackbar).type shouldBe SnackbarType.ERROR
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        coVerify(exactly = 0) { repository.clearAll() }
+        coVerify(exactly = 0) { categoryRepository.clearAll() }
+        coVerify(exactly = 0) { goalRepository.clearAll() }
+        coVerify(exactly = 0) { userPreferencesRepository.setLastBackupAtEpochDay(any()) }
+    }
+
+    @Test
     fun `exportCSV success records last backup date`() = runTest {
         every { CSVHelper.exportToCSV(any(), any(), any(), any()) } returns "backup.csv"
 
