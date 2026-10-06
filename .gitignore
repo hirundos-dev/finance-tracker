@@ -13,3 +13,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Figma-токен для specs-cli (Spike 2026-10-05): секрет, в историю git не должен.
+/.env
