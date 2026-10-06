@@ -1,4 +1,13 @@
 # Change History
+### 2026-10-06 — feat: поле «Уже накоплено» у целей (стартовая сумма)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Прогресс цели считался строго с нуля: `GoalDao.getAllGoalsProgress` суммирует расходы, у которых `note` = `keyword`, а поля стартовой суммы у `Goal` не существовало. Пользователь не мог указать деньги, накопленные до заведения цели. |
+| 🔧 Fix | **`data/Goal.kt`** — новое поле `initialAmount: Double = 0.0`. **БД 11→12**: `MIGRATION_11_12` (`ALTER TABLE goals ADD COLUMN initialAmount REAL NOT NULL DEFAULT 0`), регистрация в `AppModule`, схема `12.json`; `GoalDao.updateGoal` + параметр, `GoalRepositoryImpl` пробрасывает. **`GoalsViewModel`** — `currentAmount = initialAmount + progress`; `addGoal`/`updateGoal` принимают `initialAmount`. **`AddGoalScreen`/`EditGoalScreen`** — необязательное числовое поле «Уже накоплено» (пусто → 0; при редактировании подставляется значение). **`GoalTransactionsScreen`** — стартовая сумма прибавлена к `total` шапки. **`BackupManager`** — `initialAmount` в JSON с `optDouble(..., 0.0)`; **`CSVHelper`** — колонка добавлена в конец (`...;colorIndex;initialAmount`), старый 5-колоночный файл читается как 0. Строки — ru/en. |
+| 📡 Blast Zone | Затрагивает БД (миграция 11→12), список целей, карточку прогресса (`GoalProgressCell` не менялся — `currentAmount` уже включает стартовую сумму), детали цели и форматы бэкапа JSON/CSV. Существующие цели и старые бэкапы/CSV читаются с `initialAmount = 0` — поведение прежнее. |
+| ⚠️ Risks | 1) Миграция 11→12 должна совпасть со сгенерированной схемой 12 — покрыто `MigrationTest`. 2) Стартовая сумма не ограничена сверху: если больше цели — прогресс просто 100%. 3) В деталях цели доходы по-прежнему участвуют в `total` (предсуществующая логика, вне scope). |
+| ✅ How to Verify | 1) `./gradlew testDebugUnitTest` — **348/0** (+6: стартовая сумма в `GoalsViewModelTest`, round-trip и обратная совместимость в `BackupManagerImportTest` и `CSVHelperImportTest`). 2) `./gradlew connectedDebugAndroidTest` — **64/0** на `Pixel_9_Pro` (+1: `MigrationTest.migration_11_to_12_adds_initial_amount`). 3) Ручная проверка (не автоматизирована): «Цели → Изменить» поле «Уже накоплено». |
 ### 2026-10-06 — feat: выбор валюты отображения в настройках
 
 | | |
