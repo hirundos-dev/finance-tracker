@@ -906,3 +906,150 @@ All items follow the template from `docs/improvement.md`.
 3. ~~**`heroImage` не заполнен**~~ — заполнен в `BackupScreen.kt:137` и `EditCategoryScreen.kt:265`, для этого добавлен компонент `ModalHero.kt`.
 **Следствия:** из `AndroidManifest.xml` снято разрешение `VIBRATE` — после удаления `VibrationController` оно осиротело, а `performHapticFeedback` его не требует. Удалены тесты «не вибрирует» из `SettingsViewModelTest`: свойство «ViewModel не трогает вибромотор» теперь гарантировано типами (`Haptics` требует `HapticFeedback`, доступный только в композиции), но явной фиксации в тестах больше нет.
 **Риски (остаются):** тактильное ощущение на эмуляторе не проверяется в принципе — подтвердить может только человек на реальном устройстве.
+
+---
+
+## 12. Остатки независимого аудита (2026-10-06)
+
+**Источник:** независимый аудит (чтение кода + собственный прогон `testDebugUnitTest` + 5 параллельных срезов: data, UI/VM, utils/notifications, тесты, документация). Четыре P0 исправлены в тот же день — см. `docs/history.md` за 2026-10-06 (восстановление из бэкапа, ложный успех экспорта, сбой вставки под видом дубликатов, порядок переключения ярлыка). Ниже — остаток; порядок внутри блоков = приоритет.
+
+### P0-остаток
+
+**12.1 Восстановление из бэкапа не атомарно**
+**Status:** open
+**Проблема:** `BackupViewModel.restoreAll` (`:159-162`) вызывает `clearAll()` трёх таблиц, затем вставляет по одной записи — без транзакции, без снапшота. Сбой БД между очисткой и вставкой оставляет базу пустой (теперь хотя бы с честным ERROR-снакбаром, но данные потеряны).
+**Fix:** обернуть всю последовательность в `RoomDatabase.withTransaction` через отдельный репозиторий/сервис (не через конструктор ViewModel — иначе распадутся mock-тесты `BackupViewModelTest`). Обязательно тест «сбой на середине → данные на месте».
+
+**12.2 Прогон instrumented-тестов не подтверждён**
+**Status:** open
+**Проблема:** единственный сохранённый результат — `app/build/outputs/androidTest-results/connected/debug/TEST-Pixel_9_Pro(AVD) - 16-_app-.xml`: `tests="0"`, `test-result.textproto` = `ABORTED`/`TEST_INTERRUPTED`, `test-result-exit-code.txt` = `1`. При этом `AGENTS.md:101` заявляет 57 тестов в 9 файлах, а в дереве 63 `@Test` в 10 файлах (добавлен `ModalHeroTest`, `PrivacyHintDialogTest` 5→7).
+**Fix:** прогнать `./gradlew connectedDebugAndroidTest` на эмуляторе, зафиксировать результат и обновить счётчики в `AGENTS.md`. Без этого DAO-, миграционные и Compose-семантика-тесты ничем не подтверждены.
+
+### P1
+
+**12.3 Поиск не находит старые операции (FTS без бэкфилла)**
+**Status:** open
+**Проблема:** `MIGRATION_6_7` (`FinanceDatabase.kt:90-121`) создаёт `transactions_fts` и триггеры, но не заполняет индекс существующими строками; `onPreMigrate` Room снимает прежние `room_fts_content_sync_*`. После апгрейда с v6 поиск по истории (`getTransactionsSearchFtsPaged`) не находит ничего.
+**Fix:** новая миграция v11→v12 с `INSERT INTO transactions_fts(docid, category, note) SELECT rowid, category, note FROM transactions`. Правка самой `MIGRATION_6_7` проблему не решает — у части установок она уже применена (это же зафиксировано в `docs/improvement.md`).
+
+**12.4 Двоеточие в поисковом запросе ломает поиск**
+**Status:** open
+**Проблема:** `TransactionRepositoryImpl.kt:20` выбрасывает `:` из запроса, поэтому «встреча 10:30» превращается в `встреча* 1030*`, а токенизатор проиндексировал `10` и `30` — результат пустой. Тест `TransactionRepositoryImplTest.kt:59-62` фиксирует именно это поведение, то есть его придётся переписать вместе с фиксом.
+**Fix:** заменять `:` на пробел (как уже сделано для дефиса в `ftsSplitRegex`, `:27`), обновить тест.
+
+**12.5 `catchDbErrors` завершает Room-Flow после первой ошибки**
+**Status:** open
+**Проблема:** `RepositoryFlow.kt:15-19` — `catch { …; emit(default) }`: оператор `catch` завершает поток, поэтому после единственной ошибки БД UI навсегда видит пустой список/нулевую сводку до перезапуска процесса (10 мест применения).
+**Fix:** решить, что должно происходить (повторная подписка/`retryWhen`/видимая ошибка), и покрыть тестом; сейчас тест проверяет только `first() == emptyList()`.
+
+**12.6 Ошибка чтения трактуется как «дубликата нет»**
+**Status:** open
+**Проблема:** `TransactionRepositoryImpl.countByUnique` (`:241-247`) при исключении возвращает `0` = «дубликата нет»; аналогично `getTransactionCount` → 0, `getLastTransactionDate` → null (влияет на напоминания), `getAverageMonthlyAmount` → 0.0 (показывает «средний расход 0»).
+**Fix:** различать «нет данных» и «не смогли прочитать» (Result/исключение), не подменять отказ валидным значением.
+
+**12.7 Напоминания: флаги сгорают, если показ не удался**
+**Status:** open
+**Проблема:** `NotificationController.show()` возвращает `Unit`, `notify()` внутри `runCatching` (`:76-78`) — вызывающий не отличает «показано» от «не показано», а `ReminderWorker.kt:72-84` пишет флаги независимо от результата. Заявленный в `history.md` фикс «не гасить недоставленное» этого не гарантирует. Дополнительно: уведомления никогда не отменяются (`cancel`/`cancelAll` в `app/src/main` — 0 совпадений), поэтому «давно не было операций» висит в шторке даже после внесения операций.
+**Fix:** `show(): Boolean`, запись флагов только при подтверждённом показе; отменять уведомление, когда его условие перестало выполняться.
+
+**12.8 Деньги как `Double`**
+**Status:** deferred
+**Проблема:** `amount: Double` + `REAL` в схеме, `SUM(amount)` по REAL, точное сравнение `amount = :amount` в `countByUnique`/поиске по сумме и в уникальном индексе, нигде нет нормализации (`BigDecimal`/копейки в main-коде отсутствуют).
+**Fix:** отдельный заход с миграцией (Long-копейки или `BigDecimal`-строка) — трогает схему, DAO, парсеры, форматтеры.
+
+**12.9 Импорт/экспорт CSV не тождествен и портит текст**
+**Status:** open
+**Проблема:** `CSVHelper.kt:28` форматирует дату без миллисекунд, `:206` — сумму `%.2f`; поэтому повторный импорт даёт другие значения и не срабатывает уникальный индекс (плодятся дубликаты). `csvEscape` (`:182-188`) не экранирует `\r`, не нейтрализует ведущие `=`,`+`,`-`,`@` (CSV-инъекция формул), а `parseCsvRow` теряет кавычки и делает `trim()` (заметка `  чай  ` → `чай`, что ломает дедупликацию).
+**Fix:** хранить мс и полную точность суммы; экранировать `\r`; нейтрализовать формулы префиксом `'`; сохранять кавычки/пробелы. Round-trip export→import (включая `#GOALS`) — в тесты.
+
+**12.10 `viewModelScope.launch` без обработки ошибок**
+**Status:** open
+**Проблема:** `ThemeViewModel.kt:26-28`, `SettingsViewModel.kt:99-108`, `LanguageViewModel.kt:27-31`, `RemindersViewModel.kt:44-68`, `BackupViewModel.kt:60-64` — `launch` без `try/catch` (у `viewModelScope` нет `CoroutineExceptionHandler`), при этом рядом используется `safeLaunch`. Сбой записи DataStore → необработанное исключение в main-корутине → краш.
+**Fix:** единый путь обработки ошибок для всех команд VM.
+
+**12.11 `runBlocking` в `MarleApplication.onCreate`**
+**Status:** open
+**Проблема:** `MarleApplication.kt:35-38` читает DataStore на главном потоке при каждом старте процесса — ANR-риск и нарушение StrictMode.
+**Fix:** вынести в корутину с явным состоянием загрузки либо кэшировать.
+
+**12.12 Формы теряют несохранённые правки при повороте**
+**Status:** open
+**Проблема:** `EditTransactionScreen.kt:58` (`remember`, не saveable) + `:59` (`loaded` в saveable) + `LaunchedEffect(transaction?.id)` (`:100-109`) затирают восстановленные поля данными из БД. То же в `EditCategoryScreen.kt:54-105` и `EditGoalScreen.kt:49-95`. Отдельно `RemindersScreen.kt:92`: `pendingToggle` в `remember` → запрос `POST_NOTIFICATIONS` теряется при повороте.
+**Fix:** сохранять исходный id/`rememberSaveable`, не перезапускать эффект заполнения после восстановления.
+
+**12.13 `LoadingBlock` недостижим на двух экранах**
+**Status:** open
+**Проблема:** `CategoryTransactionsScreen.kt:163-168` и `GoalTransactionsScreen.kt:96-101`: `snapshotFlow { transactions }` с `initialValue = emptyList()` сразу выставляет `loaded = true`, поэтому ветка `LoadingBlock` мёртвая, а пользователь видит «нет операций» до прихода данных.
+**Fix:** отслеживать факт первой эмиссии Flow, а не текущее значение.
+
+**12.14 Доходную категорию нельзя создать из UI**
+**Status:** open
+**Проблема:** `AddCategoryScreen.kt:49` жёстко передаёт `TransactionType.EXPENSE`, хотя `CategoriesViewModel.addCategory` тип принимает; других вызовов из UI нет. `INCOME`-категории появляются только из сида/импорта.
+**Fix:** вернуть выбор типа в экран или явно зафиксировать ограничение как продуктовое решение.
+
+**12.15 `PullToRefresh` — заглушка на 5 экранах**
+**Status:** open
+**Проблема:** `Dashboard.kt:153-159`, `CategoriesScreen.kt:101-105`, `CategoryTransactionsScreen.kt:261-267`, `GoalTransactionsScreen.kt:194-198`, `GoalsScreen.kt:95-99` — `isRefreshing = false, onRefresh = {}`: жест проигрывает анимацию и ничего не делает. Рабочая реализация только в `History.kt:461-464`.
+**Fix:** убрать жест там, где он бессмысленен, либо подключить перезапрос.
+
+**12.16 Датчик гравитации может остаться зарегистрированным в фоне**
+**Status:** open
+**Проблема:** `SettingsViewModel.kt:47-59` регистрирует сенсор по эмиссии DataStore, `:86-93` — по lifecycle-колбэкам; гонка между ними может зарегистрировать сенсор уже после `ON_STOP`, и тогда переворот телефона в кармане скрывает суммы.
+**Fix:** привязать регистрацию только к lifecycle-состоянию процесса (одно место истины).
+
+### P2
+
+**12.17 Release-сборка без страховки R8**
+**Status:** open
+**Проблема:** `app/proguard-rules.pro:4-5` держит классы пакета `com.example.financetrackercompose.data/viewmodels`, которого в проекте нет (namespace `com.example.marle`), при `isMinifyEnabled = true` (`app/build.gradle.kts:24`). Правила мёртвые. Там же нет `-assumenosideeffects` для `android.util.Log`, а `AndroidLogger` пишет суммы и заметки в logcat (`CSVHelper.kt:235,266,294`).
+**Fix:** заменить пакет на реальный (или убрать правила как ненужные), решить вопрос логирования финансовых данных.
+
+**12.18 `tools:node="remove"` на `InitializationProvider` снимает все `androidx.startup`-инициализаторы**
+**Status:** open
+**Проблема:** `AndroidManifest.xml:39-42` — в merged-манифесте провайдера нет вообще, то есть вместе с `WorkManagerInitializer` удалены `ProfileInstallerInitializer` (baseline-профили) и `EmojiCompatInitializer`.
+**Fix:** удалять точечно (`tools:node="remove"` на конкретный `meta-data`/использовать `WorkManagerInitializer`-override), проверить merged-манифест.
+
+**12.19 Аудит разрешений**
+**Status:** open
+**Проблема:** `READ_EXTERNAL_STORAGE` (`maxSdkVersion=32`) не используется — импорт идёт через SAF `GetContent` (единственное упоминание — сам манифест); `WRITE_EXTERNAL_STORAGE` нужен максимум для API 28, а объявлен до 29; `ACCESS_NETWORK_STATE` протащен `androidx.work`, но ни один `WorkRequest` не задаёт `NetworkType`.
+**Fix:** снять лишние разрешения (`tools:node="remove"` для `ACCESS_NETWORK_STATE`), уточнить `maxSdkVersion`.
+
+**12.20 Лишняя и недостающая зависимости**
+**Status:** open
+**Проблема:** `app/build.gradle.kts:86-88` объявляет `kotlinx-serialization-json` в `implementation` с комментарием про `room-migration`, которой в зависимостях нет вообще, а `kotlinx.serialization` не используется ни в одном `.kt`. Также `app/build.gradle.kts:44` говорит «AGP намеренно удержан на 9.3.1», тогда как `libs.versions.toml:2` — `9.3.3`.
+**Fix:** убрать неиспользуемую зависимость, привести комментарии к факту.
+
+**12.21 Миграции: покрытие и расхождения**
+**Status:** open
+**Проблема:** из 10 миграций отдельно тестируются только 8→9, 9→10, 10→11 и цепочка 1→11; схем v1…v9 нет (стартовые состояния — рукописные фикстуры в `MigrationTest.kt`, и фикстуры v9/v10 создают индекс `index_transactions_date_amount_category_note`, а `MIGRATION_8_9` — `index_transactions_unique`; краша нет только потому, что Room сравнивает индексы с префиксом `index_` по составу, а не по имени). `MIGRATION_8_9` удаляет пользовательские строки-«дубликаты», `seedDefaultCategory` не выполняется при апгрейде (категория «Доход» может отсутствовать), `MIGRATION_8_9` объявлена в файле не по порядку версий.
+**Fix:** добавить схемы/тесты для пропущенных переходов, выровнять имена индексов, решить вопрос сида «Доход» при апгрейде.
+
+**12.22 Паритет тестов и воспроизводимость**
+**Status:** open
+**Проблема:** `FinanceViewModel` (главный экран и ввод операций) не покрыт тестами вовсе; не покрыты экспорт и round-trip бэкапа, `AddTransaction.evaluateExpression`, `Converters`, `LauncherIconState.apply`-путь через VM, `NavGraph`, `ThemeLogic`. Воспроизводимость: `DateUtilsTest.kt:131,137` привязаны к 2026 году и реальным часам (покраснеют с 01.01.2027), `AppLocaleManagerTest.kt:44` вызывает `Locale.setDefault` без `@After` (набор зелёный только потому, что хост ru-RU), есть тавтологичные тесты (`ExampleUnitTest.kt:15`, `ColorContrastTest.kt:84-87`, `HapticsTest.kt:47-61`), `GoalDaoTest.kt:149-157` требует порядок без `ORDER BY` в `GoalDao.kt:33`.
+**Fix:** закрыть дыры по приоритету риска (сначала `FinanceViewModel` и round-trip), убрать реальные часы из тестов, изолировать локаль.
+
+**12.23 Доступность и мелочи UI**
+**Status:** open
+**Проблема:** 32dp-кружки выбора цвета без семантики и подписи (`AddCategoryScreen.kt:153-165`, `EditCategoryScreen.kt:228-240`, `AddGoalScreen.kt:175-187`, `EditGoalScreen.kt:214-226`); `contentDescription = iconOption.name` — английские идентификаторы иконок; тач-таргеты < 48dp (`Chip.kt:55,108,147-154`, `AppSearchField.kt:175-180`); кликабельный текст без роли (`Dashboard.kt:291-298`); дубли фокус-таргетов (`ThemeScreen.kt:129+149`, `LanguageScreen.kt:117+135`); вкладки нижнего бара без `selected`/`Role.Tab` (`FloatingTabBar.kt:122-131`); `AccordionItem.kt:66` кладёт действие в `stateDescription`. Отдельно `ModalCard.kt`: обе ветки `scrimStyle` дают один цвет (`:115-119`), пустой `clickable {}` на карточке (`:194-198`), `swipeDownToDismiss` без `rememberUpdatedState` (`:309-321`).
+**Fix:** семантика выбора для кружков, локализованные описания, минимальные зоны касания, чистка `ModalCard`.
+
+**12.24 Локализация и форматирование денег**
+**Status:** open
+**Проблема:** пользовательские строки вне ресурсов — русские названия месяцев и «Сегодня»/«Вчера» (`DateUtils.kt:13-26,221-225`), `NoteBuckets.kt:21` (`otherLabel = "Другое"` по умолчанию). `FormatUtils.kt` жёстко на `ru-RU` (игнорирует выбранный язык), KDoc `formatMoney` не соответствует фактическому выводу, `moneyFormat` — общий мутабельный `NumberFormat` (не потокобезопасен), `parseAmountEdit` не понимает `en`-формат, из-за чего кнопка «Сохранить» молча не срабатывает (`EditTransactionScreen.kt:127-129`).
+**Fix:** строки — в ресурсы, формат — от выбранной локали, дать обратную связь при неразобранной сумме.
+
+**12.25 Даты и DST**
+**Status:** open
+**Проблема:** `History.kt:560,570,580` считают границы периодов как `startOfToday() - 24ч*N` — в зонах с переходом времени около полуночи (Santiago, Havana, Beirut, Tehran и др.) начало периода сдвигается на час и операции выпадают. `DateMask.kt:43-47` при неоднозначном локальном времени выбирает более ранний offset; та же логика продублирована в `EditTransactionScreen.kt:249-258` в обход утилиты. Семантика `date` несогласована (`atStartOfDay` в бэкапе, время суток в редактировании, `System.currentTimeMillis()` при добавлении).
+**Fix:** считать границы календарно (`LocalDate.minusDays`), свести работу с датами в `DateUtils`/`DateMask`.
+
+**12.26 `Haptics.select()` не работает на API 26**
+**Status:** open
+**Проблема:** `Haptics.kt:23` использует `HapticFeedbackType.TextHandleMove`, а `HapticFeedbackConstantsCompat` для SDK < 27 отображает его в `NO_HAPTICS`, то есть при `minSdk = 26` отклик на чипах/тумблерах/чекбоксах отсутствует. Семантически для «выбора» уместнее `KeyboardTap`/`VirtualKey`.
+**Fix:** выбрать константу с корректным fallback на 26.
+
+**12.27 Гигиена репозитория и документации**
+**Status:** open
+**Проблема:** в рабочем дереве лежат untracked и не игнорируемые `data/library.file.json` (24 МБ), `config/`, `specs/`; `.superpowers/sdd/.gitignore` содержит `*`, при этом 12 файлов внутри отслеживаются; `docs/history.md` структурно сломан — шесть самых свежих записей дописаны в конец файла после «Current State / Known Issues / Change Log»; `docs/about.md` как «полный справочник» неверен почти в каждом поле (стек, версии, schema version, число миграций, экраны/маршруты, включая удалённый `SearchScreen`, компоненты, токены, счётчики тестов) и объявляет «Blocked» то, на чём проект фактически собирается.
+**Fix:** расширить `.gitignore`/убрать мусор, привести порядок записей в `history.md`, либо переписать `about.md`, либо удалить его как источник недостоверных данных.
