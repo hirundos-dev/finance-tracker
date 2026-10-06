@@ -1,4 +1,14 @@
 # Change History
+### 2026-10-06 — fix: на экранах операций категории и цели снова виден блок загрузки
+
+| | |
+|---|---|
+| 🔍 Root Cause | «Загружено» выводилось из `snapshotFlow { transactions }` при `collectAsStateWithLifecycle(initialValue = emptyList())` (`CategoryTransactionsScreen.kt:162-167`, `GoalTransactionsScreen.kt:95-100`). `snapshotFlow` отдаёт текущее значение немедленно, то есть пустой список, и `loaded` становился `true` **до** первого эмита Room. Ветка `if (!loaded) LoadingBlock(...) else if (transactions.isEmpty()) EmptyState(...)` была мёртвой, а пользователь вместо загрузки успевал увидеть «нет операций». |
+| 🔧 Fix | Источником истины стал сам Flow: `collectAsStateWithLifecycle(initialValue = null)`, где `null` означает «первого значения ещё не было»; `loaded = transactionsOrNull != null`, а `transactions = transactionsOrNull.orEmpty()` — так сохраняется единственная подписка на Room (второй сбор в `LaunchedEffect` не нужен) и не меняются все существующие использования списка. Строки `var loaded by remember`, `LaunchedEffect(Unit)` и `snapshotFlow` удалены. |
+| 📡 Blast Zone | `screens/CategoryTransactionsScreen.kt` и `screens/GoalTransactionsScreen.kt` — только вывод состояния загрузки; вычисления `total`, `currentAmount`, `buckets`, `comparisonBase`, разметка списков, пустые состояния, ViewModel'ы, репозитории, ресурсы — не тронуты. Импорты чистить не пришлось: оба файла используют `androidx.compose.runtime.*`, а `LaunchedEffect` в них остался нужен (`CategoryTransactionsScreen.kt:189`, `GoalTransactionsScreen.kt:65`). |
+| ⚠️ Risks | 1) **Тестом не покрыто** — это состояние Compose-экрана; проверка ограничена компиляцией и чтением. Что должен проверять тест: Compose-тест с Flow, который эмитит не сразу (или `StateRestorationTester` + искусственная задержка) — до первого эмита обязан быть виден `LoadingBlock`, после эмита пустого списка — `EmptyState`; добавлено в backlog 12.2. 2) Если Flow эмитит пустой список сразу (обычный случай для Room), порядок «загрузка → пусто» теперь проходит за один кадр — блок загрузки может быть визуально незаметен, но ветка больше не мертва. 3) При ошибке БД `catchDbErrors` отдаёт пустой список, то есть будет показано «нет операций», а не ошибка — поведение прежнее, отдельный пункт 12.5. |
+| ✅ How to Verify | 1) `./gradlew testDebugUnitTest` — BUILD SUCCESSFUL, **324 теста / 0 падений**: оба экрана компилируются. 2) Проверка по коду: `grep snapshotFlow screens/` — совпадений нет (осталось только упоминание в комментарии). 3) На устройстве (не проверено): открыть категорию с операциями — вместо «нет операций» должен мелькнуть блок загрузки, затем появиться список. |
+
 ### 2026-10-06 — fix: убраны пустые жесты «потянуть для обновления» на пяти экранах
 
 | | |

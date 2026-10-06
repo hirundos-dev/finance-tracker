@@ -924,7 +924,7 @@ All items follow the template from `docs/improvement.md`.
 **Status:** open
 **Проблема:** единственный сохранённый результат — `app/build/outputs/androidTest-results/connected/debug/TEST-Pixel_9_Pro(AVD) - 16-_app-.xml`: `tests="0"`, `test-result.textproto` = `ABORTED`/`TEST_INTERRUPTED`, `test-result-exit-code.txt` = `1`. При этом `AGENTS.md:101` заявляет 57 тестов в 9 файлах, а в дереве 63 `@Test` в 10 файлах (добавлен `ModalHeroTest`, `PrivacyHintDialogTest` 5→7).
 **Fix:** прогнать `./gradlew connectedDebugAndroidTest` на эмуляторе, зафиксировать результат и обновить счётчики в `AGENTS.md`. Без этого DAO-, миграционные и Compose-семантика-тесты ничем не подтверждены.
-**Добавить в тот же прогон:** instrumented-тест атомарности восстановления (12.1) — in-memory Room + `RoomTransactionRunner`, `insertAllOrIgnore` падает после очистки, проверка что предварительно вставленная строка на месте. И Compose-тест восстановления состояния формы (12.12): `StateRestorationTester` на `EditTransactionScreenContent` — правки после загрузки обязаны пережить восстановление и не быть затёртыми значением из БД.
+**Добавить в тот же прогон:** instrumented-тест атомарности восстановления (12.1) — in-memory Room + `RoomTransactionRunner`, `insertAllOrIgnore` падает после очистки, проверка что предварительно вставленная строка на месте. Compose-тест восстановления состояния формы (12.12): `StateRestorationTester` на `EditTransactionScreenContent` — правки после загрузки обязаны пережить восстановление и не быть затёртыми значением из БД. Compose-тест порядка состояний на экране операций (12.13): до первого эмита Flow виден `LoadingBlock`, после эмита пустого списка — `EmptyState`.
 
 ### P1
 
@@ -979,9 +979,9 @@ All items follow the template from `docs/improvement.md`.
 **Осталось (не входило в правку):** 1) отказ в разрешении на уведомления по-прежнему молчит — нет объяснения и ссылки в системные настройки; 2) окно, когда форма уже показана с кнопкой «Сохранить», а объект ещё грузится; 3) тест восстановления состояния (`StateRestorationTester`) — в 12.2.
 
 **12.13 `LoadingBlock` недостижим на двух экранах**
-**Status:** open
-**Проблема:** `CategoryTransactionsScreen.kt:163-168` и `GoalTransactionsScreen.kt:96-101`: `snapshotFlow { transactions }` с `initialValue = emptyList()` сразу выставляет `loaded = true`, поэтому ветка `LoadingBlock` мёртвая, а пользователь видит «нет операций» до прихода данных.
-**Fix:** отслеживать факт первой эмиссии Flow, а не текущее значение.
+**Status:** closed (закрыто 2026-10-06)
+**Сделано:** «загружено» определяется первым эмитом Flow (`collectAsStateWithLifecycle(initialValue = null)`), а не `snapshotFlow` по `initialValue`: ветка `LoadingBlock` перестала быть мёртвой, подписка на Room осталась одна. См. `docs/history.md` за 2026-10-06.
+**Осталось:** тест на порядок «загрузка → пусто» (Compose) — в 12.2; ошибка чтения БД по-прежнему выглядит как «нет операций» — это 12.5.
 
 **12.14 Доходную категорию нельзя создать из UI**
 **Status:** open

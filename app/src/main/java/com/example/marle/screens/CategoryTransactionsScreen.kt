@@ -159,12 +159,13 @@ private fun CategoryTransactionsScreenContent(
     val decodedName = categoryName
 
     val txFlow = remember(decodedName, year, month) { txFlowFactory(decodedName, year, month) }
-    val transactions by txFlow.collectAsStateWithLifecycle(initialValue = emptyList())
-    var loaded by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        snapshotFlow { transactions }
-            .collect { loaded = true }
-    }
+    // null = Flow ещё не выдал первое значение. Раньше «загружено» выводилось из
+    // `snapshotFlow { transactions }`, который срабатывал мгновенно на initialValue
+    // (пустой список), поэтому ветка LoadingBlock была мёртвой и вместо загрузки
+    // успевало мелькнуть «нет операций».
+    val transactionsOrNull by txFlow.collectAsStateWithLifecycle(initialValue = null)
+    val transactions = transactionsOrNull.orEmpty()
+    val loaded = transactionsOrNull != null
 
     val total = remember(transactions) {
         val expenseSum = transactions.filter { it.type == TransactionType.EXPENSE }.sumOf { it.amount }
