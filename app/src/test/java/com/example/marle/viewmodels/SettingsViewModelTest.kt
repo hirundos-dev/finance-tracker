@@ -2,14 +2,16 @@ package com.example.marle.viewmodels
 
 import android.content.Context
 import com.example.marle.data.UserPreferencesRepository
-import com.example.marle.utils.VibrationController
+import com.example.marle.utils.EventHelper
+import com.example.marle.utils.SnackbarType
+import com.example.marle.utils.UiEvent
+import app.cash.turbine.test
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
+import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
-import io.mockk.just
 import io.mockk.mockk
-import io.mockk.Runs
-import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,7 +31,7 @@ class SettingsViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
     private lateinit var repository: UserPreferencesRepository
     private lateinit var context: Context
-    private lateinit var vibrationController: VibrationController
+    private lateinit var eventHelper: EventHelper
     private lateinit var viewModel: SettingsViewModel
 
     @Before
@@ -40,9 +42,9 @@ class SettingsViewModelTest {
         every { repository.privacyHintNever } returns MutableStateFlow(false)
         context = mockk(relaxed = true)
         every { context.getSystemService(Context.SENSOR_SERVICE) } returns null
-        vibrationController = mockk(relaxed = true)
-        every { vibrationController.shortTick() } just Runs
-        viewModel = SettingsViewModel(repository, context, vibrationController)
+        every { context.getString(any()) } returns "stub"
+        eventHelper = EventHelper()
+        viewModel = SettingsViewModel(repository, context, eventHelper)
     }
 
     @After
@@ -70,10 +72,23 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `setPrivacyHideEnabled failure sends error snackbar instead of crashing`() = runTest {
+        coEvery { repository.setPrivacyHideEnabled(any()) } throws IllegalStateException("no space")
+
+        eventHelper.events.test {
+            viewModel.setPrivacyHideEnabled(true)
+            val event = awaitItem()
+            event.shouldBeInstanceOf<UiEvent.ShowSnackbar>()
+            (event as UiEvent.ShowSnackbar).type shouldBe SnackbarType.ERROR
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun `privacyHideEnabled reflects repository state`() = runTest {
         val stateFlow = MutableStateFlow(false)
         every { repository.privacyHideEnabled } returns stateFlow
-        val vm = SettingsViewModel(repository, context, vibrationController)
+        val vm = SettingsViewModel(repository, context, eventHelper)
 
         val job = launch { vm.privacyHideEnabled.collect { } }
         runCurrent()
@@ -100,18 +115,9 @@ class SettingsViewModelTest {
         viewModel.privacyHidden.value shouldBe false
     }
 
-    @Test
-    fun `background and foreground without a sensor do not vibrate`() = runTest {
-        viewModel.onAppBackgrounded()
-        viewModel.onAppForegrounded()
-        runCurrent()
-        verify(exactly = 0) { vibrationController.shortTick() }
-    }
-
-    @Test
-    fun `disabling privacy reset does not vibrate`() = runTest {
-        viewModel.setPrivacyHideEnabled(false)
-        runCurrent()
-        verify(exactly = 0) { vibrationController.shortTick() }
-    }
+    // Тесты «не вибрирует» удалены вместе с VibrationController: вибрации в
+    // ViewModel больше нет, а проверять её отсутствие в юнит-тесте нечем —
+    // уровень ниже проверяется тем, что SettingsViewModel вообще не ссылается
+    // на вибромотор (grep по VibrationController даёт только сам класс, который
+    // тоже удалён).
 }

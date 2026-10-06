@@ -1,9 +1,15 @@
 package com.example.marle.viewmodels
 
+import android.content.Context
 import com.example.marle.data.UserPreferencesRepository
 import com.example.marle.ui.theme.ThemeMode
+import com.example.marle.utils.EventHelper
+import com.example.marle.utils.SnackbarType
+import com.example.marle.utils.UiEvent
 import app.cash.turbine.test
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
+import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
@@ -25,6 +31,8 @@ class ThemeViewModelTest {
 
     private val testDispatcher = UnconfinedTestDispatcher()
     private lateinit var repository: UserPreferencesRepository
+    private lateinit var context: Context
+    private lateinit var eventHelper: EventHelper
     private lateinit var viewModel: ThemeViewModel
 
     @Before
@@ -32,7 +40,10 @@ class ThemeViewModelTest {
         Dispatchers.setMain(testDispatcher)
         repository = mockk(relaxed = true)
         every { repository.themeMode } returns MutableStateFlow(ThemeMode.SYSTEM)
-        viewModel = ThemeViewModel(repository)
+        context = mockk(relaxed = true)
+        every { context.getString(any()) } returns "stub"
+        eventHelper = EventHelper()
+        viewModel = ThemeViewModel(repository, context, eventHelper)
     }
 
     @After
@@ -52,10 +63,25 @@ class ThemeViewModelTest {
     }
 
     @Test
+    fun `setThemeMode failure sends error snackbar instead of crashing`() = runTest {
+        // Сбой записи в DataStore раньше ронял процесс: исключение в viewModelScope
+        // никому не адресовано.
+        coEvery { repository.setThemeMode(any()) } throws IllegalStateException("no space")
+
+        eventHelper.events.test {
+            viewModel.setThemeMode(ThemeMode.DARK)
+            val event = awaitItem()
+            event.shouldBeInstanceOf<UiEvent.ShowSnackbar>()
+            (event as UiEvent.ShowSnackbar).type shouldBe SnackbarType.ERROR
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun `themeMode reflects repository state`() = runTest {
         val stateFlow = MutableStateFlow(ThemeMode.SYSTEM)
         every { repository.themeMode } returns stateFlow
-        val vm = ThemeViewModel(repository)
+        val vm = ThemeViewModel(repository, context, eventHelper)
 
         val job = launch { vm.themeMode.collect { } }
         runCurrent()

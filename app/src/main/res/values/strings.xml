@@ -132,6 +132,7 @@
     <string name="settings_import_skipped">Пропущено строк с ошибками формата: %1$d</string>
     <string name="settings_import_invalid_file">В файле нет данных бэкапа — изменения не применены</string>
     <string name="settings_import_open_error">Не удалось открыть файл</string>
+    <string name="settings_save_error">Не удалось сохранить настройку</string>
 
     <!-- Поиск -->
     <string name="search_placeholder">Поиск по категориям, заметкам…</string>

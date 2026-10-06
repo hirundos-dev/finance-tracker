@@ -7,9 +7,10 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.marle.R
 import com.example.marle.data.UserPreferencesRepository
 import com.example.marle.ui.components.FaceDownToggleGate
-import com.example.marle.utils.VibrationController
+import com.example.marle.utils.EventHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,14 +18,13 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val userPreferencesRepository: UserPreferencesRepository,
     @ApplicationContext private val context: Context,
-    private val vibrationController: VibrationController
+    private val eventHelper: EventHelper
 ) : ViewModel() {
 
     val privacyHideEnabled: StateFlow<Boolean> = userPreferencesRepository.privacyHideEnabled.stateIn(
@@ -47,7 +47,9 @@ class SettingsViewModel @Inject constructor(
     private var privacyListener: SensorEventListener? = null
 
     init {
-        viewModelScope.launch {
+        // Чтение настроек из DataStore может упасть (повреждённый файл): без
+        // safeLaunch исключение в viewModelScope роняло процесс.
+        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.settings_save_error)) {
             privacyHideEnabled.collect { enabled ->
                 if (enabled) {
                     registerSensor()
@@ -66,8 +68,11 @@ class SettingsViewModel @Inject constructor(
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
                 if (gate.onGravity(event.values[2])) {
+                    // Тактильный отклик убран в UI-слой: MarleApp реагирует на
+                    // privacyHidden через Haptics (LocalHapticFeedback), который
+                    // уважает системную настройку вибрации. ViewModel не должен
+                    // ни дёргать вибромотор, ни знать о физике.
                     _privacyHidden.value = !_privacyHidden.value
-                    vibrationController.shortTick()
                 }
             }
 
@@ -96,13 +101,13 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun setPrivacyHideEnabled(enabled: Boolean) {
-        viewModelScope.launch {
+        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.settings_save_error)) {
             userPreferencesRepository.setPrivacyHideEnabled(enabled)
         }
     }
 
     fun setPrivacyHintNever() {
-        viewModelScope.launch {
+        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.settings_save_error)) {
             userPreferencesRepository.setPrivacyHintNever()
         }
     }

@@ -1,9 +1,16 @@
 package com.example.marle.viewmodels
 
+import android.content.Context
 import com.example.marle.data.UserPreferencesRepository
 import com.example.marle.ui.theme.LanguageMode
 import com.example.marle.utils.AppLocaleManager
+import com.example.marle.utils.EventHelper
+import com.example.marle.utils.SnackbarType
+import com.example.marle.utils.UiEvent
+import app.cash.turbine.test
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
+import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
@@ -24,6 +31,8 @@ class LanguageViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
     private lateinit var repository: UserPreferencesRepository
     private lateinit var appLocaleManager: AppLocaleManager
+    private lateinit var context: Context
+    private lateinit var eventHelper: EventHelper
     private lateinit var viewModel: LanguageViewModel
 
     @Before
@@ -32,7 +41,10 @@ class LanguageViewModelTest {
         repository = mockk(relaxed = true)
         every { repository.languageMode } returns MutableStateFlow(LanguageMode.SYSTEM)
         appLocaleManager = mockk(relaxed = true)
-        viewModel = LanguageViewModel(repository, appLocaleManager)
+        context = mockk(relaxed = true)
+        every { context.getString(any()) } returns "stub"
+        eventHelper = EventHelper()
+        viewModel = LanguageViewModel(repository, appLocaleManager, context, eventHelper)
     }
 
     @After
@@ -57,4 +69,17 @@ class LanguageViewModelTest {
             viewModel.setLanguageMode(LanguageMode.RU)
             coVerify(exactly = 0) { repository.setLanguageMode(any()) }
         }
+
+    @Test
+    fun `setLanguageMode failure sends error snackbar instead of crashing`() = runTest {
+        coEvery { appLocaleManager.setLanguageMode(any()) } throws IllegalStateException("no space")
+
+        eventHelper.events.test {
+            viewModel.setLanguageMode(LanguageMode.EN)
+            val event = awaitItem()
+            event.shouldBeInstanceOf<UiEvent.ShowSnackbar>()
+            (event as UiEvent.ShowSnackbar).type shouldBe SnackbarType.ERROR
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
 }

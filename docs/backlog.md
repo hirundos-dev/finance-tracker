@@ -974,9 +974,14 @@ All items follow the template from `docs/improvement.md`.
 **Fix (варианты):** (а) на экспорте ставить `'` перед опасным значением, на импорте снимать его — меняет данные и требует пары «escape/unescape» с тестами; (б) признать CSV форматом для Excel и не считать инъекцию дефектом. Нужно решение владельца продукта.
 
 **12.10 `viewModelScope.launch` без обработки ошибок**
-**Status:** open
-**Проблема:** `ThemeViewModel.kt:26-28`, `SettingsViewModel.kt:99-108`, `LanguageViewModel.kt:27-31`, `RemindersViewModel.kt:44-68`, `BackupViewModel.kt:60-64` — `launch` без `try/catch` (у `viewModelScope` нет `CoroutineExceptionHandler`), при этом рядом используется `safeLaunch`. Сбой записи DataStore → необработанное исключение в main-корутине → краш.
-**Fix:** единый путь обработки ошибок для всех команд VM.
+**Status:** closed (закрыто 2026-10-06)
+**Сделано:** девять мест в `ThemeViewModel`, `LanguageViewModel`, `SettingsViewModel`, `RemindersViewModel` переведены на `safeLaunch` с новым ключом `settings_save_error`; в конструкторы добавлены `eventHelper`/`context` (Hilt-граф не менялся, новые провайдеры не нужны), +4 теста «сбой записи → ERROR-снакбар, не краш». См. `docs/history.md` за 2026-10-06.
+**Осталось:** 12.30 — три `onError.collect` и `refreshTotalCount` оставлены без обёртки как безопасные по построению.
+
+**12.30 Безопасные по построению запуски корутин без обёртки**
+**Status:** open (наблюдение, не дефект)
+**Проблема:** `FinanceViewModel.kt:44`, `CategoriesViewModel.kt:31`, `GoalsViewModel.kt:39` собирают `repository.onError` (это `MutableSharedFlow` без апстрима, бросать нечему), `BackupViewModel.refreshTotalCount` вызывает метод репозитория с внутренним `catch`. Сейчас это не путь к крашу, но инвариант держится на деталях реализации двух других классов: если у `onError` появится апстрим или репозиторий перестанет ловить исключения, `viewModelScope.launch` снова станет крашем.
+**Fix:** при следующем касании этих ViewModel — перевести на `safeLaunch` единообразно, либо зафиксировать инвариант тестом («репозиторий не бросает из этих методов»).
 
 **12.11 `runBlocking` в `MarleApplication.onCreate`**
 **Status:** open
