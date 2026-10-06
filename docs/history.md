@@ -1,4 +1,13 @@
 # Change History
+### 2026-10-06 — feat: выбор валюты отображения в настройках
+
+| | |
+|---|---|
+| 🔍 Root Cause | Валюта была жёстко зашита: `formatMoney` принимал `currency: String = "₽"`, но ни один из 13 call-site'ов его не передавал, а выбора валюты в настройках не существовало — все суммы приложения показывались только в рублях. |
+| 🔧 Fix | **Новый `utils/Currency.kt`** — enum из 7 валют (RUB, USD, EUR, KZT, UAH, GBP, JPY) с правилом символа (`prefix`/`spaced`): $, €, £, ¥ — перед числом без пробела; ₽, ₸, ₴ — после с пробелом; плюс `LocalCurrency` (`staticCompositionLocalOf`, дефолт RUB). **`FormatUtils.formatMoney`** — параметр `currency: Currency`, сборка строки по правилу валюты (знак при prefix идёт перед символом: `-$1 000`). **`UserPreferencesRepository`** — ключ `currency` (хранит имя enum, как `theme_mode`), `Flow<Currency>`, `setCurrency`. **`SettingsViewModel`** — `currency` + `setCurrency`. **`MainActivity`** — `LocalCurrency` провайдится из настройки рядом с `LocalHaptics`. **`CurrencyScreen`** — экран по образцу `LanguageScreen`; маршрут `Screen.Currency`; строка в «Основных» с иконкой `CurrencyExchange`. Все 13 мест вывода сумм (Dashboard, CategoryTransactionsScreen, GoalTransactionsScreen, GoalProgressCell, SwipeTransactionRow) читают `LocalCurrency.current`; в двух `remember`-кэшах Dashboard валюта добавлена ключом. Строки — в ru и en. |
+| 📡 Blast Zone | Затрагивает отображение всех сумм приложения. Данные в БД и CSV/бэкап не тронуты — суммы **не конвертируются**, меняется только обозначение (подтверждено с владельцем). `formatMoney` вызывается только из 5 файлов UI. Дефолт RUB сохраняет прежнее поведение — тесты рубля не менялись. |
+| ⚠️ Risks | 1) Смена валюты — только косметика, реального пересчёта нет (осознанно). 2) `Currency` лежит в `utils` и зависит от Compose (`LocalCurrency`) — как `Haptics.kt`/`LocalHaptics`, допустимо. 3) Новые строки добавлены в оба locale-файла, непереведённых нет. 4) Визуальная проверка экрана на устройстве не автоматизирована. |
+| ✅ How to Verify | 1) `./gradlew testDebugUnitTest` — **342/0** (+5: prefix/suffix/знак в `FormatUtilsTest`, дефолт/запись/пересоздание в `UserPreferencesRepositoryTest`). 2) `./gradlew connectedDebugAndroidTest` — **63/0** на `Pixel_9_Pro`. 3) Ручная проверка (не автоматизирована): «Настройки → Валюта», суммы на всех экранах меняют обозначение. |
 ### 2026-10-06 — fix: тактильная обратная связь доведена, компонент ModalHero, VibrationController удалён (backlog 11.42)
 
 | | |
