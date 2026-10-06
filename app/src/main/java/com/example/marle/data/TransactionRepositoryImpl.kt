@@ -153,12 +153,19 @@ class TransactionRepositoryImpl(
         0
     }
 
+    /**
+     * `null` здесь означает «операций нет» — это осмысленное значение, на которое
+     * вызывающий действует (напоминание «начните учёт»). Поэтому ошибку чтения
+     * нельзя выдавать за `null`: раньше сбой БД выглядел как пустая база, воркер
+     * показывал неправильное напоминание и сжигал его флаг. Теперь ошибка
+     * пробрасывается, а `ReminderWorker` на исключении делает `Result.retry()`.
+     */
     override suspend fun getLastTransactionDate(): Long? = try {
         transactionDao.getLastTransactionDate()
     } catch (e: Exception) {
-        logger.log(Level.WARNING, "getLastTransactionDate failed", e)
+        logger.log(Level.SEVERE, "getLastTransactionDate failed", e)
         _onError.tryEmit(Unit)
-        null
+        throw e
     }
 
     override suspend fun getAverageMonthlyAmount(category: String, type: TransactionType, startDate: Long, endDate: Long): Double = try {
@@ -241,14 +248,6 @@ class TransactionRepositoryImpl(
             logger.log(Level.SEVERE, "clearAll failed", e)
             throw e
         }
-    }
-
-    override suspend fun countByUnique(date: Long, amount: Double, category: String, note: String): Int = try {
-        transactionDao.countByUnique(date, amount, category, note)
-    } catch (e: Exception) {
-        logger.log(Level.WARNING, "countByUnique failed", e)
-        _onError.tryEmit(Unit)
-        0
     }
 
     /**

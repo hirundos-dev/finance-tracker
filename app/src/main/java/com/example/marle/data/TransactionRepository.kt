@@ -29,5 +29,4 @@ interface TransactionRepository {
     suspend fun getAverageMonthlyAmount(category: String, type: TransactionType, startDate: Long, endDate: Long): Double
     suspend fun getCategorySumByTypeAndPeriod(category: String, type: TransactionType, startDate: Long, endDate: Long): Double
     suspend fun clearAll()
-    suspend fun countByUnique(date: Long, amount: Double, category: String, note: String): Int
 }

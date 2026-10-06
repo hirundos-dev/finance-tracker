@@ -207,4 +207,17 @@ class ReminderDeliveryTest {
 
         deliver() shouldBe ListenableWorker.Result.retry()
     }
+
+    @Test
+    fun `failed date read retries instead of treating the db as empty`() = runTest {
+        // Ошибка чтения даты последней операции раньше выглядела как «операций нет»:
+        // воркер показывал «начните учёт» и сжигал флаг EMPTY_DB. Теперь исключение
+        // уходит в retry, а флаги не трогаются.
+        stubIdleOverdue()
+        coEvery { transactions.getLastTransactionDate() } throws IllegalStateException("db locked")
+
+        deliver() shouldBe ListenableWorker.Result.retry()
+
+        coVerify(exactly = 0) { prefs.updateReminderFlags(any(), any(), any()) }
+    }
 }

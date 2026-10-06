@@ -2,6 +2,7 @@ package com.example.marle.data
 
 import android.database.sqlite.SQLiteException
 import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -10,6 +11,9 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -108,6 +112,59 @@ class TransactionRepositoryImplTest {
         every { dao.getRecentTransactions(any()) } throws SQLiteException("boom")
 
         repository.getRecentTransactions(3).first() shouldBe emptyList()
+    }
+
+    @Test
+    fun getRecentTransactions_recovers_after_transient_error() = runTest {
+        // Первый запрос падает (блокировка БД), повторная подписка отдаёт данные.
+        // Раньше `catch` завершал поток на первой ошибке, и экран оставался пустым
+        // до перезапуска процесса.
+        val expected = listOf(
+            Transaction(id = 7, amount = 10.0, category = "Продукты", type = TransactionType.EXPENSE, date = 7)
+        )
+        var failed = false
+        every { dao.getRecentTransactions(any()) } answers {
+            if (!failed) {
+                failed = true
+                throw SQLiteException("database is locked")
+            }
+            flowOf(expected)
+        }
+
+        repository.getRecentTransactions(3).first() shouldBe expected
+    }
+
+    @Test
+    fun getRecentTransactions_emits_default_once_and_completes_when_retries_are_exhausted() = runTest {
+        every { dao.getRecentTransactions(any()) } throws SQLiteException("boom")
+
+        repository.getRecentTransactions(3).toList() shouldBe listOf(emptyList<Transaction>())
+        // одна исходная попытка плюс три повторные
+        verify(exactly = 4) { dao.getRecentTransactions(3) }
+    }
+
+    @Test
+    fun getLastTransactionDate_propagates_db_error_instead_of_reporting_empty_db() = runTest {
+        // null означает «операций нет» — осмысленное значение, на которое действует
+        // ReminderWorker. Сбой чтения нельзя выдавать за пустую базу.
+        coEvery { dao.getLastTransactionDate() } throws SQLiteException("boom")
+
+        shouldThrow<SQLiteException> { repository.getLastTransactionDate() }
+    }
+
+    @Test
+    fun getRecentTransactions_reports_the_error_once_after_retries() = runTest {
+        // Три повтора не должны превращаться в три сообщения пользователю.
+        every { dao.getRecentTransactions(any()) } throws SQLiteException("boom")
+        val received = mutableListOf<Unit>()
+        val collector = launch { repository.onError.collect { received += it } }
+        runCurrent()
+
+        repository.getRecentTransactions(3).toList()
+        runCurrent()
+
+        received shouldHaveSize 1
+        collector.cancel()
     }
 
     @Test

@@ -204,7 +204,6 @@ class BackupViewModelTest {
             ByteArrayInputStream("#FINANCETRACKER BACKUP".toByteArray())
         coEvery { categoryRepository.getAllOnce() } returns emptyList()
         coEvery { goalRepository.getAllGoalsOnce() } returns emptyList()
-        coEvery { repository.countByUnique(any(), any(), any(), any()) } returns 0
 
         val uri = mockk<Uri>()
         viewModel.importFile(uri, ImportMode.IMPORT)
