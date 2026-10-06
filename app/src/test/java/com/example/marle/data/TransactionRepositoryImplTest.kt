@@ -58,9 +58,16 @@ class TransactionRepositoryImplTest {
     }
 
     @Test
-    fun buildFtsQuery_strips_colon_so_column_filter_never_reaches_match() {
-        // без экранирования двоеточия FTS4 прочитал бы это как «фильтр по колонке»
-        repository.buildFtsQuery("встреча 10:30") shouldBe "встреча* 1030*"
+    fun buildFtsQuery_splits_colon_instead_of_gluing_digits_together() {
+        // Токенизатор проиндексировал «10» и «30» по отдельности, поэтому и в MATCH
+        // должны уйти два токена: склейка в «1030» не нашла бы ничего.
+        repository.buildFtsQuery("встреча 10:30") shouldBe "встреча* 10* 30*"
+    }
+
+    @Test
+    fun buildFtsQuery_neutralizes_column_filter_syntax() {
+        // «note:обед» без замены двоеточия FTS4 понял бы как фильтр по колонке
+        repository.buildFtsQuery("note:обед") shouldBe "note* обед*"
     }
 
     @Test
