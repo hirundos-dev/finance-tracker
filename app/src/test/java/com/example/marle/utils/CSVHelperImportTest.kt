@@ -1,10 +1,12 @@
 package com.example.marle.utils
 
+import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import org.junit.Test
 import java.io.ByteArrayInputStream
+import java.io.StringWriter
 
 class CSVHelperImportTest {
 
@@ -338,5 +340,124 @@ class CSVHelperImportTest {
 
         result.goals shouldHaveSize 1
         result.goals[0].initialAmount shouldBe 0.0
+    }
+
+    @Test
+    fun `export neutralizes formula leading characters`() {
+        CSVHelper.csvEscape("=1+1") shouldBe "'=1+1"
+        CSVHelper.csvEscape("+1") shouldBe "'+1"
+        CSVHelper.csvEscape("-1") shouldBe "'-1"
+        CSVHelper.csvEscape("@x") shouldBe "'@x"
+    }
+
+    @Test
+    fun `export leaves normal text untouched`() {
+        CSVHelper.csvEscape("обычный текст") shouldBe "обычный текст"
+        CSVHelper.csvEscape("a;b") shouldBe "\"a;b\""
+    }
+
+    @Test
+    fun `import strips formula neutralization`() {
+        CSVHelper.unescapeFormula("'=x") shouldBe "=x"
+        CSVHelper.unescapeFormula("'@x") shouldBe "@x"
+        CSVHelper.unescapeFormula("'привет") shouldBe "'привет"
+        CSVHelper.unescapeFormula("x") shouldBe "x"
+    }
+
+    @Test
+    fun `csv round-trips formula-like note`() {
+        val transaction = Transaction(
+            id = 0, amount = 100.0, category = "Еда", type = TransactionType.EXPENSE,
+            date = 1_700_000_000_000L, note = "=SUM(A1)"
+        )
+        val writer = StringWriter()
+        CSVHelper.writeContent(writer, emptyList(), listOf(transaction), emptyList())
+
+        val result = CSVHelper.importFromCSV(writer.toString().toInputStream())
+
+        result.transactions shouldHaveSize 1
+        result.transactions[0].note shouldBe "=SUM(A1)"
+    }
+
+    @Test
+    fun `import CSV with newline inside quoted field`() {
+        val csv = (
+            "#FINANCETRACKER BACKUP v1\n" +
+                "#TRANSACTIONS\n" +
+                "date;type;category;amount;note\n" +
+                "17.07.2026 12:00;EXPENSE;Еда;100.00;\"первая\nвторая\"\n"
+            ).toInputStream()
+
+        val result = CSVHelper.importFromCSV(csv)
+
+        result.transactions shouldHaveSize 1
+        result.transactions[0].note shouldBe "первая\nвторая"
+    }
+
+    @Test
+    fun `import CSV with CRLF inside quoted field`() {
+        val csv = (
+            "#FINANCETRACKER BACKUP v1\r\n" +
+                "#TRANSACTIONS\r\n" +
+                "date;type;category;amount;note\r\n" +
+                "17.07.2026 12:00;EXPENSE;Еда;100.00;\"первая\r\nвторая\"\r\n"
+            ).toInputStream()
+
+        val result = CSVHelper.importFromCSV(csv)
+
+        result.transactions shouldHaveSize 1
+        result.transactions[0].note shouldBe "первая\r\nвторая"
+    }
+
+    @Test
+    fun `export neutralizes formula before quoting`() {
+        CSVHelper.csvEscape("=a;b") shouldBe "\"'=a;b\""
+        CSVHelper.csvEscape("+a\"b") shouldBe "\"'+a\"\"b\""
+    }
+
+    @Test
+    fun `csv round-trips formula note containing delimiter`() {
+        val transaction = Transaction(
+            id = 0, amount = 100.0, category = "Еда", type = TransactionType.EXPENSE,
+            date = 1_700_000_000_000L, note = "=SUM(A1);x"
+        )
+        val writer = StringWriter()
+        CSVHelper.writeContent(writer, emptyList(), listOf(transaction), emptyList())
+
+        val result = CSVHelper.importFromCSV(writer.toString().toInputStream())
+
+        result.transactions shouldHaveSize 1
+        result.transactions[0].note shouldBe "=SUM(A1);x"
+    }
+
+    @Test
+    fun `import tolerates unbalanced quote without merging rest of file`() {
+        val csv = (
+            "#FINANCETRACKER BACKUP v1\n" +
+                "#TRANSACTIONS\n" +
+                "date;type;category;amount;note\n" +
+                "17.07.2026 12:00;EXPENSE;Еда;100.00;note \"broken\n" +
+                "18.07.2026 12:00;EXPENSE;Еда;200.00;вторая\n"
+            ).toInputStream()
+
+        val result = CSVHelper.importFromCSV(csv)
+
+        result.transactions shouldHaveSize 2
+        result.transactions[1].note shouldBe "вторая"
+    }
+
+    @Test
+    fun `import rejects non-finite amount as skipped row`() {
+        val csv = (
+            "#FINANCETRACKER BACKUP v1\n" +
+                "#TRANSACTIONS\n" +
+                "date;type;category;amount;note\n" +
+                "17.07.2026 12:00;EXPENSE;Еда;Infinity;плохо\n"
+            ).toInputStream()
+
+        val result = CSVHelper.importFromCSV(csv)
+
+        result.transactions shouldHaveSize 0
+        result.errors shouldHaveSize 1
     }
 }

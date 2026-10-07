@@ -120,6 +120,7 @@
     <string name="language_english">English</string>
     <string name="settings_data_management">Управление данными</string>
     <string name="settings_export_csv">Экспорт в CSV</string>
+    <string name="settings_export_xlsx">Экспорт Excel (.xlsx)</string>
     <string name="settings_export_json">Экспорт JSON (полный бэкап)</string>
     <string name="settings_import">Импорт</string>
     <string name="settings_total_transactions">Всего транзакций: %d</string>
