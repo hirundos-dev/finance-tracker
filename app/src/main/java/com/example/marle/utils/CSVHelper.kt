@@ -33,6 +33,7 @@ object CSVHelper {
     private val legacyDateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
 
     private const val BOM = "\uFEFF"
+    private const val FORMULA_TRIGGERS = "=+-@"
     private const val HEADER = "#FINANCETRACKER BACKUP v1"
     private const val CATEGORIES_SECTION = "#CATEGORIES"
     private const val TRANSACTIONS_SECTION = "#TRANSACTIONS"
@@ -177,7 +178,7 @@ object CSVHelper {
         return true
     }
 
-    private fun writeContent(writer: java.io.Writer, categories: List<Category>, transactions: List<Transaction>, goals: List<Goal> = emptyList()) {
+    internal fun writeContent(writer: java.io.Writer, categories: List<Category>, transactions: List<Transaction>, goals: List<Goal> = emptyList()) {
         writer.write(BOM)
         writer.write("sep=;\n")
         writer.write("$HEADER\n")
@@ -203,13 +204,21 @@ object CSVHelper {
         }
     }
 
-    private fun csvEscape(value: String): String {
-        return if (value.contains(';') || value.contains('"') || value.contains('\n')) {
+    internal fun csvEscape(value: String): String {
+        val escaped = if (value.contains(';') || value.contains('"') || value.contains('\n')) {
             "\"${value.replace("\"", "\"\"")}\""
         } else {
             value
         }
+        // Excel/Sheets исполняют текст, начинающийся с = + - @, как формулу.
+        // Ведущий апостроф заставляет читать значение как обычный текст;
+        // на импорте он снимается в unescapeFormula.
+        return if (value.isNotEmpty() && value[0] in FORMULA_TRIGGERS) "'$escaped" else escaped
     }
+
+    /** Снимает защитный апостроф, добавленный [csvEscape] против формул. */
+    internal fun unescapeFormula(value: String): String =
+        if (value.length > 1 && value[0] == '\'' && value[1] in FORMULA_TRIGGERS) value.substring(1) else value
 
     private fun formatDate(epochMillis: Long): String {
         return Instant.ofEpochMilli(epochMillis)
@@ -343,7 +352,7 @@ object CSVHelper {
             // Поле в кавычках берётся как есть: пробелы по краям значимы, они часть
             // заметки и участвуют в ключе уникального индекса. Без кавычек — trim,
             // как и раньше: так читаются файлы, где после «;» стоит пробел.
-            result.add(if (quotedField) current.toString() else current.toString().trim())
+            result.add(unescapeFormula(if (quotedField) current.toString() else current.toString().trim()))
             current.clear()
             quotedField = false
         }
