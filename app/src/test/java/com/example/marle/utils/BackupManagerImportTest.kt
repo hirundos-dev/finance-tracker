@@ -1,5 +1,8 @@
 package com.example.marle.utils
 
+import com.example.marle.data.Category
+import com.example.marle.data.Goal
+import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
@@ -163,5 +166,91 @@ class BackupManagerImportTest {
 
         result.goals shouldHaveSize 1
         result.goals[0].initialAmount shouldBe 0.0
+    }
+
+    // ==== Round-trip: buildJSON (ядро экспорта) → importFromJSON ====
+
+    @Test
+    fun `export-import round-trip preserves categories transactions and goals`() {
+        val categories = listOf(
+            Category(
+                id = 7, name = "Еда", type = TransactionType.EXPENSE,
+                keywords = "кафе, обед", iconName = "Restaurant", colorIndex = 2
+            ),
+            Category(
+                id = 8, name = "Доход", type = TransactionType.INCOME,
+                iconName = "TrendingUp", colorIndex = 0, isDefault = true
+            )
+        )
+        val transactions = listOf(
+            Transaction(
+                id = 11, amount = 500.0, category = "Еда",
+                type = TransactionType.EXPENSE, date = 1_721_200_000_000L, note = "обед"
+            ),
+            Transaction(
+                id = 12, amount = 150000.0, category = "Доход",
+                type = TransactionType.INCOME, date = 1_721_300_000_000L, note = ""
+            )
+        )
+        val goals = listOf(
+            Goal(
+                id = 5, name = "Отпуск", keyword = "отпуск",
+                targetAmount = 100000.0, initialAmount = 40000.0,
+                iconName = "Flight", colorIndex = 1
+            )
+        )
+
+        val json = BackupManager.buildJSON(categories, transactions, goals)
+        val restored = BackupManager.importFromJSON(json.toInputStream())
+
+        restored.categories shouldHaveSize 2
+        // id не сохраняются намеренно: восстановленные записи получают новые автоинкременты.
+        restored.categories[0].id shouldBe 0
+        restored.categories[0].name shouldBe "Еда"
+        restored.categories[0].type shouldBe TransactionType.EXPENSE
+        restored.categories[0].keywords shouldBe "кафе, обед"
+        restored.categories[0].iconName shouldBe "Restaurant"
+        restored.categories[0].colorIndex shouldBe 2
+        restored.categories[0].isDefault shouldBe false
+        restored.categories[1].type shouldBe TransactionType.INCOME
+        restored.categories[1].isDefault shouldBe true
+
+        restored.transactions shouldHaveSize 2
+        restored.transactions[0].id shouldBe 0
+        restored.transactions[0].amount shouldBe 500.0
+        restored.transactions[0].category shouldBe "Еда"
+        restored.transactions[0].type shouldBe TransactionType.EXPENSE
+        restored.transactions[0].date shouldBe 1_721_200_000_000L
+        restored.transactions[0].note shouldBe "обед"
+        restored.transactions[1].amount shouldBe 150000.0
+        restored.transactions[1].type shouldBe TransactionType.INCOME
+        restored.transactions[1].date shouldBe 1_721_300_000_000L
+
+        restored.goals shouldHaveSize 1
+        restored.goals[0].id shouldBe 0
+        restored.goals[0].name shouldBe "Отпуск"
+        restored.goals[0].keyword shouldBe "отпуск"
+        restored.goals[0].targetAmount shouldBe 100000.0
+        restored.goals[0].initialAmount shouldBe 40000.0
+        restored.goals[0].iconName shouldBe "Flight"
+        restored.goals[0].colorIndex shouldBe 1
+    }
+
+    @Test
+    fun `export-import round-trip of empty backup yields empty data`() {
+        val json = BackupManager.buildJSON(emptyList(), emptyList(), emptyList())
+        val restored = BackupManager.importFromJSON(json.toInputStream())
+
+        restored.categories shouldHaveSize 0
+        restored.transactions shouldHaveSize 0
+        restored.goals shouldHaveSize 0
+    }
+
+    @Test
+    fun `buildJSON writes every section so import does not reject the file`() {
+        val json = BackupManager.buildJSON(emptyList(), emptyList(), emptyList()).toInputStream()
+
+        // Не бросает «Not a marle backup file» и читает актуальную версию формата.
+        BackupManager.importFromJSON(json)
     }
 }

@@ -12,10 +12,20 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Test
 import java.util.Locale
 
 class AppLocaleManagerTest {
+
+    // setLanguageMode вызывает Locale.setDefault; без восстановления тесты
+    // зависят от порядка выполнения и локали хоста.
+    private val originalLocale = Locale.getDefault()
+
+    @After
+    fun restoreLocale() {
+        Locale.setDefault(originalLocale)
+    }
 
     private fun managerWith(mode: LanguageMode): AppLocaleManager {
         val repository = mockk<UserPreferencesRepository>(relaxed = true) {

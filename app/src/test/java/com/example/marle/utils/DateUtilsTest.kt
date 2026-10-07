@@ -3,6 +3,7 @@ package com.example.marle.utils
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.shouldBe
 import org.junit.Test
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.util.Locale
@@ -103,56 +104,57 @@ class DateUtilsTest {
         ldt.dayOfMonth shouldBe 29
     }
 
+    private fun millisAt(year: Int, month: Int, day: Int, hour: Int = 12): Long =
+        ZonedDateTime.of(year, month, day, hour, 0, 0, 0, ZoneId.systemDefault())
+            .toInstant().toEpochMilli()
+
     @Test
     fun `toHistoryDateLabel today ru`() {
-        val now = ZonedDateTime.now(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        toHistoryDateLabel(now, ru) shouldBe "Сегодня"
+        val now = LocalDate.of(2026, 3, 15)
+        toHistoryDateLabel(millisAt(2026, 3, 15), now, ru) shouldBe "Сегодня"
     }
 
     @Test
     fun `toHistoryDateLabel today en`() {
-        val now = ZonedDateTime.now(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        toHistoryDateLabel(now, en) shouldBe "Today"
+        val now = LocalDate.of(2026, 3, 15)
+        toHistoryDateLabel(millisAt(2026, 3, 15), now, en) shouldBe "Today"
     }
 
     @Test
     fun `toHistoryDateLabel yesterday ru`() {
-        val yesterday = System.currentTimeMillis() - 86_400_000L
-        toHistoryDateLabel(yesterday, ru) shouldBe "Вчера"
+        val now = LocalDate.of(2026, 3, 15)
+        toHistoryDateLabel(millisAt(2026, 3, 14), now, ru) shouldBe "Вчера"
     }
 
     @Test
     fun `toHistoryDateLabel yesterday en`() {
-        val yesterday = System.currentTimeMillis() - 86_400_000L
-        toHistoryDateLabel(yesterday, en) shouldBe "Yesterday"
+        val now = LocalDate.of(2026, 3, 15)
+        toHistoryDateLabel(millisAt(2026, 3, 14), now, en) shouldBe "Yesterday"
     }
 
     @Test
     fun `toHistoryDateLabel older date current year ru`() {
-        val date = ZonedDateTime.of(2026, 3, 15, 12, 0, 0, 0, ZoneId.systemDefault())
-            .toInstant().toEpochMilli()
-        toHistoryDateLabel(date, ru) shouldBe "15 марта"
+        // now задаётся явно: раньше тест опирался на реальный 2026 год и покраснел бы в 2027.
+        val now = LocalDate.of(2026, 3, 20)
+        toHistoryDateLabel(millisAt(2026, 3, 15), now, ru) shouldBe "15 марта"
     }
 
     @Test
     fun `toHistoryDateLabel older date current year en`() {
-        val date = ZonedDateTime.of(2026, 3, 15, 12, 0, 0, 0, ZoneId.systemDefault())
-            .toInstant().toEpochMilli()
-        toHistoryDateLabel(date, en) shouldBe "15 March"
+        val now = LocalDate.of(2026, 3, 20)
+        toHistoryDateLabel(millisAt(2026, 3, 15), now, en) shouldBe "15 March"
     }
 
     @Test
     fun `toHistoryDateLabel different year ru`() {
-        val date = ZonedDateTime.of(2024, 3, 15, 12, 0, 0, 0, ZoneId.systemDefault())
-            .toInstant().toEpochMilli()
-        toHistoryDateLabel(date, ru) shouldBe "15 марта 2024"
+        val now = LocalDate.of(2026, 3, 20)
+        toHistoryDateLabel(millisAt(2024, 3, 15), now, ru) shouldBe "15 марта 2024"
     }
 
     @Test
     fun `toHistoryDateLabel different year en`() {
-        val date = ZonedDateTime.of(2024, 3, 15, 12, 0, 0, 0, ZoneId.systemDefault())
-            .toInstant().toEpochMilli()
-        toHistoryDateLabel(date, en) shouldBe "15 March 2024"
+        val now = LocalDate.of(2026, 3, 20)
+        toHistoryDateLabel(millisAt(2024, 3, 15), now, en) shouldBe "15 March 2024"
     }
 
     @Test

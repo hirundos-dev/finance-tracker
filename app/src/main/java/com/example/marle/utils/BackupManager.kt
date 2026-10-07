@@ -65,7 +65,12 @@ object BackupManager {
     private fun parseDate(dateStr: String): Long =
         LocalDate.parse(dateStr).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
 
-    private fun buildJSON(categories: List<Category>, transactions: List<Transaction>, goals: List<Goal>): String {
+    /**
+     * Ядро экспорта без Android-записи: сериализует данные в JSON-строку.
+     * `internal` — чтобы round-trip (buildJSON → importFromJSON) покрывался
+     * JVM-тестами, как `CSVHelper.writeContent`.
+     */
+    internal fun buildJSON(categories: List<Category>, transactions: List<Transaction>, goals: List<Goal>): String {
         val root = JSONObject()
 
         root.put("formatVersion", FORMAT_VERSION)

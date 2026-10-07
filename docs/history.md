@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-10-07 — test: покрытие FinanceViewModel, round-trip JSON-бэкапа, детерминизм дат (12.22)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Backlog 12.22 «Паритет тестов и воспроизводимость»: `FinanceViewModel` (главный экран и запись операций) не имел ни одного теста; ядро JSON-экспорта `BackupManager.buildJSON` было `private` и round-trip «экспорт→импорт» не проверялся (покрыт был только парсер `importFromJSON`); `DateUtilsTest` привязывался к реальному 2026 году и покраснел бы 01.01.2027; `AppLocaleManagerTest` вызывал `Locale.setDefault` без восстановления и зависел от локали/порядка хоста. |
+| 🔧 Fix | Добавлен `FinanceViewModelTest` (16 тестов): merge категорий, лимит `recentTransactions`, делегирование в репозиторий, маппинг `getTransactionsByCategoryAndDate` (месяц/−1 → месяц/год), success/info/error-события записи и подписка на `repository.onError`. `BackupManager.buildJSON` переведён `private → internal` (как `CSVHelper.writeContent`), добавлены 3 теста round-trip: buildJSON → `importFromJSON` сохраняет поля (id сбрасываются, `date` в миллисах, `goal.initialAmount`), пустой бэкап, все секции на месте. `DateUtilsTest`: расчёты на явном `now` через overload `toHistoryDateLabel(ts, now, locale)` вместо реального времени. `AppLocaleManagerTest`: `@After` возвращает исходную локаль. |
+| 📡 Blast Zone | `FinanceViewModelTest.kt` (новый), `BackupManagerImportTest.kt`, `DateUtilsTest.kt`, `AppLocaleManagerTest.kt`, видимость `BackupManager.buildJSON` (`private`→`internal`). Код приложения не менялся, поведения — нет. |
+| ⚠️ Risks | Тесты `allMonthsData`/`allYearsData` не добавлены: `flowOn(Dispatchers.Default)` не эмитит под test-диспетчером, а логика агрегации уже покрыта `DashboardMonthAggregatorTest`/`DashboardDecoratorTest`. Остальные пункты 12.22 (Converters, `evaluateExpression`, `NavGraph`, `ThemeLogic`, тавтологичные тесты, порядок `GoalDaoTest`) — вне этой правки. |
+| ✅ How to Verify | `./gradlew testDebugUnitTest` → 402 теста, 0 падений (было 383). Новые: `FinanceViewModelTest` (16), round-trip JSON (+3). |
+
 ### 2026-10-07 — docs: тонкий AGENTS.md, архитектура в adr/, детали в docs/about.md
 
 | | |
