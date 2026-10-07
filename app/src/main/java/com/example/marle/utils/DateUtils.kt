@@ -102,6 +102,22 @@ fun endOfToday(): Long {
         .toEpochMilli()
 }
 
+/**
+ * Начало дня [daysAgo] календарных дней назад (0 — сегодня).
+ *
+ * В отличие от `startOfToday() - 24ч * daysAgo`, считается календарно через
+ * [LocalDate.minusDays], поэтому остаётся локальной полуночью и не сдвигается
+ * на час в зонах с переходом времени (DST).
+ */
+fun startOfDaysAgo(daysAgo: Long): Long =
+    startOfDaysAgo(daysAgo, LocalDate.now(), ZoneId.systemDefault())
+
+internal fun startOfDaysAgo(daysAgo: Long, today: LocalDate, zone: ZoneId): Long =
+    today.minusDays(daysAgo)
+        .atStartOfDay(zone)
+        .toInstant()
+        .toEpochMilli()
+
 fun getCurrentMonthLabel(locale: Locale = defaultLocale): String {
     return getMonthName(LocalDate.now().monthValue - 1, locale)
 }

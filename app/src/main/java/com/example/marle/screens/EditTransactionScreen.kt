@@ -39,8 +39,6 @@ import com.example.marle.ui.components.AppTextField
 import com.example.marle.viewmodels.CategoriesViewModel
 import com.example.marle.viewmodels.FinanceViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import java.time.Instant
-import java.time.ZoneId
 
 private val amountInputRegex = Regex("^[\\d\\s.,]*$")
 
@@ -254,13 +252,7 @@ private fun EditTransactionScreenContent(
                     Button(
                         onClick = {
                             datePickerState.selectedDateMillis?.let { newMillis ->
-                                val oldInstant = Instant.ofEpochMilli(selectedDate)
-                                val oldTime = oldInstant.atZone(ZoneId.systemDefault()).toLocalTime()
-                                val newDate = Instant.ofEpochMilli(newMillis)
-                                    .atZone(ZoneId.systemDefault()).toLocalDate()
-                                selectedDate = newDate.atTime(oldTime)
-                                    .atZone(ZoneId.systemDefault())
-                                    .toInstant().toEpochMilli()
+                                selectedDate = DateMask.dateMillisWithTimeOf(newMillis, selectedDate)
                                 dateText = DateMask.formatMillis(selectedDate)
                             }
                             showDatePicker = false

@@ -1067,9 +1067,9 @@ All items follow the template from `docs/improvement.md`.
 **Fix:** строки — в ресурсы, формат — от выбранной локали, дать обратную связь при неразобранной сумме.
 
 **12.25 Даты и DST**
-**Status:** open
-**Проблема:** `History.kt:560,570,580` считают границы периодов как `startOfToday() - 24ч*N` — в зонах с переходом времени около полуночи (Santiago, Havana, Beirut, Tehran и др.) начало периода сдвигается на час и операции выпадают. `DateMask.kt:43-47` при неоднозначном локальном времени выбирает более ранний offset; та же логика продублирована в `EditTransactionScreen.kt:249-258` в обход утилиты. Семантика `date` несогласована (`atStartOfDay` в бэкапе, время суток в редактировании, `System.currentTimeMillis()` при добавлении).
-**Fix:** считать границы календарно (`LocalDate.minusDays`), свести работу с датами в `DateUtils`/`DateMask`.
+**Status:** closed (2026-10-07)
+**Проблема:** `History.kt:560,570,580` считали границы периодов как `startOfToday() - 24ч*N` — в зонах с переходом времени около полуночи (Santiago, Havana, Beirut, Tehran и др.) начало периода сдвигается на час и операции выпадают. `DateMask.kt:43-47` при неоднозначном локальном времени выбирает более ранний offset; та же логика продублирована в `EditTransactionScreen.kt:249-258` в обход утилиты. Семантика `date` несогласована (`atStartOfDay` в бэкапе, время суток в редактировании, `System.currentTimeMillis()` при добавлении).
+**Fix:** `startOfDaysAgo` в `DateUtils` считает границы календарно (`LocalDate.minusDays`); `History.kt` использует её; `DateMask.dateMillisWithTimeOf` сводит дубль из `EditTransactionScreen`. Семантика `Transaction.date` не менялась (отдельная задача). Тесты: `DateUtilsTest` (граница через DST-переход), `DateMaskTest` (сохранение времени суток).
 
 **12.26 `Haptics.select()` не работает на API 26**
 **Status:** open

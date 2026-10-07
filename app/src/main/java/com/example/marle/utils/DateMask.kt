@@ -42,7 +42,22 @@ object DateMask {
 
     fun toEpochMillisOrNull(value: String, baseMillis: Long): Long? =
         toLocalDateOrNull(value)?.let { date ->
-            val time = Instant.ofEpochMilli(baseMillis).atZone(ZoneId.systemDefault()).toLocalTime()
-            date.atTime(time).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            combineDateWithTimeOf(date, baseMillis)
         }
+
+    /**
+     * Подставляет календарную дату из [dateMillis], сохраняя время суток из [baseMillis].
+     * Нужно там, где источник даёт «полночь дня» (например, `DatePicker`), а время
+     * суток операции берётся из текущего значения.
+     */
+    fun dateMillisWithTimeOf(dateMillis: Long, baseMillis: Long): Long =
+        combineDateWithTimeOf(
+            Instant.ofEpochMilli(dateMillis).atZone(ZoneId.systemDefault()).toLocalDate(),
+            baseMillis
+        )
+
+    private fun combineDateWithTimeOf(date: LocalDate, baseMillis: Long): Long {
+        val time = Instant.ofEpochMilli(baseMillis).atZone(ZoneId.systemDefault()).toLocalTime()
+        return date.atTime(time).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    }
 }

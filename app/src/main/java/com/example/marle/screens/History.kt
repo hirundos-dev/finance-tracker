@@ -52,7 +52,6 @@ import com.example.marle.ui.theme.ElevationLevel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.marle.navigation.Screen
 import com.example.marle.ui.tokens.Spacing
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -557,7 +556,7 @@ private fun HistoryScreenContent(
                 text = stringResource(R.string.period_week),
                 selected = false,
                 onClick = {
-                    selectedStartDate = startOfToday() - TimeUnit.DAYS.toMillis(6)
+                    selectedStartDate = startOfDaysAgo(6)
                     selectedEndDate = endOfToday()
                     selectedPeriodMode = PeriodLabelMode.SHORT
                     showPeriodPicker = false
@@ -567,7 +566,7 @@ private fun HistoryScreenContent(
                 text = stringResource(R.string.period_month),
                 selected = false,
                 onClick = {
-                    selectedStartDate = startOfToday() - TimeUnit.DAYS.toMillis(29)
+                    selectedStartDate = startOfDaysAgo(29)
                     selectedEndDate = endOfToday()
                     selectedPeriodMode = PeriodLabelMode.SHORT
                     showPeriodPicker = false
@@ -577,7 +576,7 @@ private fun HistoryScreenContent(
                 text = stringResource(R.string.period_half_year),
                 selected = false,
                 onClick = {
-                    selectedStartDate = startOfToday() - TimeUnit.DAYS.toMillis(179)
+                    selectedStartDate = startOfDaysAgo(179)
                     selectedEndDate = endOfToday()
                     selectedPeriodMode = PeriodLabelMode.SHORT
                     showPeriodPicker = false

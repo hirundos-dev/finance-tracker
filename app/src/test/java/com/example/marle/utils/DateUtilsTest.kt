@@ -2,8 +2,10 @@ package com.example.marle.utils
 
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import org.junit.Test
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.util.Locale
@@ -225,5 +227,27 @@ class DateUtilsTest {
     fun `monthOrYearLabel year mode returns year only`() {
         monthOrYearLabel(-1, 2026, ru) shouldBe "2026"
         monthOrYearLabel(-1, 2026, en) shouldBe "2026"
+    }
+
+    @Test
+    fun `startOfDaysAgo is calendar based across DST transition`() {
+        val zone = ZoneId.of("America/New_York")
+        val today = LocalDate.of(2024, 3, 12) // переход DST был 10 марта
+        val start = startOfDaysAgo(6, today, zone)
+        val naive = today.atStartOfDay(zone).toInstant().toEpochMilli() - 86_400_000L * 6
+
+        start shouldNotBe naive
+        val local = java.time.Instant.ofEpochMilli(start)
+            .atZone(zone).toLocalDateTime()
+        local.toLocalDate() shouldBe LocalDate.of(2024, 3, 6)
+        local.toLocalTime() shouldBe LocalTime.MIDNIGHT
+    }
+
+    @Test
+    fun `startOfDaysAgo zero is start of today`() {
+        val today = LocalDate.of(2026, 5, 15)
+        val zone = ZoneId.of("Europe/Paris")
+        startOfDaysAgo(0, today, zone) shouldBe today.atStartOfDay(zone)
+            .toInstant().toEpochMilli()
     }
 }

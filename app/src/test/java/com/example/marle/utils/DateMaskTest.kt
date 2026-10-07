@@ -106,4 +106,19 @@ class DateMaskTest {
         local.toLocalDate() shouldBe LocalDate.of(2026, 6, 20)
         local.toLocalTime() shouldBe LocalTime.of(14, 30)
     }
+
+    @Test
+    fun `dateMillisWithTimeOf keeps base time of day`() {
+        val base = LocalDate.of(2026, 5, 15).atTime(14, 30)
+            .atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val newDate = LocalDate.of(2026, 6, 20).atStartOfDay(ZoneId.systemDefault())
+            .toInstant().toEpochMilli()
+
+        val result = DateMask.dateMillisWithTimeOf(newDate, base)
+
+        val local = java.time.Instant.ofEpochMilli(result)
+            .atZone(ZoneId.systemDefault()).toLocalDateTime()
+        local.toLocalDate() shouldBe LocalDate.of(2026, 6, 20)
+        local.toLocalTime() shouldBe LocalTime.of(14, 30)
+    }
 }

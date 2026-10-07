@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-10-07 — fix: календарные границы периодов и свод работы с датой/временем (12.25)
+
+| | |
+|---|---|
+| 🔍 Root Cause | `History.kt` считал начало периода как `startOfToday() - TimeUnit.DAYS.toMillis(N)`. Вычитание ровно 24·N часов от локальной полуночи не даёт локальную полночь нужного дня в зонах с переходом времени (DST): около перехода граница съезжает на час (например, для `America/New_York` 12 марта минус 6 суток даёт 6 марта 23:00 предыдущего дня), и операции на границе выпадают из фильтра. Плюс логика «взять дату из календаря, сохранив время суток» была продублирована в `EditTransactionScreen.kt` мимо `DateMask`. |
+| 🔧 Fix | В `DateUtils` добавлена `startOfDaysAgo(daysAgo)` — календарный расчёт `LocalDate.minusDays(...).atStartOfDay(zone)` (плюс `internal`-перегрузка с явными `today`/`zone` для детерминированных тестов). `History.kt` для «Неделя/Месяц/Полгода» использует `startOfDaysAgo(6/29/179)` вместо вычитания миллисекунд; неиспользуемый импорт `TimeUnit` убран. В `DateMask` вынесен общий приватный `combineDateAndTimeOf` и добавлен публичный `dateMillisWithTimeOf(dateMillis, baseMillis)`; им заменили inline-дубль в обработчике `DatePicker` (`EditTransactionScreen.kt`), лишние импорты `Instant`/`ZoneId` удалены. |
+| 📡 Blast Zone | `DateUtils.kt`, `screens/History.kt`, `utils/DateMask.kt`, `screens/EditTransactionScreen.kt`; тесты `DateUtilsTest.kt`, `DateMaskTest.kt`. Схема БД, репозитории и формат бэкапа не затронуты. |
+| ⚠️ Risks | Намерение `date.atTime(time).atZone(...)` при неоднозначном локальном времени (откат часов) по-прежнему выбирает более ранний offset — поведение не меняли (вне задачи). Семантика `Transaction.date` (полночь в бэкапе vs текущее время при создании) остаётся неоднородной — отдельный пункт, не трогали. |
+| ✅ How to Verify | `./gradlew testDebugUnitTest` → 405 тестов, 0 падений (+3). Новые: `DateUtilsTest` — граница через DST-переход отлична от «−24ч·N» и равна локальной полуночи; `DateMaskTest` — `dateMillisWithTimeOf` сохраняет время суток. |
+
 ### 2026-10-07 — test: покрытие FinanceViewModel, round-trip JSON-бэкапа, детерминизм дат (12.22)
 
 | | |
