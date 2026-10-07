@@ -94,6 +94,7 @@ private fun EditTransactionScreenContent(
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
     var dateText by rememberSaveable { mutableStateOf("") }
     var dateError by rememberSaveable { mutableStateOf(false) }
+    var amountError by rememberSaveable { mutableStateOf(false) }
 
     // Заполнение из БД должно случиться один раз на запись. Без этого поворот экрана
     // затирал несохранённые правки: `transaction` живёт в `remember` и после
@@ -130,6 +131,7 @@ private fun EditTransactionScreenContent(
                             onClick = {
                                 val amountValue = parseAmountEdit(amount)
                                 dateError = !DateMask.isValid(dateText)
+                                amountError = amountValue == null || amountValue <= 0
                                 if (amountValue != null && amountValue > 0 && category.isNotEmpty() && DateMask.isValid(dateText)) {
                                     val t = transaction
                                     if (t != null) {
@@ -177,10 +179,13 @@ private fun EditTransactionScreenContent(
                 onValueChange = {
                     if (it.isEmpty() || it.matches(amountInputRegex)) {
                         amount = it
+                        amountError = false
                     }
                 },
                 label = stringResource(R.string.transaction_amount_label),
                 modifier = Modifier.fillMaxWidth(),
+                isError = amountError,
+                supportingText = if (amountError) stringResource(R.string.transaction_amount_invalid) else null,
                 isClearable = true,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Decimal,

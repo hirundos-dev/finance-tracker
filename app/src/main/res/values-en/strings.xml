@@ -206,6 +206,7 @@
     <string name="clear_input">Clear</string>
     <string name="transaction_date_picker">Open calendar</string>
     <string name="transaction_date_invalid">Enter a date in dd.MM.yyyy format</string>
+    <string name="transaction_amount_invalid">Enter an amount greater than zero</string>
 
     <!-- Загрузка -->
     <!-- Notifications (reminders) -->
