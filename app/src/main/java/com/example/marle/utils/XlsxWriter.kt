@@ -1,0 +1,211 @@
+package com.example.marle.utils
+
+import com.example.marle.data.Category
+import com.example.marle.data.Goal
+import com.example.marle.data.Transaction
+import java.io.ByteArrayOutputStream
+import java.math.BigDecimal
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+
+/**
+ * Минимальный OOXML-писатель: три листа (Categories/Transactions/Goals), текст —
+ * inline-строки (Excel их не исполняет как формулы), числа — числовые ячейки,
+ * даты — serial-значения со стилем. Без внешних зависимостей.
+ */
+object XlsxWriter {
+
+    private const val NS_MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+    private const val NS_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+    private const val NS_PKG_REL = "http://schemas.openxmlformats.org/package/2006/relationships"
+    private const val NS_CT = "http://schemas.openxmlformats.org/package/2006/content-types"
+    private const val NS_CORE = "http://schemas.openxmlformats.org/package/2006/metadata/core-properties"
+    private const val NS_APP = "http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"
+
+    fun write(
+        categories: List<Category>,
+        transactions: List<Transaction>,
+        goals: List<Goal> = emptyList()
+    ): ByteArray {
+        val parts = linkedMapOf(
+            "[Content_Types].xml" to contentTypes(),
+            "_rels/.rels" to rootRels(),
+            "docProps/core.xml" to coreProps(),
+            "docProps/app.xml" to appProps(),
+            "xl/workbook.xml" to workbook(),
+            "xl/_rels/workbook.xml.rels" to workbookRels(),
+            "xl/styles.xml" to styles(),
+            "xl/worksheets/sheet1.xml" to categoriesSheet(categories),
+            "xl/worksheets/sheet2.xml" to transactionsSheet(transactions),
+            "xl/worksheets/sheet3.xml" to goalsSheet(goals)
+        )
+
+        val out = ByteArrayOutputStream()
+        ZipOutputStream(out).use { zip ->
+            for ((name, content) in parts) {
+                zip.putNextEntry(ZipEntry(name))
+                zip.write(content.toByteArray(Charsets.UTF_8))
+                zip.closeEntry()
+            }
+        }
+        return out.toByteArray()
+    }
+
+    private sealed interface Cell {
+        data class Text(val value: String) : Cell
+        data class Number(val value: Double) : Cell
+        data class Date(val epochMillis: Long) : Cell
+    }
+
+    private fun categoriesSheet(categories: List<Category>): String = sheet(
+        header = listOf("name", "type", "keywords", "iconName", "colorIndex"),
+        rows = categories.map { c ->
+            listOf(
+                Cell.Text(c.name), Cell.Text(c.type.name), Cell.Text(c.keywords),
+                Cell.Text(c.iconName), Cell.Number(c.colorIndex.toDouble())
+            )
+        }
+    )
+
+    private fun transactionsSheet(transactions: List<Transaction>): String = sheet(
+        header = listOf("date", "type", "category", "amount", "note"),
+        rows = transactions.map { t ->
+            listOf(
+                Cell.Date(t.date), Cell.Text(t.type.name), Cell.Text(t.category),
+                Cell.Number(t.amount), Cell.Text(t.note)
+            )
+        }
+    )
+
+    private fun goalsSheet(goals: List<Goal>): String = sheet(
+        header = listOf("name", "keyword", "targetAmount", "iconName", "colorIndex", "initialAmount"),
+        rows = goals.map { g ->
+            listOf(
+                Cell.Text(g.name), Cell.Text(g.keyword), Cell.Number(g.targetAmount),
+                Cell.Text(g.iconName), Cell.Number(g.colorIndex.toDouble()), Cell.Number(g.initialAmount)
+            )
+        }
+    )
+
+    private fun sheet(header: List<String>, rows: List<List<Cell>>): String {
+        val sb = StringBuilder()
+        sb.append(XML_DECL)
+        sb.append("<worksheet xmlns=\"").append(NS_MAIN).append("\"><sheetData>")
+        appendRow(sb, 1, header.map { Cell.Text(it) })
+        rows.forEachIndexed { index, cells -> appendRow(sb, index + 2, cells) }
+        sb.append("</sheetData></worksheet>")
+        return sb.toString()
+    }
+
+    private fun appendRow(sb: StringBuilder, rowIndex: Int, cells: List<Cell>) {
+        sb.append("<row r=\"").append(rowIndex).append("\">")
+        cells.forEachIndexed { col, cell ->
+            val ref = colLetter(col) + rowIndex
+            when (cell) {
+                is Cell.Text -> sb.append("<c r=\"").append(ref)
+                    .append("\" t=\"inlineStr\"><is><t xml:space=\"preserve\">")
+                    .append(xmlEscape(cell.value)).append("</t></is></c>")
+                is Cell.Number -> sb.append("<c r=\"").append(ref).append("\"><v>")
+                    .append(formatNumber(cell.value)).append("</v></c>")
+                is Cell.Date -> sb.append("<c r=\"").append(ref).append("\" s=\"1\"><v>")
+                    .append(formatSerial(cell.epochMillis)).append("</v></c>")
+            }
+        }
+        sb.append("</row>")
+    }
+
+    private fun colLetter(index: Int): String {
+        var i = index
+        val sb = StringBuilder()
+        while (i >= 0) {
+            sb.insert(0, ('A' + i % 26))
+            i = i / 26 - 1
+        }
+        return sb.toString()
+    }
+
+    private fun formatNumber(value: Double): String =
+        BigDecimal.valueOf(value).stripTrailingZeros().toPlainString()
+
+    private fun formatSerial(epochMillis: Long): String =
+        BigDecimal.valueOf(ExcelDate.toSerial(epochMillis)).toPlainString()
+
+    private fun xmlEscape(value: String): String {
+        val sb = StringBuilder(value.length + 16)
+        for (ch in value) {
+            when (ch) {
+                '&' -> sb.append("&amp;")
+                '<' -> sb.append("&lt;")
+                '>' -> sb.append("&gt;")
+                '"' -> sb.append("&quot;")
+                else -> if (ch.code >= 0x20 || ch == '\t' || ch == '\n' || ch == '\r') sb.append(ch)
+            }
+        }
+        return sb.toString()
+    }
+
+    private fun contentTypes(): String = XML_DECL +
+        "<Types xmlns=\"$NS_CT\">" +
+        "<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>" +
+        "<Default Extension=\"xml\" ContentType=\"application/xml\"/>" +
+        "<Override PartName=\"/xl/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\"/>" +
+        "<Override PartName=\"/xl/worksheets/sheet1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>" +
+        "<Override PartName=\"/xl/worksheets/sheet2.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>" +
+        "<Override PartName=\"/xl/worksheets/sheet3.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>" +
+        "<Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\"/>" +
+        "<Override PartName=\"/docProps/core.xml\" ContentType=\"application/vnd.openxmlformats-package.core-properties+xml\"/>" +
+        "<Override PartName=\"/docProps/app.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.extended-properties+xml\"/>" +
+        "</Types>"
+
+    private fun rootRels(): String = XML_DECL +
+        "<Relationships xmlns=\"$NS_PKG_REL\">" +
+        "<Relationship Id=\"rId1\" Type=\"$NS_REL/officeDocument\" Target=\"xl/workbook.xml\"/>" +
+        "<Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties\" Target=\"docProps/core.xml\"/>" +
+        "<Relationship Id=\"rId3\" Type=\"$NS_REL/extended-properties\" Target=\"docProps/app.xml\"/>" +
+        "</Relationships>"
+
+    private fun workbook(): String = XML_DECL +
+        "<workbook xmlns=\"$NS_MAIN\" xmlns:r=\"$NS_REL\"><sheets>" +
+        "<sheet name=\"Categories\" sheetId=\"1\" r:id=\"rId1\"/>" +
+        "<sheet name=\"Transactions\" sheetId=\"2\" r:id=\"rId2\"/>" +
+        "<sheet name=\"Goals\" sheetId=\"3\" r:id=\"rId3\"/>" +
+        "</sheets></workbook>"
+
+    private fun workbookRels(): String = XML_DECL +
+        "<Relationships xmlns=\"$NS_PKG_REL\">" +
+        "<Relationship Id=\"rId1\" Type=\"$NS_REL/worksheet\" Target=\"worksheets/sheet1.xml\"/>" +
+        "<Relationship Id=\"rId2\" Type=\"$NS_REL/worksheet\" Target=\"worksheets/sheet2.xml\"/>" +
+        "<Relationship Id=\"rId3\" Type=\"$NS_REL/worksheet\" Target=\"worksheets/sheet3.xml\"/>" +
+        "<Relationship Id=\"rId4\" Type=\"$NS_REL/styles\" Target=\"styles.xml\"/>" +
+        "</Relationships>"
+
+    private fun styles(): String = XML_DECL +
+        "<styleSheet xmlns=\"$NS_MAIN\">" +
+        "<numFmts count=\"1\"><numFmt numFmtId=\"164\" formatCode=\"yyyy\\-mm\\-dd\\ hh:mm:ss.000\"/></numFmts>" +
+        "<fonts count=\"1\"><font><sz val=\"11\"/><name val=\"Calibri\"/></font></fonts>" +
+        "<fills count=\"2\"><fill><patternFill patternType=\"none\"/></fill>" +
+        "<fill><patternFill patternType=\"gray125\"/></fill></fills>" +
+        "<borders count=\"1\"><border/></borders>" +
+        "<cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs>" +
+        "<cellXfs count=\"2\">" +
+        "<xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>" +
+        "<xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\"/>" +
+        "</cellXfs>" +
+        "<cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\"/></cellStyles>" +
+        "</styleSheet>"
+
+    private fun coreProps(): String = XML_DECL +
+        "<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\"" +
+        " xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:dcterms=\"http://purl.org/dc/terms/\"" +
+        " xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">" +
+        "<dc:creator>marle</dc:creator><cp:lastModifiedBy>marle</cp:lastModifiedBy>" +
+        "<dcterms:created xsi:type=\"dcterms:W3CDTF\">2026-01-01T00:00:00Z</dcterms:created>" +
+        "<dcterms:modified xsi:type=\"dcterms:W3CDTF\">2026-01-01T00:00:00Z</dcterms:modified>" +
+        "</cp:coreProperties>"
+
+    private fun appProps(): String = XML_DECL +
+        "<Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/extended-properties\">" +
+        "<Application>marle</Application></Properties>"
+
+    private const val XML_DECL = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
+}
