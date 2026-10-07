@@ -51,9 +51,12 @@ class UserPreferencesRepository @Inject constructor(
     }
 
     val currency: Flow<Currency> = dataStore.data.map { preferences ->
-        preferences[Keys.CURRENCY]?.let { stored ->
-            Currency.entries.firstOrNull { it.name == stored }
-        } ?: Currency.DEFAULT
+        val stored = preferences[Keys.CURRENCY]
+        // Enum-значение UAH переименовали в BYN, но у старых пользователей в
+        // настройках сохранена прежняя строка: без алиаса она не находит пары и
+        // выбор тихо сбрасывается в DEFAULT.
+        val name = if (stored == LEGACY_CURRENCY_UAH) Currency.BYN.name else stored
+        name?.let { value -> Currency.entries.firstOrNull { it.name == value } } ?: Currency.DEFAULT
     }
 
     val privacyHideEnabled: Flow<Boolean> = dataStore.data.map { preferences ->
@@ -182,3 +185,6 @@ class UserPreferencesRepository @Inject constructor(
         }
     }
 }
+
+/** Прежнее значение валюты, заменённое на [Currency.BYN]. */
+private const val LEGACY_CURRENCY_UAH = "UAH"

@@ -2,6 +2,8 @@ package com.example.marle.data
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.core.DataStore
 import app.cash.turbine.test
 import com.example.marle.ui.theme.LanguageMode
@@ -167,6 +169,17 @@ class UserPreferencesRepositoryTest {
         val (_, repository) = createRepository(backgroundScope)
         repository.currency.test {
             awaitItem() shouldBe Currency.RUB
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `legacy UAH currency is read as BYN`() = runTest {
+        val (dataStore, repository) = createRepository(backgroundScope)
+        dataStore.edit { it[stringPreferencesKey("currency")] = "UAH" }
+
+        repository.currency.test {
+            awaitItem() shouldBe Currency.BYN
             cancelAndIgnoreRemainingEvents()
         }
     }

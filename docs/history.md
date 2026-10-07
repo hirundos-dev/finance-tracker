@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-10-07 — fix: миграция сохранённой валюты UAH → BYN
+
+| | |
+|---|---|
+| 🔍 Root Cause | Валюта хранится как строка (`UserPreferencesRepository`, ключ `currency` = `Currency.name`), а читается матчем по `name` с фолбэком в `Currency.DEFAULT` (RUB). Коммит `300ec9e` заменил в enum значение `UAH("₴")` на `BYN("Br")` в той же позиции, но сохранённая строка `"UAH"` у уже выбравших гривну не находит пары и молча превращается в рубли. |
+| 🔧 Fix | `UserPreferencesRepository.currency` читает сохранённое значение через алиас `LEGACY_CURRENCY_UAH = "UAH"` → `Currency.BYN.name`. Правка только на чтении: значение в хранилище перезапишется при следующем выборе валюты, отдельная запись/миграция не нужна. Суммы не конвертируются — это договорённость проекта. |
+| 📡 Blast Zone | `data/UserPreferencesRepository.kt`; тест `UserPreferencesRepositoryTest`. Публичное API и формат хранения не менялись. |
+| ⚠️ Risks | Если у пользователя был выбор «UAH», теперь он увидит BYN — это и есть цель (UAH из enum убран). Другие неизвестные сохранённые значения по-прежнему падают в RUB. |
+| ✅ How to Verify | 1) `./gradlew testDebugUnitTest --tests "*UserPreferencesRepositoryTest"` — зелёные, включая новый `legacy UAH currency is read as BYN`. 2) Полный `./gradlew testDebugUnitTest` — **383/0**. 3) `./gradlew assembleDebug` — BUILD SUCCESSFUL. |
+
 ### 2026-10-07 — fix: правки xlsx/CSV по итогам ревью ветки
 
 | | |
