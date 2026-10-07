@@ -258,8 +258,8 @@ object XlsxReader {
     }
 
     private fun toDouble(value: CellValue): Double? = when (value) {
-        is CellValue.Num -> value.value
-        is CellValue.Str -> value.value.trim().replace(',', '.').toDoubleOrNull()
+        is CellValue.Num -> value.value.takeIf { it.isFinite() }
+        is CellValue.Str -> value.value.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() }
     }
 
     private fun parseDateText(text: String): Long? {

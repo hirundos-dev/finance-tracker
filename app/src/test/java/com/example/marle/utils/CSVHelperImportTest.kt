@@ -408,4 +408,56 @@ class CSVHelperImportTest {
         result.transactions shouldHaveSize 1
         result.transactions[0].note shouldBe "первая\r\nвторая"
     }
+
+    @Test
+    fun `export neutralizes formula before quoting`() {
+        CSVHelper.csvEscape("=a;b") shouldBe "\"'=a;b\""
+        CSVHelper.csvEscape("+a\"b") shouldBe "\"'+a\"\"b\""
+    }
+
+    @Test
+    fun `csv round-trips formula note containing delimiter`() {
+        val transaction = Transaction(
+            id = 0, amount = 100.0, category = "Еда", type = TransactionType.EXPENSE,
+            date = 1_700_000_000_000L, note = "=SUM(A1);x"
+        )
+        val writer = StringWriter()
+        CSVHelper.writeContent(writer, emptyList(), listOf(transaction), emptyList())
+
+        val result = CSVHelper.importFromCSV(writer.toString().toInputStream())
+
+        result.transactions shouldHaveSize 1
+        result.transactions[0].note shouldBe "=SUM(A1);x"
+    }
+
+    @Test
+    fun `import tolerates unbalanced quote without merging rest of file`() {
+        val csv = (
+            "#FINANCETRACKER BACKUP v1\n" +
+                "#TRANSACTIONS\n" +
+                "date;type;category;amount;note\n" +
+                "17.07.2026 12:00;EXPENSE;Еда;100.00;note \"broken\n" +
+                "18.07.2026 12:00;EXPENSE;Еда;200.00;вторая\n"
+            ).toInputStream()
+
+        val result = CSVHelper.importFromCSV(csv)
+
+        result.transactions shouldHaveSize 2
+        result.transactions[1].note shouldBe "вторая"
+    }
+
+    @Test
+    fun `import rejects non-finite amount as skipped row`() {
+        val csv = (
+            "#FINANCETRACKER BACKUP v1\n" +
+                "#TRANSACTIONS\n" +
+                "date;type;category;amount;note\n" +
+                "17.07.2026 12:00;EXPENSE;Еда;Infinity;плохо\n"
+            ).toInputStream()
+
+        val result = CSVHelper.importFromCSV(csv)
+
+        result.transactions shouldHaveSize 0
+        result.errors shouldHaveSize 1
+    }
 }

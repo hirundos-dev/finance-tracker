@@ -41,6 +41,17 @@ class XlsxReaderTest {
     }
 
     @Test
+    fun `round-trip preserves note starting with equals`() {
+        val tricky = transaction.copy(note = "=1+1")
+        val data = XlsxReader.read(
+            XlsxWriter.write(emptyList(), listOf(tricky), emptyList())
+        )
+
+        data.transactions shouldHaveSize 1
+        data.transactions[0].note shouldBe "=1+1"
+    }
+
+    @Test
     fun `empty workbook parses to empty lists`() {
         val data = XlsxReader.read(XlsxWriter.write(emptyList(), emptyList(), emptyList()))
 

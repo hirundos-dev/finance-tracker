@@ -170,8 +170,12 @@ class BackupViewModel @Inject constructor(
         }
         val bytes = buffer.copyOf(total)
         if (bytes.size > maxSize) throw IllegalArgumentException("File too large (max 10 MB)")
-        // xlsx — это ZIP: магия PK. Проверяем байты до декодирования в строку.
-        if (bytes.size >= 4 && bytes[0] == 0x50.toByte() && bytes[1] == 0x4B.toByte()) {
+        // xlsx — это ZIP: магия PK\x03\x04. Проверяем байты до декодирования в
+        // строку. Полная сигнатура, а не только «PK», чтобы случайный бинарник
+        // не ушёл в xlsx-парсер.
+        if (bytes.size >= 4 && bytes[0] == 0x50.toByte() && bytes[1] == 0x4B.toByte() &&
+            bytes[2] == 0x03.toByte() && bytes[3] == 0x04.toByte()
+        ) {
             return XlsxHelper.importFromXlsx(bytes.inputStream())
         }
         val content = String(bytes)

@@ -20,7 +20,15 @@ internal object ExcelDate {
     fun toSerial(epochMillis: Long, zone: ZoneId = ZoneId.systemDefault()): Double {
         val wall = Instant.ofEpochMilli(epochMillis).atZone(zone).toLocalDateTime()
         val base = LocalDateTime.of(1899, 12, 30, 0, 0)
-        return Duration.between(base, wall).toNanos().toDouble() / NANOS_PER_DAY.toDouble()
+        // Duration.toNanos() переполняет Long для далёких дат; считаем целые дни
+        // и остаток отдельно.
+        val duration = Duration.between(base, wall)
+        val days = duration.toDays()
+        val remainderNanos = duration.minusDays(days).toNanos()
+        val serial = days.toDouble() + remainderNanos.toDouble() / NANOS_PER_DAY.toDouble()
+        // До фиктивного 1900-02-29 (serial 60) Excel нумерует на день иначе —
+        // тот же сдвиг, что и в fromSerial.
+        return if (serial < 61.0) serial - 1.0 else serial
     }
 
     fun fromSerial(serial: Double, zone: ZoneId = ZoneId.systemDefault()): Long {

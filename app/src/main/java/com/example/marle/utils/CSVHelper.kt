@@ -205,18 +205,25 @@ object CSVHelper {
     }
 
     internal fun csvEscape(value: String): String {
-        val escaped = if (value.contains(';') || value.contains('"') || value.contains('\n')) {
-            "\"${value.replace("\"", "\"\"")}\""
-        } else {
-            value
-        }
         // Excel/Sheets исполняют текст, начинающийся с = + - @, как формулу.
         // Ведущий апостроф заставляет читать значение как обычный текст;
-        // на импорте он снимается в unescapeFormula.
-        return if (value.isNotEmpty() && value[0] in FORMULA_TRIGGERS) "'$escaped" else escaped
+        // на импорте он снимается в unescapeFormula. Апостроф ставим ДО
+        // квотирования: иначе он встал бы перед открывающей кавычкой и Excel
+        // разобрал бы поле как незакавыченное, разбив его по «;».
+        val neutralized = if (value.isNotEmpty() && value[0] in FORMULA_TRIGGERS) "'$value" else value
+        return if (neutralized.contains(';') || neutralized.contains('"') || neutralized.contains('\n')) {
+            "\"${neutralized.replace("\"", "\"\"")}\""
+        } else {
+            neutralized
+        }
     }
 
-    /** Снимает защитный апостроф, добавленный [csvEscape] против формул. */
+    /**
+     * Снимает защитный апостроф, добавленный [csvEscape] против формул.
+     * Значение, которое само начиналось с «'» + формулы, здесь неотличимо от
+     * защищённого, поэтому теряет апостроф — осознанное ограничение: для заметок
+     * это вырожденный случай.
+     */
     internal fun unescapeFormula(value: String): String =
         if (value.length > 1 && value[0] == '\'' && value[1] in FORMULA_TRIGGERS) value.substring(1) else value
 
@@ -248,7 +255,11 @@ object CSVHelper {
     }
 
     private fun parseAmount(amountStr: String): Double {
-        return amountStr.replace(',', '.').toDouble()
+        val value = amountStr.replace(',', '.').toDouble()
+        // NaN/Infinity из правленого файла испортили бы суммы и ключ уникального
+        // индекса. Строка с таким значением уходит в errors как нераспознанная.
+        require(value.isFinite()) { "Non-finite amount" }
+        return value
     }
 
     private fun formatCategoryRow(category: Category): String {
@@ -331,10 +342,10 @@ object CSVHelper {
                 id = 0,
                 name = parts[0],
                 keyword = parts[1],
-                targetAmount = parts[2].toDoubleOrNull() ?: 0.0,
+                targetAmount = parts.getOrElse(2) { "0" }.toDoubleOrNull()?.takeIf { it.isFinite() } ?: 0.0,
                 iconName = parts[3],
                 colorIndex = parts[4].toIntOrNull() ?: 0,
-                initialAmount = parts.getOrNull(5)?.toDoubleOrNull() ?: 0.0
+                initialAmount = parts.getOrNull(5)?.toDoubleOrNull()?.takeIf { it.isFinite() } ?: 0.0
             )
         } catch (e: Exception) {
             logger.log(Level.WARNING, "Failed to parse goal row (${row.length} chars)", e)
@@ -344,29 +355,50 @@ object CSVHelper {
 
     /**
      * Читает записи CSV, уважая кавычки: перевод строки внутри поля в кавычках —
-     * часть значения, а не конец записи. Удвоенная кавычка внутри поля —
-     * одна литеральная кавычка (два переключения inQuotes), поэтому граница
-     * записи определяется простым переключением флага.
+     * часть значения, а не конец записи. Кавычка открывает поле только в его
+     * начале, а одиночная кавычка в середине незакавыченного поля — обычный
+     * символ: иначе одна потерянная кавычка в правленом файле склеила бы весь
+     * остаток файла в одну запись (старое `readLines()` так не ломалось).
+     * Удвоенная кавычка `""` внутри поля — литеральная кавычка и поле не закрывает.
      */
     internal fun readCsvRecords(reader: java.io.BufferedReader): List<String> {
         val records = mutableListOf<String>()
         val current = StringBuilder()
         var inQuotes = false
+        var atFieldStart = true
 
         var code = reader.read()
         while (code != -1) {
             val char = code.toChar()
             when {
-                char == '"' -> {
-                    inQuotes = !inQuotes
+                inQuotes && char == '"' -> {
                     current.append(char)
+                    val next = reader.read()
+                    if (next != -1 && next.toChar() == '"') {
+                        current.append('"') // "" — литеральная кавычка, поле не закрыто
+                    } else {
+                        inQuotes = false
+                        atFieldStart = false
+                        code = next
+                        continue
+                    }
                 }
-                char == '\n' && !inQuotes -> {
+                inQuotes -> current.append(char)
+                char == '"' && atFieldStart -> {
+                    inQuotes = true
+                    current.append(char)
+                    atFieldStart = false
+                }
+                char == '\n' -> {
                     // \r остаётся от CRLF-терминатора строки — срезаем его.
                     records.add(current.toString().removeSuffix("\r"))
                     current.clear()
+                    atFieldStart = true
                 }
-                else -> current.append(char)
+                else -> {
+                    current.append(char)
+                    atFieldStart = char == ';'
+                }
             }
             code = reader.read()
         }
