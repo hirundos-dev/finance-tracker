@@ -62,7 +62,7 @@ import com.example.marle.utils.LocalHaptics
 
 private val backupLogger = AndroidLogger.getLogger("BackupScreen")
 
-private enum class PendingExport { CSV, JSON }
+private enum class PendingExport { CSV, JSON, XLSX }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,6 +76,7 @@ fun BackupScreen(
 
     val isExportingCSV by backupViewModel.isExportingCSV.collectAsStateWithLifecycle()
     val isExportingJSON by backupViewModel.isExportingJSON.collectAsStateWithLifecycle()
+    val isExportingXLSX by backupViewModel.isExportingXLSX.collectAsStateWithLifecycle()
     val isImporting by backupViewModel.isImporting.collectAsStateWithLifecycle()
 
     var pendingImportUri by remember { mutableStateOf<Uri?>(null) }
@@ -89,6 +90,7 @@ fun BackupScreen(
         when (kind) {
             PendingExport.CSV -> backupViewModel.exportCSV()
             PendingExport.JSON -> backupViewModel.exportJSON()
+            PendingExport.XLSX -> backupViewModel.exportXLSX()
         }
     }
 
@@ -165,9 +167,11 @@ fun BackupScreen(
         totalTransactions = totalTransactions,
         isExportingCSV = isExportingCSV,
         isExportingJSON = isExportingJSON,
+        isExportingXLSX = isExportingXLSX,
         isImporting = isImporting,
         onExportCSV = { requestExport(PendingExport.CSV) },
         onExportJSON = { requestExport(PendingExport.JSON) },
+        onExportXLSX = { requestExport(PendingExport.XLSX) },
         onImport = { importLauncher.launch("*/*") },
         showOpenDownloads = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q,
         onOpenDownloads = { openDownloadsFolder(context) }
@@ -181,9 +185,11 @@ private fun BackupScreenContent(
     totalTransactions: Int,
     isExportingCSV: Boolean,
     isExportingJSON: Boolean,
+    isExportingXLSX: Boolean,
     isImporting: Boolean,
     onExportCSV: () -> Unit,
     onExportJSON: () -> Unit,
+    onExportXLSX: () -> Unit,
     onImport: () -> Unit,
     showOpenDownloads: Boolean,
     onOpenDownloads: () -> Unit
@@ -230,8 +236,16 @@ private fun BackupScreenContent(
                         size = ButtonSize.M,
                         variant = ButtonVariant.PRIMARY,
                         isLoading = isExportingCSV,
-                        enabled = !isExportingCSV && !isExportingJSON && !isImporting && totalTransactions > 0
+                        enabled = !isExportingCSV && !isExportingJSON && !isExportingXLSX && !isImporting && totalTransactions > 0
                     ) { Text(stringResource(R.string.settings_export_csv)) }
+
+                    Button(
+                        onClick = onExportXLSX,
+                        size = ButtonSize.M,
+                        variant = ButtonVariant.PRIMARY,
+                        isLoading = isExportingXLSX,
+                        enabled = !isExportingCSV && !isExportingJSON && !isExportingXLSX && !isImporting && totalTransactions > 0
+                    ) { Text(stringResource(R.string.settings_export_xlsx)) }
 
                     Button(
                         onClick = onExportJSON,
@@ -239,7 +253,7 @@ private fun BackupScreenContent(
                         variant = ButtonVariant.PRIMARY,
                         containerColor = FinanceTheme.colors.extraDefault,
                         isLoading = isExportingJSON,
-                        enabled = !isExportingCSV && !isExportingJSON && !isImporting && totalTransactions > 0
+                        enabled = !isExportingCSV && !isExportingJSON && !isExportingXLSX && !isImporting && totalTransactions > 0
                     ) { Text(stringResource(R.string.settings_export_json)) }
 
                     Button(
@@ -249,7 +263,7 @@ private fun BackupScreenContent(
                         containerColor = FinanceTheme.colors.infoDefault,
                         contentColor = FinanceTheme.colors.infoOnDefault,
                         isLoading = isImporting,
-                        enabled = !isExportingCSV && !isExportingJSON && !isImporting
+                        enabled = !isExportingCSV && !isExportingJSON && !isExportingXLSX && !isImporting
                     ) { Text(stringResource(R.string.settings_import)) }
 
                     Text(
@@ -283,9 +297,11 @@ private fun BackupScreenPreview() {
             totalTransactions = 128,
             isExportingCSV = false,
             isExportingJSON = false,
+            isExportingXLSX = false,
             isImporting = false,
             onExportCSV = {},
             onExportJSON = {},
+            onExportXLSX = {},
             onImport = {},
             showOpenDownloads = true,
             onOpenDownloads = {}

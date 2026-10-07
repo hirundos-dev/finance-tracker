@@ -16,6 +16,7 @@ import com.example.marle.utils.CSVHelper
 import com.example.marle.utils.EventHelper
 import com.example.marle.utils.SnackbarType
 import com.example.marle.utils.UiEvent
+import com.example.marle.utils.XlsxHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
@@ -56,6 +57,9 @@ class BackupViewModel @Inject constructor(
     private val _isExportingJSON = MutableStateFlow(false)
     val isExportingJSON: StateFlow<Boolean> = _isExportingJSON.asStateFlow()
 
+    private val _isExportingXLSX = MutableStateFlow(false)
+    val isExportingXLSX: StateFlow<Boolean> = _isExportingXLSX.asStateFlow()
+
     private val _isImporting = MutableStateFlow(false)
     val isImporting: StateFlow<Boolean> = _isImporting.asStateFlow()
 
@@ -91,6 +95,24 @@ class BackupViewModel @Inject constructor(
             val goals = goalRepository.getAllGoalsOnce()
             val result = withContext(Dispatchers.IO) {
                 BackupManager.exportToJSON(context, categories, transactions, goals)
+            }
+            if (result != null) {
+                userPreferencesRepository.setLastBackupAtEpochDay(LocalDate.now().toEpochDay())
+                eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_export_complete, result), SnackbarType.SUCCESS))
+            } else {
+                eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_export_error), SnackbarType.ERROR))
+            }
+        }
+    }
+
+    fun exportXLSX() {
+        _isExportingXLSX.value = true
+        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.settings_export_error), onFinally = { _isExportingXLSX.value = false }) {
+            val categories = categoryRepository.getAllOnce()
+            val transactions = repository.getAllTransactionsOnce()
+            val goals = goalRepository.getAllGoalsOnce()
+            val result = withContext(Dispatchers.IO) {
+                XlsxHelper.exportToXlsx(context, categories, transactions, goals)
             }
             if (result != null) {
                 userPreferencesRepository.setLastBackupAtEpochDay(LocalDate.now().toEpochDay())
@@ -148,6 +170,10 @@ class BackupViewModel @Inject constructor(
         }
         val bytes = buffer.copyOf(total)
         if (bytes.size > maxSize) throw IllegalArgumentException("File too large (max 10 MB)")
+        // xlsx — это ZIP: магия PK. Проверяем байты до декодирования в строку.
+        if (bytes.size >= 4 && bytes[0] == 0x50.toByte() && bytes[1] == 0x4B.toByte()) {
+            return XlsxHelper.importFromXlsx(bytes.inputStream())
+        }
         val content = String(bytes)
         val bomStripped = content.removePrefix("\uFEFF").trimStart()
 

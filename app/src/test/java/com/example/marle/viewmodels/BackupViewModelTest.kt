@@ -20,6 +20,7 @@ import com.example.marle.utils.CSVHelper
 import com.example.marle.utils.EventHelper
 import com.example.marle.utils.SnackbarType
 import com.example.marle.utils.UiEvent
+import com.example.marle.utils.XlsxHelper
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
@@ -85,6 +86,7 @@ class BackupViewModelTest {
 
         mockkObject(CSVHelper)
         mockkObject(BackupManager)
+        mockkObject(XlsxHelper)
 
         eventHelper = EventHelper()
         userPreferencesRepository = mockk(relaxed = true)
@@ -97,6 +99,7 @@ class BackupViewModelTest {
     fun tearDown() {
         unmockkObject(CSVHelper)
         unmockkObject(BackupManager)
+        unmockkObject(XlsxHelper)
         Dispatchers.resetMain()
     }
 
@@ -417,6 +420,40 @@ class BackupViewModelTest {
         awaitImportCompletion()
 
         coVerify { userPreferencesRepository.setLastBackupAtEpochDay(any()) }
+    }
+
+    @Test
+    fun `exportXLSX sets isExportingXLSX true then false`() = runTest {
+        every { XlsxHelper.exportToXlsx(any(), any(), any(), any()) } returns "backup.xlsx"
+
+        viewModel.isExportingXLSX.test {
+            awaitItem() shouldBe false
+            viewModel.exportXLSX()
+            awaitItem() shouldBe true
+            awaitItem() shouldBe false
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `importFile detects xlsx by PK magic`() = runTest {
+        every { XlsxHelper.importFromXlsx(any()) } returns
+            BackupData(transactions = listOf(testTransaction))
+        every { contentResolver.openInputStream(any()) } returns
+            ByteArrayInputStream(byteArrayOf(0x50, 0x4B, 0x03, 0x04))
+
+        val uri = mockk<Uri>()
+        viewModel.importFile(uri, ImportMode.RESTORE)
+
+        awaitImportCompletion()
+
+        coVerify {
+            restoreRepository.replaceAll(
+                categories = emptyList(), transactions = listOf(testTransaction), goals = emptyList()
+            )
+        }
+        coVerify(exactly = 0) { CSVHelper.importFromCSV(any()) }
+        coVerify(exactly = 0) { BackupManager.importFromJSON(any()) }
     }
 
     private suspend fun awaitImportCompletion() {

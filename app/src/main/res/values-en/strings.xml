@@ -120,6 +120,7 @@
     <string name="language_english">English</string>
     <string name="settings_data_management">Data management</string>
     <string name="settings_export_csv">Export to CSV</string>
+    <string name="settings_export_xlsx">Export Excel (.xlsx)</string>
     <string name="settings_export_json">Export JSON (full backup)</string>
     <string name="settings_import">Import</string>
     <string name="settings_total_transactions">Total transactions: %d</string>
