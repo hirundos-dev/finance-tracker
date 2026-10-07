@@ -1,7 +1,32 @@
 ﻿# marle — Android
 
-Personal finance tracking app (income/expenses) for Android.
-Stack: Kotlin, Jetpack Compose, Room, Coroutines, Flow, Hilt.
+Личное приложение учёта финансов (доходы/расходы), полностью офлайн.
+Стек: Kotlin, Jetpack Compose, Room, Coroutines, Flow, Hilt.
+
+## Навигация: где что лежит
+
+| Что | Где |
+|-----|-----|
+| Архитектура и решения (ADR) | `adr/` — индекс `adr/README.md`, основное `adr/0001-architecture-mvvm-udf.md` |
+| Полный справочник проекта: структура, экраны, навигация, компоненты, дизайн-система, БД, конвенции, тесты | `docs/about.md` |
+| Лог изменений — читать в начале сессии | `docs/history.md` |
+| Открытые пункты и идеи | `docs/backlog.md` |
+| Протокол любой правки кода | `docs/safe-fix.md` |
+| Предложения и отчёты об уязвимостях | `docs/improvement.md` |
+| Figma/макеты через MCP | `docs/figma-mcp.md` |
+| Планы и спеки | `docs/superpowers/plans/`, `docs/superpowers/specs/` — имена `YYYY-MM-DD-тема.md` и `YYYY-MM-DD-тема-design.md` |
+| Скилы проекта (подгружаются агентом) | `.opencode/skills/<id>/SKILL.md` |
+| Кастомные команды | `.opencode/commands/<name>.md` → `/имя` |
+| Версии зависимостей | `gradle/libs.versions.toml` |
+| Исходники приложения | `app/src/main/java/com/example/marle/` |
+
+Доступные скилы: `code-review-checklist`, `delivery-planning`, `git-diff-analysis`,
+`kotlin-patterns`, `kotlin-testing`, `ponytail`, `requirements-spec`, `sasha`
+(актуальный список — в `.opencode/skills/`). Переключение интенсивности Ponytail —
+`/ponytail lite|full|ultra|off`.
+
+Точки входа приложения: `MarleApplication.kt`, `MainActivity.kt`, `MarleApp.kt`,
+`navigation/`.
 
 ## Operating Principles
 
@@ -20,109 +45,38 @@ Stack: Kotlin, Jetpack Compose, Room, Coroutines, Flow, Hilt.
 - Сохраняй несвязанные пользовательские изменения; не применяй разрушительные git-команды и не завершай процессы, не относящиеся однозначно к задаче.
 
 ## Fix Protocol
-Every code change must follow `docs/safe-fix.md` — root cause analysis, minimal change, self-check, blast zone verification.
 
-### safe-fix — ABSOLUTELY MANDATORY
-**Нарушение = откат.** Перед каждым изменением кода:
-1. Phase 1 — Root Cause (обязательно читать затронутые файлы; при баге — установи причину по коду, конфигурации или логам; отделяй подтверждённые факты от предположений)
-2. Phase 2 — Минимальный fix
-3. Phase 3 — Self-check (проверяй результат пропорционально риску; явно укажи выполненные проверки, непроверенное и оставшиеся риски; не повторяй неработающий подход — изучи новые данные, смени способ)
-4. Phase 4 — Запись в docs/history.md
+Каждое изменение кода идёт по `docs/safe-fix.md`. Кратко, Phase 1–4:
+1. **Phase 1 — Root Cause:** обязательно читать затронутые файлы; при баге установи причину по коду/конфигурации/логам; отделяй факты от предположений.
+2. **Phase 2 — Минимальный fix:** наименьшее изменение, устраняющее причину, без попутных рефакторингов.
+3. **Phase 3 — Self-check:** проверяй результат пропорционально риску; явно указывай выполненные проверки, непроверенное и оставшиеся риски.
+4. **Phase 4 — Запись в `docs/history.md`.**
 
 **Без Phase 1–4 ни строчки.** Change-log не обновлён — fix не завершён.
 
-## Change History
-All changes and known issues are documented in `docs/history.md` and
-`docs/backlog.md`. Read both at the start of every session — they preserve
-context between conversations and eliminate the need to re-read the entire
-chat history.
+## Build & Test
 
-## Current Status
-See `docs/history.md` for past changes and `docs/backlog.md` for open issues.
-
-## Project Structure
-- `data/` — Room DAOs, Repository, entities
-- `di/` — Hilt DI модули
-- `navigation/` — Screen routes, NavGraph
-- `viewmodels/` — ViewModels (8 классов ViewModel на 18 экранов; всего 11 файлов в папке: 3 вспомогательных — DashboardDecorator.kt, DashboardMonthAggregator.kt, SafeLaunch.kt)
-- `screens/` — Compose экраны (18 файлов)
-- `ui/components/` — переиспользуемые компоненты (41 файл)
-- `ui/tokens/` — Spacing, Radius токены
-- `ui/theme/` — Theme, Primitives, Typography
-- `utils/` — утилиты (DateUtils, FormatUtils, CSVHelper)
-- `res/` — строки, темы
-- `docs/` — документация (about.md — полный справочник проекта)
-- `docs/superpowers/plans/` и `docs/superpowers/specs/` — планы и спеки, здесь им место; имена `YYYY-MM-DD-тема.md` и `YYYY-MM-DD-тема-design.md`
-
-Счётчики в этом списке пересчитываются при изменении структуры. Файлов в папке — не то же, что ViewModel'ов или экранов: считать нужно то, что названо в строке.
-
-## Architecture
-- MVVM with unidirectional data flow (UDF). Состав: 8 ViewModels на 18 экранов.
-- ViewModel exposes one or more `StateFlow`, collected via `collectAsStateWithLifecycle()` (2 исключения: `MainActivity`, `ThemeScreen` — `collectAsState()`). Класса `UiState` нет.
-- UI events are sent via `UiEvent` (sealed interface) through singleton `EventHelper` (`utils/EventHelper.kt`, `Channel<UiEvent>`), collected in `ui/components/Snackbar.kt` (`AppSnackbarHost`, `collectLatest`).
-- Business logic lives in ViewModels directly (no use cases layer).
-
-### Data Layer
-- **Repository pattern** — each domain has an interface + implementation (`TransactionRepository`, `CategoryRepository`, `GoalRepository`).
-- **Room** — single source of truth for all local data (transactions, categories, goals). DAOs return `Flow<List<Entity>>` or `suspend` functions.
-- **No network layer** — fully offline app. No Retrofit or OkHttp. DataStore Preferences используется для пользовательских настроек (`UserPreferencesRepository`, ключ `theme_mode`, файл `user_settings`) — согласовано, см. backlog 8.1.
-- **Coroutines + Flow** — async operations and reactive data propagation from Room → Repository → ViewModel → UI.
-
-## Coding Conventions
-
-### Kotlin
-- Follow official Kotlin Coding Conventions strictly.
-- Use `data class` for state, `sealed interface` for events.
-- Identifiers are auto-increment `Long` from Room.
-- Extensions go in dedicated files (e.g. `Modifier.elevationShadow` in `ui/theme/Theme.kt`).
-- All user-visible strings in `res/values/strings.xml`, no hardcoding.
-- Date/time via `java.time.*` or wrappers in `DateUtils`.
-
-### Jetpack Compose
-- Screen composables are stateless; state lifted to ViewModel.
-- Form state: `remember { mutableStateOf() }` only inside composable wrappers; `MutableStateFlow` in ViewModels.
-- Every screen and reusable component must have a `@Preview` (on a stateless `*Content`/stateless function with sample data). `@Preview` functions must compile — pass sample data, no ViewModels.
-- Theming via `FinanceTheme.colors` (custom `SemanticColors`, `FinanceColors`, `Type`).
-- Navigation via Compose Navigation; routes in `sealed class Screen`.
-- Animations — minimal, no gratuitous effects.
-
-### Database (Room)
-- DAOs return `Flow<List<Entity>>` or `suspend` functions.
-- Complex queries via `@Query`, no raw cursors.
-- Full-text search via `TransactionFts` (FTS4).
-- Migrations: bump version + provide `Migration` object (with test).
-
-### DI (Hilt)
-- ViewModels: `@HiltViewModel`. Repositories: `@Inject constructor`. Modules: `@Module @InstallIn`.
-- Hilt code generation via KSP (not kapt).
-
-### Testing
-- Unit tests: 348 тестов, 37 файлов (FormatUtils, DateUtils, CSVHelper, BackupManager, `*ViewModel`, DashboardMonthAggregator, Haptics, история, тема, launcher, date-mask, note-buckets, напоминания и др.).
-- Instrumented tests: 64 тестов, 9 классов в 10 файлах (`TestDatabase.kt` — хелпер, тестов не содержит): `TransactionDaoTest` (20), `GoalDaoTest` (10), `CategoryDaoTest` (8), `ToggleSemanticsAccessibilityTest` (6), `MigrationTest` (5), `SwipeButtonLayoutAccessibilityTest` (3), `PrivacyHintDialogTest` (7), `ModalHeroTest` (4), `ExampleInstrumentedTest` (1). Гоняются на эмуляторе: `./gradlew connectedDebugAndroidTest`.
-- New code should be covered with unit tests (JUnit4 + Kotest assertions, Turbine for Flow, MockK for ViewModel mocking) and instrumented tests for DAOs where feasible.
-- Run `./gradlew testDebugUnitTest` before committing.
-
-## Build
 ```
-./gradlew assembleDebug   # сборка APK
-./gradlew testDebugUnitTest            # unit-тесты
+./gradlew assembleDebug          # сборка APK
+./gradlew testDebugUnitTest      # unit-тесты (JUnit4 + Kotest, Turbine, MockK)
+./gradlew connectedDebugAndroidTest   # instrumented-тесты (нужен эмулятор)
 ```
+
+Перед коммитом прогонять `./gradlew testDebugUnitTest` (и, где уместно,
+`compileDebugKotlin`).
 
 ## Git & Commits
-- Коммитить после каждой завершённой проверенной правки (не ждать явного запроса) — это базовая точка отката. Один логический коммит = одна цель (см. safe-fix).
+
+- Коммитить после каждой завершённой проверенной правки (не ждать явного запроса) — это базовая точка отката. Один логический коммит = одна цель.
 - Стиль сообщений: `fix:`/`feat:`/`refactor:`/`docs:`/`test:` + краткое описание.
-- Стейджить только свои файлы; не включать чужие/пред-существующие изменения (например `.idea/*`, deploymentTargetSelector).
-- Перед коммитом прогонять `./gradlew testDebugUnitTest` (и, где уместно, `compileDebugKotlin`) — см. раздел Testing.
+- Стейджить только свои файлы; не включать чужие/пред-существующие изменения (например `.idea/*`, `.superpowers/*`).
 
 ## Banned Practices
-- `GlobalScope` — use `viewModelScope` or explicit `CoroutineScope` only.
-- UI state must not be stored in DB directly — always go through repository.
-- No new libraries without discussion.
-- No schema changes without a proper migration.
+
+- `GlobalScope` — только `viewModelScope` или явный `CoroutineScope`.
+- UI state не хранится в БД напрямую — только через репозиторий.
+- Новые библиотеки — без обсуждения нельзя.
+- Схема БД — без надлежащей миграции нельзя.
 - One change = one purpose.
 - Разрушительные git-команды вне scope задачи (rebase --force, reset --hard, push --force).
 - Завершение процессов, не относящихся однозначно к задаче.
-
-## Improvement Proposals & Vulnerability Reporting
-Follow the template in `docs/improvement.md` — Context & Problem,
-Proposed Solution, Considered Alternatives, Risks, Implementation Plan.

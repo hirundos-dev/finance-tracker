@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-10-07 — docs: тонкий AGENTS.md, архитектура в adr/, детали в docs/about.md
+
+| | |
+|---|---|
+| 🔍 Root Cause | `AGENTS.md` разросся и дублировал `docs/about.md` как «полный справочник», из-за чего обе копии расходились с кодом (аудит `docs/audit/2026-09-09-code-audit.md`, IM-11: описана архитектура, которой нет). Цифры устарели: 6 VM/17 экранов против фактических 8/19, 35 компонентов против 42, БД v10 против v12, 136 тестов против 383. |
+| 🔧 Fix | Создан каталог `adr/` (индекс `adr/README.md` + `adr/0001-architecture-mvvm-udf.md`: MVVM/UDF, `StateFlow`, `UiEvent`/`EventHelper`, Data Layer, DI). `AGENTS.md` сокращён до ключевого: навигация по проекту (ADR, docs, скилы, команды, версии), Operating Principles, Fix Protocol, Build/Test, Git, Banned Practices. Детали проекта (структура, 19 экранов, 42 компонента, дизайн-система, схема БД v12 с 11 миграциями, конвенции, тесты) перенесены и актуализированы в `docs/about.md`. Версии библиотек больше не дублируются — ссылка на `gradle/libs.versions.toml`. |
+| 📡 Blast Zone | `AGENTS.md`, `docs/about.md`, новый `adr/`. Код и тесты не затронуты. |
+| ⚠️ Risks | Список скилов в `AGENTS.md` может устареть — дан указатель на `.opencode/skills/`. Исторические планы в `.opencode/plans/` и `docs/superpowers/` не переписывались. |
+| ✅ How to Verify | 1) Проверить, что `AGENTS.md` содержит только ссылки и операционные правила. 2) Сверить цифры `docs/about.md` с `app/` (19 экранов, 42 компонента, v12, 383 unit-теста, 64 instrumented). 3) `adr/README.md` индексирует `0001`. |
+
 ### 2026-10-07 — fix: миграция сохранённой валюты UAH → BYN
 
 | | |

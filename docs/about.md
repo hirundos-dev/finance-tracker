@@ -1,28 +1,36 @@
 ﻿# marle — Project Documentation
 
-Personal finance tracking app (income/expenses) for Android.
-Stack: Kotlin, Jetpack Compose, Room, Coroutines, Flow, Hilt.
+Личное приложение учёта финансов (доходы/расходы) для Android, полностью офлайн.
+Стек: Kotlin, Jetpack Compose, Room, Coroutines, Flow, Hilt.
 
-> См. также: `docs/backlog.md` (открытые пункты), `docs/history.md` (лог изменений),
-> `docs/figma-mcp.md` (как показывать макеты/спеки из Figma через MCP), `docs/safe-fix.md`.
+> См. также: `adr/` (архитектурные решения), `docs/safe-fix.md` (протокол правок),
+> `docs/history.md` (лог изменений), `docs/backlog.md` (открытые пункты),
+> `docs/figma-mcp.md` (макеты/спеки из Figma через MCP).
 
 ## App Overview
 
 | Parameter | Value |
 |-----------|-------|
+| Package / applicationId | `com.example.marle` |
 | Platform | Android |
-| Language | Kotlin 2.0.20 |
-| UI | Jetpack Compose (BOM 2024.11) |
-| Database | Room 2.6.1 |
-| DI | Hilt 2.52 (KSP) |
-| Build | AGP 8.13.2, Gradle 8.11.1 |
-| compileSdk | 36 |
+| compileSdk / targetSdk | 37 / 37 |
 | minSdk | 26 (Android 8.0) |
-| targetSdk | 36 |
+| Database | Room, схема **v12** |
+| Версии библиотек | см. `gradle/libs.versions.toml` (AGP, Kotlin, Compose BOM, Room, Hilt, DataStore, WorkManager, тестовые) |
 
 ## Architecture
 
-MVVM with unidirectional data flow (UDF). Состав: 6 ViewModels на 17 экранов (класса `UiState` нет).
+MVVM + unidirectional data flow, Repository + Room, Hilt DI. Обоснование и
+границы решения — в `adr/0001-architecture-mvvm-udf.md`. Прикладные детали:
+
+- **ViewModel:** 8 классов (`viewmodels/`) на 19 экранов; мульти-`StateFlow`,
+  класса `UiState` нет. Плюс 3 вспомогательных файла без ViewModel:
+  `DashboardDecorator.kt`, `DashboardMonthAggregator.kt`, `SafeLaunch.kt`
+  (всего 11 файлов в папке).
+- **События UI:** `UiEvent` (sealed interface) → `EventHelper`
+  (`utils/EventHelper.kt`, `Channel`) → `AppSnackbarHost` (`ui/components/Snackbar.kt`).
+- **Навигация:** Compose Navigation, маршруты в sealed class `Screen`.
+- **Бизнес-логика** — прямо в ViewModel, слоя use-cases нет.
 
 ```
 Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
@@ -30,154 +38,109 @@ Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
      +---- UiEvent -> EventHelper -> AppSnackbarHost ---+
 ```
 
-- **ViewModel** exposes one or more `StateFlow`, collected via `collectAsStateWithLifecycle()` (2 исключения: `MainActivity.kt`, `ThemeScreen.kt` — `collectAsState()`)
-- **UI events** via sealed interface `UiEvent`, singleton `EventHelper` (`utils/EventHelper.kt`, `Channel`), коллект в `ui/components/Snackbar.kt` (`AppSnackbarHost`)
-- **Navigation** via Compose Navigation, routes in sealed class Screen
-- **Business logic** lives in ViewModels directly (no use cases layer)
-
 ### Data Layer
 
-- **Repository pattern** — each domain has interface + implementation
-- **Room** — single source of truth. DAOs return Flow or suspend functions
-- **No network layer** — fully offline app
-- **Coroutines + Flow** — async operations, reactive data propagation
-- **DataStore Preferences** — user settings (theme mode) via `UserPreferencesRepository` (`user_settings` file, key `theme_mode`)
+- **Repository pattern** — на каждый домен интерфейс + реализация
+  (`TransactionRepository`, `CategoryRepository`, `GoalRepository`, backup/restore).
+- **Room** — единый источник истины; DAO возвращают `Flow<List<Entity>>` или `suspend`.
+- **Сети нет** — полностью офлайн, без Retrofit/OkHttp.
+- **DataStore Preferences** — настройки (`UserPreferencesRepository`, файл
+  `user_settings`): тема, язык, валюта, напоминания, приватность, служебные таймстемпы.
+- **Coroutines + Flow** — Room → Repository → ViewModel → UI.
 
 ### DI (Hilt)
 
-- ViewModels: @HiltViewModel
-- Repositories: @Inject constructor
-- Modules: @Module @InstallIn
-- Code generation via KSP (not kapt)
+- ViewModel: `@HiltViewModel`; репозитории: `@Inject constructor`; модули:
+  `@Module @InstallIn`. Кодогенерация через KSP (не kapt). Модуль — `di/AppModule.kt`.
 
 ## Navigation
 
-17 routes in sealed class Screen, 17 screen composables (файлы в `screens/`).
+19 маршрутов в sealed class `Screen` (`navigation/Screen.kt`), граф —
+`navigation/NavGraph.kt`.
 
-| Screen | ViewModel | Route |
-|--------|-----------|-------|
-| DashboardScreen | FinanceViewModel | overview |
-| HistoryScreen | FinanceViewModel | history |
-| SearchScreen | FinanceViewModel | search |
-| CategoriesScreen | CategoriesViewModel | categories |
-| CategoryTransactionsScreen | FinanceViewModel | category_transactions/{name}/{year}/{month} |
-| GoalsScreen | GoalsViewModel | goals |
-| AddTransactionScreen | FinanceViewModel | add_transaction |
-| EditTransactionScreen | FinanceViewModel | edit_transaction/{transactionId} |
-| AddCategoryScreen | CategoriesViewModel | add_category |
-| EditCategoryScreen | CategoriesViewModel | edit_category/{categoryId} |
-| AddGoalScreen | GoalsViewModel | add_goal |
-| EditGoalScreen | GoalsViewModel | edit_goal/{goalId} |
-| GoalTransactionsScreen | FinanceViewModel | goal_transactions/{goalId} |
-| SettingsScreen | SettingsViewModel | settings |
-| BackupScreen | BackupViewModel | backup |
-| AboutScreen | — (статичный) | about |
-| ThemeScreen | ThemeViewModel | theme |
+| Screen (файл) | ViewModel | Route |
+|---------------|-----------|-------|
+| Dashboard.kt | FinanceViewModel | `overview` |
+| History.kt | FinanceViewModel | `history` |
+| GoalsScreen.kt | GoalsViewModel | `goals` |
+| AddTransaction.kt | FinanceViewModel | `add_transaction` |
+| CategoriesScreen.kt | CategoriesViewModel | `categories` |
+| SettingsScreen.kt | SettingsViewModel | `settings` |
+| BackupScreen.kt | BackupViewModel | `backup` |
+| AboutScreen.kt | — (статичный) | `about` |
+| ThemeScreen.kt | ThemeViewModel | `theme` |
+| LanguageScreen.kt | LanguageViewModel | `language` |
+| CurrencyScreen.kt | SettingsViewModel | `currency` |
+| RemindersScreen.kt | RemindersViewModel | `reminders` |
+| CategoryTransactionsScreen.kt | FinanceViewModel | `category_transactions/{name}/{year}/{month}` |
+| EditTransactionScreen.kt | FinanceViewModel | `edit_transaction/{id}` |
+| EditCategoryScreen.kt | CategoriesViewModel | `edit_category/{id}` |
+| AddCategoryScreen.kt | CategoriesViewModel | `add_category` |
+| AddGoalScreen.kt | GoalsViewModel | `add_goal` |
+| EditGoalScreen.kt | GoalsViewModel | `edit_goal/{id}` |
+| GoalTransactionsScreen.kt | GoalsViewModel + FinanceViewModel | `goal_transactions/{goalId}` |
 
-Navigation bar: Overview / History / Goals / Settings + FAB (AddTransaction).
-Backup / About / Theme — под-экраны Настроек (bottom bar скрыт).
+Bottom bar: Overview / History / Goals / Settings + FAB (AddTransaction).
+Backup / About / Theme / Language / Currency / Reminders — под-экраны Настроек
+(bottom bar скрыт). Утилита вкладок — `ui/components/TabIndexForRouteTest`-логика.
 
 ## UI Components
 
-35 reusable components in ui/components/ (все файлы фолдера). Slot-based API. Stateless composables.
+42 переиспользуемых компонента в `ui/components/`. Slot-based API, stateless.
 
 ### Layout
-| Component | Description |
-|-----------|-------------|
-| Bar | Horizontal scrollable row |
-| BarCloud | Flow/wrap layout |
+`Bar` (horizontal scrollable row) · `BarCloud` (flow/wrap) · `PanelHeader`
 
 ### Controls
-| Component | Description |
-|-----------|-------------|
-| Button | Slot-based, fillMaxWidth() default |
-| ButtonBar | Horizontal button group |
-| Checkbox | With semantics role |
-| RadioButton | With semantics role |
-| Switch | With semantics role |
-| SegmentedControl | Tab-like selection |
-| AccordionItem | Generic accordion (title + value + chevron, content slot) |
-| ShimmerEffect | Loading shimmer modifier |
-| MaskedAmountText | Сумма со скрытием (blur/•••) для private mode |
-| ActionCard | Настройка-карточка с иконкой/trailing (SettingsScreen) |
-| DonutChart | Кольцевая диаграмма |
+`Button` · `ButtonBar` · `Checkbox` · `RadioButton` · `Switch` · `SegmentedControl` ·
+`AccordionItem` · `ActionCard` · `ShimmerEffect` · `MaskedAmountText` ·
+`AppTextField` · `AppDateField` · `AppSearchField` · `ProgressBar` · `DonutChart`
 
 ### Feedback
-| Component | Description |
-|-----------|-------------|
-| ErrorBlock | Error message + retry button |
-| Informer | Info/warning message block *(мёртвый — удаляется, backlog 11.21)* |
-| LoadingBlock | Loading spinner |
-| ModalCard | Bottom-sheet modal card |
-| Snackbar | Global message bus (AppSnackbarHost) |
+`ErrorBlock` · `LoadingBlock` · `LoaderDots` · `ModalCard` · `ModalHero` ·
+`Snackbar` (глобальная шина сообщений, `AppSnackbarHost`) · `SplashScreen`
 
-### Data
-| Component | Description |
-|-----------|-------------|
-| Chip | Единый чип-фильтр (текст + анимированный крестик сброса); ChipFlow — набор чипов |
-| Icon | Icon wrapper *(мёртвый — удаляется, backlog 11.20)* |
-| ProgressBar | Linear progress indicator |
+### Data / Display
+`Chip` · `Tag` · `AppIcon` · `GoalProgressCell`
 
 ### Navigation
-| Component | Description |
-|-----------|-------------|
-| CustomNavigationBar | Custom bottom bar |
-| NavBarSearch | Search bar in nav |
-| NavigationBarWithFab | MainNavigationBar with FAB |
+`CustomNavigationBar` · `FloatingTabBar`
 
 ### Cards
-| Component | Description |
-|-----------|-------------|
-| UniversalCell | Generic list cell |
-| GoalProgressCell | Goal progress display |
-| Avatar | User avatar |
-| AppImage | Image wrapper |
+`UniversalCell` · `Avatar` · `AppImage` · `SettingsGroupCard`
 
 ### Gestures
-| Component | Description |
-|-----------|-------------|
-| SwipeButtonLayoutBase | Swipe-to-action |
-| SwipeTransactionRow | Готовая строка транзакции со свайпом |
-| BottomSheet | Bottom sheet |
-| PullToRefresh | Pull-to-refresh |
+`SwipeButtonLayoutBase` · `SwipeTransactionRow` · `BottomSheet` · `PullToRefresh`
 
-### Containers
-| Component | Description |
-|-----------|-------------|
-| EmptyState | Empty list placeholder |
-
-### Прочее
-| Component | Description |
-|-----------|-------------|
-| PrivacyHintDialog | Диалог-подсказка приватности face-down |
-| FaceDownSensor | Детектор переворота (face-down) |
+### Containers / Прочее
+`EmptyState` · `PrivacyHintDialog` · `FaceDownSensor`
 
 ## Design System
 
 ### Theme
-- FinanceTheme — custom composable theme
-- SemanticColors — 65 semantic color tokens
-- Light/Dark themes via LightTheme / DarkTheme
-- User selection: Settings → Тема → Системная/Светлая/Тёмная (stored in DataStore via `ThemeMode` enum)
+- `FinanceTheme` — кастомная тема; `SemanticColors` — семантические токены,
+  `LightTheme` / `DarkTheme`.
+- Выбор темы: Настройки → Тема → Системная/Светлая/Тёмная (DataStore, enum `ThemeMode`).
 
 ### Typography
-- FinanceTypography — Title/Body/Subtitle/Caption families
-- Font: Onest (regular, semibold, bold)
+- `FinanceTypography` — Title/Body/Subtitle/Caption; шрифт Onest.
 
 ### Tokens
-**Spacing:** xs / sm / ms / md / lg / xl
-**Radius:** sm / md / lg / btn / xl / full
-**Shadow:** small / medium / large via ShadowSystem
+- Spacing и Radius — `ui/tokens/`. Shadow — через системные токены темы.
+
+### Currency
+- Символ валюты отображения (`Currency` enum, `utils/Currency.kt`): RUB/USD/EUR/KZT/BYN/GBP/JPY.
+  **Только отображение, без конвертации** — суммы в БД и в экспорте не меняются.
+  Выбор: Настройки → Валюта (DataStore). Легаси-значение `UAH` читается как `BYN`.
 
 ### Critical Conventions
-- No Radius.xs — only sm/md/lg/xl/full
-- No textSecondary — use textSoft / textMuted
-- Button default: Modifier.fillMaxWidth() (30+ call sites)
-- RadioButton in History.kt needs explicit import
+- Нет `Radius.xs` — только sm/md/lg/xl/full.
+- Нет `textSecondary` — использовать `textSoft` / `textMuted`.
+- `Button` по умолчанию `Modifier.fillMaxWidth()`.
 
-## Database
+## Database (Room)
 
-Current version: **10**. 9 migrations (v1 to v10).
+Current version: **12**. 11 миграций (v1 → v12).
 
 ### Entities
 | Entity | Table | Description |
@@ -185,64 +148,107 @@ Current version: **10**. 9 migrations (v1 to v10).
 | Transaction | transactions | Income/expense records |
 | Category | categories | Transaction categories |
 | Goal | goals | Financial goals |
-| TransactionFts | transactions_fts | FTS4 full-text search |
+| TransactionFts | transactions_fts | FTS4 full-text search (category, note) |
 
 ### Migrations
 | Version | Change |
 |---------|--------|
-| v1 to v2 | Categories table |
-| v2 to v3 | Indexes (date, type, category) |
-| v3 to v4 | Keywords column |
-| v4 to v5 | Empty (fix) |
-| v5 to v6 | iconName + colorIndex columns |
-| v6 to v7 | FTS4 virtual table + triggers |
-| v7 to v8 | Seed category |
-| v8 to v9 | Unique index (dedup) |
-| v9 to v10 | Goals table |
+| 1 → 2 | Categories table |
+| 2 → 3 | Indexes: transactions(date), transactions(type), transactions(category) |
+| 3 → 4 | keywords column (conditional) |
+| 4 → 5 | Empty fix |
+| 5 → 6 | iconName + colorIndex columns |
+| 6 → 7 | FTS4 `transactions_fts` + триггеры синхронизации |
+| 7 → 8 | Seed default category |
+| 8 → 9 | Unique index `transactions(date, amount, category, note)` + дедуп |
+| 9 → 10 | Goals table |
+| 10 → 11 | Дедуп категорий + unique index `categories(name)` |
+| 11 → 12 | `goals.initialAmount` column |
 
-## Testing
+Схема и миграции — `data/FinanceDatabase.kt`. FTS — `data/TransactionFts.kt`.
 
-| Type | Count | Framework |
-|------|-------|-----------|
-| Unit | 136 (16 файлов) | JUnit4 + Kotest + Turbine + MockK |
-| Instrumented | 37 (6 файлов) | Room DAO tests, MigrationTest |
+## Coding Conventions
 
-Run: ./gradlew testDebugUnitTest
+### Kotlin
+- Официальные Kotlin Coding Conventions.
+- `data class` для состояния, `sealed interface` для событий.
+- Идентификаторы — автоинкрементный `Long` из Room.
+- Расширения — в отдельных файлах (например `Modifier.elevationShadow` в `ui/theme/Theme.kt`).
+- Все пользовательские строки — в `res/values/strings.xml`, без хардкода.
+- Дата/время — `java.time.*` или обёртки в `DateUtils`.
+
+### Jetpack Compose
+- Экранные composable — stateless; состояние поднято в ViewModel.
+- Состояние форм: `remember { mutableStateOf() }` только в composable-обёртках;
+  `MutableStateFlow` — в ViewModel.
+- У каждого экрана и переиспользуемого компонента — `@Preview` (на stateless-функции
+  с sample data, без ViewModel); превью должны компилироваться.
+- Тема — через `FinanceTheme.colors`.
+- Навигация — Compose Navigation, маршруты в `sealed class Screen`.
+- Анимации — минимальные, без избыточных эффектов.
+
+### Database (Room)
+- DAO возвращают `Flow<List<Entity>>` или `suspend`-функции.
+- Сложные запросы — через `@Query`, без сырых курсоров.
+- Полнотекстовый поиск — `TransactionFts` (FTS4).
+- Миграции: поднять версию + добавить `Migration` (с тестом).
+
+### DI (Hilt)
+- ViewModel: `@HiltViewModel`. Репозитории: `@Inject constructor`.
+- Модули: `@Module @InstallIn`. Кодогенерация — KSP (не kapt).
+
+### Testing
+- **Unit:** 383 теста, 42 файла в `app/src/test/` (`ExampleUnitTest.kt` — заглушка,
+  `XlsxTestFixtures.kt` — фикстуры). Покрытие: FormatUtils, DateUtils, DateMask,
+  CSVHelper, ExcelDate, XlsxWriter/Reader, BackupManager, EventHelper, Haptics,
+  история, тема, launcher, note-buckets, напоминания, `*ViewModel`,
+  DashboardDecorator/MonthAggregator, UserPreferencesRepository и др.
+- **Instrumented:** 64 теста, 9 классов в 10 файлах (`TestDatabase.kt` — хелпер,
+  тестов не содержит): `TransactionDaoTest` (20), `GoalDaoTest` (10),
+  `CategoryDaoTest` (8), `PrivacyHintDialogTest` (7), `ToggleSemanticsAccessibilityTest` (6),
+  `MigrationTest` (5), `ModalHeroTest` (4), `SwipeButtonLayoutAccessibilityTest` (3),
+  `ExampleInstrumentedTest` (1). Запуск: `./gradlew connectedDebugAndroidTest`.
+- Стек: JUnit4 + Kotest assertions, Turbine для Flow, MockK для ViewModel.
+- Новый код покрывать unit-тестами и (где выполнимо) instrumented-тестами DAO.
+- Перед коммитом: `./gradlew testDebugUnitTest`.
 
 ## Build
 
 ```bash
 ./gradlew assembleDebug          # Build APK
 ./gradlew testDebugUnitTest      # Unit tests
+./gradlew connectedDebugAndroidTest   # Instrumented tests (эмулятор)
+```
+
+## File Structure
+
+```
+app/src/main/java/com/example/marle/
++-- data/            # Room DAOs, entities, Repository, Converters, UserPreferencesRepository
++-- di/              # Hilt DI (AppModule.kt)
++-- navigation/      # Screen.kt (routes), NavGraph.kt
++-- notifications/   # NotificationController, ReminderPolicy, ReminderScheduler, ReminderWorker
++-- screens/         # 19 Compose-экранов
++-- ui/
+|   +-- components/  # 42 переиспользуемых компонента
+|   +-- theme/       # Theme, Primitives, Typography, ColorContrast
+|   +-- tokens/      # Spacing, Radius
++-- utils/           # DateUtils, DateMask, FormatUtils, CSVHelper, Xlsx*, BackupManager,
+|                    # EventHelper, UiEvent, Currency, Haptics, HistoryGroups, NoteBuckets, ...
++-- viewmodels/      # 8 ViewModel + 3 вспомогательных файла
++-- ComponentPreview.kt
++-- MainActivity.kt
++-- MarleApp.kt
++-- MarleApplication.kt
 ```
 
 ## Known Issues
 
 | Status | Issue |
 |--------|-------|
-| Blocked | AGP 9 + Hilt (kapt banned, KSP incompatible) |
-| Blocked | Kotlin 2.4+ + KSP 2.3.x (bytecode issues) |
-| Blocked | Room 2.7+ + AGP 9 (requires new KSP format) |
+| Blocked | AGP 9 + Hilt (kapt запрещён, KSP несовместим) |
+| Blocked | Kotlin 2.4+ + KSP 2.3.x (проблемы байткода) |
+| Blocked | Room 2.7+ + AGP 9 (нужен новый формат KSP) |
 
-Формы переживают rotation (`rememberSaveable` — backlog 5.1 done). Полный список открытых
-пунктов — в `docs/backlog.md`.
-
-## File Structure
-
-```
-app/src/main/java/.../
-+-- data/              # Room DAOs, Repository, entities, converters
-+-- di/                # Hilt DI modules
-+-- navigation/        # Screen routes, NavGraph
-+-- screens/           # 17 screen composables
-+-- ui/
-|   +-- components/    # 35 reusable components
-|   +-- tokens/        # Spacing, Radius
-+-- ui/theme/          # Theme, Primitives, Typography
-+-- utils/             # FormatUtils, DateUtils, CSVHelper, etc.
-+-- viewmodels/        # FinanceVM, CategoriesVM, GoalsVM, BackupVM, SettingsVM, ThemeVM
-+-- MarleApp.kt
-+-- MarleApplication.kt
-+-- MainActivity.kt
-+-- ComponentPreview.kt
-```
+Формы переживают rotation (`rememberSaveable` — backlog 5.1 done). Полный список
+открытых пунктов — в `docs/backlog.md`; протокол правок — `docs/safe-fix.md`.
