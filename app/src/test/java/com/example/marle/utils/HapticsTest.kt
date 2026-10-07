@@ -21,7 +21,7 @@ class HapticsTest {
 
         haptics.select()
 
-        feedback.performed shouldBe listOf(HapticFeedbackType.TextHandleMove)
+        feedback.performed shouldBe listOf(HapticFeedbackType.KeyboardTap)
     }
 
     @Test
@@ -54,7 +54,7 @@ class HapticsTest {
     @Test
     fun `verbs use distinct feedback types so they are distinguishable`() {
         val distinct = setOf(
-            HapticFeedbackType.TextHandleMove,
+            HapticFeedbackType.KeyboardTap,
             HapticFeedbackType.Confirm,
             HapticFeedbackType.Reject
         )

@@ -1,5 +1,15 @@
 # Change History
 
+### 2026-10-07 — fix: тактильный отклик выбора на API 26 (12.26)
+
+| | |
+|---|---|
+| 🔍 Root cause | `Haptics.select()` использовал `HapticFeedbackType.TextHandleMove`. `androidx.core.view.HapticFeedbackConstantsCompat.getFeedbackConstantOrFallback` для `SDK_INT < 27` переводит его в `NO_HAPTICS` (−1), поэтому при `minSdk = 26` отклик на чипах/тумблерах/чекбоксах пропадал. |
+| 🔧 Fix | `select()` переведён на `HapticFeedbackType.KeyboardTap`. По декомпилированной цепочке Compose (`DefaultHapticFeedback`) → `ViewCompat.performHapticFeedback` константа `KEYBOARD_TAP` = 3 доступна с API 3 и на 26 не понижается. Тесты `HapticsTest` обновлены. |
+| 📡 Blast Zone | `utils/Haptics.kt`, `utils/HapticsTest.kt`. Остальные глаголы (`confirm`/`error`) не тронуты — их `Confirm`/`Reject` на API < 30 `ViewCompat` отображает в рабочие `VIRTUAL_KEY`/`LONG_PRESS`. |
+| ⚠️ Risks | `KeyboardTap` — лёгкий тап, может ощущаться чуть иначе, чем `TextHandleMove` на API 27+. Семантика «выбор» сохранена. |
+| ✅ How to Verify | `./gradlew testDebugUnitTest` → 411 тестов, 0 падений. |
+
 ### 2026-10-07 — fix: формат денег по выбранной локали и обратная связь по сумме (12.24)
 
 | | |

@@ -18,9 +18,15 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
  */
 class Haptics(private val feedback: HapticFeedback) {
 
-    /** Лёгкий отклик на выбор: чип, тумблер, сегмент, чекбокс, радио. */
+    /**
+     * Лёгкий отклик на выбор: чип, тумблер, сегмент, чекбокс, радио.
+     *
+     * `KeyboardTap` (константа `KEYBOARD_TAP`, API 3), а не `TextHandleMove`:
+     * последний на API < 27 превращается в `NO_HAPTICS` и на `minSdk = 26`
+     * не даёт отклика.
+     */
     fun select() {
-        feedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        feedback.performHapticFeedback(HapticFeedbackType.KeyboardTap)
     }
 
     /** Фиксация действия: подтверждение в модалке, сохранение. */

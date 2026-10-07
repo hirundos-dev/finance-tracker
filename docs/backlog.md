@@ -1073,9 +1073,9 @@ All items follow the template from `docs/improvement.md`.
 **Fix:** `startOfDaysAgo` в `DateUtils` считает границы календарно (`LocalDate.minusDays`); `History.kt` использует её; `DateMask.dateMillisWithTimeOf` сводит дубль из `EditTransactionScreen`. Семантика `Transaction.date` не менялась (отдельная задача). Тесты: `DateUtilsTest` (граница через DST-переход), `DateMaskTest` (сохранение времени суток).
 
 **12.26 `Haptics.select()` не работает на API 26**
-**Status:** open
+**Status:** closed (2026-10-07)
 **Проблема:** `Haptics.kt:23` использует `HapticFeedbackType.TextHandleMove`, а `HapticFeedbackConstantsCompat` для SDK < 27 отображает его в `NO_HAPTICS`, то есть при `minSdk = 26` отклик на чипах/тумблерах/чекбоксах отсутствует. Семантически для «выбора» уместнее `KeyboardTap`/`VirtualKey`.
-**Fix:** выбрать константу с корректным fallback на 26.
+**Fix:** `select()` переведён на `HapticFeedbackType.KeyboardTap` (Android-константа `KEYBOARD_TAP` = 3, доступна с API 3; `ViewCompat` не понижает её). Тесты `HapticsTest` обновлены.
 
 **12.27 Гигиена репозитория и документации**
 **Status:** open (частично: `AGENTS.md`/`about.md` переписаны 2026-10-07)
