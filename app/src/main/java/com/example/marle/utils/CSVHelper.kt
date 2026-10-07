@@ -77,7 +77,7 @@ object CSVHelper {
 
         try {
             inputStream.bufferedReader().use { reader ->
-                val lines = reader.readLines()
+                val lines = readCsvRecords(reader)
                 var currentSection = ""
                 var headerSkipped = false
 
@@ -340,6 +340,38 @@ object CSVHelper {
             logger.log(Level.WARNING, "Failed to parse goal row (${row.length} chars)", e)
             null
         }
+    }
+
+    /**
+     * Читает записи CSV, уважая кавычки: перевод строки внутри поля в кавычках —
+     * часть значения, а не конец записи. Удвоенная кавычка внутри поля —
+     * одна литеральная кавычка (два переключения inQuotes), поэтому граница
+     * записи определяется простым переключением флага.
+     */
+    internal fun readCsvRecords(reader: java.io.BufferedReader): List<String> {
+        val records = mutableListOf<String>()
+        val current = StringBuilder()
+        var inQuotes = false
+
+        var code = reader.read()
+        while (code != -1) {
+            val char = code.toChar()
+            when {
+                char == '"' -> {
+                    inQuotes = !inQuotes
+                    current.append(char)
+                }
+                char == '\n' && !inQuotes -> {
+                    // \r остаётся от CRLF-терминатора строки — срезаем его.
+                    records.add(current.toString().removeSuffix("\r"))
+                    current.clear()
+                }
+                else -> current.append(char)
+            }
+            code = reader.read()
+        }
+        if (current.isNotEmpty()) records.add(current.toString().removeSuffix("\r"))
+        return records
     }
 
     private fun parseCsvRow(row: String): List<String> {

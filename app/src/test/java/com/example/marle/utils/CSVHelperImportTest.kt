@@ -378,4 +378,34 @@ class CSVHelperImportTest {
         result.transactions shouldHaveSize 1
         result.transactions[0].note shouldBe "=SUM(A1)"
     }
+
+    @Test
+    fun `import CSV with newline inside quoted field`() {
+        val csv = (
+            "#FINANCETRACKER BACKUP v1\n" +
+                "#TRANSACTIONS\n" +
+                "date;type;category;amount;note\n" +
+                "17.07.2026 12:00;EXPENSE;Еда;100.00;\"первая\nвторая\"\n"
+            ).toInputStream()
+
+        val result = CSVHelper.importFromCSV(csv)
+
+        result.transactions shouldHaveSize 1
+        result.transactions[0].note shouldBe "первая\nвторая"
+    }
+
+    @Test
+    fun `import CSV with CRLF inside quoted field`() {
+        val csv = (
+            "#FINANCETRACKER BACKUP v1\r\n" +
+                "#TRANSACTIONS\r\n" +
+                "date;type;category;amount;note\r\n" +
+                "17.07.2026 12:00;EXPENSE;Еда;100.00;\"первая\r\nвторая\"\r\n"
+            ).toInputStream()
+
+        val result = CSVHelper.importFromCSV(csv)
+
+        result.transactions shouldHaveSize 1
+        result.transactions[0].note shouldBe "первая\r\nвторая"
+    }
 }
