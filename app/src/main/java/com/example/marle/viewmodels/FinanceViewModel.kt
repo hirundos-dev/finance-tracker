@@ -23,6 +23,7 @@ import com.example.marle.utils.startOfMonth
 import com.example.marle.utils.startOfYear
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
@@ -34,7 +35,8 @@ class FinanceViewModel @Inject constructor(
     private val repository: TransactionRepository,
     private val categoryRepository: CategoryRepository,
     @ApplicationContext private val context: Context,
-    private val eventHelper: EventHelper
+    private val eventHelper: EventHelper,
+    private val computationDispatcher: CoroutineDispatcher = Dispatchers.Default
 ) : ViewModel() {
 
     val events: Flow<UiEvent> = eventHelper.events
@@ -55,7 +57,7 @@ class FinanceViewModel @Inject constructor(
     ) { totals, categoryTotals ->
         buildMonthSummaries(totals, categoryTotals)
     }.distinctUntilChanged()
-        .flowOn(Dispatchers.Default)
+        .flowOn(computationDispatcher)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     private val allCategoriesFlow: Flow<List<Category>> = combine(
@@ -75,7 +77,7 @@ class FinanceViewModel @Inject constructor(
     ) { months, categories ->
         months?.let { buildMonthData(it, categories) }
     }.distinctUntilChanged()
-        .flowOn(Dispatchers.Default)
+        .flowOn(computationDispatcher)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     @Stable
@@ -127,7 +129,7 @@ class FinanceViewModel @Inject constructor(
                 incomeCategories = incomeCats
             )
         }?.sortedBy { it.year } ?: emptyList()
-    }.flowOn(Dispatchers.Default)
+    }.flowOn(computationDispatcher)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     val allYearsDisplayData: StateFlow<List<MonthData>?> = combine(
@@ -136,7 +138,7 @@ class FinanceViewModel @Inject constructor(
     ) { years, categories ->
         years?.let { buildYearData(it, categories) }
     }.distinctUntilChanged()
-        .flowOn(Dispatchers.Default)
+        .flowOn(computationDispatcher)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     /**
@@ -145,7 +147,7 @@ class FinanceViewModel @Inject constructor(
      */
     val recentTransactions: StateFlow<List<Transaction>?> = repository.getRecentTransactions(RECENT_TRANSACTIONS_LIMIT)
         .distinctUntilChanged()
-        .flowOn(Dispatchers.Default)
+        .flowOn(computationDispatcher)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     suspend fun getTransactionById(id: Long) = repository.getTransactionById(id)

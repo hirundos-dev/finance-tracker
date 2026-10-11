@@ -2,6 +2,16 @@
 
 ## Change Log
 
+### 2026-10-07 — refactor: агрегатные потоки `FinanceViewModel` на инъецируемом диспетчере + тесты агрегаций (12.22)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Агрегатные потоки `FinanceViewModel` (5 мест) жёстко использовали `flowOn(Dispatchers.Default)`: вычисления `buildMonthSummaries`/`buildMonthData`/группировки по годам выполнялись на реальном пуле потоков — детерминированно протестировать `allMonthsData`/`allYearsData` (и их производные) в `runTest` было нельзя. |
+| 🔧 Fix | В конструктор добавлен `computationDispatcher: CoroutineDispatcher = Dispatchers.Default`, 5× `flowOn(Dispatchers.Default)` → `flowOn(computationDispatcher)`; в `AppModule` — `@Provides provideComputationDispatcher(): CoroutineDispatcher = Dispatchers.Default` (Dagger требует биндинг даже при default-value параметре). Продакшен-поведение не изменилось. Добавлены 2 теста (`FinanceViewModelTest`): `allMonthsData` агрегирует общие и категорийные месячные итоги; `allYearsData` группирует месяцы по годам и склеивает категории. ВАЖНО (зафиксировано в тесте): `combine(repository.getMonthTotals(), …)` захватывает флоу репозитория в момент конструирования VM — стабы должны стоять до создания VM. |
+| 📡 Blast Zone | `FinanceViewModel.kt` (конструктор + 5 `flowOn`), `di/AppModule.kt` (+1 `@Provides`), `FinanceViewModelTest.kt` (передача `testDispatcher` + 2 теста). Hilt-граф: новый singleton-биндинг `CoroutineDispatcher`. `assembleDebug` — чистый билд Hilt. |
+| ⚠️ Risks | Низкие: в проде диспетчер тот же (`Default`); тесты получили `UnconfinedTestDispatcher` — агрегации детерминированы. Глобальный биндинг `CoroutineDispatcher` — до появления второго потребителя с другим диспетчером конфликтов нет (сейчас потребитель один). |
+| ✅ How to Verify | `assembleDebug` SUCCESS; `testDebugUnitTest` → 430 тестов, 0 падений (+2). |
+
 ### 2026-10-07 — refactor: последние raw-`launch` переведены на `safeLaunch` (12.30)
 
 | | |

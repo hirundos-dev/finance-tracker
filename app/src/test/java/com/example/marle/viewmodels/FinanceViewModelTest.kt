@@ -5,6 +5,9 @@ import androidx.paging.PagingData
 import app.cash.turbine.test
 import com.example.marle.data.Category
 import com.example.marle.data.CategoryRepository
+import com.example.marle.data.CategoryTotalWithCount
+import com.example.marle.data.MonthCategoryDto
+import com.example.marle.data.MonthTotalDto
 import com.example.marle.data.PeriodSummaryDto
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionRepository
@@ -14,6 +17,7 @@ import com.example.marle.utils.SnackbarType
 import com.example.marle.utils.UiEvent
 import com.example.marle.utils.endOfMonth
 import com.example.marle.utils.endOfYear
+import com.example.marle.utils.getMonthName
 import com.example.marle.utils.startOfMonth
 import com.example.marle.utils.startOfYear
 import io.kotest.matchers.collections.shouldHaveSize
@@ -80,7 +84,7 @@ class FinanceViewModelTest {
             flowOf(listOf(testTransaction))
 
         eventHelper = EventHelper()
-        viewModel = FinanceViewModel(repository, categoryRepository, context, eventHelper)
+        viewModel = FinanceViewModel(repository, categoryRepository, context, eventHelper, testDispatcher)
     }
 
     @After
@@ -112,6 +116,81 @@ class FinanceViewModelTest {
             cancelAndIgnoreRemainingEvents()
         }
         verify { repository.getRecentTransactions(FinanceViewModel.RECENT_TRANSACTIONS_LIMIT) }
+    }
+
+    @Test
+    fun `allMonthsData aggregates totals and categories by month`() = runTest {
+        // combine(...) захватывает флоу репозитория в момент конструирования VM,
+        // поэтому VM создаём после стабов
+        every { repository.getMonthTotals() } returns flowOf(
+            listOf(
+                MonthTotalDto(2026, 1, TransactionType.INCOME, 100.0),
+                MonthTotalDto(2026, 1, TransactionType.EXPENSE, 40.0)
+            )
+        )
+        every { repository.getMonthCategoryTotals() } returns flowOf(
+            listOf(MonthCategoryDto(2026, 1, TransactionType.EXPENSE, "Еда", 40.0, 2))
+        )
+        val vm = FinanceViewModel(repository, categoryRepository, context, eventHelper, testDispatcher)
+
+        vm.allMonthsData.test {
+            var months = awaitItem()
+            if (months == null) months = awaitItem()
+
+            months shouldBe listOf(
+                FinanceViewModel.MonthSummary(
+                    label = getMonthName(0),
+                    year = 2026,
+                    month = 0,
+                    income = 100.0,
+                    expense = 40.0,
+                    expenseCategories = listOf(CategoryTotalWithCount("Еда", 40.0, 2)),
+                    incomeCategories = emptyList()
+                )
+            )
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `allYearsData groups months by year and merges categories`() = runTest {
+        every { repository.getMonthTotals() } returns flowOf(
+            listOf(
+                MonthTotalDto(2025, 12, TransactionType.INCOME, 10.0),
+                MonthTotalDto(2025, 12, TransactionType.EXPENSE, 5.0),
+                MonthTotalDto(2026, 1, TransactionType.INCOME, 100.0),
+                MonthTotalDto(2026, 1, TransactionType.EXPENSE, 40.0)
+            )
+        )
+        every { repository.getMonthCategoryTotals() } returns flowOf(
+            listOf(MonthCategoryDto(2026, 1, TransactionType.EXPENSE, "Еда", 40.0, 2))
+        )
+        val vm = FinanceViewModel(repository, categoryRepository, context, eventHelper, testDispatcher)
+
+        vm.allYearsData.test {
+            var years = awaitItem()
+            if (years == null) years = awaitItem()
+
+            years shouldBe listOf(
+                FinanceViewModel.YearSummary(
+                    label = "2025",
+                    year = 2025,
+                    income = 10.0,
+                    expense = 5.0,
+                    expenseCategories = emptyList(),
+                    incomeCategories = emptyList()
+                ),
+                FinanceViewModel.YearSummary(
+                    label = "2026",
+                    year = 2026,
+                    income = 100.0,
+                    expense = 40.0,
+                    expenseCategories = listOf(CategoryTotalWithCount("Еда", 40.0, 2)),
+                    incomeCategories = emptyList()
+                )
+            )
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 
     // ===== Делегирование в репозиторий =====
