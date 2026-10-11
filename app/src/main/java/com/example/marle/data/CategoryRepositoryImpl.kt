@@ -59,7 +59,7 @@ class CategoryRepositoryImpl(
     } catch (e: Exception) {
         logger.log(Level.WARNING, "getAllOnce failed", e)
         _onError.tryEmit(Unit)
-        emptyList()
+        throw e
     }
 
     override suspend fun clearAll() {

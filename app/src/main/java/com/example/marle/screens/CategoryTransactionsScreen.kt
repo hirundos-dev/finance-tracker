@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -188,7 +189,16 @@ private fun CategoryTransactionsScreenContent(
 
     var comparisonBase by remember { mutableDoubleStateOf(0.0) }
     LaunchedEffect(decodedName, year, month, categoryType) {
-        comparisonBase = computeComparisonBase(decodedName, categoryType, year, month)
+        // Скалярные чтения (среднее/сумма за период) бросают при ошибке БД, иначе
+        // подмена нулём выдавала бы неверное «сравнение». На ошибке тег сравнения
+        // скрывается (base = 0), а причину пользователь видит в снакбаре onError.
+        comparisonBase = try {
+            computeComparisonBase(decodedName, categoryType, year, month)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            0.0
+        }
     }
 
     Scaffold(

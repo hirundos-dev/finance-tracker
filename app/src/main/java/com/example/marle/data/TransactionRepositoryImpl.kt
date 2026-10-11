@@ -150,7 +150,7 @@ class TransactionRepositoryImpl(
     } catch (e: Exception) {
         logger.log(Level.WARNING, "getTransactionCount failed", e)
         _onError.tryEmit(Unit)
-        0
+        throw e
     }
 
     /**
@@ -173,7 +173,7 @@ class TransactionRepositoryImpl(
     } catch (e: Exception) {
         logger.log(Level.WARNING, "getAverageMonthlyAmount failed", e)
         _onError.tryEmit(Unit)
-        0.0
+        throw e
     }
 
     override suspend fun getCategorySumByTypeAndPeriod(category: String, type: TransactionType, startDate: Long, endDate: Long): Double = try {
@@ -181,7 +181,7 @@ class TransactionRepositoryImpl(
     } catch (e: Exception) {
         logger.log(Level.WARNING, "getCategorySumByTypeAndPeriod failed", e)
         _onError.tryEmit(Unit)
-        0.0
+        throw e
     }
 
     override suspend fun addTransaction(transaction: Transaction) {
