@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -33,6 +34,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -115,7 +117,7 @@ fun ModalCard(
                     if (scrimStyle == ModalCardScrimStyle.Strong) {
                         Color.Black.copy(alpha = 0.2f)
                     } else {
-                        Color.Black.copy(alpha = 0.2f)
+                        Color.Black.copy(alpha = 0.1f)
                     }
                 )
                 .clickable(
@@ -179,23 +181,21 @@ private fun ModalCardBody(
     val contentWidth = cardWidth - horizontalMargin * 2
     val closeContentDescription = stringResource(R.string.close)
 
+    val currentOnDismiss by rememberUpdatedState(onDismiss)
     val bodyModifier = if (enableSwipeDismiss) {
-        Modifier.swipeDownToDismiss(onDismiss)
+        Modifier.swipeDownToDismiss(currentOnDismiss)
     } else {
         Modifier
     }
-
-    val noRippleInteraction = remember { MutableInteractionSource() }
 
     Column(
         modifier = bodyModifier
             .clip(RoundedCornerShape(Radius.xl))
             .background(FinanceTheme.colors.backgroundElevated01)
-            .clickable(
-                interactionSource = noRippleInteraction,
-                indication = null,
-                enabled = true
-            ) { },
+            // Тапы по карточке поглощаются без экспонирования «кликабельности» в a11y:
+            // пустой clickable {} объявлял карточку кнопкой без действия. Так же не даём
+            // тапу «просочиться» на кликабельный фон (скрим) и закрыть модалку.
+            .pointerInput(Unit) { detectTapGestures { } },
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
