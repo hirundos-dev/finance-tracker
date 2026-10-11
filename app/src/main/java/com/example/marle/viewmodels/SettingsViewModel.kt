@@ -53,6 +53,12 @@ class SettingsViewModel @Inject constructor(
     private val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
     private var privacyListener: SensorEventListener? = null
 
+    // Единственный источник истины «приложение на переднем плане». Сенсор
+    // регистрируется по двум событиям (изменение настройки и lifecycle), и без
+    // этого флага эмиссия DataStore, пришедшая уже после ON_STOP, включала бы
+    // сенсор в фоне (переворот телефона в кармане скрывал бы суммы).
+    private var isForegrounded = false
+
     init {
         // Чтение настроек из DataStore может упасть (повреждённый файл): без
         // safeLaunch исключение в viewModelScope роняло процесс.
@@ -70,6 +76,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     private fun registerSensor() {
+        if (!isForegrounded) return
         val gravitySensor = sensorManager?.getDefaultSensor(Sensor.TYPE_GRAVITY) ?: return
         if (privacyListener != null) return
         val listener = object : SensorEventListener {
@@ -95,11 +102,13 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun onAppBackgrounded() {
+        isForegrounded = false
         unregisterSensor()
         gate.reset()
     }
 
     fun onAppForegrounded() {
+        isForegrounded = true
         if (privacyHideEnabled.value) registerSensor()
     }
 

@@ -2,6 +2,16 @@
 
 ## Change Log
 
+### 2026-10-07 — fix: сенсор гравитации не регистрируется в фоне (12.16)
+
+| | |
+|---|---|
+| 🔍 Root cause | `SettingsViewModel` регистрировал сенсор по двум независимым источникам — коллектору `privacyHideEnabled` (DataStore) и lifecycle-колбэкам (`MainActivity`). При включении настройки уже после `ON_STOP` коллектор вызывал `registerSensor()` в фоне: переворот телефона в кармане скрывал бы суммы. |
+| 🔧 Fix | Введён флаг `isForegrounded` — единственный источник истины. `registerSensor()` возвращается при `!isForegrounded`; `onAppBackgrounded` сбрасывает флаг и отменяет регистрацию, `onAppForegrounded` восстанавливает по текущему значению настройки. Оба пути проходят один гейт. |
+| 📡 Blast Zone | `viewmodels/SettingsViewModel.kt`, `viewmodels/SettingsViewModelTest.kt`. `MainActivity` (caller lifecycle-методов) и `MarleApp` — не тронуты; контракт `onAppBackgrounded`/`onAppForegrounded` сохранён. |
+| ⚠️ Risks | Если `ON_STOP` не придёт (нестандартный переход), флаг останется `true` — поведение как раньше. Окно между `ON_STOP` и отменой в той же кадренной сессии отсутствует: флаг и `unregisterListener` выполняются синхронно. |
+| ✅ How to Verify | `./gradlew testDebugUnitTest` → 413 тестов, 0 падений; два новых теста: включение в фоне не вызывает `registerListener`, уход в фон вызывает `unregisterListener`. Mutation check: удаление гейта валит `enabling privacy while backgrounded…` (registerListener 1 вместо 0). |
+
 ### 2026-10-07 — chore: комментарии сборки приведены к факту (12.20)
 
 | | |

@@ -1,6 +1,9 @@
 package com.example.marle.viewmodels
 
 import android.content.Context
+import android.hardware.Sensor
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import com.example.marle.data.UserPreferencesRepository
 import com.example.marle.utils.EventHelper
 import com.example.marle.utils.SnackbarType
@@ -12,6 +15,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -113,6 +117,53 @@ class SettingsViewModelTest {
         viewModel.onAppBackgrounded()
         viewModel.onAppForegrounded()
         viewModel.privacyHidden.value shouldBe false
+    }
+
+    @Test
+    fun `enabling privacy while backgrounded does not register the sensor`() = runTest {
+        val sensorManager = mockk<SensorManager>(relaxed = true)
+        every { context.getSystemService(Context.SENSOR_SERVICE) } returns sensorManager
+        every { sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY) } returns mockk<Sensor>(relaxed = true)
+        val stateFlow = MutableStateFlow(false)
+        every { repository.privacyHideEnabled } returns stateFlow
+        val vm = SettingsViewModel(repository, context, eventHelper)
+
+        vm.onAppBackgrounded()
+        stateFlow.value = true
+        runCurrent()
+
+        verify(exactly = 0) {
+            sensorManager.registerListener(any<SensorEventListener>(), any<Sensor>(), any<Int>())
+        }
+
+        vm.onAppForegrounded()
+        runCurrent()
+
+        verify(exactly = 1) {
+            sensorManager.registerListener(any<SensorEventListener>(), any<Sensor>(), any<Int>())
+        }
+    }
+
+    @Test
+    fun `backgrounding unregisters the sensor`() = runTest {
+        val sensorManager = mockk<SensorManager>(relaxed = true)
+        every { context.getSystemService(Context.SENSOR_SERVICE) } returns sensorManager
+        every { sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY) } returns mockk<Sensor>(relaxed = true)
+        val stateFlow = MutableStateFlow(false)
+        every { repository.privacyHideEnabled } returns stateFlow
+        val vm = SettingsViewModel(repository, context, eventHelper)
+
+        vm.onAppForegrounded()
+        stateFlow.value = true
+        runCurrent()
+
+        verify(exactly = 1) {
+            sensorManager.registerListener(any<SensorEventListener>(), any<Sensor>(), any<Int>())
+        }
+
+        vm.onAppBackgrounded()
+
+        verify(exactly = 1) { sensorManager.unregisterListener(any<SensorEventListener>()) }
     }
 
     // Тесты «не вибрирует» удалены вместе с VibrationController: вибрации в
