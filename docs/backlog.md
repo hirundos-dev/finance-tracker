@@ -1061,7 +1061,7 @@ All items follow the template from `docs/improvement.md`.
 **Остаётся:** `NavGraph` (Compose-тест, instrumented). `ThemeLogic` фактически покрыт `ThemeModeTest` (все 6 веток `isDark`); `LauncherIconState.apply` покрыт `LauncherIconControllerTest` (порядок enable-первым и ровно один включённый алиас) — эти два пункта закрыты по факту, отдельные тесты не нужны.
 
 **12.23 Доступность и мелочи UI**
-**Status:** open
+**Status:** closed (2026-10-11)
 **Проблема:** 32dp-кружки выбора цвета без семантики и подписи (`AddCategoryScreen.kt:153-165`, `EditCategoryScreen.kt:228-240`, `AddGoalScreen.kt:175-187`, `EditGoalScreen.kt:214-226`); `contentDescription = iconOption.name` — английские идентификаторы иконок; тач-таргеты < 48dp (`Chip.kt:55,108,147-154`, `AppSearchField.kt:175-180`); кликабельный текст без роли (`Dashboard.kt:291-298`); дубли фокус-таргетов (`ThemeScreen.kt:129+149`, `LanguageScreen.kt:117+135`); вкладки нижнего бара без `selected`/`Role.Tab` (`FloatingTabBar.kt:122-131`); `AccordionItem.kt:66` кладёт действие в `stateDescription`. Отдельно `ModalCard.kt`: обе ветки `scrimStyle` дают один цвет (`:115-119`), пустой `clickable {}` на карточке (`:194-198`), `swipeDownToDismiss` без `rememberUpdatedState` (`:309-321`).
 **Fix:** семантика выбора для кружков, локализованные описания, минимальные зоны касания, чистка `ModalCard`.
 

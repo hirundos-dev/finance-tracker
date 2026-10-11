@@ -2,6 +2,18 @@
 
 ## Change Log
 
+### 2026-10-11 — fix: доступность и мелочи UI (12.23)
+
+Выполнено 6 логических коммитов:
+
+| | |
+|---|---|
+| 🔍 Root Cause | 8 дефектов доступности в разных компонентах: 32dp-кружки выбора цвета без семантики/подписи (4 экрана форм); пикеры иконок с английскими идентификаторами в `contentDescription` и без `selected`/роли (4 экрана); тач-таргеты < 48dp (чипы 40dp, сброс фильтра 24dp, крестик поиска 40dp); кликабельный текст «Все» без роли; дубли фокус-таргетов (карточка + вложенный `RadioButton` в теме/языке); вкладки нижнего бара без `selected`/`Role.Tab`; `AccordionItem` клал действие в `stateDescription`; `ModalCard`: обе ветки `scrimStyle` давали один цвет, пустой `clickable {}` объявлял карточку кнопкой, `swipeDownToDismiss` держал устаревший `onDismiss`. |
+| 🔧 Fix | **1) ModalCard** (`893b07b`): `scrimStyle` Light/Strong разведены (0.1/0.2 — дефолт Strong не изменился); пустой `clickable {}` заменён на поглощение тапов без семантики (`pointerInput + detectTapGestures`); `onDismiss` передан через `rememberUpdatedState`. **2) AccordionItem** (`742fdaa`): действие («Показать/Скрыть детали») перенесено в `contentDescription`, в `stateDescription` — состояние («Развёрнуто/Свёрнуто», новые строки `accessibility_*` ru/en). **3) Роли** (`208b86b`): вкладки `FloatingTabBar` — `selectable(selected, Role.Tab)` + `mergeDescendants`, `contentDescription` иконки убран (подпись несёт текст вкладки); «Все» на дашборде — `clickable(role = Role.Button)`. **4) Дубли фокуса** (`7663ddc`): карточка темы/опция языка — `selectable(Role.RadioButton)` + `mergeDescendants`, вложенный `RadioButton` переведён в визуальный режим (`onClick: (() -> Unit)?` в кастомном компоненте; при null — без семантики и обработчика). **5) Тач-таргеты** (`12ec3ab`): чипы 40→48dp, сброс фильтра 24→48dp, крестик поиска 40→48dp (поле уже было `minHeight 48`). **6) Кружки и иконки** (`cc4d4d0`): кружки цвета (32dp) и пикеры иконок (40dp) — `selectable(Role.RadioButton)` + `selected` + подпись, тач-зона через `minimumInteractiveComponentSize()` (визуальный размер прежний); подписи иконок локализованы — `iconLabelRes(name)` в `CategoryIcons.kt`, 45 строк `icon_*` в ru/en (плюс охвачены `AddCategoryScreen`/`EditCategoryScreen`, у которых дефект был идентичным, не только экраны целей из бэклога). |
+| 📡 Blast Zone | 12 файлов: `ModalCard`, `AccordionItem`, `FloatingTabBar`, `Chip`, `AppSearchField`, `RadioButton`, `Dashboard`, `ThemeScreen`, `LanguageScreen`, `AddCategoryScreen`, `EditCategoryScreen`, `AddGoalScreen`, `EditGoalScreen`, `CategoryIcons`, 2 файла строк. Поведение не менялось: только семантика/роли/размеры касания; видимые изменения — чипы и крестик поиска слегка крупнее (48dp), scrim Light слабее (дефолт Strong прежний). |
+| ⚠️ Risks | Низкие. Семантика проверяется инструментированными тестами (не выполнялись — нет эмулятора); юнит-набор не затрагивался. `RadioButton` с `onClick = null` — новый допустимый режим, существующие вызовы (не-null) не изменились. `mergeDescendants` в `LanguageOption`/`ThemeCard` делает один фокус-таргет — проверено компиляцией, TalkBack-сценарий подтвердить на устройстве. |
+| ✅ How to Verify | `assembleDebug` SUCCESS; `testDebugUnitTest` → 430 тестов, 0 падений. На устройстве: TalkBack по экранам форм (кружки: «Цвет N, выбрано», иконки: русские подписи), вкладки нижнего бара с `Role.Tab`, чипы 48dp. |
+
 ### 2026-10-07 — fix: скалярные чтения больше не подменяют отказ значением по умолчанию (12.31)
 
 | | |
