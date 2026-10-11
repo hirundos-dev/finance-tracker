@@ -2,6 +2,26 @@
 
 ## Change Log
 
+### 2026-10-07 — docs: дедупликация history/about и закрытие 12.27
+
+| | |
+|---|---|
+| 🔍 Root cause | В `history.md` оставались два структурных раздела-снимка. `## Known Issues & Non-Obvious Patterns` (9 строк) оказался устаревшим дублем `backlog.md`: все ещё открытые пункты (contentType, хардкод строк, `allMonthsData` 3N-флоу, сломанные deep links, подавление `CancellationException`) уже заведены в `backlog.md`; остальные строки помечены resolved/removed. `## Current State` (23 строки) на треть дублировал `about.md`, а часть заметок была недостоверна (например «dark theme not wired» — тема выбирается с 12.x; `Locale`-хардкод `ru` снят в 12.24). |
+| 🔧 Fix | Обе секции удалены из `history.md`. Живые, но отсутствовавшие в `about.md` заметки (сбор состояния через `collectAsStateWithLifecycle`, SharedFlow-`onError` + `catchDbErrors`, `safeLaunch`, `SnackbarType`/`UiEvent`, SQL-агрегация и `HorizontalPager`, родительный падеж месяцев, сид категории «Доход», автоподбор категории (`userPickedCategory`), DRY-хелперы, ленивый `getCount`, `PeriodSummaryDto`, токены elevation) перенесены в `about.md` → новый раздел «Неочевидные детали реализации». В `backlog.md` пункт 12.27 переведён в `closed`. |
+| 📡 Blast Zone | `docs/history.md` (удалены два раздела-снимка), `docs/about.md` (добавлен раздел ≈11 пунктов), `docs/backlog.md` (статус 12.27). Код, тесты, схема БД — не тронуты. |
+| ⚠️ Risks | Удаление снимков необратимо в рабочем дереве (восстановимо из истории git). Перенесённые заметки проверены на актуальность по токенам в коде; устаревшие утверждения (Locale-хардкод, dark theme, `SearchScreen`) намеренно не перенесены. |
+| ✅ How to Verify | `grep -n "## Current State\|## Known Issues" docs/history.md` → пусто; `about.md` содержит раздел «Неочевидные детали реализации»; `backlog.md` 12.27 = `closed`. |
+
+### 2026-10-07 — chore: .gitignore для артефактов specs-cli и `.superpowers/sdd` (12.27)
+
+| | |
+|---|---|
+| 🔍 Root cause | В `.gitignore` не было правил для артефактов specs-cli: untracked `data/library.file.json` (24 МБ), `config/`, `specs/`, `.idea/.name` висели в `git status`. Директория `.superpowers/sdd/` несла свой `.gitignore` с `*`, но он не действует на уже отслеживаемые файлы, поэтому 5 файлов леджера оставались в индексе вопреки политике «`.superpowers/sdd/*` не коммитится». Отдельно: `.superpowers/audit/*` (7 файлов) — это evidence, на которое ссылаются `backlog.md` и `docs/audit/2026-09-09-code-audit.md`; их разотслеживать нельзя. |
+| 🔧 Fix | В `.gitignore` добавлены `/.idea/.name`, `/config/`, `/specs/`, `/data/` и `/.superpowers/sdd/` (именно sdd, не весь `.superpowers/`). 5 отслеживаемых файлов `.superpowers/sdd/` убраны из индекса (`git rm -r --cached .superpowers/sdd`), 7 файлов `.superpowers/audit/` оставлены отслеживаемыми. Вложенный `.superpowers/sdd/.gitignore` удалён как избыточный. |
+| 📡 Blast Zone | `.gitignore`; индекс (5 файлов sdd сняты с отслеживания); удалён `.superpowers/sdd/.gitignore`. Код, тесты, схема БД, `.superpowers/audit/` — не тронуты. |
+| ⚠️ Risks | Леджер `.superpowers/sdd/*` больше не попадёт в будущие коммиты; содержимое осталось на диске и в прежней истории. Evidence-файлы аудита сохранены — ссылки из `backlog.md:647` не рвутся. |
+| ✅ How to Verify | `git check-ignore -v .idea/.name config/ specs/ data/ .superpowers/sdd/progress.md` — совпадение; `.superpowers/audit/discovery.md` — не игнорируется и отслеживается; `git status` без мусора спайка. |
+
 ### 2026-10-07 — docs: приведён в порядок `docs/history.md` (12.27)
 
 | | |
@@ -2499,42 +2519,3 @@ Backlog переписан: 7 секций, ~30 пунктов, каждый с 
   - SettingsScreen: Snackbar → `context.getString(R.string...)`
   - `strings.xml`: добавлены `expenses_label`, `transactions_count`, `settings_import_error`
 - **FormatUtils:** `Locale("ru")` → `Locale.forLanguageTag("ru")`, `String.format(Locale.US, ...)`
-
-## Current State
-- **Stack:** Kotlin, Jetpack Compose, Room, Hilt, Coroutines, Flow
-- **minSdk:** 26 — `java.time.*` available natively
-- **Dashboard:** SQL aggregation (no in-memory filtering), HorizontalPager carousel (peek + scale + alpha) + Column
-- **Month names:** genitive via `java.time.DateTimeFormatter` (`getMonthNameGenitive`)
-- **Locale:** hardcoded Russian (`Locale.forLanguageTag("ru")`) in `DateUtils`/`FormatUtils`
-- **Database:** Room, FTS4 for transactions
-- **State collection:** `collectAsStateWithLifecycle()` — lifecycle-aware (13 calls)
-- **Navigation:** all routes through `Screen` sealed class; `routePattern` for parameterized routes
-- **Date formatting:** all `SimpleDateFormat`/`Date` usage eliminated — `java.time` only (`DateUtils`, `CSVHelper`, all screens)
-- **Elevation tokens:** `FinanceTheme.elevations` applied in `NavigationBarWithFab`, `cellTable` instead of hardcoded `dp`
-- **Dark theme:** `DarkTheme` defined but **not wired** (uses `LightTheme` only)
-- **Default category:** "Доход" seeded in DB (isDefault=true), editable but not deletable
-- **Category screens:** income + expense categories merged in one list
-- **Error handling:** `SharedFlow<Unit>` signal (onError) in all 3 repos — VM shows generic `R.string.error_load` via `catchDbErrors` helper
-- **Mutation error handling:** `safeLaunch(eventHelper, errorMsg, onFinally?)` extension on `CoroutineScope` — wraps try/catch with automatic error snackbar, used in all 4 ViewModels (12 call sites)
-- **Event system:** `EventHelper` (Channel) → `AppSnackbarHost` collects `UiEvent.ShowSnackbar` directly. No `SnackbarManager` intermediary
-- **SnackbarType enum:** defined in `UiEvent.kt` alongside `ShowSnackbar` event
-- **ShimmerEffect:** in `ui/components/` (not utils/)
-- **AddTransaction auto-category:** chip auto-highlights detected category after 500ms typing pause; manual chip pick disables auto-select (`userPickedCategory` flag)
-- **DRY helpers:** `catchDbErrors` (Flow extension), `safeLaunch` (coroutine helper), `rememberCategoryVisuals` (composable), `SwipeTransactionRow` (swipeable cell), `buildMonthSummaries` (pure function, unit tested)
-- **Category visuals:** lookup via `CategoriesViewModel` using `availableIconsByName`/`availableColors` maps
-- **Transaction count:** lazy `getCount(): Int` query (no full table scan)
-- **Period summary:** single `PeriodSummaryDto` query (not 2 separate queries)
-
-## Known Issues & Non-Obvious Patterns
-
-| # | Issue | File(s) | Severity | Status |
-|---|-------|---------|----------|--------|
-| 1 | `allMonthsData: StateFlow<List<MonthSummary>?>` — null=loading, empty=no data | `FinanceViewModel.kt` | Info | documented |
-| 2 | `allMonthsData` создаёт 3N активных Room-флоу (N = число месяцев) | `FinanceViewModel.kt` | Medium | deferred |
-| 3 | LazyColumn без `contentType` — может влиять на анимацию | Множество файлов | Low | backlog |
-| 4 | 75+ hardcoded строк в .kt (нарушение AGENTS.md — `strings.xml`) | Множество файлов | Medium | deferred |
-| 5 | `test_avatar.png` — удалён, Avatar показывает букву fallback | `res/drawable/` | Low | removed 2026-07-14 |
-| 6 | SearchScreen empty state cosmetic issue (не в центре) | `screens/SearchScreen.kt` | Low | deferred |
-| 7 | Fixed — `onError` signal delivered reliably via channel (P2.1 + P0.1 resolved) | — | — | fixed 2026-07-30 |
-| 8 | `Screen.CategoryTransactions` route changed — old deep links broken | `navigation/Screen.kt` | Medium | documented |
-| 9 | `safeLaunch` suppresses `CancellationException` (caught by generic `Exception`) — `safeLaunch` used only in user-initiated mutations (button taps), not in lifecycle-scoped work | `viewmodels/SafeLaunch.kt` | Low | documented |

@@ -53,6 +53,32 @@ Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
 - ViewModel: `@HiltViewModel`; репозитории: `@Inject constructor`; модули:
   `@Module @InstallIn`. Кодогенерация через KSP (не kapt). Модуль — `di/AppModule.kt`.
 
+### Неочевидные детали реализации
+
+- **Сбор состояния:** в экранах — `collectAsStateWithLifecycle()` (lifecycle-aware),
+  не `collectAsState()`.
+- **Ошибки БД:** репозитории отдают `SharedFlow<Unit>`-сигнал `onError`; ViewModel
+  показывает generic `R.string.error_load` через Flow-расширение `catchDbErrors`.
+- **Мутации:** `CoroutineScope.safeLaunch(eventHelper, errorMsg, onFinally?)`
+  (`viewmodels/SafeLaunch.kt`) — try/catch + автоматический error-snackbar.
+- **Снэкбары:** `SnackbarType` определён рядом с `ShowSnackbar` в `utils/UiEvent.kt`;
+  `AppSnackbarHost` собирает `UiEvent` напрямую, без `SnackbarManager`.
+- **Обзор:** агрегация на стороне SQL (без фильтрации в памяти); карусель —
+  `HorizontalPager` (peek + scale + alpha) + `Column`.
+- **Месяцы:** родительный падеж через `DateUtils.getMonthNameGenitive`
+  (`java.time.DateTimeFormatter`); `SimpleDateFormat`/`Date` не используются — только `java.time`.
+- **Категории:** дефолтная «Доход» сеется в БД (`isDefault = true`, миграция 7→8);
+  визуал (иконка/цвет) — lookup в `CategoriesViewModel` по `availableIconsByName`/`availableColors`.
+- **AddTransaction:** чип авто-подсвечивает распознанную категорию после паузы ~500 мс;
+  ручной выбор чипа отключает автоподбор (флаг `userPickedCategory`).
+- **DRY-хелперы:** `catchDbErrors` (Flow), `safeLaunch` (корутины),
+  `rememberCategoryVisuals` (composable), `SwipeTransactionRow`,
+  `buildMonthSummaries` (чистая функция, unit-тест).
+- **Производительность:** число транзакций — ленивый `getCount(): Int` (без полного
+  скана); сумма периода — один запрос `PeriodSummaryDto` (не два).
+- **Elevation:** токены `FinanceTheme.elevations` вместо хардкода `dp`
+  (`NavigationBarWithFab`, `cellTable`).
+
 ## Navigation
 
 19 маршрутов в sealed class `Screen` (`navigation/Screen.kt`), граф —
