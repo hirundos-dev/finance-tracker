@@ -987,9 +987,8 @@ All items follow the template from `docs/improvement.md`.
 **Осталось:** 12.30 — три `onError.collect` и `refreshTotalCount` оставлены без обёртки как безопасные по построению.
 
 **12.30 Безопасные по построению запуски корутин без обёртки**
-**Status:** open (наблюдение, не дефект)
-**Проблема:** `FinanceViewModel.kt:44`, `CategoriesViewModel.kt:31`, `GoalsViewModel.kt:39` собирают `repository.onError` (это `MutableSharedFlow` без апстрима, бросать нечему), `BackupViewModel.refreshTotalCount` вызывает метод репозитория с внутренним `catch`. Сейчас это не путь к крашу, но инвариант держится на деталях реализации двух других классов: если у `onError` появится апстрим или репозиторий перестанет ловить исключения, `viewModelScope.launch` снова станет крашем.
-**Fix:** при следующем касании этих ViewModel — перевести на `safeLaunch` единообразно, либо зафиксировать инвариант тестом («репозиторий не бросает из этих методов»).
+**Status:** closed (2026-10-07)
+**Сделано:** три `onError.collect` (`FinanceViewModel`, `CategoriesViewModel`, `GoalsViewModel`) и `BackupViewModel.refreshTotalCount` — последние голые `viewModelScope.launch` — переведены на `safeLaunch` (`R.string.error_load`, то же сообщение, что уже слалось внутри коллекторов): `safeLaunch` теперь единственный способ запуска корутин из VMs, поведение на happy-path не меняется, дефективный путь даёт ERROR-снакбар вместо краша процесса. См. `docs/history.md` за 2026-10-07.
 
 **12.11 `runBlocking` в `MarleApplication.onCreate`**
 **Status:** closed (закрыто 2026-10-06, осознанно частично)

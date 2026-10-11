@@ -26,7 +26,6 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -41,7 +40,7 @@ class FinanceViewModel @Inject constructor(
     val events: Flow<UiEvent> = eventHelper.events
 
     init {
-        viewModelScope.launch {
+        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.error_load)) {
             repository.onError.collect {
                 eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.error_load), SnackbarType.ERROR))
             }

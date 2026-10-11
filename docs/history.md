@@ -2,6 +2,16 @@
 
 ## Change Log
 
+### 2026-10-07 — refactor: последние raw-`launch` переведены на `safeLaunch` (12.30)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Четыре места в VMs оставались единственными «голыми» `viewModelScope.launch`: три `onError.collect` (`FinanceViewModel:44`, `CategoriesViewModel:31`, `GoalsViewModel:39`) и `BackupViewModel.refreshTotalCount`. Сейчас они безопасны по построению (`onError` — `MutableSharedFlow` без апстрима, `getTransactionCount` ловит внутри), но инвариант держался на деталях двух других классов: появление апстрима у `onError` или снятие catch в репозитории превратили бы `launch` в uncaught-exception-краш. После этого перевода `safeLaunch` — единственный способ запуска корутин из VMs. |
+| 🔧 Fix | Все четыре места обёрнуты в существующий `safeLaunch(eventHelper, R.string.error_load)`: сообщение то же, что уже слалось внутри коллекторов (`error_load`), поведение на happy-path не меняется; `CancellationException` по-прежнему пробрасывается. Удалены ставшие неиспользуемыми `import kotlinx.coroutines.launch` в 4 файлах. |
+| 📡 Blast Zone | `viewmodels/FinanceViewModel.kt`, `CategoriesViewModel.kt`, `GoalsViewModel.kt`, `BackupViewModel.kt` — только обёртка существующих блоков. `SafeLaunch.kt` не менялся. Поведение тестов не меняется: `FinanceViewModelTest:262` «repository onError emits error snackbar» остаётся зелёным. |
+| ⚠️ Risks | Нет функциональных: дефективный путь (коллектор бросил исключение) теперь ловит `safeLaunch` и показывает тот же ERROR-снакбар вместо краша процесса — строго лучше. |
+| ✅ How to Verify | `compileDebugKotlin` SUCCESS; `testDebugUnitTest` → 428 тестов, 0 падений. |
+
 ### 2026-10-07 — refactor: миграции объявлены по порядку версий (12.21)
 
 | | |
