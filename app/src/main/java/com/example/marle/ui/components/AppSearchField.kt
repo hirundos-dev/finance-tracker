@@ -177,7 +177,7 @@ fun AppSearchField(
                         onValueChange("")
                         restoreFocusAfterClear = true
                     },
-                    modifier = Modifier.size(40.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     AppIcon24(
                         painter = painterResource(R.drawable.ic_close_small),

@@ -52,7 +52,7 @@ fun Chip(
                 onValueChange = { haptics.select(); onClick() }
             )
             .padding(horizontal = Spacing.ms)
-            .height(40.dp),
+            .height(48.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
@@ -105,7 +105,7 @@ fun ChipSelect(
                 onValueChange = { haptics.select(); onClick() }
             )
             .padding(horizontal = Spacing.ms)
-            .height(40.dp),
+            .height(48.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
@@ -146,7 +146,7 @@ fun ChipSelect(
         if (resetAction != null) {
             Box(
                 modifier = Modifier
-                    .size(24.dp)
+                    .size(48.dp)
                     .clickable(
                         interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
                         indication = null,
