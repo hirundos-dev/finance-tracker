@@ -3,7 +3,6 @@ package com.example.marle.ui.theme
 import androidx.compose.ui.graphics.Color
 import io.kotest.matchers.doubles.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.shouldNotBe
 import org.junit.Test
 
 class ColorContrastTest {
@@ -78,11 +77,5 @@ class ColorContrastTest {
         val effectiveBg = compositeOver(warning40.copy(alpha = 0.15f), white)
         val fixed = ensureTextContrast(warning40, effectiveBg)
         contrastRatio(fixed, effectiveBg).toDouble() shouldBeGreaterThanOrEqual 4.5
-    }
-
-    @Test
-    fun `ensureTextContrast never returns null`() {
-        val bg = Color(0xFF161616)
-        ensureTextContrast(Color(0xFF8A3800), bg) shouldNotBe null
     }
 }

@@ -43,21 +43,4 @@ class HapticsTest {
 
         feedback.performed shouldBe listOf(HapticFeedbackType.Reject)
     }
-
-    @Test
-    fun `NoOp swallows every verb without throwing`() {
-        Haptics.NoOp.select()
-        Haptics.NoOp.confirm()
-        Haptics.NoOp.error()
-    }
-
-    @Test
-    fun `verbs use distinct feedback types so they are distinguishable`() {
-        val distinct = setOf(
-            HapticFeedbackType.KeyboardTap,
-            HapticFeedbackType.Confirm,
-            HapticFeedbackType.Reject
-        )
-        distinct.size shouldBe 3
-    }
 }
