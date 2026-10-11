@@ -34,7 +34,7 @@ private val RadioLabelGap = 8.dp
 @Composable
 fun RadioButton(
     selected: Boolean,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     label: String? = null,
     enabled: Boolean = true
@@ -54,15 +54,23 @@ fun RadioButton(
         label = "dotSize"
     )
 
-    Row(
-        modifier = modifier
+    // onClick = null — визуальный режим: радиокнопка внутри кликабельного контейнера
+    // (семантику роли/selected несёт родитель, чтобы не плодить фокус-таргеты).
+    val rowModifier = if (onClick != null) {
+        modifier
             .clip(CircleShape)
             .selectable(
                 selected = selected,
                 enabled = enabled,
                 role = Role.RadioButton,
                 onClick = { haptics.select(); onClick() }
-            ),
+            )
+    } else {
+        modifier.clip(CircleShape)
+    }
+
+    Row(
+        modifier = rowModifier,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
