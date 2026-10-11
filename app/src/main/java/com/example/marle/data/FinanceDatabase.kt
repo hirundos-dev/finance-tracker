@@ -129,6 +129,19 @@ abstract class FinanceDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""
+                    DELETE FROM transactions WHERE rowid NOT IN (
+                        SELECT MIN(rowid) FROM transactions GROUP BY date, amount, category, note
+                    )
+                """.trimIndent())
+                db.execSQL("""
+                    CREATE UNIQUE INDEX IF NOT EXISTS index_transactions_unique ON transactions(date, amount, category, note)
+                """.trimIndent())
+            }
+        }
+
         val MIGRATION_9_10 = object : Migration(9, 10) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
@@ -164,19 +177,6 @@ abstract class FinanceDatabase : RoomDatabase() {
         val MIGRATION_11_12 = object : Migration(11, 12) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE goals ADD COLUMN initialAmount REAL NOT NULL DEFAULT 0")
-            }
-        }
-
-        val MIGRATION_8_9 = object : Migration(8, 9) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL("""
-                    DELETE FROM transactions WHERE rowid NOT IN (
-                        SELECT MIN(rowid) FROM transactions GROUP BY date, amount, category, note
-                    )
-                """.trimIndent())
-                db.execSQL("""
-                    CREATE UNIQUE INDEX IF NOT EXISTS index_transactions_unique ON transactions(date, amount, category, note)
-                """.trimIndent())
             }
         }
 
