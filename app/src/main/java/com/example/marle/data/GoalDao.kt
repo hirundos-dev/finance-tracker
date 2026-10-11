@@ -30,7 +30,7 @@ interface GoalDao {
     @Query("DELETE FROM goals WHERE id = :id")
     suspend fun deleteGoalById(id: Long)
 
-    @Query("SELECT * FROM goals")
+    @Query("SELECT * FROM goals ORDER BY id ASC")
     suspend fun getAllGoalsOnce(): List<Goal>
 
     @Query("DELETE FROM goals")

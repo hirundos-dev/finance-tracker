@@ -1051,11 +1051,12 @@ All items follow the template from `docs/improvement.md`.
 **Fix (остаётся):** выровнять имя индекса в `MIGRATION_8_9` под схему, решить вопрос сида «Доход» при апгрейде, привести порядок объявлений к возрастанию версий.
 
 **12.22 Паритет тестов и воспроизводимость**
-**Status:** open (частично: `FinanceViewModel`, round-trip JSON и детерминизм дат — 2026-10-07)
+**Status:** open (частично: `FinanceViewModel`, round-trip JSON и детерминизм дат — 2026-10-07; evaluateExpression/Converters/тавтологии/порядок — 2026-10-07)
 **Проблема:** `FinanceViewModel` (главный экран и ввод операций) не покрыт тестами вовсе; не покрыты экспорт и round-trip бэкапа, `AddTransaction.evaluateExpression`, `Converters`, `LauncherIconState.apply`-путь через VM, `NavGraph`, `ThemeLogic`. Воспроизводимость: `DateUtilsTest.kt:131,137` привязаны к 2026 году и реальным часам (покраснеют с 01.01.2027), `AppLocaleManagerTest.kt:44` вызывает `Locale.setDefault` без `@After` (набор зелёный только потому, что хост ru-RU), есть тавтологичные тесты (`ExampleUnitTest.kt:15`, `ColorContrastTest.kt:84-87`, `HapticsTest.kt:47-61`), `GoalDaoTest.kt:149-157` требует порядок без `ORDER BY` в `GoalDao.kt:33`.
 **Fix:** закрыть дыры по приоритету риска (сначала `FinanceViewModel` и round-trip), убрать реальные часы из тестов, изолировать локаль.
 **Сделано (2026-10-07):** `FinanceViewModelTest` (16 тестов) — потоки, делегирование, события; round-trip `buildJSON → importFromJSON` (+3 теста, `buildJSON` стал `internal`); `DateUtilsTest` детерминирован через overload с явным `now`; `AppLocaleManagerTest` восстанавливает локаль в `@After`. Итог: 402 теста, 0 падений.
-**Остаётся:** `AddTransaction.evaluateExpression`, `Converters`, `LauncherIconState.apply` через VM, `NavGraph`, `ThemeLogic`; тавтологичные тесты; `GoalDaoTest` — явная сортировка; агрегатные потоки `FinanceViewModel` (`flowOn(Dispatchers.Default)`) — через инъекцию диспетчера.
+**Сделано (2026-10-07, повторный заход):** `AddTransactionTest` (+15 тестов: приоритет `*/` перед `+-`, десятичные `,`/`.`, деление на ноль, ведущий минус, пробелы, битый ввод `5*`/пусто/текст) и `ConvertersTest` (+4 теста: round-trip имён enum, fallback на `EXPENSE` для битых данных); удалены тавтологичные тесты — `ExampleUnitTest` целиком, `ensureTextContrast never returns null` (не-null тип), `NoOp не бросает` и «разные типы отклика»; `getAllGoalsOnce` получил `ORDER BY id ASC` (детерминизм, как в `getAllGoals`). Итог: 428 тестов, 0 падений.
+**Остаётся:** `NavGraph` (Compose-тест, instrumented); агрегатные потоки `FinanceViewModel` (`flowOn(Dispatchers.Default)`) — через инъекцию диспетчера. `ThemeLogic` фактически покрыт `ThemeModeTest` (все 6 веток `isDark`); `LauncherIconState.apply` покрыт `LauncherIconControllerTest` (порядок enable-первым и ровно один включённый алиас) — эти два пункта закрыты по факту, отдельные тесты не нужны.
 
 **12.23 Доступность и мелочи UI**
 **Status:** open

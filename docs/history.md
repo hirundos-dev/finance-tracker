@@ -2,6 +2,36 @@
 
 ## Change Log
 
+### 2026-10-07 — fix: детерминированный порядок `getAllGoalsOnce` (12.22)
+
+| | |
+|---|---|
+| 🔍 Root cause | `SELECT * FROM goals` без `ORDER BY`: порядок строк не гарантирован, а instrumented-тест `getAllGoalsOnce_returnsInsertedGoals` опирается на индексы 0/1; `getAllGoals` уже сортируется по `id`. |
+| 🔧 Fix | Добавлен `ORDER BY id ASC` — как в `getAllGoals`. |
+| 📡 Blast Zone | `data/GoalDao.kt`. Сервисные вызовы (`BackupViewModel`: export/restore/import, проверка имён при импорте) — меняется только порядок строк, семантика та же. |
+| ⚠️ Risks | Низкие: SQLite и так отдавал rowid-порядок (= порядку `id`); теперь порядок зафиксирован явно. Инструментальный прогон не выполнялся (нужен эмулятор), правка — одна строка SQL. |
+| ✅ How to Verify | JVM-набор зелёный (428 тестов); на эмуляторе `GoalDaoTest.getAllGoalsOnce_returnsInsertedGoals` останется зелёным по зафиксированному порядку. |
+
+### 2026-10-07 — test: удалены тавтологичные тесты (12.22)
+
+| | |
+|---|---|
+| 🔍 Root cause | Три теста не проверяли поведение: `ExampleUnitTest.addition_isCorrect` — шаблон Android Studio; `ensureTextContrast never returns null` — проверка не-null типа; `NoOp не бросает` и «разные типы отклика» — тривиальные (буквальный `set` из констант). |
+| 🔧 Fix | Удалены файл `ExampleUnitTest.kt` и три теста; из `ColorContrastTest` убран ставший неиспользуемым импорт `shouldNotBe`. |
+| 📡 Blast Zone | Только тестовые файлы: `ExampleUnitTest.kt` (удалён), `ui/theme/ColorContrastTest.kt`, `utils/HapticsTest.kt`. Производственный код не тронут. |
+| ⚠️ Risks | Нет. |
+| ✅ How to Verify | `./gradlew testDebugUnitTest` → 428 тестов, 0 падений (после удаления 4). |
+
+### 2026-10-07 — test: покрытие `evaluateExpression`, `parseInputWithMath`, `Converters` (12.22)
+
+| | |
+|---|---|
+| 🔍 Root cause | Парсер математического выражения в поле суммы (`screens/AddTransaction.kt`) и TypeConverter'ы enum в БД (`data/Converters.kt`) не имели unit-покрытия; парсер — единственный путь ввода суммы, его семантика держалась на «код работает». |
+| 🔧 Fix | Добавлены `AddTransactionTest` (15 тестов: приоритет `*/` перед `+-`, десятичные `,`/`.`, деление на ноль → null, ведущий минус, пробелы, битый ввод — пусто/текст/хвостовой оператор) и `ConvertersTest` (4 теста: round-trip имён enum, fallback `EXPENSE` для неизвестных и пустых значений). |
+| 📡 Blast Zone | Только новые файлы тестов. `evaluateExpression`/`parseInputWithMath`/`Converters` — без изменений. |
+| ⚠️ Risks | Тесты фиксируют текущую семантику (в т.ч. «битый ввод → null»), а не вводят новую; если поведение парсера когда-то захотели изменить — тесты подсветят несоответствие намерениям. |
+| ✅ How to Verify | `./gradlew testDebugUnitTest` → 428 тестов, 0 падений (+19). |
+
 ### 2026-10-07 — fix: сенсор гравитации не регистрируется в фоне (12.16)
 
 | | |
