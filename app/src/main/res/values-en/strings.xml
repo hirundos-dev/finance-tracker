@@ -223,4 +223,51 @@
     <!-- Accessibility -->
     <string name="accessibility_expanded">Expanded</string>
     <string name="accessibility_collapsed">Collapsed</string>
+
+    <!-- Category icons (screen-reader labels) -->
+    <string name="icon_shopping_cart">Shopping</string>
+    <string name="icon_directions_car">Car</string>
+    <string name="icon_local_cafe">Café</string>
+    <string name="icon_movie">Movies</string>
+    <string name="icon_local_pharmacy">Pharmacy</string>
+    <string name="icon_phone">Phone</string>
+    <string name="icon_work">Work</string>
+    <string name="icon_card_giftcard">Gift</string>
+    <string name="icon_restaurant">Restaurant</string>
+    <string name="icon_fitness_center">Gym</string>
+    <string name="icon_school">School</string>
+    <string name="icon_home">Home</string>
+    <string name="icon_category">Category</string>
+    <string name="icon_fastfood">Fast food</string>
+    <string name="icon_lunch_dining">Lunch</string>
+    <string name="icon_icecream">Ice cream</string>
+    <string name="icon_set_meal">Dinner</string>
+    <string name="icon_local_gas_station">Gas station</string>
+    <string name="icon_train">Train</string>
+    <string name="icon_pedal_bike">Bicycle</string>
+    <string name="icon_build">Tools</string>
+    <string name="icon_power">Power</string>
+    <string name="icon_wifi">Wi-Fi</string>
+    <string name="icon_shopping_bag">Bag</string>
+    <string name="icon_shopping_basket">Basket</string>
+    <string name="icon_store">Store</string>
+    <string name="icon_music_note">Music</string>
+    <string name="icon_sports_soccer">Soccer</string>
+    <string name="icon_celebration">Celebration</string>
+    <string name="icon_local_hospital">Hospital</string>
+    <string name="icon_favorite">Favorite</string>
+    <string name="icon_checkroom">Wardrobe</string>
+    <string name="icon_pets">Pets</string>
+    <string name="icon_spa">Spa</string>
+    <string name="icon_luggage">Luggage</string>
+    <string name="icon_local_offer">Discount</string>
+    <string name="icon_child_friendly">Kids</string>
+    <string name="icon_toys">Toys</string>
+    <string name="icon_savings">Savings</string>
+    <string name="icon_star">Star</string>
+    <string name="icon_family_restroom">Family</string>
+    <string name="icon_payments">Payments</string>
+    <string name="icon_account_balance_wallet">Wallet</string>
+    <string name="icon_sports_esports">Games</string>
+    <string name="icon_receipt_long">Receipt</string>
 </resources>

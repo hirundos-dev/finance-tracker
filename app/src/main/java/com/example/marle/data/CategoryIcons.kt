@@ -8,6 +8,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.example.marle.R
 
 @Stable
 data class IconOption(
@@ -64,6 +65,59 @@ val availableIcons = listOf(
 )
 
 val availableIconsByName: Map<String, IconOption> = availableIcons.associateBy { it.name }
+
+/**
+ * Локализованная подпись иконки для a11y (contentDescription пикеров).
+ * Ключи строк: icon_* в файлах res/values и res/values-en (strings.xml).
+ */
+fun iconLabelRes(name: String): Int = when (name) {
+    "ShoppingCart" -> R.string.icon_shopping_cart
+    "DirectionsCar" -> R.string.icon_directions_car
+    "LocalCafe" -> R.string.icon_local_cafe
+    "Movie" -> R.string.icon_movie
+    "LocalPharmacy" -> R.string.icon_local_pharmacy
+    "Phone" -> R.string.icon_phone
+    "Work" -> R.string.icon_work
+    "CardGiftcard" -> R.string.icon_card_giftcard
+    "Restaurant" -> R.string.icon_restaurant
+    "FitnessCenter" -> R.string.icon_fitness_center
+    "School" -> R.string.icon_school
+    "Home" -> R.string.icon_home
+    "Category" -> R.string.icon_category
+    "Fastfood" -> R.string.icon_fastfood
+    "LunchDining" -> R.string.icon_lunch_dining
+    "Icecream" -> R.string.icon_icecream
+    "SetMeal" -> R.string.icon_set_meal
+    "LocalGasStation" -> R.string.icon_local_gas_station
+    "Train" -> R.string.icon_train
+    "PedalBike" -> R.string.icon_pedal_bike
+    "Build" -> R.string.icon_build
+    "Power" -> R.string.icon_power
+    "Wifi" -> R.string.icon_wifi
+    "ShoppingBag" -> R.string.icon_shopping_bag
+    "ShoppingBasket" -> R.string.icon_shopping_basket
+    "Store" -> R.string.icon_store
+    "MusicNote" -> R.string.icon_music_note
+    "SportsSoccer" -> R.string.icon_sports_soccer
+    "Celebration" -> R.string.icon_celebration
+    "LocalHospital" -> R.string.icon_local_hospital
+    "Favorite" -> R.string.icon_favorite
+    "Checkroom" -> R.string.icon_checkroom
+    "Pets" -> R.string.icon_pets
+    "Spa" -> R.string.icon_spa
+    "Luggage" -> R.string.icon_luggage
+    "LocalOffer" -> R.string.icon_local_offer
+    "ChildFriendly" -> R.string.icon_child_friendly
+    "Toys" -> R.string.icon_toys
+    "Savings" -> R.string.icon_savings
+    "Star" -> R.string.icon_star
+    "FamilyRestroom" -> R.string.icon_family_restroom
+    "Payments" -> R.string.icon_payments
+    "AccountBalanceWallet" -> R.string.icon_account_balance_wallet
+    "SportsEsports" -> R.string.icon_sports_esports
+    "ReceiptLong" -> R.string.icon_receipt_long
+    else -> R.string.icon_category
+}
 
 val availableColors = listOf(
     Color(0xFFEF4444),  // Red 500

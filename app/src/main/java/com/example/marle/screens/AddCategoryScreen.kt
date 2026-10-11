@@ -2,9 +2,9 @@ package com.example.marle.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -15,6 +15,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -32,6 +35,7 @@ import com.example.marle.ui.components.CustomNavigationBar
 import com.example.marle.data.TransactionType
 import com.example.marle.data.availableColors
 import com.example.marle.data.availableIcons
+import com.example.marle.data.iconLabelRes
 import com.example.marle.ui.theme.FinanceTheme
 import com.example.marle.ui.theme.MarleTheme
 import com.example.marle.ui.theme.FinanceTypography
@@ -117,8 +121,10 @@ private fun AddCategoryScreenContent(
             ) {
                 availableIcons.forEach { iconOption ->
                     val isSelected = selectedIconName == iconOption.name
+                    val iconLabel = stringResource(iconLabelRes(iconOption.name))
                     Box(
                         modifier = Modifier
+                            .minimumInteractiveComponentSize()
                             .size(40.dp)
                             .clip(CircleShape)
                             .background(
@@ -129,12 +135,17 @@ private fun AddCategoryScreenContent(
                                 if (isSelected) Modifier.border(2.dp, Color.White, CircleShape)
                                 else Modifier
                             )
-                            .clickable { selectedIconName = iconOption.name },
+                            .selectable(
+                                selected = isSelected,
+                                role = Role.RadioButton,
+                                onClick = { selectedIconName = iconOption.name }
+                            )
+                            .semantics { contentDescription = iconLabel },
                         contentAlignment = Alignment.Center
                     ) {
                         AppIcon24(
                             iconOption.icon,
-                            contentDescription = iconOption.name,
+                            contentDescription = null,
                             tint = if (isSelected) Color.White else FinanceTheme.colors.textDefault
                         )
                     }
@@ -144,6 +155,7 @@ private fun AddCategoryScreenContent(
             Spacer(modifier = Modifier.height(12.dp))
             Text(stringResource(R.string.category_color_label), style = FinanceTypography.label1, color = FinanceTheme.colors.textSoft)
             Spacer(modifier = Modifier.height(4.dp))
+            val colorLabelBase = stringResource(R.string.category_color_label)
 
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
@@ -152,8 +164,10 @@ private fun AddCategoryScreenContent(
             ) {
                 availableColors.forEachIndexed { idx, color ->
                     val isSelected = selectedColorIndex == idx
+                    val colorLabel = "$colorLabelBase ${idx + 1}"
                     Box(
                         modifier = Modifier
+                            .minimumInteractiveComponentSize()
                             .size(32.dp)
                             .clip(CircleShape)
                             .background(color)
@@ -161,7 +175,12 @@ private fun AddCategoryScreenContent(
                                 if (isSelected) Modifier.border(2.dp, Color.White, CircleShape)
                                 else Modifier
                             )
-                            .clickable { selectedColorIndex = idx }
+                            .selectable(
+                                selected = isSelected,
+                                role = Role.RadioButton,
+                                onClick = { selectedColorIndex = idx }
+                            )
+                            .semantics { contentDescription = colorLabel }
                     )
                 }
             }
