@@ -41,8 +41,8 @@ android {
     }
 
     lint {
-        // AGP намеренно удержан на 9.3.1: это верхняя поддерживаемая версия
-        // для текущего Android Studio и Kotlin 2.4.20 (AGP 9.4.1 несовместим).
+        // AGP намеренно удержан на 9.3.3 (см. gradle/libs.versions.toml): это верхняя
+        // поддерживаемая версия для текущего Android Studio и Kotlin 2.4.20 (9.4.x несовместим).
         disable += "AndroidGradlePluginVersion"
     }
 
@@ -83,8 +83,12 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.room.paging)
-    // Room 2.8.5 room-migration требует kotlinx-serialization-json 1.8.x (bundle-схемы),
-    // а savedstate тянет 1.7.3 — поднимаем до 1.8.1 для миграционных тестов (11.37).
+    // Версия-пин, НЕ мёртвая зависимость: код её не импортирует, но она нужна
+    // транзитивно. androidx.room:room-migration (приходит через room-testing в androidTest)
+    // читает bundle-схемы через kotlinx-serialization-json 1.8.x, а navigation и
+    // lifecycle-viewmodel-savedstate тянут 1.7.3. Объявлено именно в implementation:
+    // AGP consistent resolution наследует выбранную здесь 1.8.1 в тестовый classpath —
+    // без этой строки dependencyInsight показывает room-migration 1.8.1 -> 1.7.3.
     implementation(libs.kotlinx.serialization.json)
 
     // ViewModel

@@ -2,6 +2,16 @@
 
 ## Change Log
 
+### 2026-10-07 — chore: комментарии сборки приведены к факту (12.20)
+
+| | |
+|---|---|
+| 🔍 Root cause | Два комментария в `app/build.gradle.kts` противоречили фактам: у `lint` стояло «AGP намеренно удержан на 9.3.1», тогда как `libs.versions.toml` — `9.3.3`; у `kotlinx-serialization-json` — «room-migration требует 1.8.x», хотя `room-migration` в прямых зависимостях нет, а `kotlinx.serialization` не импортируется ни в одном `.kt`. Аудит записал зависимость как лишнюю. |
+| 🔧 Fix | Комментарии приведены к факту. Проверка `dependencyInsight` показала, что зависимость — версия-пин: `androidx.room:room-migration:2.8.5` приходит транзитивно через `room-testing` и требует serialization-json 1.8.x, тогда как `navigation`/`lifecycle-viewmodel-savedstate` тянут 1.7.3. Без явной строки `debugRuntimeClasspath` разрешает 1.7.3, а AGP consistent resolution наследует это в тестовый classpath (`room-migration 1.8.1 -> 1.7.3`). Удалять нельзя — комментарий переписан как обоснование пина в `implementation`. |
+| 📡 Blast Zone | `app/build.gradle.kts` — только комментарии; строка `implementation(libs.kotlinx.serialization.json)` не тронута. Конфигурация сборки, версии, код — без изменений. |
+| ⚠️ Risks | Нет: изменены только комментарии. Пункт бэклога «убрать зависимость» отклонён как ошибочный — обоснование в `12.20`. |
+| ✅ How to Verify | `git diff app/build.gradle.kts` — только комментарии; `./gradlew :app:dependencyInsight --configuration debugRuntimeClasspath --dependency kotlinx-serialization-json` → `1.8.1` (при удалении строки — `1.7.3`). |
+
 ### 2026-10-07 — docs: дедупликация history/about и закрытие 12.27
 
 | | |

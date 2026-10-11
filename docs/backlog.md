@@ -1039,9 +1039,10 @@ All items follow the template from `docs/improvement.md`.
 **Сделано:** `READ_EXTERNAL_STORAGE` удалён (не использовался — импорт идёт через SAF `GetContent`, разрешение не запрашивалось нигде); `WRITE_EXTERNAL_STORAGE` `maxSdkVersion` 29→28 (нужен максимум для legacy-экспорта на API ≤28, на 29+ используется MediaStore); `ACCESS_NETWORK_STATE` снят `tools:node="remove"` (тянется `androidx.work`, но ни один `WorkRequest` не задаёт `NetworkType`).
 
 **12.20 Лишняя и недостающая зависимости**
-**Status:** open
-**Проблема:** `app/build.gradle.kts:86-88` объявляет `kotlinx-serialization-json` в `implementation` с комментарием про `room-migration`, которой в зависимостях нет вообще, а `kotlinx.serialization` не используется ни в одном `.kt`. Также `app/build.gradle.kts:44` говорит «AGP намеренно удержан на 9.3.1», тогда как `libs.versions.toml:2` — `9.3.3`.
-**Fix:** убрать неиспользуемую зависимость, привести комментарии к факту.
+**Status:** closed (2026-10-07)
+**Проблема (была):** `app/build.gradle.kts` объявляет `kotlinx-serialization-json` в `implementation` с комментарием про `room-migration`, которой в прямых зависимостях нет, а `kotlinx.serialization` не импортируется ни в одном `.kt`; комментарий у `lint` называл AGP 9.3.1, тогда как `libs.versions.toml` — `9.3.3`.
+**Проверка (2026-10-07):** пункт «убрать зависимость» оказался неверным — это версия-пин, а не мёртвый вес. `./gradlew :app:dependencyInsight` показывает: `androidx.room:room-migration:2.8.5` приходит транзитивно через `room-testing` (androidTest) и требует serialization-json 1.8.x, тогда как `navigation` и `lifecycle-viewmodel-savedstate` тянут 1.7.3. Без явной строки `debugRuntimeClasspath` разрешает 1.7.3, а AGP consistent resolution наследует это значение в тестовый classpath (`room-migration 1.8.1 -> 1.7.3`) — миграционные тесты Room получили бы несовместимую версию. Объявление в `implementation` намеренное: именно app-конфигурация задаёт версию для тестов.
+**Fix:** код и зависимости не менялись; исправлены только вводящие в заблуждение комментарии — AGP приведён к 9.3.3, комментарий у `kotlinx-serialization-json` переписан как обоснование версия-пина.
 
 **12.21 Миграции: покрытие и расхождения**
 **Status:** open (часть — wontfix 2026-10-06)
