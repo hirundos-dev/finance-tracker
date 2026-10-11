@@ -18,7 +18,7 @@ fun aggregateNoteBuckets(
     transactions: List<Transaction>,
     keywords: String,
     top: Int = 5,
-    otherLabel: String = "Другое"
+    otherLabel: String
 ): List<NoteBucket> {
     if (transactions.isEmpty()) return emptyList()
 

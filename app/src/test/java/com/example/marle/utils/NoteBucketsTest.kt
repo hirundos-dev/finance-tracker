@@ -17,14 +17,15 @@ class NoteBucketsTest {
 
     @Test
     fun `empty input returns empty list`() {
-        aggregateNoteBuckets(emptyList(), keywords = "") shouldBe emptyList()
+        aggregateNoteBuckets(emptyList(), keywords = "", otherLabel = "Другое") shouldBe emptyList()
     }
 
     @Test
     fun `configured keyword merges notes with extra words`() {
         val buckets = aggregateNoteBuckets(
             listOf(tx("рынок суббота", 1000.0), tx("рынок", 500.0)),
-            keywords = "рынок"
+            keywords = "рынок",
+            otherLabel = "Другое"
         )
 
         buckets.map { it.label } shouldBe listOf("рынок")
@@ -35,7 +36,8 @@ class NoteBucketsTest {
     fun `multiword keyword is used as label whole`() {
         val buckets = aggregateNoteBuckets(
             listOf(tx("вкусно и точка", 700.0), tx("вкусно и точка с доставкой", 300.0)),
-            keywords = "вкусно и точка"
+            keywords = "вкусно и точка",
+            otherLabel = "Другое"
         )
 
         buckets.map { it.label } shouldBe listOf("вкусно и точка")
@@ -46,7 +48,8 @@ class NoteBucketsTest {
     fun `non-matching note becomes its own group with full text label`() {
         val buckets = aggregateNoteBuckets(
             listOf(tx("вкусно и точка", 100.0)),
-            keywords = "кафе"
+            keywords = "кафе",
+            otherLabel = "Другое"
         )
 
         buckets.map { it.label } shouldBe listOf("вкусно и точка")
@@ -58,7 +61,8 @@ class NoteBucketsTest {
     fun `identical texts merge ignoring case and edge whitespace`() {
         val buckets = aggregateNoteBuckets(
             listOf(tx("Вкусно и точка ", 400.0), tx("вкусно и точка", 600.0), tx("Вкусно и точка!", 100.0)),
-            keywords = ""
+            keywords = "",
+            otherLabel = "Другое"
         )
 
         buckets.map { it.label } shouldBe listOf("Вкусно и точка", "Вкусно и точка!")
@@ -70,7 +74,8 @@ class NoteBucketsTest {
     fun `first configured keyword wins when several match`() {
         val buckets = aggregateNoteBuckets(
             listOf(tx("рынок вкусно", 700.0), tx("рынок", 500.0)),
-            keywords = "вкусно, рынок"
+            keywords = "вкусно, рынок",
+            otherLabel = "Другое"
         )
 
         buckets.map { it.label } shouldBe listOf("вкусно", "рынок")
@@ -82,7 +87,8 @@ class NoteBucketsTest {
     fun `blank and stop-only notes go to other`() {
         val buckets = aggregateNoteBuckets(
             listOf(tx("рынок", 700.0), tx("", 200.0), tx("   ", 100.0)),
-            keywords = "рынок"
+            keywords = "рынок",
+            otherLabel = "Другое"
         )
 
         buckets.size shouldBe 2
@@ -97,7 +103,8 @@ class NoteBucketsTest {
     fun `without keywords grouping is by full text only`() {
         val buckets = aggregateNoteBuckets(
             listOf(tx("продукты", 500.0), tx("Продукты", 300.0), tx("такси", 200.0)),
-            keywords = ""
+            keywords = "",
+            otherLabel = "Другое"
         )
 
         buckets.map { it.label } shouldBe listOf("продукты", "такси")
@@ -117,7 +124,7 @@ class NoteBucketsTest {
             tx("Такси", 80.0),
             tx("Кофе", 30.0)
         )
-        val buckets = aggregateNoteBuckets(list, keywords = "")
+        val buckets = aggregateNoteBuckets(list, keywords = "", otherLabel = "Другое")
 
         buckets.size shouldBe 6
         buckets[0].label shouldBe "Магнит"
@@ -133,7 +140,8 @@ class NoteBucketsTest {
     fun `other bucket is omitted when nothing is left`() {
         val buckets = aggregateNoteBuckets(
             listOf(tx("Магнит", 100.0), tx("Пятёрочка", 300.0)),
-            keywords = "магнит, пятёрочка"
+            keywords = "магнит, пятёрочка",
+            otherLabel = "Другое"
         )
 
         buckets.map { it.label } shouldBe listOf("пятёрочка", "магнит")
@@ -156,7 +164,8 @@ class NoteBucketsTest {
     fun `equal sum ties keep insertion order`() {
         val buckets = aggregateNoteBuckets(
             listOf(tx("А", 500.0), tx("Б", 500.0)),
-            keywords = ""
+            keywords = "",
+            otherLabel = "Другое"
         )
 
         buckets.map { it.label } shouldBe listOf("А", "Б")
@@ -179,7 +188,8 @@ class NoteBucketsTest {
         val t3 = tx("такси", 300.0)
         val buckets = aggregateNoteBuckets(
             listOf(t1, t2, t3),
-            keywords = "рынок"
+            keywords = "рынок",
+            otherLabel = "Другое"
         )
 
         buckets.size shouldBe 2
@@ -201,7 +211,7 @@ class NoteBucketsTest {
             tx("Кофе", 30.0),
             tx("", 200.0)
         )
-        val buckets = aggregateNoteBuckets(list, keywords = "")
+        val buckets = aggregateNoteBuckets(list, keywords = "", otherLabel = "Другое")
 
         buckets.last().isOther shouldBe true
         buckets.last().transactions shouldBe listOf(tx("", 200.0), tx("Такси", 80.0), tx("Кофе", 30.0))
