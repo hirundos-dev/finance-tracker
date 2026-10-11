@@ -27,6 +27,7 @@ import com.example.marle.ui.components.LoadingBlock
 import com.example.marle.ui.components.MaskedAmountText
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.marle.ui.components.AppIcon24
 import com.example.marle.ui.components.CustomNavigationBar
@@ -290,9 +291,12 @@ private fun DashboardContent(
                                         text = stringResource(R.string.show_all),
                                         style = FinanceTypography.label2_strong,
                                         color = FinanceTheme.colors.brandDefault,
-                                        modifier = Modifier.clickable {
-                                            navController.navigate(Screen.History.route) { launchSingleTop = true }
-                                        }
+                                        modifier = Modifier.clickable(
+                                            role = Role.Button,
+                                            onClick = {
+                                                navController.navigate(Screen.History.route) { launchSingleTop = true }
+                                            }
+                                        )
                                     )
                                 }
 
