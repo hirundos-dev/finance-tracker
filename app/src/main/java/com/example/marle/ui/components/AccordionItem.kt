@@ -46,6 +46,8 @@ fun AccordionItem(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val maskedPlaceholder = stringResource(R.string.privacy_amount_placeholder)
+    val expandedState = stringResource(R.string.accessibility_expanded)
+    val collapsedState = stringResource(R.string.accessibility_collapsed)
     Column(
         modifier = modifier.fillMaxWidth()
     ) {
@@ -61,9 +63,11 @@ fun AccordionItem(
                 .semantics {
                     contentDescription = buildString {
                         append(title).append(", ")
-                        append(if (masked) maskedPlaceholder else value)
+                        append(if (masked) maskedPlaceholder else value).append(", ")
+                        append(if (expanded) collapseDesc else expandDesc)
                     }
-                    stateDescription = if (expanded) collapseDesc else expandDesc
+                    // stateDescription описывает только состояние, действие — в contentDescription
+                    stateDescription = if (expanded) expandedState else collapsedState
                 }
                 .padding(vertical = 8.dp)
         ) {

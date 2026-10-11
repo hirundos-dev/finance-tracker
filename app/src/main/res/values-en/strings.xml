@@ -219,4 +219,8 @@
     <string name="reminder_backup_text">Export your data so you don\'t lose it</string>
 
     <string name="loading">Loading</string>
+
+    <!-- Accessibility -->
+    <string name="accessibility_expanded">Expanded</string>
+    <string name="accessibility_collapsed">Collapsed</string>
 </resources>

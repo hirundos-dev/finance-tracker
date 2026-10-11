@@ -220,4 +220,8 @@
     <string name="reminder_backup_text">Экспортируйте данные, чтобы не потерять их</string>
 
     <string name="loading">Загрузка</string>
+
+    <!-- Доступность -->
+    <string name="accessibility_expanded">Развёрнуто</string>
+    <string name="accessibility_collapsed">Свёрнуто</string>
 </resources>
