@@ -51,7 +51,7 @@ opencode ──MCP stdio──> figma-opencode-mcp (node dist/index.js) ──WS
 | Инструмент | Что делает |
 |---|---|
 | `figma_ping` | проверить живой ли мост |
-| `figma_get_current_page` | текущая страница (имя, id, дети) |
+| `figma_get_current_page` | текущая страница (имя, id, дети) + `file.pages` и `prototype` (см. ниже) |
 | `figma_get_selection` | выделенные узлы (с детьми) |
 | `figma_get_node_tree` | дерево узла/страницы глубиной maxDepth |
 | `figma_export_selection_json` | выделение как структурированный JSON (геометрия, типографика, цвета, отступы) |
@@ -64,6 +64,28 @@ opencode ──MCP stdio──> figma-opencode-mcp (node dist/index.js) ──WS
 
 По умолчанию каждый вызов сопровождается подтверждением пользователя в opencode
 (`"permission": { "mcp_*": "ask" }`).
+
+## Прототипы и анимация: что читается, а что нет
+
+Мост отдаёт данные прототипа, но не «проигрывает» анимацию:
+
+- **Читается:** `node.reactions` — любой узел в ответах `figma_get_selection`,
+  `figma_get_node_tree` и `figma_export_selection_json` несёт поле `reactions`
+  (trigger → actions → `transition` с `type`, `duration`, `easing`, включая
+  cubic-bezier и spring). Инстансы несут `variantProperties` (состояния
+  interactive-компонентов). Медиа-заливки несут `scaleMode`, `imageHash`,
+  `videoHash`. `figma_get_current_page` дополнительно возвращает `file.pages`
+  и `prototype`: `flowStartingPoints`, `prototypeStartNodeId` и
+  `nodesWithReactions` — узлы с реакциями по всему файлу (бюджет 200 записей /
+  20 000 узлов, при обрезке `scanned.truncated = true`).
+- **Не читается:** Figma Motion (таймлайн, ключевые кадры) — в Plugin API нет ни
+  `keyframe`, ни `timeline`. Такие анимации видны только глазами: экспорт в
+  GIF/видео или словесное описание. Байты видео тоже недоступны (`getVideoByHash`
+  в типизации 1.128 нет), виден только факт слоя и `videoHash`.
+
+Важно: после правки плагина Figma держит в памяти старый `plugin/dist/code.js`,
+пока плагин не запущен заново (Plugins → Development → …). Без перезапуска новые
+поля молча не появятся — это выглядит как «анимации в файле нет».
 
 ## Воркфлоу: показать компонент дизайн-системы и перенести в код
 
