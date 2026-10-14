@@ -78,14 +78,38 @@ opencode ──MCP stdio──> figma-opencode-mcp (node dist/index.js) ──WS
   и `prototype`: `flowStartingPoints`, `prototypeStartNodeId` и
   `nodesWithReactions` — узлы с реакциями по всему файлу (бюджет 200 записей /
   20 000 узлов, при обрезке `scanned.truncated = true`).
-- **Не читается:** Figma Motion (таймлайн, ключевые кадры) — в Plugin API нет ни
-  `keyframe`, ни `timeline`. Такие анимации видны только глазами: экспорт в
-  GIF/видео или словесное описание. Байты видео тоже недоступны (`getVideoByHash`
+- **Читается (эффекты):** `node.effects` — узел несёт свои эффекты как есть:
+  `LAYER_BLUR` (`radius`, `blurType`), `BACKGROUND_BLUR`, тени и нативный
+  **`GLASS`** (стекло: `radius`, `refraction`, `depth`, `lightAngle`,
+  `lightIntensity`, `dispersion`, `splay`). Узел без эффектов поля не несёт
+  (пустой массив не отдаётся), `figma.mixed` → строка `"mixed"`.
+- **Не читается напрямую:** Figma Motion (таймлайн, ключевые кадры) — в Plugin API
+  нет ни `keyframe`, ни `timeline`. Байты видео тоже недоступны (`getVideoByHash`
   в типизации 1.128 нет), виден только факт слоя и `videoHash`.
 
 Важно: после правки плагина Figma держит в памяти старый `plugin/dist/code.js`,
 пока плагин не запущен заново (Plugins → Development → …). Без перезапуска новые
-поля молча не появятся — это выглядит как «анимации в файле нет».
+поля молча не появятся — это выглядит как «анимации/эффектов в файле нет».
+
+## Figma Motion: как всё-таки читать таймлайн
+
+Plugin API таймлайн не отдаёт, но Figma Motion экспортирует анимацию в SVG/CSS
+(«Export to code» / обычный экспорт фрейма в SVG). В таком файле есть всё для
+переноса в Compose:
+
+- `@keyframes` послойно: `transform` / `opacity` на 0 % и 100 % (или больше шагов);
+- `animation: <name> <duration> <timing> <iteration>` — длительность, кривая, повтор;
+- SMIL `<animate>` внутри `<filter>` — например анимация blur через `stdDeviation`;
+- `animation-timing-function` как `cubic-bezier(...)` (Material‑кривые `0,0,0.2,1`
+  и `0.4,0,1,1`).
+
+Чего экспорт **не** несёт: эффект `GLASS` (refraction/dispersion/splay) — в SVG нет
+аналога, блоки выгружаются плоской заливкой. Поэтому «в Figma стекло есть, в SVG
+пропало» — ожидаемое поведение формата, а не баг файла; параметры стекла и прочих
+эффектов берём только через MCP (`effects`).
+
+Полезные соответствия при переносе: `feGaussianBlur stdDeviation` = Figma
+`radius / 2`; углы в экспорте — радианы (`rotate(0.262rad)` = 15.01°).
 
 ## Воркфлоу: показать компонент дизайн-системы и перенести в код
 
