@@ -192,7 +192,11 @@ fun MarleNavGraph(
             popEnterTransition = { popBackwardTransition() },
             popExitTransition = { popForwardTransition() }
         ) {
-            OverviewBetaScreen(navController = navController)
+            OverviewBetaScreen(
+                navController = navController,
+                viewModel = viewModel,
+                settingsViewModel = settingsViewModel
+            )
         }
 
         composable(

@@ -98,7 +98,7 @@ Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
 | LanguageScreen.kt | LanguageViewModel | `language` |
 | CurrencyScreen.kt | SettingsViewModel | `currency` |
 | RemindersScreen.kt | RemindersViewModel | `reminders` |
-| OverviewBetaScreen.kt | — (плейсхолдер) | `overview_beta` |
+| OverviewBetaScreen.kt | FinanceViewModel + SettingsViewModel | `overview_beta` |
 | CategoryTransactionsScreen.kt | FinanceViewModel | `category_transactions/{name}/{year}/{month}` |
 | EditTransactionScreen.kt | FinanceViewModel | `edit_transaction/{id}` |
 | EditCategoryScreen.kt | CategoriesViewModel | `edit_category/{id}` |

@@ -20,6 +20,11 @@ private val russianMonthGenitiveNames = listOf(
     "июля", "августа", "сентября", "октября", "ноября", "декабря"
 )
 
+private val russianMonthPrepositionalNames = listOf(
+    "январе", "феврале", "марте", "апреле", "мае", "июне",
+    "июле", "августе", "сентябре", "октябре", "ноябре", "декабре"
+)
+
 private val russianShortMonthNames = listOf(
     "янв", "фев", "мар", "апр", "май", "июн",
     "июл", "авг", "сен", "окт", "ноя", "дек"
@@ -38,6 +43,14 @@ fun getMonthNameGenitive(month: Int, locale: Locale = defaultLocale): String {
     return LocalDate.of(2024, month + 1, 15)
         .format(DateTimeFormatter.ofPattern("d MMMM", locale))
         .substringAfter(" ")
+}
+
+/** Предложный падеж: «в сентябре»; для не-rus локалей — просто MMMM. */
+fun getMonthNamePrepositional(month: Int, locale: Locale = defaultLocale): String {
+    if (month !in 0..11) return ""
+    if (locale.language == "ru") return russianMonthPrepositionalNames[month]
+    return LocalDate.of(2024, month + 1, 1)
+        .format(DateTimeFormatter.ofPattern("MMMM", locale))
 }
 
 fun getShortMonthName(month: Int, locale: Locale = defaultLocale): String {
