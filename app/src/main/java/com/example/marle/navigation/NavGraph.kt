@@ -186,6 +186,16 @@ fun MarleNavGraph(
         }
 
         composable(
+            route = Screen.OverviewBeta.route,
+            enterTransition = { forwardTransition() },
+            exitTransition = { backwardTransition() },
+            popEnterTransition = { popBackwardTransition() },
+            popExitTransition = { popForwardTransition() }
+        ) {
+            OverviewBetaScreen(navController = navController)
+        }
+
+        composable(
             route = Screen.CategoryTransactions.routePattern,
             arguments = listOf(
                 navArgument("name") { type = NavType.StringType },

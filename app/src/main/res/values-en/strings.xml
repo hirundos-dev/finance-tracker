@@ -111,6 +111,9 @@
     <string name="currency_jpy">Japanese yen</string>
     <string name="settings_notifications">Notifications</string>
     <string name="settings_notifications_subtitle">Reminders about entries and backups</string>
+    <string name="settings_beta">Beta overview</string>
+    <string name="settings_beta_subtitle">Experimental overview screen</string>
+    <string name="overview_beta_placeholder">New overview coming soon</string>
     <string name="reminders_section_idle">Remind to record entries</string>
     <string name="reminders_section_idle_subtitle">When there have been no entries for longer than the threshold</string>
     <string name="reminders_section_backup">Remind about backups</string>

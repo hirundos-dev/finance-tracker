@@ -2,6 +2,16 @@
 
 ## Change Log
 
+### 2026-10-17 — feat: «Бета-обзор» в настройках → плейсхолдер нового экрана
+
+| | |
+|---|---|
+| 🔍 Root Cause | Задача новой фичи, не баг: нужен новый экран обзора (структура пока не определена, макет виджета-карточки — Figma `Frame 205`), поэтому сначала — точка входа: пункт в настройках → маршрут → пустой экран-заглушка. Beta-маршрута в `Screen`/`NavGraph`/`SettingsScreen` не было; строк `experimental_*` в ресурсах нет (упоминались только в плане `2026-07-19-securities-portfolio.md`). |
+| 🔧 Fix | **1)** `navigation/Screen.kt` — `object OverviewBeta : Screen("overview_beta")`. **2)** `navigation/NavGraph.kt` — `composable` с типовыми для под-экранов Настроек переходами (forward/backward + fade). **3)** Новый `screens/OverviewBetaScreen.kt` — плейсхолдер по образцу `AboutScreen` (Scaffold + `CustomNavigationBar` с `BackIcon` + центральный `Text` «Скоро здесь будет новый обзор»), помечен `ponytail:`-комментарием о будущем наполнении под макет. **4)** `SettingsScreen.kt` — `SettingsRow` «Бета-обзор» (иконка `Science`) первой строкой группы «Прочее». **5)** Строки ru/en: `settings_beta`, `settings_beta_subtitle`, `overview_beta_placeholder`. |
+| 📡 Blast Zone | 7 файлов приложения (навигация ×2, экраны ×2 (1 новый), настройки, строки ru/en) + 2 docs. Поведение существующих экранов не менялось — аддитивный маршрут и пункт меню; нижний бар и логика вкладок не затронуты (маршрут не таб). |
+| ⚠️ Risks | Низкие. Экран статичен (без VM/БД). На общем прогоне 1 флейка в `BackupViewModelTest` (Turbine «No value produced in 3s») — повторный запуск класса прошёл чисто, к правке отношения не имеет (тайминг, бэкап не менялся). |
+| ✅ How to Verify | `compileDebugKotlin` SUCCESS; `testDebugUnitTest` → 430 тестов, повторный прогон `BackupViewModelTest` — 0 падений. На устройстве: Настройки → «Прочее» → «Бета-обзор» → экран-заглушка с кнопкой «назад». |
+
 ### 2026-10-14 — feat: Figma-мост отдаёт эффекты (стекло, blur, тени)
 
 | | |

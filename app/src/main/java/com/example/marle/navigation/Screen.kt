@@ -25,6 +25,7 @@ sealed class Screen(val route: String, val icon: ImageVector? = null) {
     object Language : Screen("language")
     object Currency : Screen("currency")
     object Reminders : Screen("reminders")
+    object OverviewBeta : Screen("overview_beta")
 
     data class EditGoal(val id: Long) : Screen("edit_goal/$id") {
         companion object {

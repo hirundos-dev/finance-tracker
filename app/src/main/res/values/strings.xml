@@ -111,6 +111,9 @@
     <string name="currency_jpy">Иена</string>
     <string name="settings_notifications">Уведомления</string>
     <string name="settings_notifications_subtitle">Напоминания о записях и бекапе</string>
+    <string name="settings_beta">Бета-обзор</string>
+    <string name="settings_beta_subtitle">Экспериментальный экран обзора</string>
+    <string name="overview_beta_placeholder">Скоро здесь будет новый обзор</string>
     <string name="reminders_section_idle">Напоминать о записи операций</string>
     <string name="reminders_section_idle_subtitle">Если операций не было дольше порога</string>
     <string name="reminders_section_backup">Напоминать о бекапе</string>

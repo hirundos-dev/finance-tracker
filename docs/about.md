@@ -23,7 +23,7 @@
 MVVM + unidirectional data flow, Repository + Room, Hilt DI. Обоснование и
 границы решения — в `adr/0001-architecture-mvvm-udf.md`. Прикладные детали:
 
-- **ViewModel:** 8 классов (`viewmodels/`) на 19 экранов; мульти-`StateFlow`,
+- **ViewModel:** 8 классов (`viewmodels/`) на 20 экранов; мульти-`StateFlow`,
   класса `UiState` нет. Плюс 3 вспомогательных файла без ViewModel:
   `DashboardDecorator.kt`, `DashboardMonthAggregator.kt`, `SafeLaunch.kt`
   (всего 11 файлов в папке).
@@ -81,7 +81,7 @@ Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
 
 ## Navigation
 
-19 маршрутов в sealed class `Screen` (`navigation/Screen.kt`), граф —
+20 маршрутов в sealed class `Screen` (`navigation/Screen.kt`), граф —
 `navigation/NavGraph.kt`.
 
 | Screen (файл) | ViewModel | Route |
@@ -98,6 +98,7 @@ Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
 | LanguageScreen.kt | LanguageViewModel | `language` |
 | CurrencyScreen.kt | SettingsViewModel | `currency` |
 | RemindersScreen.kt | RemindersViewModel | `reminders` |
+| OverviewBetaScreen.kt | — (плейсхолдер) | `overview_beta` |
 | CategoryTransactionsScreen.kt | FinanceViewModel | `category_transactions/{name}/{year}/{month}` |
 | EditTransactionScreen.kt | FinanceViewModel | `edit_transaction/{id}` |
 | EditCategoryScreen.kt | CategoriesViewModel | `edit_category/{id}` |
@@ -107,7 +108,7 @@ Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
 | GoalTransactionsScreen.kt | GoalsViewModel + FinanceViewModel | `goal_transactions/{goalId}` |
 
 Bottom bar: Overview / History / Goals / Settings + FAB (AddTransaction).
-Backup / About / Theme / Language / Currency / Reminders — под-экраны Настроек
+Backup / About / Theme / Language / Currency / Reminders / OverviewBeta — под-экраны Настроек
 (bottom bar скрыт). Утилита вкладок — `ui/components/TabIndexForRouteTest`-логика.
 
 ## UI Components
@@ -254,7 +255,7 @@ app/src/main/java/com/example/marle/
 +-- di/              # Hilt DI (AppModule.kt)
 +-- navigation/      # Screen.kt (routes), NavGraph.kt
 +-- notifications/   # NotificationController, ReminderPolicy, ReminderScheduler, ReminderWorker
-+-- screens/         # 19 Compose-экранов
++-- screens/         # 20 Compose-экранов
 +-- ui/
 |   +-- components/  # 42 переиспользуемых компонента
 |   +-- theme/       # Theme, Primitives, Typography, ColorContrast

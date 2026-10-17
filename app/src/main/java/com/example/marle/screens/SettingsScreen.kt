@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 
@@ -129,6 +130,12 @@ private fun SettingsScreenContent(
             }
             item {
                 SettingsGroupCard(title = stringResource(R.string.settings_group_misc)) {
+                    SettingsRow(
+                        title = stringResource(R.string.settings_beta),
+                        subtitle = stringResource(R.string.settings_beta_subtitle),
+                        icon = Icons.Default.Science,
+                        onClick = { navController.navigate(Screen.OverviewBeta.route) }
+                    )
                     SettingsRow(
                         title = stringResource(R.string.settings_notifications),
                         subtitle = stringResource(R.string.settings_notifications_subtitle),
