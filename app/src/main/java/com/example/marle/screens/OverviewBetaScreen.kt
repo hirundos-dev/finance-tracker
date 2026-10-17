@@ -156,18 +156,24 @@ private fun OverviewAvailableCard(
                 Text(text = shownText, style = FinanceTypography.h2, color = shownColor)
             }
             IconButton(onClick = onToggleMode, modifier = Modifier.align(Alignment.TopEnd)) {
+                // тач-таргет 48dp, визуальный кружок 24dp прижат к углу — по моку
                 Box(
-                    modifier = Modifier
-                        .size(24.dp)
-                        .background(CardValue.copy(alpha = 0.16f), CircleShape),
-                    contentAlignment = Alignment.Center
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.TopEnd
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Cached,
-                        contentDescription = stringResource(R.string.overview_beta_toggle_mode),
-                        tint = CardValue,
-                        modifier = Modifier.size(16.dp)
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(24.dp)
+                            .background(CardValue.copy(alpha = 0.16f), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Cached,
+                            contentDescription = stringResource(R.string.overview_beta_toggle_mode),
+                            tint = CardValue,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
                 }
             }
         }
