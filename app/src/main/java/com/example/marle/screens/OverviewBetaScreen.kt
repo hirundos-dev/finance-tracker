@@ -1,6 +1,8 @@
 package com.example.marle.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,7 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cached
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -155,25 +157,32 @@ private fun OverviewAvailableCard(
                 Text(text = label, style = FinanceTypography.caption, color = CardLabel)
                 Text(text = shownText, style = FinanceTypography.h2, color = shownColor)
             }
-            IconButton(onClick = onToggleMode, modifier = Modifier.align(Alignment.TopEnd)) {
-                // тач-таргет 48dp, визуальный кружок 24dp прижат к углу — по моку
+            // Plain-Box вместо IconButton: тот clip(CircleShape) срезал угловой кружок.
+            // Тач-таргет 48dp заканчивается у угла (внутри карточки), кружок 24dp — в углу по моку.
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(48.dp)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        role = Role.Button,
+                        onClick = onToggleMode
+                    ),
+                contentAlignment = Alignment.TopEnd
+            ) {
                 Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.TopEnd
+                    modifier = Modifier
+                        .size(24.dp)
+                        .background(CardValue.copy(alpha = 0.16f), CircleShape),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(24.dp)
-                            .background(CardValue.copy(alpha = 0.16f), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Cached,
-                            contentDescription = stringResource(R.string.overview_beta_toggle_mode),
-                            tint = CardValue,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.Default.Cached,
+                        contentDescription = stringResource(R.string.overview_beta_toggle_mode),
+                        tint = CardValue,
+                        modifier = Modifier.size(16.dp)
+                    )
                 }
             }
         }
