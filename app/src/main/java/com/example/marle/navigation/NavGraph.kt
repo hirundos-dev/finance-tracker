@@ -197,7 +197,8 @@ fun MarleNavGraph(
             OverviewBetaScreen(
                 navController = navController,
                 viewModel = viewModel,
-                settingsViewModel = settingsViewModel
+                settingsViewModel = settingsViewModel,
+                cashbackViewModel = cashbackViewModel
             )
         }
 

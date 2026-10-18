@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -19,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cached
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -41,19 +44,26 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.marle.R
+import com.example.marle.navigation.Screen
 import com.example.marle.ui.components.BackIcon
+import com.example.marle.ui.components.BankAvatarStack
+import com.example.marle.ui.components.BarCloud
 import com.example.marle.ui.components.CustomNavigationBar
 import com.example.marle.ui.theme.FinanceTheme
 import com.example.marle.ui.theme.FinanceTypography
 import com.example.marle.ui.theme.MarleTheme
 import com.example.marle.ui.theme.mediumShadow
+import com.example.marle.ui.tokens.Radius
 import com.example.marle.ui.tokens.Spacing
 import com.example.marle.utils.AvailableCardData
+import com.example.marle.utils.CashbackGroup
 import com.example.marle.utils.Currency
 import com.example.marle.utils.LocalCurrency
 import com.example.marle.utils.computeAvailableCard
 import com.example.marle.utils.formatMoney
 import com.example.marle.utils.getMonthNamePrepositional
+import com.example.marle.utils.sortGroupsByBestPercent
+import com.example.marle.viewmodels.CashbackViewModel
 import com.example.marle.viewmodels.FinanceViewModel
 import com.example.marle.viewmodels.SettingsViewModel
 import java.time.LocalDate
@@ -67,12 +77,18 @@ private val CardIncome = Color(0xFFC9F938)
 private val CardExpense = Color(0xFF6939F9)
 private val CardTrack = Color(0x29FFFFFF) // 16% белый — заглушка полосы при нулевых оборотах
 
+// ponytail: цвета чипса кешбэка — по моку Figma (Frame 206), в палитре такого серого нет;
+// путь апгрейда: перенести в SemanticColors вместе с остальными цветами виджета
+private val ChipBackground = Color(0xFFE6E6E6)
+private val ChipText = Color(0xFF1C1C21)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OverviewBetaScreen(
     navController: NavController,
     viewModel: FinanceViewModel,
-    settingsViewModel: SettingsViewModel
+    settingsViewModel: SettingsViewModel,
+    cashbackViewModel: CashbackViewModel
 ) {
     val months by viewModel.allMonthsData.collectAsStateWithLifecycle()
     val masked by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
@@ -87,6 +103,7 @@ fun OverviewBetaScreen(
         )
     }
     var perDayMode by rememberSaveable { mutableStateOf(false) }
+    val cashbackGroups by cashbackViewModel.currentGroups.collectAsStateWithLifecycle()
 
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
@@ -105,14 +122,28 @@ fun OverviewBetaScreen(
                 .padding(paddingValues)
                 .padding(Spacing.md)
         ) {
-            OverviewAvailableCard(
-                data = data,
-                perDayMode = perDayMode,
-                masked = masked,
-                monthLabel = getMonthNamePrepositional(today.monthValue - 1),
-                currency = currency,
-                onToggleMode = { perDayMode = !perDayMode }
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(Spacing.md)
+            ) {
+                OverviewAvailableCard(
+                    data = data,
+                    perDayMode = perDayMode,
+                    masked = masked,
+                    monthLabel = getMonthNamePrepositional(today.monthValue - 1),
+                    currency = currency,
+                    onToggleMode = { perDayMode = !perDayMode }
+                )
+
+                if (cashbackGroups != null) {
+                    CashbackSection(
+                        groups = cashbackGroups.orEmpty(),
+                        onOpen = { navController.navigate(Screen.Cashback.route) }
+                    )
+                }
+            }
         }
     }
 }
@@ -241,6 +272,68 @@ private fun OverviewAvailableCard(
                 modifier = Modifier.weight(1f)
             )
         }
+    }
+}
+
+@Composable
+private fun CashbackSection(
+    groups: List<CashbackGroup>,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                role = Role.Button,
+                onClick = onOpen
+            ),
+        verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+    ) {
+        Text(
+            text = stringResource(R.string.cashback_title),
+            style = FinanceTypography.h3,
+            color = FinanceTheme.colors.textDefault
+        )
+        if (groups.isEmpty()) {
+            Text(
+                text = stringResource(R.string.cashback_widget_empty),
+                style = FinanceTypography.body2,
+                color = FinanceTheme.colors.textSoft
+            )
+        } else {
+            BarCloud {
+                sortGroupsByBestPercent(groups).forEach { group ->
+                    CashbackChip(group = group)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CashbackChip(group: CashbackGroup, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(Radius.md))
+            .background(ChipBackground)
+            .padding(start = Spacing.ms, end = Spacing.sm, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+    ) {
+        Text(
+            text = cashbackCategoryLabel(group.category),
+            style = FinanceTypography.caption,
+            color = ChipText
+        )
+        BankAvatarStack(
+            banks = group.banks.map { it.bank },
+            size = 20.dp,
+            overlap = 8.dp,
+            maxAvatars = 3
+        )
     }
 }
 
