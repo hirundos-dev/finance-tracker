@@ -1,0 +1,19 @@
+package com.example.marle.data
+
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharedFlow
+
+interface CashbackRepository {
+    val onError: SharedFlow<Unit>
+
+    fun observeEntries(year: Int, month: Int): Flow<List<CashbackEntryRow>>
+    fun observeBanks(): Flow<List<Bank>>
+    fun observeCategories(): Flow<List<CashbackCategory>>
+
+    suspend fun saveBankMonth(bankId: Long, year: Int, month: Int, entries: List<CashbackEntry>)
+    suspend fun addCustomBank(name: String, colorIndex: Int): Long
+    suspend fun addCustomCategory(name: String): Long
+
+    suspend fun deleteBank(id: Long)
+    suspend fun deleteCategory(id: Long)
+}

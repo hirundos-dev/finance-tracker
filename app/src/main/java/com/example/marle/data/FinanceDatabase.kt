@@ -24,6 +24,7 @@ abstract class FinanceDatabase : RoomDatabase() {
     abstract fun transactionDao(): TransactionDao
     abstract fun categoryDao(): CategoryDao
     abstract fun goalDao(): GoalDao
+    abstract fun cashbackDao(): CashbackDao
 
     companion object {
         const val DEFAULT_INCOME_CATEGORY = "Доход"
