@@ -7,8 +7,16 @@ import androidx.room.TypeConverters
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [Transaction::class, Category::class, TransactionFts::class, Goal::class],
-    version = 12,
+    entities = [
+        Transaction::class,
+        Category::class,
+        TransactionFts::class,
+        Goal::class,
+        Bank::class,
+        CashbackCategory::class,
+        CashbackEntry::class
+    ],
+    version = 13,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -180,6 +188,45 @@ abstract class FinanceDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_12_13 = object : Migration(12, 13) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `banks` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`name` TEXT NOT NULL, `presetKey` TEXT NOT NULL, `colorIndex` INTEGER NOT NULL, " +
+                        "`logoKey` TEXT NOT NULL, `isCustom` INTEGER NOT NULL)"
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_banks_name` ON `banks` (`name`)")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `cashback_categories` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`name` TEXT NOT NULL, `presetKey` TEXT NOT NULL, `isCustom` INTEGER NOT NULL)"
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_cashback_categories_name` " +
+                        "ON `cashback_categories` (`name`)"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `cashback_entries` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`bankId` INTEGER NOT NULL, `categoryId` INTEGER NOT NULL, `percent` REAL NOT NULL, " +
+                        "`year` INTEGER NOT NULL, `month` INTEGER NOT NULL, " +
+                        "FOREIGN KEY(`bankId`) REFERENCES `banks`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , " +
+                        "FOREIGN KEY(`categoryId`) REFERENCES `cashback_categories`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_cashback_entries_bankId_categoryId_year_month` " +
+                        "ON `cashback_entries` (`bankId`, `categoryId`, `year`, `month`)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_cashback_entries_year_month` " +
+                        "ON `cashback_entries` (`year`, `month`)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_cashback_entries_categoryId` " +
+                        "ON `cashback_entries` (`categoryId`)"
+                )
+                cashbackSeedSql().forEach(db::execSQL)
+            }
+        }
+
         val seedDefaultCategory = object : RoomDatabase.Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) {
                 super.onCreate(db)
@@ -187,6 +234,14 @@ abstract class FinanceDatabase : RoomDatabase() {
                     INSERT OR IGNORE INTO categories(name, keywords, type, isDefault, iconName, colorIndex)
                     VALUES('$DEFAULT_INCOME_CATEGORY', '', 'INCOME', 1, 'TrendingUp', 0)
                 """.trimIndent())
+            }
+        }
+
+        /** Свежая установка: те же преднастройки, что и в миграции 12→13. */
+        val seedCashbackPresets = object : RoomDatabase.Callback() {
+            override fun onCreate(db: SupportSQLiteDatabase) {
+                super.onCreate(db)
+                cashbackSeedSql().forEach(db::execSQL)
             }
         }
 

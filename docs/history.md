@@ -2,6 +2,16 @@
 
 ## Change Log
 
+### 2026-10-18 — feat: миграция БД 12→13 с таблицами кешбэка и засевом преднастроек
+
+| | |
+|---|---|
+| 🔍 Root Cause | Задача фичи кешбэка (план, задача 3): сущности из предыдущей задачи не подключены к `@Database`, в версии 12 нет ни `banks`, ни `cashback_categories`, ни `cashback_entries`. Установленному приложению нужна миграция, свежему — засев преднастроек, и оба пути обязаны давать одинаковый набор строк. |
+| 🔧 Fix | **1)** `FinanceDatabase` — `version = 13`, три сущности в `entities`, `MIGRATION_12_13`: три таблицы, пять индексов (DDL ровно такой, какой генерирует Room, — иначе `validate = true` не пройдёт) и `cashbackSeedSql()` в конце. **2)** `seedCashbackPresets` — колбэк `onCreate` для свежей установки, вызывает тот же `cashbackSeedSql()`: один источник правды с миграцией, дублей нет за счёт `INSERT OR IGNORE` и уникального имени. **3)** `AppModule` — `MIGRATION_12_13` в `addMigrations`, `seedCashbackPresets` в `addCallback`. **4)** `13.json` сгенерирован сборкой и закоммичен. **5)** TDD: в `MigrationTest` добавлен тест 12→13 (таблицы, 10 банков, 11 категорий, идемпотентность повторного засева, уникальный индекс записи, FK с `CASCADE`), цепочка 1→12 расширена до 1→13; RED — 2 падения на `COUNT(banks)` 0 ≠ 10 при уже зелёной валидации схемы → GREEN. |
+| 📡 Blast Zone | 4 файла + схема: `data/FinanceDatabase.kt`, `di/AppModule.kt`, `androidTest/.../MigrationTest.kt`, `app/schemas/com.example.marle.data.FinanceDatabase/13.json`. Существующие таблицы не трогаются, изменения аддитивные, поведение экранов не меняется. |
+| ⚠️ Risks | Засев идёт по уникальному индексу имени: если у пользователя уже есть банк с именем пресета, `INSERT OR IGNORE` его не тронет — это и нужно. Единственная проверка миграции — instrumented; на машине без эмулятора путь не проверить (здесь прогнан на `Pixel_9_Pro`, 65/65). |
+| ✅ How to Verify | `testDebugUnitTest connectedDebugAndroidTest` → BUILD SUCCESSFUL, 65/65 instrumented (RED: 2 падения `expected:<10L> but was:<0L>` до подключения засева). `13.json` в коммите. |
+
 ### 2026-10-18 — feat: чистая логика кешбэка (период, группировка, проценты)
 
 | | |
