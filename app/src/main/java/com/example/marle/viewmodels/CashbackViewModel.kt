@@ -1,0 +1,161 @@
+package com.example.marle.viewmodels
+
+import android.content.Context
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.marle.R
+import com.example.marle.data.Bank
+import com.example.marle.data.CashbackCategory
+import com.example.marle.data.CashbackEntry
+import com.example.marle.data.CashbackRepository
+import com.example.marle.utils.CashbackGroup
+import com.example.marle.utils.EventHelper
+import com.example.marle.utils.SnackbarType
+import com.example.marle.utils.UiEvent
+import com.example.marle.utils.buildCashbackGroups
+import com.example.marle.utils.cashbackPeriod
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import javax.inject.Inject
+
+/** Процент категории, который пользователь ввёл на экране добавления кешбэка. */
+data class CategoryPercent(val categoryId: Long, val percent: Double)
+
+/**
+ * Общее состояние кешбэка: виджет на бета-обзоре и экран читают один инстанс
+ * (activity-scoped), поэтому месяц виджета не зависит от выбранного сегмента экрана.
+ */
+@HiltViewModel
+class CashbackViewModel @Inject constructor(
+    private val repository: CashbackRepository,
+    @ApplicationContext private val context: Context,
+    private val eventHelper: EventHelper
+) : ViewModel() {
+
+    val events: Flow<UiEvent> = eventHelper.events
+
+    private val _monthOffset = MutableStateFlow(0)
+
+    /** 0 — текущий месяц, 1 — будущий. */
+    val monthOffset: StateFlow<Int> = _monthOffset.asStateFlow()
+
+    private val currentPeriod = cashbackPeriod(offset = 0)
+
+    /** Текущий месяц: виджет всегда показывает его, что бы ни было выбрано на экране. */
+    val currentGroups: StateFlow<List<CashbackGroup>?> =
+        repository.observeEntries(currentPeriod.year, currentPeriod.month)
+            .map(::buildCashbackGroups)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    /** Месяц активного сегмента: экран списка категорий. */
+    val selectedGroups: StateFlow<List<CashbackGroup>?> = _monthOffset
+        .flatMapLatest { offset ->
+            val period = cashbackPeriod(offset)
+            repository.observeEntries(period.year, period.month)
+        }
+        .map(::buildCashbackGroups)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    val banks: StateFlow<List<Bank>?> = repository.observeBanks()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    val categories: StateFlow<List<CashbackCategory>?> = repository.observeCategories()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    init {
+        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.cashback_save_error)) {
+            repository.onError.collect {
+                eventHelper.sendEvent(
+                    UiEvent.ShowSnackbar(context.getString(R.string.cashback_save_error), SnackbarType.ERROR)
+                )
+            }
+        }
+    }
+
+    fun selectMonth(offset: Int) {
+        _monthOffset.value = offset
+    }
+
+    fun saveEntries(bankId: Long, entries: List<CategoryPercent>) {
+        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.cashback_save_error)) {
+            val period = cashbackPeriod(_monthOffset.value)
+            repository.saveBankMonth(
+                bankId = bankId,
+                year = period.year,
+                month = period.month,
+                entries = entries.map { entry ->
+                    CashbackEntry(
+                        bankId = bankId,
+                        categoryId = entry.categoryId,
+                        percent = entry.percent,
+                        year = period.year,
+                        month = period.month
+                    )
+                }
+            )
+            eventHelper.sendEvent(
+                UiEvent.ShowSnackbar(context.getString(R.string.cashback_saved), SnackbarType.SUCCESS)
+            )
+        }
+    }
+
+    fun addCustomBank(name: String, colorIndex: Int) {
+        val trimmed = name.trim()
+        if (trimmed.isEmpty()) return
+        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.cashback_save_error)) {
+            val id = repository.addCustomBank(trimmed, colorIndex)
+            if (id < 0) {
+                eventHelper.sendEvent(
+                    UiEvent.ShowSnackbar(context.getString(R.string.cashback_bank_exists), SnackbarType.WARNING)
+                )
+            } else {
+                eventHelper.sendEvent(
+                    UiEvent.ShowSnackbar(context.getString(R.string.cashback_bank_added), SnackbarType.SUCCESS)
+                )
+            }
+        }
+    }
+
+    fun addCustomCategory(name: String) {
+        val trimmed = name.trim()
+        if (trimmed.isEmpty()) return
+        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.cashback_save_error)) {
+            val id = repository.addCustomCategory(trimmed)
+            if (id < 0) {
+                eventHelper.sendEvent(
+                    UiEvent.ShowSnackbar(context.getString(R.string.cashback_category_exists), SnackbarType.WARNING)
+                )
+            } else {
+                eventHelper.sendEvent(
+                    UiEvent.ShowSnackbar(context.getString(R.string.cashback_category_added), SnackbarType.SUCCESS)
+                )
+            }
+        }
+    }
+
+    fun deleteBank(id: Long) {
+        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.cashback_save_error)) {
+            repository.deleteBank(id)
+            eventHelper.sendEvent(
+                UiEvent.ShowSnackbar(context.getString(R.string.cashback_bank_deleted), SnackbarType.SUCCESS)
+            )
+        }
+    }
+
+    fun deleteCategory(id: Long) {
+        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.cashback_save_error)) {
+            repository.deleteCategory(id)
+            eventHelper.sendEvent(
+                UiEvent.ShowSnackbar(context.getString(R.string.cashback_category_deleted), SnackbarType.SUCCESS)
+            )
+        }
+    }
+}

@@ -276,4 +276,18 @@
     <string name="icon_account_balance_wallet">Кошелёк</string>
     <string name="icon_sports_esports">Игры</string>
     <string name="icon_receipt_long">Чек</string>
+
+    <!-- Кешбэк -->
+    <string name="cashback_title">Кешбэк</string>
+    <string name="cashback_tab_current">Текущий</string>
+    <string name="cashback_tab_next">Будущий</string>
+    <string name="cashback_add">Добавить кешбэк</string>
+    <string name="cashback_saved">Кешбэк сохранён</string>
+    <string name="cashback_save_error">Не удалось сохранить кешбэк</string>
+    <string name="cashback_bank_added">Банк добавлен</string>
+    <string name="cashback_bank_exists">Банк с таким названием уже есть</string>
+    <string name="cashback_bank_deleted">Банк удалён</string>
+    <string name="cashback_category_added">Категория добавлена</string>
+    <string name="cashback_category_exists">Категория с таким названием уже есть</string>
+    <string name="cashback_category_deleted">Категория удалена</string>
 </resources>

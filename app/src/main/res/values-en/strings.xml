@@ -275,4 +275,18 @@
     <string name="icon_account_balance_wallet">Wallet</string>
     <string name="icon_sports_esports">Games</string>
     <string name="icon_receipt_long">Receipt</string>
+
+    <!-- Cashback -->
+    <string name="cashback_title">Cashback</string>
+    <string name="cashback_tab_current">Current</string>
+    <string name="cashback_tab_next">Next</string>
+    <string name="cashback_add">Add cashback</string>
+    <string name="cashback_saved">Cashback saved</string>
+    <string name="cashback_save_error">Error saving cashback</string>
+    <string name="cashback_bank_added">Bank added</string>
+    <string name="cashback_bank_exists">A bank with this name already exists</string>
+    <string name="cashback_bank_deleted">Bank deleted</string>
+    <string name="cashback_category_added">Category added</string>
+    <string name="cashback_category_exists">A category with this name already exists</string>
+    <string name="cashback_category_deleted">Category deleted</string>
 </resources>

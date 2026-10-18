@@ -1,3 +1,13 @@
+### 2026-10-18 — feat: ViewModel кешбэка и DI
+
+| | |
+|---|---|
+| 🔍 Root Cause | Задача фичи кешбэка (план, задача 5): виджет на бета-обзоре и экран кешбэка должны делить одно состояние (месяц, банки, категории), а DI не мог собрать `CashbackViewModel` — провайдеры DAO/репозитория не были подключены. |
+| 🔧 Fix | **1)** `viewmodels/CashbackViewModel.kt` — `@HiltViewModel` с `CategoryPercent`; `currentGroups` строится из `cashbackPeriod(0)` и не зависит от выбранного сегмента (Review Focus 4), `selectedGroups` — `flatMapLatest` по `monthOffset` (0/1); `banks`/`categories` из репозитория; `selectMonth`, `saveEntries` (маппинг в `CashbackEntry` выбранного месяца, пустой список = очистка месяца банка), `addCustomBank`/`addCustomCategory` (пустое имя игнорируется), `deleteBank`/`deleteCategory` (SUCCESS-снакбар), `onError` → ERROR-снакбар. **2)** `di/AppModule.kt` — провайдеры `provideCashbackDao` и `provideCashbackRepository` (задача 4 их не подключала из-за KSP-порядка; сейчас сборка проходит). **3)** Строки `cashback_*` (title, вкладки, добавление, сохранение, банк/категория добавлены/существуют/удалены) в обеих локалях. **4)** TDD: `CashbackViewModelTest` — 8 тестов (текущий месяц на старте, переключение сегмента на будущий, изоляция месяца виджета, запись выбранного месяца, очистка пустым списком, пустое имя, цвет своего банка, ERROR-снакбар). |
+| 📡 Blast Zone | Новые: VM + тест; изменены `di/AppModule.kt` (только добавлены провайдеры), `res/values/strings.xml`, `res/values-en/strings.xml` (только новые ключи `cashback_*`). Существующие VM/экраны/строки не тронуты. |
+| ⚠️ Risks | `currentGroups` в виджете привязан к периоду, вычисленному при создании VM: если приложение живёт через границу месяца, виджет останется на старом месяце до пересоздания VM (для офлайн-приложения приемлемо). В тесте «текущего месяца» зафиксировано `distinct()`-сравнение периодов: `WhileSubscribed(5000)` при перезапуске подписки может запросить тот же период повторно — поведение чтения не меняет. |
+| ✅ How to Verify | `testDebugUnitTest` → BUILD SUCCESSFUL (`CashbackViewModelTest` 8/8). `compileDebugKotlin` → SUCCESS. |
+
 ### 2026-10-18 — feat: DAO и репозиторий кешбэка
 
 | | |

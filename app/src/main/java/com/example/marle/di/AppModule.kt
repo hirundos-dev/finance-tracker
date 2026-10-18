@@ -8,6 +8,9 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import com.example.marle.data.BackupRestoreRepository
 import com.example.marle.data.BackupRestoreRepositoryImpl
+import com.example.marle.data.CashbackDao
+import com.example.marle.data.CashbackRepository
+import com.example.marle.data.CashbackRepositoryImpl
 import com.example.marle.data.CategoryDao
 import com.example.marle.data.CategoryRepository
 import com.example.marle.data.CategoryRepositoryImpl
@@ -77,11 +80,22 @@ object AppModule {
     }
 
     @Provides
+    fun provideCashbackDao(database: FinanceDatabase): CashbackDao {
+        return database.cashbackDao()
+    }
+
+    @Provides
     @Singleton
     fun provideCategoryRepository(
         categoryDao: CategoryDao
     ): CategoryRepository {
         return CategoryRepositoryImpl(categoryDao)
+    }
+
+    @Provides
+    @Singleton
+    fun provideCashbackRepository(cashbackDao: CashbackDao): CashbackRepository {
+        return CashbackRepositoryImpl(cashbackDao)
     }
 
     @Provides
