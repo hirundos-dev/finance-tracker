@@ -624,6 +624,18 @@ All items follow the template from `docs/improvement.md`.
 
 ---
 
+### 9.22 Автопилот-оркестрация (codex-autopilot) — только идеи
+**Status:** idea
+**Источник:** вопрос пользователя 2026-10-18 (`github.com/erenburgh/codex-autopilot`)
+
+**Что это:** Python-плагин Codex Desktop + детерминированный планировщик зависимостей: «свежий» воркер на каждую задачу, независимые верификаторы, evidence-backed память проекта (MCP + SQLite/FTS), граф задач с ready-frontier. Лицензия MIT.
+
+**Вывод (2026-10-18): как есть не подходит.** 1) macOS-only (v0.11 beta; `install.sh` ставит launchd-агент в `~/Library/LaunchAgents`, опирается на Homebrew), у нас Windows; 2) это плагин Codex Desktop App Server (`thread/start`/`turn/start`), Stop-хуков и execpolicy — в OpenCode таких точек нет, API плагинов другой; 3) adaptive-профиль жёстко проверяет id моделей Codex, у нас `opencode/big-pickle`; 4) эквивалент процесса уже есть: планы, `subagent` со свежим контекстом, скилы `requesting-code-review`/`verification-before-completion`/`dispatching-parallel-agents`, `docs/history.md` + спеки + ADR, SDD-леджер.
+
+**Что можно взять идеями (порог входа — только если дисциплина начнёт проседать):** обязательное поле «доказательство» + типы записей (факт/наблюдение/решение/ограничение/вопрос/конфликт) в `docs/history.md`; явная пометка независимых задач плана для параллельного запуска; обязательный шаг независимой верификации свежим сабагентом.
+
+---
+
 ### 10.1 Экран категории — вечный LoadingBlock при пустом периоде
 **Status:** done (2026-09-11)
 **Источник:** диагностика «долгая загрузка» экрана категории (2026-09-08); подтверждён слепым аудитом 2026-09-09 (обнаружен второй файл)
