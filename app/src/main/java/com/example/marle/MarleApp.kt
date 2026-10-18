@@ -16,6 +16,7 @@ import com.example.marle.utils.EventHelper
 import com.example.marle.utils.LocalHaptics
 
 import com.example.marle.viewmodels.BackupViewModel
+import com.example.marle.viewmodels.CashbackViewModel
 import com.example.marle.viewmodels.CategoriesViewModel
 import com.example.marle.viewmodels.FinanceViewModel
 import com.example.marle.viewmodels.GoalsViewModel
@@ -28,6 +29,7 @@ fun MarleApp(
     goalsViewModel: GoalsViewModel,
     backupViewModel: BackupViewModel,
     settingsViewModel: SettingsViewModel,
+    cashbackViewModel: CashbackViewModel,
     eventHelper: EventHelper
 ) {
     val navController = rememberNavController()
@@ -83,7 +85,8 @@ fun MarleApp(
                 categoriesViewModel = categoriesViewModel,
                 goalsViewModel = goalsViewModel,
                 backupViewModel = backupViewModel,
-                settingsViewModel = settingsViewModel
+                settingsViewModel = settingsViewModel,
+                cashbackViewModel = cashbackViewModel
             )
 
             AppSnackbarHost(

@@ -16,6 +16,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.marle.screens.*
 import com.example.marle.ui.theme.FinanceTheme
 import com.example.marle.viewmodels.BackupViewModel
+import com.example.marle.viewmodels.CashbackViewModel
 import com.example.marle.viewmodels.CategoriesViewModel
 import com.example.marle.viewmodels.FinanceViewModel
 import com.example.marle.viewmodels.GoalsViewModel
@@ -48,7 +49,8 @@ fun MarleNavGraph(
     categoriesViewModel: CategoriesViewModel,
     goalsViewModel: GoalsViewModel,
     backupViewModel: BackupViewModel,
-    settingsViewModel: SettingsViewModel
+    settingsViewModel: SettingsViewModel,
+    cashbackViewModel: CashbackViewModel
 ) {
     NavHost(
         navController = navController,
@@ -196,6 +198,19 @@ fun MarleNavGraph(
                 navController = navController,
                 viewModel = viewModel,
                 settingsViewModel = settingsViewModel
+            )
+        }
+
+        composable(
+            route = Screen.Cashback.route,
+            enterTransition = { forwardTransition() },
+            exitTransition = { backwardTransition() },
+            popEnterTransition = { popBackwardTransition() },
+            popExitTransition = { popForwardTransition() }
+        ) {
+            CashbackScreen(
+                navController = navController,
+                viewModel = cashbackViewModel
             )
         }
 

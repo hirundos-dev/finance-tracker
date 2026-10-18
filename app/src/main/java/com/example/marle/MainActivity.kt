@@ -37,6 +37,7 @@ import com.example.marle.utils.startOfCurrentMonth
 import com.example.marle.utils.LauncherIconController
 import com.example.marle.utils.LauncherIconState
 import com.example.marle.viewmodels.BackupViewModel
+import com.example.marle.viewmodels.CashbackViewModel
 import com.example.marle.viewmodels.CategoriesViewModel
 import com.example.marle.viewmodels.FinanceViewModel
 import com.example.marle.viewmodels.GoalsViewModel
@@ -103,6 +104,7 @@ class MainActivity : ComponentActivity() {
                 val goalsViewModel: GoalsViewModel = hiltViewModel()
                 val backupViewModel: BackupViewModel = hiltViewModel()
                 val settingsViewModel: SettingsViewModel = hiltViewModel()
+                val cashbackViewModel: CashbackViewModel = hiltViewModel()
                 val lifecycleOwner = LocalLifecycleOwner.current
                 DisposableEffect(lifecycleOwner) {
                     val observer = LifecycleEventObserver { _, event ->
@@ -129,6 +131,7 @@ class MainActivity : ComponentActivity() {
                             goalsViewModel = goalsViewModel,
                             backupViewModel = backupViewModel,
                             settingsViewModel = settingsViewModel,
+                            cashbackViewModel = cashbackViewModel,
                             eventHelper = eventHelper
                         )
                     }

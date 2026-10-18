@@ -289,4 +289,18 @@
     <string name="cashback_category_added">Category added</string>
     <string name="cashback_category_exists">A category with this name already exists</string>
     <string name="cashback_category_deleted">Category deleted</string>
+    <string name="cashback_empty_title">Nothing here yet</string>
+    <string name="cashback_empty_description">Add banks and cashback categories — we\'ll show which card to pay with</string>
+    <string name="cashback_add_button">Add cashback</string>
+    <string name="cashback_category_groceries">Groceries</string>
+    <string name="cashback_category_restaurants">Restaurants &amp; cafes</string>
+    <string name="cashback_category_beauty">Beauty</string>
+    <string name="cashback_category_medicine">Medicine</string>
+    <string name="cashback_category_sport">Sport goods</string>
+    <string name="cashback_category_transport">Transport</string>
+    <string name="cashback_category_fuel">Fuel</string>
+    <string name="cashback_category_clothes">Clothes &amp; shoes</string>
+    <string name="cashback_category_electronics">Electronics</string>
+    <string name="cashback_category_travel">Travel</string>
+    <string name="cashback_category_all">All spending</string>
 </resources>

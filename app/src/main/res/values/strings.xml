@@ -290,4 +290,18 @@
     <string name="cashback_category_added">Категория добавлена</string>
     <string name="cashback_category_exists">Категория с таким названием уже есть</string>
     <string name="cashback_category_deleted">Категория удалена</string>
+    <string name="cashback_empty_title">Пока пусто</string>
+    <string name="cashback_empty_description">Добавьте банки и категории кешбэка — подскажем, какой картой платить</string>
+    <string name="cashback_add_button">Добавить кешбэк</string>
+    <string name="cashback_category_groceries">Продукты</string>
+    <string name="cashback_category_restaurants">Рестораны и кафе</string>
+    <string name="cashback_category_beauty">Красота</string>
+    <string name="cashback_category_medicine">Медицина</string>
+    <string name="cashback_category_sport">Спорттовары</string>
+    <string name="cashback_category_transport">Транспорт</string>
+    <string name="cashback_category_fuel">АЗС</string>
+    <string name="cashback_category_clothes">Одежда и обувь</string>
+    <string name="cashback_category_electronics">Электроника</string>
+    <string name="cashback_category_travel">Путешествия</string>
+    <string name="cashback_category_all">Все траты</string>
 </resources>
