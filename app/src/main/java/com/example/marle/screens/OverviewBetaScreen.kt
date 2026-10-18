@@ -321,7 +321,7 @@ private fun CashbackChip(group: CashbackGroup, modifier: Modifier = Modifier) {
             .background(ChipBackground)
             .padding(start = Spacing.ms, end = Spacing.sm, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
     ) {
         Text(
             text = cashbackCategoryLabel(group.category),

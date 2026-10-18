@@ -73,7 +73,7 @@ fun CashbackScreen(
                 onSelect = viewModel::selectMonth,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = Spacing.md, vertical = Spacing.sm)
+                    .padding(horizontal = Spacing.md, vertical = Spacing.ms)
             )
 
             CashbackGroupList(
@@ -97,7 +97,12 @@ private fun CashbackGroupList(groups: List<CashbackGroup>?, onAdd: () -> Unit) {
         )
         else -> LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(Spacing.md),
+            contentPadding = PaddingValues(
+                start = Spacing.md,
+                top = 24.dp,
+                end = Spacing.md,
+                bottom = 24.dp
+            ),
             verticalArrangement = Arrangement.spacedBy(Spacing.sm)
         ) {
             items(groups, key = { it.category.id }) { group ->
@@ -112,11 +117,11 @@ private fun CashbackCategoryCard(group: CashbackGroup, modifier: Modifier = Modi
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Radius.md))
+            .clip(RoundedCornerShape(Radius.lg))
             .background(FinanceTheme.colors.backgroundSurface01)
             .padding(Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+        horizontalArrangement = Arrangement.spacedBy(Spacing.ms)
     ) {
         Column(
             modifier = Modifier.weight(1f),
@@ -135,8 +140,8 @@ private fun CashbackCategoryCard(group: CashbackGroup, modifier: Modifier = Modi
         }
         BankAvatarStack(
             banks = group.banks.map { it.bank },
-            size = 32.dp,
-            overlap = 12.dp,
+            size = 40.dp,
+            overlap = 16.dp,
             maxAvatars = 4
         )
     }
