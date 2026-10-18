@@ -303,4 +303,17 @@
     <string name="cashback_category_electronics">Electronics</string>
     <string name="cashback_category_travel">Travel</string>
     <string name="cashback_category_all">All spending</string>
+    <string name="cashback_add_title">Cashback</string>
+    <string name="cashback_add_bank">Add bank</string>
+    <string name="cashback_add_category">Add category</string>
+    <string name="cashback_save">Save</string>
+    <string name="cashback_cancel">Cancel</string>
+    <string name="cashback_bank_name_hint">Bank name</string>
+    <string name="cashback_category_name_hint">Category name</string>
+    <string name="cashback_percent_error">0–100</string>
+    <string name="cashback_delete_bank_title">Delete bank?</string>
+    <string name="cashback_delete_bank_message">Cashback for this bank will be deleted in all categories.</string>
+    <string name="cashback_delete_category_title">Delete category?</string>
+    <string name="cashback_delete_category_message">Cashback for this category will be deleted for all banks.</string>
+    <string name="cashback_delete_confirm">Delete</string>
 </resources>

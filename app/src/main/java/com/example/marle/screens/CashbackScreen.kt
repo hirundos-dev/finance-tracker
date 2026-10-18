@@ -23,6 +23,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.marle.R
 import com.example.marle.data.CashbackCategory
+import com.example.marle.navigation.Screen
+import com.example.marle.ui.components.AddIcon
 import com.example.marle.ui.components.BackIcon
 import com.example.marle.ui.components.BankAvatarStack
 import com.example.marle.ui.components.CustomNavigationBar
@@ -51,7 +53,9 @@ fun CashbackScreen(
             CustomNavigationBar(
                 title = stringResource(R.string.cashback_title),
                 leftIcon = { BackIcon() },
-                leftAction = { navController.popBackStack() }
+                leftAction = { navController.popBackStack() },
+                rightIcon1 = { AddIcon() },
+                rightAction1 = { navController.navigate(Screen.AddCashback.route) }
             )
         }
     ) { paddingValues ->
@@ -72,18 +76,23 @@ fun CashbackScreen(
                     .padding(horizontal = Spacing.md, vertical = Spacing.sm)
             )
 
-            CashbackGroupList(groups = groups)
+            CashbackGroupList(
+                groups = groups,
+                onAdd = { navController.navigate(Screen.AddCashback.route) }
+            )
         }
     }
 }
 
 @Composable
-private fun CashbackGroupList(groups: List<CashbackGroup>?) {
+private fun CashbackGroupList(groups: List<CashbackGroup>?, onAdd: () -> Unit) {
     when {
         groups == null -> Unit
         groups.isEmpty() -> EmptyState(
             title = stringResource(R.string.cashback_empty_title),
             description = stringResource(R.string.cashback_empty_description),
+            buttonText = stringResource(R.string.cashback_add_button),
+            onButtonClick = onAdd,
             modifier = Modifier.fillMaxSize()
         )
         else -> LazyColumn(

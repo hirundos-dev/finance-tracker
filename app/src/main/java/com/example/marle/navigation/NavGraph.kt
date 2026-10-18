@@ -215,6 +215,19 @@ fun MarleNavGraph(
         }
 
         composable(
+            route = Screen.AddCashback.route,
+            enterTransition = { forwardTransition() },
+            exitTransition = { backwardTransition() },
+            popEnterTransition = { popBackwardTransition() },
+            popExitTransition = { popForwardTransition() }
+        ) {
+            AddCashbackScreen(
+                navController = navController,
+                viewModel = cashbackViewModel
+            )
+        }
+
+        composable(
             route = Screen.CategoryTransactions.routePattern,
             arguments = listOf(
                 navArgument("name") { type = NavType.StringType },
