@@ -58,9 +58,16 @@ opencode ──MCP stdio──> figma-opencode-mcp (node dist/index.js) ──WS
 | `figma_audit_selection` | эвристики дизайн-системы (spacing, typography, layout, a11y) |
 | `figma_create_frame` | создать фрейм |
 | `figma_create_text` | создать текстовый узел |
+| `figma_export_image` | выгрузить узел картинкой: по умолчанию — **исходные байты image fill** (полное разрешение, без пере-рендера и обрезки маской), иначе рендер узла (PNG/JPG/SVG, scale); умеет сам писать файл по абсолютному `outputPath` |
 
 Параметры (maxDepth, includeChildren и т.п.) у каждого инструмента свои; точные схемы —
 в `...\figma-opencode-mcp\docs\tools.md`.
+
+`figma_export_image` добавлен в локальную копию (в апстриме его нет) — им забираем
+реальные ассеты из макета. Адресация узла — `nodeId` или точное имя слоя на текущей
+странице, поэтому имена слоёв в макете договариваемся держать по конвенции
+(`logo_tbank` и т.п.). Пример: выгрузить `logo_tbank` в
+`app/src/main/res/drawable-nodpi/logo_tbank.png`.
 
 По умолчанию каждый вызов сопровождается подтверждением пользователя в opencode
 (`"permission": { "mcp_*": "ask" }`).
@@ -136,6 +143,7 @@ Plugin API таймлайн не отдаёт, но Figma Motion экспорт�
 |---|---|---|
 | плагин не импортируется / «must be a valid URL» | `allowedDomains` в `manifest.json` с IP-литералом — валидатор Figma принимает только hostname | `ws://localhost:3845` (не `127.0.0.1`) в `allowedDomains` и в `WS_URL` файла `ui.html` (CSP) |
 | opencode не видит `figma_*` | конфиг добавлен в работающую сессию | перезапустить сессию opencode после правки `opencode.json` |
+| opencode не видит `figma_export_image` (или новое поле узла) | MCP-сервер поднят со старым `dist`; Figma держит старый `plugin/dist/code.js` | пересобрать (`npm run verify`), затем перезапустить плагин в Figma **и** сессию opencode: плагин берёт новый `code.js` только при повторном запуске, сервер — только при старте opencode |
 | `figma_ping` молчит | плагин не запущен в файле или мост не поднялся | запустить плагин в открытом файле; проверить `Get-NetTCPConnection -LocalPort 3845` |
 | данные не те | активна другая страница/выделение пустое | выделить нужный узел во Figma и попросить `figma_get_selection` |
 
