@@ -1,4 +1,24 @@
-### 2026-10-18 — fix: геометрия экрана кешбэка и чипса виджета по макету Figma
+### 2026-10-19 — feat: настоящие логотипы банков в аватарах (фаза 4)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Резолвер `bankLogoResOrNull` в `ui/components/BankAvatar.kt` был заглушкой фазы 4 и всегда возвращал `null`, поэтому преднастроенные банки рисовались фолбэком «цвет + первая буква», хотя `Bank.logoKey` (`logo_<presetKey>`) хранится в БД ещё с миграции 12 — ассетов в проекте просто не было. |
+| 🔧 Fix | **1)** В `app/src/main/res/drawable-nodpi/` добавлены 10 PNG 120×120 (0,8–2,6 КБ) с именами, равными ключам: `logo_tbank`, `logo_sberbank`, `logo_vtb`, `logo_alfa`, `logo_gazprom`, `logo_ozon`, `logo_yandex_pay`, `logo_tochka`, `logo_raiffeisen`, `logo_sovcom`. Источник — пак «286 Russian Banks Logos» ([melpnz/rblp](https://github.com/melpnz/rblp)), вариант `dark/png/icon + colored background`: знак на брендовой плашке, как в макете бета-обзора. **2)** `ui/components/BankAvatar.kt` — `private val bankLogoRes: Map<String, Int>` (ключ → `R.drawable.*`) и `bankLogoResOrNull(logoKey) = bankLogoRes[logoKey]`; сопоставление задано явно, без рефлексии через `getIdentifier`. **3)** Устаревшие KDoc про «фазу 4» обновлены. |
+| 📡 Blast Zone | Затронуты только `ui/components/BankAvatar.kt` и ресурсы. Единственный вход — `BankAvatar`, поэтому логотипы появляются сразу в трёх местах без правок в них: чипс бета-обзора, список категорий кешбэка (`CashbackScreen`), пикер банков (`AddCashbackScreen`). `Avatar` не менялся: `ContentScale.Crop` на квадратной плашке обрезки знака не даёт. Схема БД, `logoKey`-засев, строки, VM, навигация — не тронуты. |
+| ⚠️ Risks | В репозитории-источнике нет файла LICENSE — для личного офлайн-приложения используем как есть, а для публикации вопрос прав на бренд-знаки придётся решать отдельно. Плашки плотного цвета: у Ozon (`#005BFF`) знак синий на синем и различается только контуром — так он отрисован в исходнике. У своих банков `logoKey` пустой, фолбэк «цвет + буква» сохранён. В чипсе (20 dp) картинка 120 px даунскейлится — если мягкость будет мешать, добавим отдельные плотности. |
+| ✅ How to Verify | `compileDebugKotlin` → BUILD SUCCESSFUL; `testDebugUnitTest` → 463 теста, 0 падений. Цвета плашек сверены попиксельно (Т-Банк `#333333`, Сбер `#21A038`, Альфа `#EF3124`, ВТБ `#009FDF`, Точка `#7F41E0`, Райффайзен `#FFE600`, Совком `#003791`, Газпром `#476BF0`, Ozon `#005BFF`). На устройстве: Настройки → «Бета-обзор» → секция «Кешбэк» — в чипсах знаки банков вместо букв; на экране кешбэка — в кружках карточек. |
+
+### 2026-10-19 — feat: инструмент `figma_export_image` в локальном Figma MCP
+
+| | |
+|---|---|
+| 🔍 Root Cause | Мост мог читать узел (`figma_get_*`) и отдавал только `imageHash`, но вытащить сами байты картинки было нечем: у плагина нет доступа к файловой системе, а сервер не имел инструмента, который бы принял base64 и записал файл. Из-за этого ассеты из макета приходилось переносить вручную. |
+| 🔧 Fix | Локальная копия `C:\Users\User\tools\figma-opencode-mcp` (отдельный репозиторий, вне проекта): **1)** `plugin/code.ts` — раздел 9: `handleExportImage` + `resolveExportTarget` (по `nodeId` или точному имени на текущей странице), `findNodeByName` (DFS), `findImageHash`; при `rawImage` (по умолчанию) берутся исходные байты image fill (`figma.getImageByHash(hash).getBytesAsync()`), формат определяется по содержимому; при `rawImage=false` — `node.exportAsync(format, scale)`. **2)** Сервер: `figma_export_image` в `SUPPORTED_TOOLS`, дескриптор, `ExportImageSchema` (+регистрация), обработчик, который при `outputPath` (абсолютный путь) сам декодирует base64 и пишет файл, а из ответа payload убирает. **3)** Документация: `README.md`, `docs/tools.md`; в проекте — `docs/figma-mcp.md` (строка в таблице инструментов + строка в «Типичные проблемы» про рестарт). |
+| 📡 Blast Zone | Правка вне проекта; на приложение не влияет. Внутри инструмента не тронуты существующие инструменты, мост, протокол подключения и `ui.html`. |
+| ⚠️ Risks | Проверить в рантайме пока нельзя: MCP-сервер в текущей сессии opencode поднят со старым `dist`, а Figma держит старый `plugin/dist/code.js`. Проверено только сборкой (`npm run verify`: typecheck + build + build:plugin). После рестарта плагина и сессии нужно проверить выгрузку на узле с image fill и на узле без него (ожидается ошибка с подсказкой `rawImage=false`). |
+| ✅ How to Verify | `npm run verify` → SUCCESS (обе цели + typecheck). После рестарта: `figma_export_image(nodeName="logo_*", outputPath="<абсолютный путь>")` — файл появляется на диске, в ответе `source`/`format`/`bytes` без base64. |
+
+
 
 | | |
 |---|---|
