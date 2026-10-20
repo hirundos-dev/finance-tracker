@@ -3,14 +3,40 @@ package com.example.marle.data
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import org.junit.Test
+import java.io.File
 
 class CashbackPresetsTest {
 
     @Test
-    fun `bank presets cover ten named banks with unique keys`() {
-        bankPresets shouldHaveSize 10
+    fun `bank presets are derived from logo files with unique keys`() {
+        bankPresets shouldHaveSize 46
         bankPresets.map { it.presetKey }.toSet() shouldHaveSize bankPresets.size
         bankPresets.all { it.presetKey.isNotBlank() && it.name.isNotBlank() } shouldBe true
+    }
+
+    @Test
+    fun `every preset key has a name and a logo key`() {
+        bankPresets.all { bankNames.containsKey(it.presetKey) } shouldBe true
+        bankPresets.all { it.name == bankNames[it.presetKey] } shouldBe true
+        bankPresets.all { it.logoKey == bankPresetLogoKey(it.presetKey) } shouldBe true
+    }
+
+    @Test
+    fun `every preset key has a logo file and every logo file has a preset`() {
+        val logoDir = File("src/main/res/drawable-nodpi")
+        val files = logoDir.listFiles()
+            ?.filter { it.name.startsWith("logo_") && it.name.endsWith(".png") }
+            ?.map { it.name.removePrefix("logo_").removeSuffix(".png") }
+            ?.toSet()
+            ?: error("Каталог логотипов не найден: ${logoDir.absolutePath}")
+
+        val keys = bankPresets.map { it.presetKey }.toSet()
+
+        // файл без банка — картинка в APK, которую никто не покажет
+        files - keys shouldBe emptySet()
+        // банк без файла — фолбэк «цвет + буква» там, где должен быть логотип
+        keys - files shouldBe emptySet()
+        bankPresets shouldHaveSize files.size
     }
 
     @Test

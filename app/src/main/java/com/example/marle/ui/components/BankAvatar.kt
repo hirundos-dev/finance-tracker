@@ -15,7 +15,6 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
-import com.example.marle.R
 import com.example.marle.data.Bank
 import com.example.marle.data.availableColors
 import com.example.marle.ui.theme.FinanceTheme
@@ -92,24 +91,10 @@ fun BankAvatarStack(
 
 /**
  * Логотипы преднастроенных банков (120×120 PNG: знак на брендовой плашке).
- * Имена файлов совпадают с ключами, которые пишет `bankPresetLogoKey`, но
- * `getIdentifier`-рефлексия не используется — сопоставление задано явно.
+ * Карта «ключ -> ресурс» генерируется задачей `:app:generateBankLogoMap` из
+ * файлов `drawable-nodpi/logo_*.png` и лежит в пакете
+ * `com.example.marle.ui.components` (файл `BankLogoRes.kt`).
  */
-private val bankLogoRes: Map<String, Int> = mapOf(
-    "logo_tbank" to R.drawable.logo_tbank,
-    "logo_sberbank" to R.drawable.logo_sberbank,
-    "logo_vtb" to R.drawable.logo_vtb,
-    "logo_alfa" to R.drawable.logo_alfa,
-    "logo_gazprom" to R.drawable.logo_gazprom,
-    "logo_ozon" to R.drawable.logo_ozon,
-    "logo_yandex_pay" to R.drawable.logo_yandex_pay,
-    "logo_tochka" to R.drawable.logo_tochka,
-    "logo_raiffeisen" to R.drawable.logo_raiffeisen,
-    "logo_sovcom" to R.drawable.logo_sovcom
-)
-
-/** Ассет по ключу; у своих банков ключ пустой → null → фолбэк «цвет + буква». */
-private fun bankLogoResOrNull(logoKey: String): Int? = bankLogoRes[logoKey]
 
 private fun bankColor(bank: Bank): Color =
     availableColors[bank.colorIndex.mod(availableColors.size)]

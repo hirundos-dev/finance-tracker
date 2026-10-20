@@ -1,26 +1,27 @@
 package com.example.marle.data
 
-data class BankPreset(val presetKey: String, val name: String, val colorIndex: Int)
+data class BankPreset(val presetKey: String, val name: String, val logoKey: String, val colorIndex: Int)
 
 data class CashbackCategoryPreset(val presetKey: String, val name: String)
 
 /**
- * Преднастроенные банки. Имена — бренды, они не переводятся; локализуется только
- * интерфейс. Имена подставляются в SQL-засев как есть, поэтому апострофы в них
- * запрещены (сторож — `CashbackPresetsTest`).
+ * Преднастроенные банки — выводятся из [bankNames], то есть из набора файлов
+ * логотипов `drawable-nodpi/logo_<key>.png`. Банк существует тогда и только
+ * тогда, когда для его ключа есть имя и файл: ручной список ведёт к расхождению
+ * «есть банк без картинки» / «есть картинка без банка», поэтому его нет.
+ *
+ * Имена — бренды, они не переводятся; локализуется только интерфейс. Имена
+ * подставляются в SQL-засев как есть, поэтому апострофы в них запрещены
+ * (сторож — `CashbackPresetsTest`). `colorIndex` — фолбэк «цвет + буква»,
+ * видимый только при отсутствии картинки, поэтому у преднастроек он всегда 0:
+ * вручную цвета не назначаются.
  */
-val bankPresets: List<BankPreset> = listOf(
-    BankPreset("tbank", "Т-Банк", 3),
-    BankPreset("sberbank", "Сбербанк", 5),
-    BankPreset("vtb", "ВТБ", 11),
-    BankPreset("alfa", "Альфа-Банк", 0),
-    BankPreset("gazprom", "Газпромбанк", 9),
-    BankPreset("ozon", "Ozon Банк", 10),
-    BankPreset("yandex_pay", "Яндекс Пэй", 3),
-    BankPreset("tochka", "Точка", 8),
-    BankPreset("raiffeisen", "Райффайзен", 3),
-    BankPreset("sovcom", "Совкомбанк", 6)
-)
+val bankPresets: List<BankPreset> = bankNames.entries
+    .sortedBy { it.key }
+    .map { (key, name) -> BankPreset(key, name, bankPresetLogoKey(key), PresetBankColorIndex) }
+
+/** Цвет преднастроенного банка: фолбэк, не назначается вручную (см. [bankPresets]). */
+private const val PresetBankColorIndex = 0
 
 /**
  * Категории кешбэка — свой справочник, не связанный с категориями трат.
@@ -54,7 +55,7 @@ fun bankPresetLogoKey(presetKey: String): String = "logo_$presetKey"
  */
 fun cashbackSeedSql(): List<String> {
     val banks = bankPresets.joinToString(", ") { preset ->
-        "('${preset.name}', '${preset.presetKey}', ${preset.colorIndex}, '${bankPresetLogoKey(preset.presetKey)}', 0)"
+        "('${preset.name}', '${preset.presetKey}', ${preset.colorIndex}, '${preset.logoKey}', 0)"
     }
     val categories = cashbackCategoryPresets.joinToString(", ") { preset ->
         "('${preset.name}', '${preset.presetKey}', 0)"
