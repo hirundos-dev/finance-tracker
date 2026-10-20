@@ -200,7 +200,7 @@ class MigrationTest {
 
         val banksCursor = db.query("SELECT COUNT(*) FROM banks")
         banksCursor.moveToFirst()
-        banksCursor.getLong(0) shouldBe 10
+        banksCursor.getLong(0) shouldBe bankPresets.size.toLong()
         banksCursor.close()
 
         val catCursor = db.query("SELECT COUNT(*) FROM cashback_categories")
@@ -212,7 +212,7 @@ class MigrationTest {
         cashbackSeedSql().forEach { db.execSQL(it) }
         val reseedCursor = db.query("SELECT COUNT(*) FROM banks")
         reseedCursor.moveToFirst()
-        reseedCursor.getLong(0) shouldBe 10
+        reseedCursor.getLong(0) shouldBe bankPresets.size.toLong()
         reseedCursor.close()
 
         var foundUniqueEntry = false
@@ -236,6 +236,40 @@ class MigrationTest {
         }
         fkCursor.close()
         referencedTables.toSet() shouldBe setOf("banks", "cashback_categories")
+
+        db.close()
+    }
+
+    @Test
+    fun migration_13_to_14_adds_new_bank_presets_and_preserves_custom() {
+        helper.createDatabase(TEST_DB, 13).close()
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 14, true, FinanceDatabase.MIGRATION_13_14)
+
+        // пользовательский банк, добавленный до обновления, не должен пострадать
+        db.execSQL(
+            "INSERT INTO banks(name, presetKey, colorIndex, logoKey, isCustom) " +
+                "VALUES('Мой банк', '', 0, '', 1)"
+        )
+
+        cashbackSeedSql().forEach { db.execSQL(it) }
+
+        val allCursor = db.query("SELECT COUNT(*) FROM banks")
+        allCursor.moveToFirst()
+        allCursor.getLong(0) shouldBe (bankPresets.size + 1).toLong()
+        allCursor.close()
+
+        val customCursor = db.query("SELECT COUNT(*) FROM banks WHERE isCustom = 1")
+        customCursor.moveToFirst()
+        customCursor.getLong(0) shouldBe 1
+        customCursor.close()
+
+        // повторный прогон миграции-сида не плодит дубли
+        cashbackSeedSql().forEach { db.execSQL(it) }
+        val reseedCursor = db.query("SELECT COUNT(*) FROM banks WHERE isCustom = 0")
+        reseedCursor.moveToFirst()
+        reseedCursor.getLong(0) shouldBe bankPresets.size.toLong()
+        reseedCursor.close()
 
         db.close()
     }

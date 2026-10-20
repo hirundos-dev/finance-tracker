@@ -16,7 +16,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         CashbackCategory::class,
         CashbackEntry::class
     ],
-    version = 13,
+    version = 14,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -189,8 +189,7 @@ abstract class FinanceDatabase : RoomDatabase() {
             }
         }
 
-        val MIGRATION_12_13 = object : Migration(12, 13) {
-            override fun migrate(db: SupportSQLiteDatabase) {
+        val MIGRATION_12_13 = object : Migration(12, 13) {            override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
                     "CREATE TABLE IF NOT EXISTS `banks` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
                         "`name` TEXT NOT NULL, `presetKey` TEXT NOT NULL, `colorIndex` INTEGER NOT NULL, " +
@@ -224,6 +223,19 @@ abstract class FinanceDatabase : RoomDatabase() {
                     "CREATE INDEX IF NOT EXISTS `index_cashback_entries_categoryId` " +
                         "ON `cashback_entries` (`categoryId`)"
                 )
+                cashbackSeedSql().forEach(db::execSQL)
+            }
+        }
+
+        /**
+         * 13 -> 14: набор преднастроенных банков вырос с 10 до 46 — файлов
+         * логотипов стало больше. Схема не меняется, поэтому миграция только
+         * дописывает строки тем же идемпотентным засевом, что и создание БД
+         * (`INSERT OR IGNORE` по уникальному имени). Банки пользователя
+         * (`isCustom = 1`) и записи кешбэка не затрагиваются.
+         */
+        val MIGRATION_13_14 = object : Migration(13, 14) {
+            override fun migrate(db: SupportSQLiteDatabase) {
                 cashbackSeedSql().forEach(db::execSQL)
             }
         }
