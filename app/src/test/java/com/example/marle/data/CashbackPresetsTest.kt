@@ -9,7 +9,9 @@ class CashbackPresetsTest {
 
     @Test
     fun `bank presets are derived from logo files with unique keys`() {
-        bankPresets shouldHaveSize 46
+        // число преднастроек не фиксируем литералом: источник — таблица имён,
+        // сверка с файлами живёт в отдельном тесте ниже
+        bankPresets shouldHaveSize bankNames.size
         bankPresets.map { it.presetKey }.toSet() shouldHaveSize bankPresets.size
         bankPresets.all { it.presetKey.isNotBlank() && it.name.isNotBlank() } shouldBe true
     }
@@ -23,12 +25,16 @@ class CashbackPresetsTest {
 
     @Test
     fun `every preset key has a logo file and every logo file has a preset`() {
-        val logoDir = File("src/main/res/drawable-nodpi")
+        // Тест читает ресурсы проекта, поэтому путь ищем от корня модуля app,
+        // а не от текущего каталога процесса (он зависит от раннера).
+        val logoDir = sequenceOf(File("src/main/res/drawable-nodpi"), File("app/src/main/res/drawable-nodpi"))
+            .firstOrNull { it.isDirectory }
+            ?: error("Каталог drawable-nodpi не найден (cwd=${File(".").absolutePath})")
         val files = logoDir.listFiles()
             ?.filter { it.name.startsWith("logo_") && it.name.endsWith(".png") }
             ?.map { it.name.removePrefix("logo_").removeSuffix(".png") }
             ?.toSet()
-            ?: error("Каталог логотипов не найден: ${logoDir.absolutePath}")
+            ?: error("Не удалось прочитать файлы в ${logoDir.absolutePath}")
 
         val keys = bankPresets.map { it.presetKey }.toSet()
 
