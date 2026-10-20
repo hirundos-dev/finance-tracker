@@ -84,7 +84,7 @@ class MigrationTest {
         }
 
         val db = helper.runMigrationsAndValidate(
-            TEST_DB, 13, true,
+            TEST_DB, 14, true,
             FinanceDatabase.MIGRATION_1_2,
             FinanceDatabase.MIGRATION_2_3,
             FinanceDatabase.MIGRATION_3_4,
@@ -96,7 +96,8 @@ class MigrationTest {
             FinanceDatabase.MIGRATION_9_10,
             FinanceDatabase.MIGRATION_10_11,
             FinanceDatabase.MIGRATION_11_12,
-            FinanceDatabase.MIGRATION_12_13
+            FinanceDatabase.MIGRATION_12_13,
+            FinanceDatabase.MIGRATION_13_14
         )
 
         val catCursor = db.query("SELECT name FROM sqlite_master WHERE type='table' AND name='categories'")
@@ -110,7 +111,7 @@ class MigrationTest {
 
         val bankCursor = db.query("SELECT COUNT(*) FROM banks")
         bankCursor.moveToFirst()
-        bankCursor.getLong(0) shouldBe 10
+        bankCursor.getLong(0) shouldBe bankPresets.size.toLong()
         bankCursor.close()
 
         db.close()
