@@ -243,33 +243,61 @@ class MigrationTest {
 
     @Test
     fun migration_13_to_14_adds_new_bank_presets_and_preserves_custom() {
-        helper.createDatabase(TEST_DB, 13).close()
+        // Состояние реального пользователя на версии 13: 10 преднастроенных
+        // банков, свой банк и запись кешбэка, ссылающаяся на один из них.
+        helper.createDatabase(TEST_DB, 13).apply {
+            execSQL(
+                "INSERT INTO banks(name, presetKey, colorIndex, logoKey, isCustom) VALUES" +
+                    "('Т-Банк','tbank',3,'logo_tbank',0)," +
+                    "('Сбербанк','sberbank',5,'logo_sberbank',0)," +
+                    "('ВТБ','vtb',11,'logo_vtb',0)," +
+                    "('Альфа-Банк','alfa',0,'logo_alfa',0)," +
+                    "('Газпромбанк','gazprom',9,'logo_gazprom',0)," +
+                    "('Ozon Банк','ozon',10,'logo_ozon',0)," +
+                    "('Яндекс Пэй','yandex_pay',3,'logo_yandex_pay',0)," +
+                    "('Точка','tochka',8,'logo_tochka',0)," +
+                    "('Райффайзен','raiffeisen',3,'logo_raiffeisen',0)," +
+                    "('Совкомбанк','sovcom',6,'logo_sovcom',0)"
+            )
+            execSQL("INSERT INTO banks(name, presetKey, colorIndex, logoKey, isCustom) VALUES('Мой банк','',0,'',1)")
+            execSQL("INSERT INTO cashback_categories(name, presetKey, isCustom) VALUES('Продукты','groceries',0)")
+            execSQL(
+                "INSERT INTO cashback_entries(bankId, categoryId, percent, year, month) " +
+                    "SELECT b.id, c.id, 5.0, 2026, 1 FROM banks b, cashback_categories c WHERE b.name = 'Т-Банк'"
+            )
+            close()
+        }
 
+        // Засев внутри теста НЕ вызывается: банки должны появиться от миграции.
         val db = helper.runMigrationsAndValidate(TEST_DB, 14, true, FinanceDatabase.MIGRATION_13_14)
 
-        // пользовательский банк, добавленный до обновления, не должен пострадать
-        db.execSQL(
-            "INSERT INTO banks(name, presetKey, colorIndex, logoKey, isCustom) " +
-                "VALUES('Мой банк', '', 0, '', 1)"
-        )
+        val presetCursor = db.query("SELECT COUNT(*) FROM banks WHERE isCustom = 0")
+        presetCursor.moveToFirst()
+        presetCursor.getLong(0) shouldBe bankPresets.size.toLong()
+        presetCursor.close()
 
-        cashbackSeedSql().forEach { db.execSQL(it) }
+        // существующие 10 не задвоились и сохранили прежние id
+        val tbankCursor = db.query("SELECT id, colorIndex FROM banks WHERE name = 'Т-Банк'")
+        tbankCursor.moveToFirst()
+        tbankCursor.getLong(0) shouldBe 1
+        tbankCursor.close()
 
-        val allCursor = db.query("SELECT COUNT(*) FROM banks")
-        allCursor.moveToFirst()
-        allCursor.getLong(0) shouldBe (bankPresets.size + 1).toLong()
-        allCursor.close()
-
+        // строки пользователя не пострадали
         val customCursor = db.query("SELECT COUNT(*) FROM banks WHERE isCustom = 1")
         customCursor.moveToFirst()
         customCursor.getLong(0) shouldBe 1
         customCursor.close()
 
-        // повторный прогон миграции-сида не плодит дубли
+        val entryCursor = db.query("SELECT COUNT(*) FROM cashback_entries")
+        entryCursor.moveToFirst()
+        entryCursor.getLong(0) shouldBe 1
+        entryCursor.close()
+
+        // повторный сид (например, при следующем открытии) не плодит дубли
         cashbackSeedSql().forEach { db.execSQL(it) }
-        val reseedCursor = db.query("SELECT COUNT(*) FROM banks WHERE isCustom = 0")
+        val reseedCursor = db.query("SELECT COUNT(*) FROM banks")
         reseedCursor.moveToFirst()
-        reseedCursor.getLong(0) shouldBe bankPresets.size.toLong()
+        reseedCursor.getLong(0) shouldBe (bankPresets.size + 1).toLong()
         reseedCursor.close()
 
         db.close()
