@@ -2,7 +2,7 @@ package com.example.marle.ui.components
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
@@ -78,7 +78,7 @@ fun AppIcon16(
 @Composable
 private fun AppIcon24Preview() {
     MarleTheme {
-        AppIcon24(imageVector = Icons.Default.Star, contentDescription = "Звезда")
+        AppIcon24(imageVector = Icons.Rounded.Star, contentDescription = "Звезда")
     }
 }
 
@@ -86,6 +86,6 @@ private fun AppIcon24Preview() {
 @Composable
 private fun AppIcon16Preview() {
     MarleTheme {
-        AppIcon16(imageVector = Icons.Default.Star, contentDescription = "Звезда")
+        AppIcon16(imageVector = Icons.Rounded.Star, contentDescription = "Звезда")
     }
 }

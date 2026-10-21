@@ -4,7 +4,7 @@ import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -57,9 +57,9 @@ fun AppSnackbarHost(
     }
 
     val icon = when (currentType) {
-        SnackbarType.SUCCESS -> Icons.Default.CheckCircle
-        SnackbarType.ERROR -> Icons.Default.Error
-        SnackbarType.WARNING -> Icons.Default.Warning
+        SnackbarType.SUCCESS -> Icons.Rounded.CheckCircle
+        SnackbarType.ERROR -> Icons.Rounded.Error
+        SnackbarType.WARNING -> Icons.Rounded.Warning
         SnackbarType.INFO -> null
     }
 

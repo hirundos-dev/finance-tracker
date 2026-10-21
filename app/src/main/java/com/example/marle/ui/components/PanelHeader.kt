@@ -11,8 +11,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -57,7 +57,7 @@ fun PanelHeader(
 
             when (state) {
                 PanelHeaderState.DOWN_POINT -> AppIcon24(
-                    imageVector = Icons.Filled.ExpandMore,
+                    imageVector = Icons.Rounded.ExpandMore,
                     contentDescription = null,
                     tint = FinanceTheme.colors.textMuted
                 )
@@ -78,7 +78,7 @@ fun PanelHeader(
                         contentAlignment = Alignment.Center
                     ) {
                         AppIcon16(
-                            imageVector = Icons.Filled.Close,
+                            imageVector = Icons.Rounded.Close,
                             contentDescription = stringResource(R.string.close),
                             tint = FinanceTheme.colors.textDefault
                         )

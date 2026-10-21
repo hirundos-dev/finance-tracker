@@ -1,7 +1,7 @@
 package com.example.marle.ui
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.rounded.Category
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
@@ -25,7 +25,7 @@ fun rememberCategoryVisuals(
     val combined = expenseCategories.orEmpty() + incomeCategories.orEmpty()
     CategoryVisuals(
         iconMap = combined.associate { cat ->
-            cat.name to (availableIconsByName[cat.iconName]?.icon ?: Icons.Default.Category)
+            cat.name to (availableIconsByName[cat.iconName]?.icon ?: Icons.Rounded.Category)
         },
         colorMap = combined.associate { cat ->
             cat.name to (if (cat.colorIndex < availableColors.size) availableColors[cat.colorIndex] else availableColors[0])

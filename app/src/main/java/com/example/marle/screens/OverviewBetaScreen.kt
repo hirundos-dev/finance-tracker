@@ -23,7 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Cached
+import androidx.compose.material.icons.rounded.Cached
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -235,7 +235,7 @@ private fun OverviewAvailableCard(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Cached,
+                        imageVector = Icons.Rounded.Cached,
                         contentDescription = stringResource(R.string.overview_beta_toggle_mode),
                         tint = CardValue,
                         modifier = Modifier.size(16.dp)

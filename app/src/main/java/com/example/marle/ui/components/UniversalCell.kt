@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -132,7 +132,7 @@ fun UniversalCell(
                         modifier = Modifier.size(48.dp)
                     ) {
                         AppIcon24(
-                            Icons.Default.Delete,
+                            Icons.Rounded.Delete,
                             contentDescription = stringResource(R.string.delete),
                             tint = FinanceTheme.colors.errorDefault
                         )
@@ -149,7 +149,7 @@ fun UniversalCell(
 private fun UniversalCellPreview_WithIcon() {
     MarleTheme {
         UniversalCell(
-            icon = { AppIcon24(Icons.Default.Delete, null) },
+            icon = { AppIcon24(Icons.Rounded.Delete, null) },
             title = "РџСЂРѕРґСѓРєС‚С‹",
             subtitle = "Р’С‡РµСЂР°",
             value = "1 250 в‚Ѕ"

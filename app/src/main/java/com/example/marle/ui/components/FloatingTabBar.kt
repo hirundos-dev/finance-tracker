@@ -20,9 +20,9 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -171,7 +171,7 @@ private fun AddSlot(
         contentAlignment = Alignment.Center
     ) {
         AppIcon24(
-            imageVector = Icons.Default.Add,
+            imageVector = Icons.Rounded.Add,
             contentDescription = stringResource(R.string.add),
             tint = colors.brandOnDefault
         )
@@ -191,7 +191,7 @@ fun MainNavigationBar(
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
     val selectedIndex = tabIndexForRoute(currentRoute, bottomNavItems)
     val items = bottomNavItems.map { screen ->
-        TabItem(label = navigationTitle(screen), icon = screen.icon ?: Icons.Default.Add)
+        TabItem(label = navigationTitle(screen), icon = screen.icon ?: Icons.Rounded.Add)
     }
     FloatingTabBar(
         items = items,
@@ -216,8 +216,8 @@ private fun navigationTitle(screen: Screen): String = when (screen) {
 }
 
 private val previewItems = listOf(
-    TabItem("Финансы", Icons.Default.Home),
-    TabItem("Настройки", Icons.Default.Settings)
+    TabItem("Финансы", Icons.Rounded.Home),
+    TabItem("Настройки", Icons.Rounded.Settings)
 )
 
 @Preview

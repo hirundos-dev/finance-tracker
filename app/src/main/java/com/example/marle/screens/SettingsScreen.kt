@@ -10,15 +10,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Backup
-import androidx.compose.material.icons.filled.Category
-import androidx.compose.material.icons.filled.CurrencyExchange
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.Science
-import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.Category
+import androidx.compose.material.icons.rounded.CurrencyExchange
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Science
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 
 import androidx.compose.material3.Scaffold
@@ -83,25 +83,25 @@ private fun SettingsScreenContent(
                     SettingsRow(
                         title = stringResource(R.string.settings_theme),
                         subtitle = stringResource(R.string.settings_theme_subtitle),
-                        icon = Icons.Default.DarkMode,
+                        icon = Icons.Rounded.DarkMode,
                         onClick = { navController.navigate(Screen.Theme.route) }
                     )
                     SettingsRow(
                         title = stringResource(R.string.settings_language),
                         subtitle = stringResource(R.string.settings_language_subtitle),
-                        icon = Icons.Default.Language,
+                        icon = Icons.Rounded.Language,
                         onClick = { navController.navigate(Screen.Language.route) }
                     )
                     SettingsRow(
                         title = stringResource(R.string.settings_currency),
                         subtitle = stringResource(R.string.settings_currency_subtitle),
-                        icon = Icons.Default.CurrencyExchange,
+                        icon = Icons.Rounded.CurrencyExchange,
                         onClick = { navController.navigate(Screen.Currency.route) }
                     )
                     SettingsRow(
                         title = stringResource(R.string.settings_privacy_hide),
                         subtitle = stringResource(R.string.settings_privacy_hide_subtitle),
-                        icon = Icons.Default.VisibilityOff,
+                        icon = Icons.Rounded.VisibilityOff,
                         showChevron = false,
                         trailing = {
                             Switch(
@@ -117,13 +117,13 @@ private fun SettingsScreenContent(
                     SettingsRow(
                         title = stringResource(R.string.settings_backup),
                         subtitle = stringResource(R.string.settings_backup_subtitle),
-                        icon = Icons.Default.Backup,
+                        icon = Icons.Rounded.Backup,
                         onClick = { navController.navigate(Screen.Backup.route) }
                     )
                     SettingsRow(
                         title = stringResource(R.string.nav_categories),
                         subtitle = stringResource(R.string.settings_categories_subtitle),
-                        icon = Icons.Default.Category,
+                        icon = Icons.Rounded.Category,
                         onClick = { navController.navigate(Screen.Categories.route) }
                     )
                 }
@@ -133,19 +133,19 @@ private fun SettingsScreenContent(
                     SettingsRow(
                         title = stringResource(R.string.settings_beta),
                         subtitle = stringResource(R.string.settings_beta_subtitle),
-                        icon = Icons.Default.Science,
+                        icon = Icons.Rounded.Science,
                         onClick = { navController.navigate(Screen.OverviewBeta.route) }
                     )
                     SettingsRow(
                         title = stringResource(R.string.settings_notifications),
                         subtitle = stringResource(R.string.settings_notifications_subtitle),
-                        icon = Icons.Default.NotificationsActive,
+                        icon = Icons.Rounded.NotificationsActive,
                         onClick = { navController.navigate(Screen.Reminders.route) }
                     )
                     SettingsRow(
                         title = stringResource(R.string.settings_about),
                         subtitle = stringResource(R.string.settings_about_subtitle),
-                        icon = Icons.Default.Info,
+                        icon = Icons.Rounded.Info,
                         onClick = { navController.navigate(Screen.About.route) }
                     )
                 }

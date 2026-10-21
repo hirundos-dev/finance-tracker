@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -126,7 +126,7 @@ fun SwipeButtonLayoutBase(
                     contentAlignment = Alignment.Center
                 ) {
                     AppIcon24(
-                        Icons.Default.Edit,
+                        Icons.Rounded.Edit,
                         contentDescription = stringResource(R.string.change),
                         tint = FinanceTheme.colors.neutralDefault
                     )
@@ -151,7 +151,7 @@ fun SwipeButtonLayoutBase(
                         contentAlignment = Alignment.Center
                     ) {
                         AppIcon24(
-                            Icons.Default.Delete,
+                            Icons.Rounded.Delete,
                             contentDescription = stringResource(R.string.delete),
                             tint = FinanceTheme.colors.errorDefault
                         )

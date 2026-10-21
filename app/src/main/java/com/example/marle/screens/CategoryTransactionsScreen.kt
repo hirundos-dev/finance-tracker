@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -101,8 +101,8 @@ fun CategoryTransactionsScreen(
     }
 
     val catIcon = remember(category) {
-        if (category != null) availableIconsByName[category.iconName]?.icon ?: Icons.Default.Category
-        else Icons.Default.Category
+        if (category != null) availableIconsByName[category.iconName]?.icon ?: Icons.Rounded.Category
+        else Icons.Rounded.Category
     }
 
     val catVisuals = remember(category, catColor, catIcon) {
@@ -401,7 +401,7 @@ private fun CategoryTransactionsScreenPreview() {
                 colorIndex = 0
             ),
             catColor = Color(0xFF9E9E9E),
-            catIcon = Icons.Default.Category,
+            catIcon = Icons.Rounded.Category,
             catVisuals = CategoryVisuals(iconMap = emptyMap(), colorMap = emptyMap()),
             txFlowFactory = { _, _, _ -> MutableStateFlow(emptyList<Transaction>()).asStateFlow() },
             computeComparisonBase = { _, _, _, _ -> 0.0 },

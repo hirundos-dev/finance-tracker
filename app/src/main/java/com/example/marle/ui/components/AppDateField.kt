@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.rounded.DateRange
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -58,7 +58,7 @@ fun AppDateField(
                     contentAlignment = Alignment.Center
                 ) {
                     AppIcon24(
-                        Icons.Default.DateRange,
+                        Icons.Rounded.DateRange,
                         contentDescription = stringResource(R.string.transaction_date_picker),
                         tint = FinanceTheme.colors.textSoft
                     )

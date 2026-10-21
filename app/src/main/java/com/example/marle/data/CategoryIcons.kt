@@ -1,9 +1,9 @@
 package com.example.marle.data
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ReceiptLong
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -17,51 +17,51 @@ data class IconOption(
 )
 
 val availableIcons = listOf(
-    IconOption("ShoppingCart", Icons.Default.ShoppingCart),
-    IconOption("DirectionsCar", Icons.Default.DirectionsCar),
-    IconOption("LocalCafe", Icons.Default.LocalCafe),
-    IconOption("Movie", Icons.Default.Movie),
-    IconOption("LocalPharmacy", Icons.Default.LocalPharmacy),
-    IconOption("Phone", Icons.Default.Phone),
-    IconOption("Work", Icons.Default.Work),
-    IconOption("CardGiftcard", Icons.Default.CardGiftcard),
-    IconOption("Restaurant", Icons.Default.Restaurant),
-    IconOption("FitnessCenter", Icons.Default.FitnessCenter),
-    IconOption("School", Icons.Default.School),
-    IconOption("Home", Icons.Default.Home),
-    IconOption("Category", Icons.Default.Category),
-    IconOption("Fastfood", Icons.Default.Fastfood),
-    IconOption("LunchDining", Icons.Default.LunchDining),
-    IconOption("Icecream", Icons.Default.Icecream),
-    IconOption("SetMeal", Icons.Default.SetMeal),
-    IconOption("LocalGasStation", Icons.Default.LocalGasStation),
-    IconOption("Train", Icons.Default.Train),
-    IconOption("PedalBike", Icons.Default.PedalBike),
-    IconOption("Build", Icons.Default.Build),
-    IconOption("Power", Icons.Default.Power),
-    IconOption("Wifi", Icons.Default.Wifi),
-    IconOption("ShoppingBag", Icons.Default.ShoppingBag),
-    IconOption("ShoppingBasket", Icons.Default.ShoppingBasket),
-    IconOption("Store", Icons.Default.Store),
-    IconOption("MusicNote", Icons.Default.MusicNote),
-    IconOption("SportsSoccer", Icons.Default.SportsSoccer),
-    IconOption("Celebration", Icons.Default.Celebration),
-    IconOption("LocalHospital", Icons.Default.LocalHospital),
-    IconOption("Favorite", Icons.Default.Favorite),
-    IconOption("Checkroom", Icons.Default.Checkroom),
-    IconOption("Pets", Icons.Default.Pets),
-    IconOption("Spa", Icons.Default.Spa),
-    IconOption("Luggage", Icons.Default.Luggage),
-    IconOption("LocalOffer", Icons.Default.LocalOffer),
-    IconOption("ChildFriendly", Icons.Default.ChildFriendly),
-    IconOption("Toys", Icons.Default.Toys),
-    IconOption("Savings", Icons.Default.Savings),
-    IconOption("Star", Icons.Default.Star),
-    IconOption("FamilyRestroom", Icons.Default.FamilyRestroom),
-    IconOption("Payments", Icons.Default.Payments),
-    IconOption("AccountBalanceWallet", Icons.Default.AccountBalanceWallet),
-    IconOption("SportsEsports", Icons.Default.SportsEsports),
-    IconOption("ReceiptLong", Icons.AutoMirrored.Filled.ReceiptLong)
+    IconOption("ShoppingCart", Icons.Rounded.ShoppingCart),
+    IconOption("DirectionsCar", Icons.Rounded.DirectionsCar),
+    IconOption("LocalCafe", Icons.Rounded.LocalCafe),
+    IconOption("Movie", Icons.Rounded.Movie),
+    IconOption("LocalPharmacy", Icons.Rounded.LocalPharmacy),
+    IconOption("Phone", Icons.Rounded.Phone),
+    IconOption("Work", Icons.Rounded.Work),
+    IconOption("CardGiftcard", Icons.Rounded.CardGiftcard),
+    IconOption("Restaurant", Icons.Rounded.Restaurant),
+    IconOption("FitnessCenter", Icons.Rounded.FitnessCenter),
+    IconOption("School", Icons.Rounded.School),
+    IconOption("Home", Icons.Rounded.Home),
+    IconOption("Category", Icons.Rounded.Category),
+    IconOption("Fastfood", Icons.Rounded.Fastfood),
+    IconOption("LunchDining", Icons.Rounded.LunchDining),
+    IconOption("Icecream", Icons.Rounded.Icecream),
+    IconOption("SetMeal", Icons.Rounded.SetMeal),
+    IconOption("LocalGasStation", Icons.Rounded.LocalGasStation),
+    IconOption("Train", Icons.Rounded.Train),
+    IconOption("PedalBike", Icons.Rounded.PedalBike),
+    IconOption("Build", Icons.Rounded.Build),
+    IconOption("Power", Icons.Rounded.Power),
+    IconOption("Wifi", Icons.Rounded.Wifi),
+    IconOption("ShoppingBag", Icons.Rounded.ShoppingBag),
+    IconOption("ShoppingBasket", Icons.Rounded.ShoppingBasket),
+    IconOption("Store", Icons.Rounded.Store),
+    IconOption("MusicNote", Icons.Rounded.MusicNote),
+    IconOption("SportsSoccer", Icons.Rounded.SportsSoccer),
+    IconOption("Celebration", Icons.Rounded.Celebration),
+    IconOption("LocalHospital", Icons.Rounded.LocalHospital),
+    IconOption("Favorite", Icons.Rounded.Favorite),
+    IconOption("Checkroom", Icons.Rounded.Checkroom),
+    IconOption("Pets", Icons.Rounded.Pets),
+    IconOption("Spa", Icons.Rounded.Spa),
+    IconOption("Luggage", Icons.Rounded.Luggage),
+    IconOption("LocalOffer", Icons.Rounded.LocalOffer),
+    IconOption("ChildFriendly", Icons.Rounded.ChildFriendly),
+    IconOption("Toys", Icons.Rounded.Toys),
+    IconOption("Savings", Icons.Rounded.Savings),
+    IconOption("Star", Icons.Rounded.Star),
+    IconOption("FamilyRestroom", Icons.Rounded.FamilyRestroom),
+    IconOption("Payments", Icons.Rounded.Payments),
+    IconOption("AccountBalanceWallet", Icons.Rounded.AccountBalanceWallet),
+    IconOption("SportsEsports", Icons.Rounded.SportsEsports),
+    IconOption("ReceiptLong", Icons.AutoMirrored.Rounded.ReceiptLong)
 )
 
 val availableIconsByName: Map<String, IconOption> = availableIcons.associateBy { it.name }
@@ -147,13 +147,13 @@ val availableColors = listOf(
 val availableColorLongs: List<Long> = availableColors.map { it.toArgb().toLong() }
 
 fun getCategoryIcon(name: String): ImageVector = when (name.lowercase()) {
-    "продукты", "еда" -> Icons.Default.Restaurant
-    "транспорт" -> Icons.Default.DirectionsCar
-    "доход" -> Icons.Default.Savings
-    "кафе", "ресторан" -> Icons.Default.Restaurant
-    "кино", "развлечения" -> Icons.Default.Movie
-    "аптека", "здоровье" -> Icons.Default.Favorite
-    "стар", "инвестиции" -> Icons.AutoMirrored.Filled.TrendingUp
-    "другое" -> Icons.Default.Category
-    else -> Icons.Default.Circle
+    "продукты", "еда" -> Icons.Rounded.Restaurant
+    "транспорт" -> Icons.Rounded.DirectionsCar
+    "доход" -> Icons.Rounded.Savings
+    "кафе", "ресторан" -> Icons.Rounded.Restaurant
+    "кино", "развлечения" -> Icons.Rounded.Movie
+    "аптека", "здоровье" -> Icons.Rounded.Favorite
+    "стар", "инвестиции" -> Icons.AutoMirrored.Rounded.TrendingUp
+    "другое" -> Icons.Rounded.Category
+    else -> Icons.Rounded.Circle
 }

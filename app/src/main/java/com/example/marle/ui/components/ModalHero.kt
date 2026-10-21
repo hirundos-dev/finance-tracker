@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,6 +62,6 @@ fun ModalHero(
 @Composable
 private fun ModalHeroPreview() {
     MarleTheme {
-        ModalHero(imageVector = Icons.Default.VisibilityOff)
+        ModalHero(imageVector = Icons.Rounded.VisibilityOff)
     }
 }

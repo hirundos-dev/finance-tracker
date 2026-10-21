@@ -1,7 +1,7 @@
 package com.example.marle.ui.components
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -29,7 +29,7 @@ fun PrivacyHintDialog(
         title = stringResource(R.string.privacy_hint_title),
         description = stringResource(R.string.privacy_hint_message),
         heroImage = {
-            ModalHero(imageVector = Icons.Default.VisibilityOff)
+            ModalHero(imageVector = Icons.Rounded.VisibilityOff)
         },
         primaryAction = ModalCardAction(
             text = stringResource(R.string.privacy_hint_got_it),

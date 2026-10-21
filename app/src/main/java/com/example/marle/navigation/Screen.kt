@@ -1,20 +1,20 @@
 package com.example.marle.navigation
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Category
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.AccountBalance
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.automirrored.rounded.List
+import androidx.compose.material.icons.rounded.Category
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.AccountBalance
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
 
 sealed class Screen(val route: String, val icon: ImageVector? = null) {
-    object Overview : Screen("overview", Icons.Default.Home)
-    object History : Screen("history", Icons.AutoMirrored.Filled.List)
+    object Overview : Screen("overview", Icons.Rounded.Home)
+    object History : Screen("history", Icons.AutoMirrored.Rounded.List)
     object AddTransaction : Screen("add_transaction")
-    object Categories : Screen("categories", Icons.Default.Category)
-    object Goals : Screen("goals", Icons.Default.AccountBalance)
-    object Settings : Screen("settings", Icons.Default.Settings)
+    object Categories : Screen("categories", Icons.Rounded.Category)
+    object Goals : Screen("goals", Icons.Rounded.AccountBalance)
+    object Settings : Screen("settings", Icons.Rounded.Settings)
 
     object AddCategory : Screen("add_category")
     object AddGoal : Screen("add_goal")

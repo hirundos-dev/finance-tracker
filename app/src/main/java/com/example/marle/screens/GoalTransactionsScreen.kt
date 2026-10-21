@@ -8,7 +8,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -106,7 +106,7 @@ private fun GoalTransactionsScreenContent(
     }
 
     val goalColor = availableColors.getOrNull(g.colorIndex) ?: FinanceTheme.colors.brandDefault
-    val catIcon = availableIconsByName[g.iconName]?.icon ?: Icons.Default.EmojiEvents
+    val catIcon = availableIconsByName[g.iconName]?.icon ?: Icons.Rounded.EmojiEvents
 
     val goalVisuals = remember(g, goalColor, catIcon) {
         com.example.marle.ui.CategoryVisuals(

@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -122,7 +122,7 @@ private fun CategoriesScreenContent(
                                 UniversalCell(
                                         icon = {
                                             AppIcon24(
-                                                imageVector = catIcon?.icon ?: Icons.Default.Category,
+                                                imageVector = catIcon?.icon ?: Icons.Rounded.Category,
                                                 contentDescription = category.name,
                                                 tint = Color.White
                                             )
@@ -145,7 +145,7 @@ private fun CategoriesScreenContent(
                         onClick = { navController.navigate(Screen.AddCategory.route) { launchSingleTop = true } },
                         size = ButtonSize.L,
                         variant = ButtonVariant.PRIMARY,
-                        icon = { AppIcon24(Icons.Default.Add, contentDescription = stringResource(R.string.add)) }
+                        icon = { AppIcon24(Icons.Rounded.Add, contentDescription = stringResource(R.string.add)) }
                     )                     { Text(stringResource(R.string.category_add_button)) }
                 }
             )

@@ -5,8 +5,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalance
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.rounded.AccountBalance
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -120,7 +120,7 @@ private fun GoalsScreenContent(
                                         keyword = goalWithProgress.goal.keyword,
                                         currentAmount = goalWithProgress.currentAmount,
                                         targetAmount = goalWithProgress.goal.targetAmount,
-                                        icon = goalIcon?.icon ?: Icons.Default.AccountBalance,
+                                        icon = goalIcon?.icon ?: Icons.Rounded.AccountBalance,
                                         iconBackgroundColor = availableColors.getOrNull(goalWithProgress.goal.colorIndex) ?: availableColors[0]
                                     )
                                 }
@@ -136,7 +136,7 @@ private fun GoalsScreenContent(
                         onClick = { navController.navigate(Screen.AddGoal.route) { launchSingleTop = true } },
                         size = ButtonSize.L,
                         variant = ButtonVariant.PRIMARY,
-                        icon = { AppIcon24(Icons.Default.Add, contentDescription = stringResource(R.string.add)) }
+                        icon = { AppIcon24(Icons.Rounded.Add, contentDescription = stringResource(R.string.add)) }
                     ) { Text(stringResource(R.string.goal_add_button)) }
                 }
             )

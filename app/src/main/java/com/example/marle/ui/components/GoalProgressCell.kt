@@ -4,7 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -77,7 +77,7 @@ fun GoalProgressCell(
                     if (isCompleted) {
                         Spacer(modifier = Modifier.width(Spacing.xs))
                         AppIcon16(
-                            imageVector = Icons.Default.CheckCircle,
+                            imageVector = Icons.Rounded.CheckCircle,
                             contentDescription = null,
                             tint = FinanceTheme.colors.successDefault
                         )
@@ -139,7 +139,7 @@ private fun GoalProgressCellPreview() {
             keyword = "РћС‚РїСѓСЃРє",
             currentAmount = 45000.0,
             targetAmount = 100000.0,
-            icon = Icons.Default.CheckCircle,
+            icon = Icons.Rounded.CheckCircle,
             iconBackgroundColor = FinanceTheme.colors.successDefault
         )
     }
@@ -154,7 +154,7 @@ private fun GoalProgressCellPreview_Completed() {
             keyword = "РђРІС‚Рѕ",
             currentAmount = 2000000.0,
             targetAmount = 2000000.0,
-            icon = Icons.Default.CheckCircle,
+            icon = Icons.Rounded.CheckCircle,
             iconBackgroundColor = FinanceTheme.colors.brandDefault
         )
     }

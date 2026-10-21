@@ -13,7 +13,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Backup
+import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -137,7 +137,7 @@ fun BackupScreen(
             title = stringResource(R.string.settings_import_restore_title),
             description = stringResource(R.string.settings_import_restore_msg),
             heroImage = {
-                ModalHero(imageVector = Icons.Default.Backup)
+                ModalHero(imageVector = Icons.Rounded.Backup)
             },
             primaryAction = ModalCardAction(
                 text = stringResource(R.string.settings_import_restore),

@@ -8,7 +8,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -123,7 +123,7 @@ private fun EditCategoryScreenContent(
                 rightIcon1 = if (cat != null && !cat.isDefault) {
                     {
                         AppIcon24(
-                            Icons.Default.Delete,
+                            Icons.Rounded.Delete,
                             contentDescription = stringResource(R.string.delete),
                             tint = FinanceTheme.colors.errorDefault
                         )
@@ -288,7 +288,7 @@ private fun EditCategoryScreenContent(
             heroImage = {
                 // Разрушающее подтверждение — герой в цветах ошибки, а не бренда.
                 ModalHero(
-                    imageVector = Icons.Default.Delete,
+                    imageVector = Icons.Rounded.Delete,
                     backgroundColor = FinanceTheme.colors.errorSoft,
                     tint = FinanceTheme.colors.errorDefault
                 )

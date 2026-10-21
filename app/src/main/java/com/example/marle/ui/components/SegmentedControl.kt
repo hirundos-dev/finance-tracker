@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.ExperimentalMaterial3Api
 
 import androidx.compose.material3.Text
@@ -159,7 +159,7 @@ private fun SegmentedControlPreview() {
         SegmentedControl(
             segments = listOf(
                 Segment(label = "Р”РµРЅСЊ"),
-                Segment(label = "РќРµРґРµР»СЏ", icon = Icons.Default.Star),
+                Segment(label = "РќРµРґРµР»СЏ", icon = Icons.Rounded.Star),
                 Segment(label = "РњРµСЃСЏС†", enabled = false)
             ),
             selectedIndex = 0,

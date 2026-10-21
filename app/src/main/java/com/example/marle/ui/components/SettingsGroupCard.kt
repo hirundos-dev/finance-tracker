@@ -15,9 +15,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
@@ -135,7 +135,7 @@ fun SettingsRow(
             }
             if (showChevron) {
                 AppIcon24(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                     contentDescription = null,
                     tint = FinanceTheme.colors.textMuted
                 )
@@ -152,7 +152,7 @@ private fun SettingsGroupCardPreview() {
             SettingsRow(
                 title = "Тема",
                 subtitle = "Светлая, тёмная или системная",
-                icon = Icons.Default.DarkMode,
+                icon = Icons.Rounded.DarkMode,
                 trailing = {
                     Switch(checked = true, onClick = {})
                 },
@@ -161,7 +161,7 @@ private fun SettingsGroupCardPreview() {
             SettingsRow(
                 title = "Язык",
                 subtitle = "Русский, английский или системный",
-                icon = Icons.Default.Language
+                icon = Icons.Rounded.Language
             )
         }
     }

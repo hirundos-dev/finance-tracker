@@ -1,18 +1,18 @@
 package com.example.marle.ui
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Category
-import androidx.compose.material.icons.filled.Checkroom
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.LocalGasStation
-import androidx.compose.material.icons.filled.LocalPharmacy
-import androidx.compose.material.icons.filled.Luggage
-import androidx.compose.material.icons.filled.ReceiptLong
-import androidx.compose.material.icons.filled.Restaurant
-import androidx.compose.material.icons.filled.ShoppingCart
-import androidx.compose.material.icons.filled.Smartphone
-import androidx.compose.material.icons.filled.Spa
+import androidx.compose.material.icons.rounded.Category
+import androidx.compose.material.icons.rounded.Checkroom
+import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.rounded.LocalGasStation
+import androidx.compose.material.icons.rounded.LocalPharmacy
+import androidx.compose.material.icons.rounded.Luggage
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
+import androidx.compose.material.icons.rounded.Restaurant
+import androidx.compose.material.icons.rounded.ShoppingCart
+import androidx.compose.material.icons.rounded.Smartphone
+import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -29,22 +29,22 @@ import kotlin.math.absoluteValue
  * общий фолбэк. Выбор иконки пользователем — отдельная задача (backlog 9.25).
  */
 private val iconByPresetKey: Map<String, ImageVector> = mapOf(
-    "groceries" to Icons.Default.ShoppingCart,
-    "restaurants" to Icons.Default.Restaurant,
-    "beauty" to Icons.Default.Spa,
-    "medicine" to Icons.Default.LocalPharmacy,
-    "sport" to Icons.Default.FitnessCenter,
-    "transport" to Icons.Default.DirectionsCar,
-    "fuel" to Icons.Default.LocalGasStation,
-    "clothes" to Icons.Default.Checkroom,
-    "electronics" to Icons.Default.Smartphone,
-    "travel" to Icons.Default.Luggage,
-    "all" to Icons.Default.ReceiptLong
+    "groceries" to Icons.Rounded.ShoppingCart,
+    "restaurants" to Icons.Rounded.Restaurant,
+    "beauty" to Icons.Rounded.Spa,
+    "medicine" to Icons.Rounded.LocalPharmacy,
+    "sport" to Icons.Rounded.FitnessCenter,
+    "transport" to Icons.Rounded.DirectionsCar,
+    "fuel" to Icons.Rounded.LocalGasStation,
+    "clothes" to Icons.Rounded.Checkroom,
+    "electronics" to Icons.Rounded.Smartphone,
+    "travel" to Icons.Rounded.Luggage,
+    "all" to Icons.AutoMirrored.Rounded.ReceiptLong
 )
 
 /** Иконка преднастроенной категории, иначе — нейтральный фолбэк. */
 fun cashbackCategoryIcon(category: CashbackCategory): ImageVector =
-    iconByPresetKey[category.presetKey] ?: Icons.Default.Category
+    iconByPresetKey[category.presetKey] ?: Icons.Rounded.Category
 
 /** Цвет по кругу: категорий может быть больше, чем палитр, повторы принимаются осознанно. */
 fun cashbackCategoryColorIndex(categoryId: Long): Int =

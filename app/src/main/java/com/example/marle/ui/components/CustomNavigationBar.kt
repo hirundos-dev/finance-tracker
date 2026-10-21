@@ -3,9 +3,9 @@ package com.example.marle.ui.components
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.List
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -87,52 +87,52 @@ fun CustomNavigationBar(
 
 @Composable
 fun BackIcon() {
-    AppIcon24(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+    AppIcon24(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
 }
 
 @Composable
 fun CloseIcon() {
-    AppIcon24(Icons.Default.Close, contentDescription = stringResource(R.string.close))
+    AppIcon24(Icons.Rounded.Close, contentDescription = stringResource(R.string.close))
 }
 
 @Composable
 fun SearchIcon() {
-    AppIcon24(Icons.Default.Search, contentDescription = stringResource(R.string.nav_search))
+    AppIcon24(Icons.Rounded.Search, contentDescription = stringResource(R.string.nav_search))
 }
 
 @Composable
 fun AddIcon() {
-    AppIcon24(Icons.Default.Add, contentDescription = stringResource(R.string.add))
+    AppIcon24(Icons.Rounded.Add, contentDescription = stringResource(R.string.add))
 }
 
 @Composable
 fun DeleteIcon() {
-    AppIcon24(Icons.Default.Delete, contentDescription = stringResource(R.string.delete))
+    AppIcon24(Icons.Rounded.Delete, contentDescription = stringResource(R.string.delete))
 }
 
 @Composable
 fun EditIcon() {
-    AppIcon24(Icons.Default.Edit, contentDescription = stringResource(R.string.edit))
+    AppIcon24(Icons.Rounded.Edit, contentDescription = stringResource(R.string.edit))
 }
 
 @Composable
 fun MenuIcon() {
-    AppIcon24(Icons.Default.MoreVert, contentDescription = stringResource(R.string.menu))
+    AppIcon24(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.menu))
 }
 
 @Composable
 fun CategoryIcon() {
-    AppIcon24(Icons.Default.Category, contentDescription = stringResource(R.string.categories_title))
+    AppIcon24(Icons.Rounded.Category, contentDescription = stringResource(R.string.categories_title))
 }
 
 @Composable
 fun HistoryIcon() {
-    AppIcon24(Icons.AutoMirrored.Filled.List, contentDescription = stringResource(R.string.tab_history))
+    AppIcon24(Icons.AutoMirrored.Rounded.List, contentDescription = stringResource(R.string.tab_history))
 }
 
 @Composable
 fun GoalsIcon() {
-    AppIcon24(Icons.Default.AccountBalance, contentDescription = stringResource(R.string.goals_title))
+    AppIcon24(Icons.Rounded.AccountBalance, contentDescription = stringResource(R.string.goals_title))
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

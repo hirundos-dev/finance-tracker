@@ -6,9 +6,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -155,14 +155,14 @@ fun ChipSelect(
                 contentAlignment = Alignment.Center
             ) {
                 AppIcon16(
-                    imageVector = Icons.Default.Close,
+                    imageVector = Icons.Rounded.Close,
                     contentDescription = stringResource(R.string.reset),
                     tint = FinanceTheme.colors.neutralOnDefault.copy(alpha = 0.7f)
                 )
             }
         } else if (isUnselected) {
             AppIcon16(
-                imageVector = Icons.Default.KeyboardArrowDown,
+                imageVector = Icons.Rounded.KeyboardArrowDown,
                 contentDescription = null,
                 tint = FinanceTheme.colors.textSoft
             )
@@ -209,7 +209,7 @@ private fun ChipPreview_WithLeadingIcon() {
             text = "Продукты",
             selected = true,
             onClick = {},
-            leadingIcon = Icons.Default.Star
+            leadingIcon = Icons.Rounded.Star
         )
     }
 }
@@ -228,7 +228,7 @@ private fun ChipSelectPreview() {
                 onClick = {},
                 onReset = {},
                 selectedCount = 5,
-                leadingIcon = Icons.Default.Star
+                leadingIcon = Icons.Rounded.Star
             )
         }
     }
