@@ -150,9 +150,9 @@ private fun UniversalCellPreview_WithIcon() {
     MarleTheme {
         UniversalCell(
             icon = { AppIcon24(Icons.Rounded.Delete, null) },
-            title = "РџСЂРѕРґСѓРєС‚С‹",
-            subtitle = "Р’С‡РµСЂР°",
-            value = "1 250 в‚Ѕ"
+            title = "Продукты",
+            subtitle = "Вчера",
+            value = "1 250 ₽"
         )
     }
 }
@@ -162,9 +162,9 @@ private fun UniversalCellPreview_WithIcon() {
 private fun UniversalCellPreview_Simple() {
     MarleTheme {
         UniversalCell(
-            title = "Р—Р°СЂРїР»Р°С‚Р°",
-            value = "85 000 в‚Ѕ",
-            tagText = "Р”РѕС…РѕРґ",
+            title = "Зарплата",
+            value = "85 000 ₽",
+            tagText = "Доход",
             tagColor = FinanceTheme.colors.successDefault
         )
     }

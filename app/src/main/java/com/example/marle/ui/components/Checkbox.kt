@@ -102,7 +102,7 @@ fun Checkbox(
 @Composable
 private fun CheckboxPreview_Checked() {
     MarleTheme {
-        Checkbox(selected = true, onClick = {}, label = "Р’С‹Р±СЂР°РЅРѕ")
+        Checkbox(selected = true, onClick = {}, label = "Выбрано")
     }
 }
 
@@ -110,6 +110,6 @@ private fun CheckboxPreview_Checked() {
 @Composable
 private fun CheckboxPreview_Unchecked() {
     MarleTheme {
-        Checkbox(selected = false, onClick = {}, label = "РќРµ РІС‹Р±СЂР°РЅРѕ")
+        Checkbox(selected = false, onClick = {}, label = "Не выбрано")
     }
 }

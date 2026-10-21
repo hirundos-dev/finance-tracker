@@ -158,9 +158,9 @@ private fun SegmentedControlPreview() {
     MarleTheme {
         SegmentedControl(
             segments = listOf(
-                Segment(label = "Р”РµРЅСЊ"),
-                Segment(label = "РќРµРґРµР»СЏ", icon = Icons.Rounded.Star),
-                Segment(label = "РњРµСЃСЏС†", enabled = false)
+                Segment(label = "День"),
+                Segment(label = "Неделя", icon = Icons.Rounded.Star),
+                Segment(label = "Месяц", enabled = false)
             ),
             selectedIndex = 0,
             onSelect = {}

@@ -93,10 +93,10 @@ private fun SwipeTransactionRowPreview() {
             transaction = Transaction(
                 id = 1,
                 amount = 1250.0,
-                category = "РџСЂРѕРґСѓРєС‚С‹",
+                category = "Продукты",
                 type = TransactionType.EXPENSE,
                 date = 1_752_000_000_000L,
-                note = "РњР°РіРЅРёС‚"
+                note = "Магнит"
             ),
             swipeState = swipeState,
             categoryVisuals = CategoryVisuals(

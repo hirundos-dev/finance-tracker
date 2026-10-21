@@ -135,8 +135,8 @@ fun GoalProgressCell(
 private fun GoalProgressCellPreview() {
     MarleTheme {
         GoalProgressCell(
-            name = "РќР°РєРѕРїР»РµРЅРёСЏ",
-            keyword = "РћС‚РїСѓСЃРє",
+            name = "Накопления",
+            keyword = "Отпуск",
             currentAmount = 45000.0,
             targetAmount = 100000.0,
             icon = Icons.Rounded.CheckCircle,
@@ -150,8 +150,8 @@ private fun GoalProgressCellPreview() {
 private fun GoalProgressCellPreview_Completed() {
     MarleTheme {
         GoalProgressCell(
-            name = "РќРѕРІР°СЏ РјР°С€РёРЅР°",
-            keyword = "РђРІС‚Рѕ",
+            name = "Новая машина",
+            keyword = "Авто",
             currentAmount = 2000000.0,
             targetAmount = 2000000.0,
             icon = Icons.Rounded.CheckCircle,

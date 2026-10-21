@@ -141,7 +141,7 @@ fun GoalsIcon() {
 private fun CustomNavigationBarPreview_Simple() {
     MarleTheme {
         CustomNavigationBar(
-            title = "Р—Р°РіРѕР»РѕРІРѕРє",
+            title = "Заголовок",
             leftIcon = { BackIcon() },
             leftAction = {}
         )
@@ -154,8 +154,8 @@ private fun CustomNavigationBarPreview_Simple() {
 private fun CustomNavigationBarPreview_WithSubtitle() {
     MarleTheme {
         CustomNavigationBar(
-            title = "Р—Р°РіРѕР»РѕРІРѕРє",
-            subtitle = "РџРѕРґР·Р°РіРѕР»РѕРІРѕРє",
+            title = "Заголовок",
+            subtitle = "Подзаголовок",
             leftIcon = { BackIcon() },
             leftAction = {},
             rightIcon1 = { SearchIcon() },

@@ -134,8 +134,8 @@ private fun ActionCardPreview_WithIcon() {
                 )
             },
             iconBackground = FinanceTheme.colors.brandMuted,
-            title = "Р‘СЌРєР°Рї",
-            subtitle = "Р­РєСЃРїРѕСЂС‚ Рё РёРјРїРѕСЂС‚ РґР°РЅРЅС‹С…",
+            title = "Бэкап",
+            subtitle = "Экспорт и импорт данных",
             onClick = {}
         )
     }
@@ -146,8 +146,8 @@ private fun ActionCardPreview_WithIcon() {
 private fun ActionCardPreview_NoIcon() {
     MarleTheme {
         ActionCard(
-            title = "Рћ РїСЂРёР»РѕР¶РµРЅРёРё",
-            subtitle = "Р’РµСЂСЃРёСЏ, Р»РёС†РµРЅР·РёСЏ, РґР°РЅРЅС‹Рµ"
+            title = "О приложении",
+            subtitle = "Версия, лицензия, данные"
         )
     }
 }

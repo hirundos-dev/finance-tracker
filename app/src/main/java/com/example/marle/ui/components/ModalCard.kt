@@ -327,14 +327,14 @@ private fun ModalCardPreview() {
         ModalCard(
             visible = true,
             onDismiss = {},
-            title = "РЈРґР°Р»РёС‚СЊ С‚СЂР°РЅР·Р°РєС†РёСЋ?",
-            description = "Р”РµР№СЃС‚РІРёРµ РЅРµР»СЊР·СЏ РѕС‚РјРµРЅРёС‚СЊ.",
+            title = "Удалить транзакцию?",
+            description = "Действие нельзя отменить.",
             primaryAction = ModalCardAction(
-                text = "РЈРґР°Р»РёС‚СЊ",
+                text = "Удалить",
                 onClick = {}
             ),
             secondaryAction = ModalCardAction(
-                text = "РћС‚РјРµРЅР°",
+                text = "Отмена",
                 onClick = {},
                 type = ModalCardActionType.SECONDARY
             )

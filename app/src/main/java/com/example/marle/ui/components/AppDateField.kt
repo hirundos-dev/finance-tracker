@@ -75,7 +75,7 @@ private fun AppDateFieldPreview() {
         AppDateField(
             value = "15.05.2026",
             onValueChange = {},
-            label = "Р”Р°С‚Р° С‚СЂР°РЅР·Р°РєС†РёРё",
+            label = "Дата транзакции",
             onCalendarClick = {}
         )
     }

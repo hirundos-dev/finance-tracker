@@ -216,8 +216,8 @@ private fun SwipeButtonLayoutPreview() {
             onDelete = {}
         ) {
             UniversalCell(
-                title = "РЎРІР°Р№Рї РІР»РµРІРѕ",
-                value = "1 000 в‚Ѕ"
+                title = "Свайп влево",
+                value = "1 000 ₽"
             )
         }
     }

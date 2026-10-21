@@ -88,8 +88,8 @@ fun ErrorBlock(
 private fun ErrorBlockPreview() {
     MarleTheme {
         ErrorBlock(
-            title = "РћС€РёР±РєР°",
-            message = "РќРµ СѓРґР°Р»РѕСЃСЊ Р·Р°РіСЂСѓР·РёС‚СЊ РґР°РЅРЅС‹Рµ"
+            title = "Ошибка",
+            message = "Не удалось загрузить данные"
         )
     }
 }
@@ -99,8 +99,8 @@ private fun ErrorBlockPreview() {
 private fun ErrorBlockPreview_WithRetry() {
     MarleTheme {
         ErrorBlock(
-            title = "РћС€РёР±РєР° СЃРµС‚Рё",
-            message = "РџСЂРѕРІРµСЂСЊС‚Рµ РїРѕРґРєР»СЋС‡РµРЅРёРµ Рє РёРЅС‚РµСЂРЅРµС‚Сѓ",
+            title = "Ошибка сети",
+            message = "Проверьте подключение к интернету",
             onRetry = {}
         )
     }

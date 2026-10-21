@@ -109,15 +109,15 @@ fun AccordionItem(
 private fun AccordionItemPreview() {
     MarleTheme {
         AccordionItem(
-            title = "РџСЂРѕРґСѓРєС‚С‹",
-            value = "12 500 в‚Ѕ",
+            title = "Продукты",
+            value = "12 500 ₽",
             expanded = true,
             onToggle = {},
-            expandDesc = "РџРѕРєР°Р·Р°С‚СЊ РґРµС‚Р°Р»Рё",
-            collapseDesc = "РЎРєСЂС‹С‚СЊ РґРµС‚Р°Р»Рё"
+            expandDesc = "Показать детали",
+            collapseDesc = "Скрыть детали"
         ) {
             Text(
-                text = "РЎРїРёСЃРѕРє РїРѕРєСѓРїРѕРє",
+                text = "Список покупок",
                 style = FinanceTypography.body2,
                 color = FinanceTheme.colors.textSoft,
                 modifier = Modifier.padding(vertical = 8.dp)

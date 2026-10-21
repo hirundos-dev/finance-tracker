@@ -276,8 +276,8 @@ private fun EditGoalScreenPreview() {
             goalId = 1,
             goal = Goal(
                 id = 1,
-                name = "РћС‚РїСѓСЃРє",
-                keyword = "РѕС‚РїСѓСЃРє",
+                name = "Отпуск",
+                keyword = "отпуск",
                 targetAmount = 200_000.0,
                 initialAmount = 85_000.0,
                 iconName = "",

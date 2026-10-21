@@ -232,7 +232,7 @@ private fun GoalTransactionsScreenPreview() {
     MarleTheme {
         val navController = rememberNavController()
         GoalTransactionsScreenContent(
-            goal = Goal(id = 1, name = "РћС‚РїСѓСЃРє", keyword = "РѕС‚РїСѓСЃРє", targetAmount = 200_000.0, colorIndex = 0),
+            goal = Goal(id = 1, name = "Отпуск", keyword = "отпуск", targetAmount = 200_000.0, colorIndex = 0),
             masked = false,
             txFlowFactory = { _ -> MutableStateFlow(emptyList<Transaction>()).asStateFlow() },
             onDeleteTransaction = {},

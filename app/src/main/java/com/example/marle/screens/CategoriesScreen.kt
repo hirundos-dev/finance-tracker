@@ -162,12 +162,12 @@ private fun CategoriesScreenPreview() {
         CategoriesScreenContent(
             navController = navController,
             expenseCategories = listOf(
-                Category(id = 1, name = "РџСЂРѕРґСѓРєС‚С‹", keywords = "РјР°РіРЅРёС‚,РїСЏС‚РµСЂРѕС‡РєР°", type = TransactionType.EXPENSE, colorIndex = 0),
-                Category(id = 2, name = "РўСЂР°РЅСЃРїРѕСЂС‚", keywords = "РјРµС‚СЂРѕ,С‚Р°РєСЃРё", type = TransactionType.EXPENSE, colorIndex = 1),
-                Category(id = 3, name = "Р Р°Р·РІР»РµС‡РµРЅРёСЏ", keywords = "РєРёРЅРѕ,РёРіСЂС‹", type = TransactionType.EXPENSE, colorIndex = 2)
+                Category(id = 1, name = "Продукты", keywords = "магнит,пятерочка", type = TransactionType.EXPENSE, colorIndex = 0),
+                Category(id = 2, name = "Транспорт", keywords = "метро,такси", type = TransactionType.EXPENSE, colorIndex = 1),
+                Category(id = 3, name = "Развлечения", keywords = "кино,игры", type = TransactionType.EXPENSE, colorIndex = 2)
             ),
             incomeCategories = listOf(
-                Category(id = 4, name = "Р—Р°СЂРїР»Р°С‚Р°", keywords = "РѕРєР»Р°Рґ,Р°РІР°РЅСЃ", type = TransactionType.INCOME, colorIndex = 3)
+                Category(id = 4, name = "Зарплата", keywords = "оклад,аванс", type = TransactionType.INCOME, colorIndex = 3)
             )
         )
     }

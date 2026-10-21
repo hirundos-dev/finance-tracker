@@ -321,8 +321,8 @@ private fun EditCategoryScreenPreview() {
             categoryId = 1,
             category = Category(
                 id = 1,
-                name = "РџСЂРѕРґСѓРєС‚С‹",
-                keywords = "РµРґР° РїСЂРѕРґСѓРєС‚С‹ СЃСѓРїРµСЂРјР°СЂРєРµС‚",
+                name = "Продукты",
+                keywords = "еда продукты супермаркет",
                 type = TransactionType.EXPENSE,
                 isDefault = false,
                 iconName = "",

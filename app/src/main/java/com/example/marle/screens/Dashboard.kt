@@ -465,7 +465,7 @@ private fun DashboardPreview() {
                     expense = 92_000.0,
                     categories = listOf(
                         CategoryExpense(
-                            name = "РџСЂРѕРґСѓРєС‚С‹",
+                            name = "Продукты",
                             amount = -92_000.0,
                             color = 0xFFEF4444,
                             iconName = "ShoppingCart",

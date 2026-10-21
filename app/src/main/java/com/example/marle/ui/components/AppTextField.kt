@@ -240,7 +240,7 @@ fun AppTextField(
 @Composable
 private fun AppTextFieldPreviewEmpty() {
     MarleTheme {
-        AppTextField(value = "", onValueChange = {}, label = "РЎСѓРјРјР°")
+        AppTextField(value = "", onValueChange = {}, label = "Сумма")
     }
 }
 
@@ -248,6 +248,6 @@ private fun AppTextFieldPreviewEmpty() {
 @Composable
 private fun AppTextFieldPreviewFilled() {
     MarleTheme {
-        AppTextField(value = "1250 РїСЂРѕРґСѓРєС‚С‹", onValueChange = {}, label = "РЎСѓРјРјР° Рё РѕРїРёСЃР°РЅРёРµ")
+        AppTextField(value = "1250 продукты", onValueChange = {}, label = "Сумма и описание")
     }
 }

@@ -156,8 +156,8 @@ private fun GoalsScreenPreview() {
                 GoalWithProgress(
                     goal = Goal(
                         id = 1,
-                        name = "РћС‚РїСѓСЃРє",
-                        keyword = "РѕС‚РїСѓСЃРє",
+                        name = "Отпуск",
+                        keyword = "отпуск",
                         targetAmount = 200_000.0,
                         iconName = "",
                         colorIndex = 0
@@ -167,8 +167,8 @@ private fun GoalsScreenPreview() {
                 GoalWithProgress(
                     goal = Goal(
                         id = 2,
-                        name = "РќРѕРІС‹Р№ РЅРѕСѓС‚Р±СѓРє",
-                        keyword = "РЅРѕСѓС‚Р±СѓРє",
+                        name = "Новый ноутбук",
+                        keyword = "ноутбук",
                         targetAmount = 120_000.0
                     ),
                     currentAmount = 0.0
