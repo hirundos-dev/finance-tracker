@@ -318,4 +318,20 @@
     <string name="cashback_delete_category_message">Кешбэк по этой категории у всех банков будет удалён.</string>
     <string name="cashback_delete_confirm">Удалить</string>
     <string name="cashback_widget_empty">Настройте кешбэк</string>
+
+    <!-- Виджет кешбэка на обзоре -->
+    <string name="cashback_widget_title">Категории кешбэка</string>
+    <plurals name="cashback_widget_categories">
+        <item quantity="one">%d вариант</item>
+        <item quantity="few">%d варианта</item>
+        <item quantity="other">%d вариантов</item>
+    </plurals>
+    <plurals name="cashback_widget_banks">
+        <item quantity="one">%d банк</item>
+        <item quantity="few">%d банка</item>
+        <item quantity="other">%d банков</item>
+    </plurals>
+    <!-- Разделитель диапазона — среднее тире с неразрывными пробелами; процент без пробела -->
+    <string name="cashback_widget_range">%1$s&#8239;–&#8239;%2$s</string>
+    <string name="cashback_widget_summary">%1$s · %2$s · %3$s</string>
 </resources>

@@ -317,4 +317,17 @@
     <string name="cashback_delete_category_message">Cashback for this category will be deleted for all banks.</string>
     <string name="cashback_delete_confirm">Delete</string>
     <string name="cashback_widget_empty">Set up cashback</string>
+
+    <!-- Cashback widget on the overview screen -->
+    <string name="cashback_widget_title">Cashback categories</string>
+    <plurals name="cashback_widget_categories">
+        <item quantity="one">%d category</item>
+        <item quantity="other">%d categories</item>
+    </plurals>
+    <plurals name="cashback_widget_banks">
+        <item quantity="one">%d bank</item>
+        <item quantity="other">%d banks</item>
+    </plurals>
+    <string name="cashback_widget_range">%1$s&#8239;–&#8239;%2$s</string>
+    <string name="cashback_widget_summary">%1$s · %2$s · %3$s</string>
 </resources>

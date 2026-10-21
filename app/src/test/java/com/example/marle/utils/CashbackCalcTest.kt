@@ -131,4 +131,65 @@ class CashbackCalcTest {
         avatarOverflowCount(total = 4, max = 4) shouldBe 0
         avatarOverflowCount(total = 0, max = 4) shouldBe 0
     }
+
+    @Test
+    fun `summary of empty groups has zero counts and undefined range`() {
+        val summary = buildCashbackSummary(emptyList())
+
+        summary.categoryCount shouldBe 0
+        summary.bankCount shouldBe 0
+        summary.minPercent shouldBe null
+        summary.maxPercent shouldBe null
+    }
+
+    @Test
+    fun `summary counts categories and distinct banks across groups`() {
+        val summary = buildCashbackSummary(
+            buildCashbackGroups(
+                listOf(
+                    row("Сбербанк", "Продукты", 5.0),
+                    row("Т-Банк", "Продукты", 3.0),
+                    row("Сбербанк", "Транспорт", 7.0)
+                )
+            )
+        )
+
+        summary.categoryCount shouldBe 2
+        summary.bankCount shouldBe 2
+        summary.minPercent shouldBe 3.0
+        summary.maxPercent shouldBe 7.0
+    }
+
+    @Test
+    fun `summary range spans min and max across all groups`() {
+        val summary = buildCashbackSummary(
+            buildCashbackGroups(
+                listOf(
+                    row("Сбербанк", "Продукты", 1.5),
+                    row("Т-Банк", "Транспорт", 5.0)
+                )
+            )
+        )
+
+        summary.minPercent shouldBe 1.5
+        summary.maxPercent shouldBe 5.0
+    }
+
+    @Test
+    fun `avatar row shows everything when it fits without a badge`() {
+        buildAvatarRowLayout(total = 3, maxSlots = 9) shouldBe AvatarRowLayout(visible = 3, overflow = 0)
+        buildAvatarRowLayout(total = 9, maxSlots = 9) shouldBe AvatarRowLayout(visible = 9, overflow = 0)
+    }
+
+    @Test
+    fun `avatar row gives one slot to the badge on overflow`() {
+        buildAvatarRowLayout(total = 10, maxSlots = 9) shouldBe AvatarRowLayout(visible = 8, overflow = 2)
+        buildAvatarRowLayout(total = 11, maxSlots = 9) shouldBe AvatarRowLayout(visible = 8, overflow = 3)
+    }
+
+    @Test
+    fun `avatar row handles an empty list and a degenerate limit`() {
+        buildAvatarRowLayout(total = 0, maxSlots = 9) shouldBe AvatarRowLayout(visible = 0, overflow = 0)
+        buildAvatarRowLayout(total = 5, maxSlots = 0) shouldBe AvatarRowLayout(visible = 0, overflow = 5)
+    }
 }

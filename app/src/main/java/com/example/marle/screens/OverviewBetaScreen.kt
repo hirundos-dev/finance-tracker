@@ -38,29 +38,40 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.marle.R
+import com.example.marle.data.Bank
+import com.example.marle.data.CashbackCategory
 import com.example.marle.navigation.Screen
 import com.example.marle.ui.components.BackIcon
-import com.example.marle.ui.components.BankAvatarStack
-import com.example.marle.ui.components.BarCloud
+import com.example.marle.ui.components.CategoryAvatarRow
 import com.example.marle.ui.components.CustomNavigationBar
 import com.example.marle.ui.theme.FinanceTheme
 import com.example.marle.ui.theme.FinanceTypography
 import com.example.marle.ui.theme.MarleTheme
+import com.example.marle.ui.theme.OnestFont
 import com.example.marle.ui.theme.mediumShadow
 import com.example.marle.ui.tokens.Radius
 import com.example.marle.ui.tokens.Spacing
 import com.example.marle.utils.AvailableCardData
+import com.example.marle.utils.BankPercent
 import com.example.marle.utils.CashbackGroup
+import com.example.marle.utils.CashbackSummary
 import com.example.marle.utils.Currency
 import com.example.marle.utils.LocalCurrency
+import com.example.marle.utils.buildCashbackSummary
 import com.example.marle.utils.computeAvailableCard
 import com.example.marle.utils.formatMoney
+import com.example.marle.utils.formatPercent
 import com.example.marle.utils.getMonthNamePrepositional
 import com.example.marle.utils.sortGroupsByBestPercent
 import com.example.marle.viewmodels.CashbackViewModel
@@ -77,10 +88,25 @@ private val CardIncome = Color(0xFFC9F938)
 private val CardExpense = Color(0xFF6939F9)
 private val CardTrack = Color(0x29FFFFFF) // 16% белый — заглушка полосы при нулевых оборотах
 
-// ponytail: цвета чипса кешбэка — по моку Figma (Frame 206), в палитре такого серого нет;
+// ponytail: цвета виджета кешбэка — по моку Figma (Frame 206), в палитре проекта таких нет;
 // путь апгрейда: перенести в SemanticColors вместе с остальными цветами виджета
-private val ChipBackground = Color(0xFFE6E6E6)
-private val ChipText = Color(0xFF1C1C21)
+private val CashbackTitleText = Color(0xFF35373B)
+private val CashbackSummaryText = Color(0xFFB3B2B2)
+private val CashbackCategoriesText = Color(0xFF5F5E61)
+
+// 12px в типографике проекта нет — стиль только для строки категорий этого виджета
+private val CashbackCategoriesTextStyle = TextStyle(
+    fontFamily = OnestFont,
+    fontWeight = FontWeight.Normal,
+    fontSize = 12.sp,
+    lineHeight = 16.sp
+)
+
+/**
+ * Сколько кружков помещается в ряд виджета вместе с бейджем «+N»:
+ * внутри карточки 296dp, кружок 40dp с нахлёстом 8 → шаг 32dp, `32 × 9 − 8 = 280 ≤ 296`.
+ */
+private const val CashbackMaxAvatars = 9
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -281,60 +307,118 @@ private fun CashbackSection(
     onOpen: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                role = Role.Button,
-                onClick = onOpen
-            ),
-        verticalArrangement = Arrangement.spacedBy(Spacing.sm)
-    ) {
-        Text(
-            text = stringResource(R.string.cashback_title),
-            style = FinanceTypography.h3,
-            color = FinanceTheme.colors.textDefault
-        )
-        if (groups.isEmpty()) {
+    if (groups.isEmpty()) {
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    role = Role.Button,
+                    onClick = onOpen
+                ),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+        ) {
+            Text(
+                text = stringResource(R.string.cashback_title),
+                style = FinanceTypography.h3,
+                color = FinanceTheme.colors.textDefault
+            )
             Text(
                 text = stringResource(R.string.cashback_widget_empty),
                 style = FinanceTypography.body2,
                 color = FinanceTheme.colors.textSoft
             )
-        } else {
-            BarCloud {
-                sortGroupsByBestPercent(groups).forEach { group ->
-                    CashbackChip(group = group)
-                }
-            }
+        }
+        return
+    }
+    CashbackWidgetCard(groups = groups, onOpen = onOpen, modifier = modifier)
+}
+
+/**
+ * Виджет кешбэка на обзоре (Figma `Frame 206`): белая карточка с заголовком,
+ * сводкой, рядом иконок категорий и списком категорий в две строки.
+ * Высота постоянна при любом числе категорий — в ряд помещается ограниченное их число,
+ * остаток показывается кружком «+N».
+ */
+@Composable
+private fun CashbackWidgetCard(
+    groups: List<CashbackGroup>,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val shape = RoundedCornerShape(Radius.btn)
+    val sorted = remember(groups) { sortGroupsByBestPercent(groups) }
+    val summary = remember(groups) { buildCashbackSummary(groups) }
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .mediumShadow(shape)
+            .background(FinanceTheme.colors.backgroundSurface01, shape)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                role = Role.Button,
+                onClick = onOpen
+            )
+            .padding(Spacing.md),
+        verticalArrangement = Arrangement.spacedBy(Spacing.md)
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            Text(
+                text = stringResource(R.string.cashback_widget_title),
+                style = FinanceTypography.h3,
+                color = CashbackTitleText
+            )
+            Text(
+                text = cashbackSummaryText(summary),
+                style = FinanceTypography.caption,
+                color = CashbackSummaryText
+            )
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            CategoryAvatarRow(
+                categories = sorted.map { it.category },
+                size = 40.dp,
+                overlap = 8.dp,
+                maxSlots = CashbackMaxAvatars
+            )
+            val categoryNames = sorted.map { cashbackCategoryLabel(it.category) }
+            Text(
+                text = categoryNames.joinToString(", "),
+                style = CashbackCategoriesTextStyle,
+                color = CashbackCategoriesText,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
 
+/** Сводка виджета: «8 вариантов · 4 банка · 1 – 5%». */
 @Composable
-private fun CashbackChip(group: CashbackGroup, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(Radius.md))
-            .background(ChipBackground)
-            .padding(start = Spacing.ms, end = Spacing.sm, top = 6.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
-    ) {
-        Text(
-            text = cashbackCategoryLabel(group.category),
-            style = FinanceTypography.caption,
-            color = ChipText
-        )
-        BankAvatarStack(
-            banks = group.banks.map { it.bank },
-            size = 20.dp,
-            overlap = 8.dp,
-            maxAvatars = 3
+private fun cashbackSummaryText(summary: CashbackSummary): String {
+    val categories = pluralStringResource(
+        R.plurals.cashback_widget_categories, summary.categoryCount, summary.categoryCount
+    )
+    val banks = pluralStringResource(
+        R.plurals.cashback_widget_banks, summary.bankCount, summary.bankCount
+    )
+    // В карточку попадаем только с непустым списком, поэтому разброс всегда определён.
+    val min = summary.minPercent
+    val max = summary.maxPercent
+    val range = if (min != null && max != null && min == max) {
+        formatPercent(min)
+    } else {
+        stringResource(
+            R.string.cashback_widget_range,
+            formatPercent(min ?: 0.0),
+            formatPercent(max ?: 0.0)
         )
     }
+    return stringResource(R.string.cashback_widget_summary, categories, banks, range)
 }
 
 @Composable
@@ -387,5 +471,43 @@ private fun OverviewAvailableCardPreview() {
             currency = Currency.DEFAULT,
             onToggleMode = {}
         )
+    }
+}
+
+@Preview(name = "Кешбэк — 11 категорий", showBackground = true)
+@Composable
+private fun CashbackWidgetCardPreview() {
+    val categories = listOf(
+        "Продукты", "Рестораны и кафе", "Красота", "Медицина", "Спорттовары",
+        "Транспорт", "АЗС", "Одежда и обувь", "Электроника", "Путешествия", "Все траты"
+    )
+    val groups = categories.mapIndexed { index, name ->
+        CashbackGroup(
+            category = CashbackCategory(
+                id = (index + 1).toLong(),
+                name = name,
+                presetKey = ""
+            ),
+            banks = listOf(
+                BankPercent(Bank(id = 1, name = "Сбербанк"), percent = 1.0 + index * 0.5)
+            )
+        )
+    }
+    MarleTheme {
+        CashbackWidgetCard(groups = groups, onOpen = {})
+    }
+}
+
+@Preview(name = "Кешбэк — 3 категории", showBackground = true)
+@Composable
+private fun CashbackWidgetCardShortPreview() {
+    val groups = listOf("Продукты", "Транспорт", "Путешествия").mapIndexed { index, name ->
+        CashbackGroup(
+            category = CashbackCategory(id = (index + 1).toLong(), name = name, presetKey = ""),
+            banks = listOf(BankPercent(Bank(id = 1, name = "Сбербанк"), percent = 5.0))
+        )
+    }
+    MarleTheme {
+        CashbackWidgetCard(groups = groups, onOpen = {})
     }
 }

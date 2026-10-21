@@ -1,15 +1,11 @@
 package com.example.marle.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
@@ -17,8 +13,6 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import com.example.marle.data.Bank
 import com.example.marle.data.availableColors
-import com.example.marle.ui.theme.FinanceTheme
-import com.example.marle.ui.theme.FinanceTypography
 import com.example.marle.utils.avatarOverflowCount
 import com.example.marle.utils.bankStackWidthPx
 import kotlin.math.roundToInt
@@ -63,21 +57,7 @@ fun BankAvatarStack(
             shown.forEach { bank ->
                 BankAvatar(bank = bank, size = size)
             }
-            if (overflow > 0) {
-                Box(
-                    modifier = Modifier
-                        .size(size)
-                        .clip(CircleShape)
-                        .background(FinanceTheme.colors.backgroundSurface03),
-                    contentAlignment = androidx.compose.ui.Alignment.Center
-                ) {
-                    Text(
-                        text = "+$overflow",
-                        style = FinanceTypography.caption,
-                        color = FinanceTheme.colors.textSoft
-                    )
-                }
-            }
+            AvatarOverflow(count = overflow, size = size)
         }
     ) { measurables, _ ->
         val placeables = measurables.map { it.measure(Constraints.fixed(sizePx, sizePx)) }

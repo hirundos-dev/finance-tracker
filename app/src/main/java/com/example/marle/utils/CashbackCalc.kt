@@ -67,3 +67,41 @@ fun bankStackWidthPx(count: Int, avatarPx: Int, overlapPx: Int): Int =
 
 /** Сколько банков не поместилось в стопку (для бейджа «+N»). */
 fun avatarOverflowCount(total: Int, max: Int): Int = (total - max).coerceAtLeast(0)
+
+/**
+ * Раскладка ряда кружков с бейджем «+N»: сколько кружков показать и сколько
+ * осталось за бейджем. [maxSlots] — сколько влезает вместе с бейджем.
+ * Если всё влезает без бейджа, показываем все; иначе один слот отдаём бейджу.
+ */
+data class AvatarRowLayout(val visible: Int, val overflow: Int)
+
+fun buildAvatarRowLayout(total: Int, maxSlots: Int): AvatarRowLayout {
+    if (total <= maxSlots) return AvatarRowLayout(visible = total, overflow = 0)
+    val visible = (maxSlots - 1).coerceAtLeast(0)
+    return AvatarRowLayout(visible = visible, overflow = total - visible)
+}
+
+/**
+ * Числа для строки-сводки виджета: сколько категорий, сколько разных банков
+ * и какой разброс процентов. `null`-проценты в разброс не попадают;
+ * при пустом списке разброс не определён — оба поля `null`.
+ */
+data class CashbackSummary(
+    val categoryCount: Int,
+    val bankCount: Int,
+    val minPercent: Double?,
+    val maxPercent: Double?
+)
+
+fun buildCashbackSummary(groups: List<CashbackGroup>): CashbackSummary {
+    val percents = groups.flatMap { group -> group.banks.map { it.percent } }
+    return CashbackSummary(
+        categoryCount = groups.size,
+        bankCount = groups.flatMap { group -> group.banks }
+            .map { it.bank.id }
+            .distinct()
+            .size,
+        minPercent = percents.minOrNull(),
+        maxPercent = percents.maxOrNull()
+    )
+}
