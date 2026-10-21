@@ -33,7 +33,6 @@ class DashboardMonthAggregatorTest {
 
         result shouldHaveSize 1
         val ms = result.first()
-        ms.label shouldBe "Март"
         ms.year shouldBe 2026
         ms.month shouldBe 2
         ms.income shouldBeExactly 100_000.0
@@ -54,9 +53,7 @@ class DashboardMonthAggregatorTest {
         val result = buildMonthSummaries(totals, emptyList())
 
         result shouldHaveSize 2
-        result[0].label shouldBe "Декабрь"
         result[0].year shouldBe 2025
-        result[1].label shouldBe "Январь"
         result[1].year shouldBe 2026
     }
 }

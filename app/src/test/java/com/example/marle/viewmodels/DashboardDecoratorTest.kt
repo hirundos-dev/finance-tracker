@@ -29,7 +29,6 @@ class DashboardDecoratorTest {
     @Test
     fun `known categories get palette color, icon and negated expense`() {
         val ms = FinanceViewModel.MonthSummary(
-            label = "Март",
             year = 2026,
             month = 2,
             income = 100_000.0,
@@ -46,7 +45,6 @@ class DashboardDecoratorTest {
 
         result shouldHaveSize 1
         val month = result.first()
-        month.label shouldBe "Март"
         month.year shouldBe 2026
         month.month shouldBe 2
         month.income shouldBeExactly 100_000.0
@@ -69,7 +67,6 @@ class DashboardDecoratorTest {
     @Test
     fun `categories sorted by absolute amount descending`() {
         val ms = FinanceViewModel.MonthSummary(
-            label = "Март",
             year = 2026,
             month = 2,
             income = 0.0,
@@ -90,7 +87,6 @@ class DashboardDecoratorTest {
     @Test
     fun `orphan category gets unresolved color sentinel`() {
         val ms = FinanceViewModel.MonthSummary(
-            label = "Март",
             year = 2026,
             month = 2,
             income = 0.0,
@@ -109,7 +105,6 @@ class DashboardDecoratorTest {
     @Test
     fun `invalid color index falls back to gray`() {
         val ms = FinanceViewModel.MonthSummary(
-            label = "Март",
             year = 2026,
             month = 2,
             income = 0.0,
@@ -127,9 +122,8 @@ class DashboardDecoratorTest {
     }
 
     @Test
-    fun `year summary maps to month -1 with year label`() {
+    fun `year summary maps to month -1`() {
         val ys = FinanceViewModel.YearSummary(
-            label = "2026",
             year = 2026,
             income = 100_000.0,
             expense = 45_000.0,
@@ -141,7 +135,6 @@ class DashboardDecoratorTest {
 
         result shouldHaveSize 1
         val year = result.first()
-        year.label shouldBe "2026"
         year.year shouldBe 2026
         year.month shouldBe -1
         year.income shouldBeExactly 100_000.0

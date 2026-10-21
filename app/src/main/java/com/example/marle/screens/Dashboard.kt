@@ -28,6 +28,7 @@ import com.example.marle.ui.components.MaskedAmountText
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.marle.ui.components.AppIcon24
 import com.example.marle.ui.components.CustomNavigationBar
@@ -51,6 +52,7 @@ import com.example.marle.ui.theme.MarleTheme
 import com.example.marle.ui.theme.FinanceTypography
 import com.example.marle.ui.theme.elevationShadow
 import com.example.marle.utils.LocalCurrency
+import com.example.marle.utils.MonthNames
 import com.example.marle.utils.formatMoney
 import com.example.marle.utils.monthOrYearLabel
 import com.example.marle.viewmodels.FinanceViewModel
@@ -114,6 +116,10 @@ private fun DashboardContent(
 ) {
     val expenseColorLong = FinanceTheme.colors.errorDefault.toArgb().toLong()
     val incomeColorLong = FinanceTheme.colors.successDefault.toArgb().toLong()
+
+    // Названия месяцев берём из ресурсов языка приложения, а не из локали системы.
+    val context = LocalContext.current
+    val monthNames = remember(context) { MonthNames.from(context.resources) }
 
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
 
@@ -209,7 +215,9 @@ private fun DashboardContent(
                         val data = activeData[page]
                         if (data.income > 0 || data.expense > 0) {
                             DonutChart(
-                                label = remember(data.month, data.year) { monthOrYearLabel(data.month, data.year) },
+                                label = remember(data.month, data.year, monthNames) {
+                                    monthOrYearLabel(data.month, data.year, monthNames)
+                                },
                                 slices = remember(data, expenseColorLong, incomeColorLong) {
                                     data.categories
                                         .filter { it.amount != 0.0 }
@@ -451,7 +459,6 @@ private fun DashboardPreview() {
             masked = false,
             monthSummaryList = listOf(
                 MonthData(
-                    label = "РЎРµРЅС‚СЏР±СЂСЊ 2026",
                     year = 2026,
                     month = 8,
                     income = 150_000.0,

@@ -37,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.Role
@@ -68,6 +69,7 @@ import com.example.marle.utils.CashbackGroup
 import com.example.marle.utils.CashbackSummary
 import com.example.marle.utils.Currency
 import com.example.marle.utils.LocalCurrency
+import com.example.marle.utils.MonthNames
 import com.example.marle.utils.buildCashbackSummary
 import com.example.marle.utils.computeAvailableCard
 import com.example.marle.utils.formatMoney
@@ -120,6 +122,9 @@ fun OverviewBetaScreen(
     val masked by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
     val currency = LocalCurrency.current
     val today = remember { LocalDate.now() }
+    // Название месяца берём из ресурсов языка приложения, а не из локали системы.
+    val context = LocalContext.current
+    val monthNames = remember(context) { MonthNames.from(context.resources) }
     val currentMonth = months?.firstOrNull { it.year == today.year && it.month == today.monthValue - 1 }
     val data = remember(currentMonth) {
         computeAvailableCard(
@@ -158,7 +163,7 @@ fun OverviewBetaScreen(
                     data = data,
                     perDayMode = perDayMode,
                     masked = masked,
-                    monthLabel = getMonthNamePrepositional(today.monthValue - 1),
+                    monthLabel = getMonthNamePrepositional(today.monthValue - 1, monthNames),
                     currency = currency,
                     onToggleMode = { perDayMode = !perDayMode }
                 )

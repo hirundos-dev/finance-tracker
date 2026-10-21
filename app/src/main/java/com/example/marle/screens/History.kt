@@ -13,6 +13,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
@@ -196,6 +197,10 @@ private fun HistoryScreenContent(
     val focusManager = LocalFocusManager.current
     val softwareKeyboardController = LocalSoftwareKeyboardController.current
 
+    // Названия месяцев берём из ресурсов языка приложения, а не из локали системы.
+    val context = LocalContext.current
+    val monthNames = remember(context) { MonthNames.from(context.resources) }
+
     // Границы поля поиска: их отдаёт сам компонент, знающий про крестик очистки.
     var searchBounds by remember { mutableStateOf<SearchBounds?>(null) }
 
@@ -216,8 +221,8 @@ private fun HistoryScreenContent(
         debouncedQuery = searchQuery
     }
 
-    val selectedPeriodLabel = remember(selectedPeriodMode, selectedStartDate, selectedEndDate) {
-        periodLabel(selectedPeriodMode, selectedStartDate, selectedEndDate)
+    val selectedPeriodLabel = remember(selectedPeriodMode, selectedStartDate, selectedEndDate, monthNames) {
+        periodLabel(selectedPeriodMode, selectedStartDate, selectedEndDate, monthNames)
     }
 
     val isPeriodDefault by remember {
@@ -431,23 +436,26 @@ private fun HistoryScreenContent(
                         val cache = remember(selectedStartDate, selectedEndDate, selectedType, debouncedQuery) {
                             GroupCache()
                         }
-                        val dayGroups = remember(pagedTransactions.itemCount, pagedTransactions.loadState.refresh) {
+                        val dayGroups = remember(pagedTransactions.itemCount, pagedTransactions.loadState.refresh, monthNames) {
                             val snapshot = pagedTransactions.itemSnapshotList
                             val now = java.time.LocalDate.now()
                             val groups = when {
                                 snapshot.size <= cache.count -> buildDayGroups(
                                     snapshot.mapNotNull { it },
-                                    now
+                                    now,
+                                    monthNames
                                 )
                                 cache.count == 0 || cache.groups.isEmpty() -> buildDayGroups(
                                     snapshot.mapNotNull { it },
-                                    now
+                                    now,
+                                    monthNames
                                 )
                                 else -> appendDayGroups(
                                     prev = cache.groups,
                                     newTransactions = (cache.count until snapshot.size)
                                         .map { snapshot[it]!! },
-                                    now = now
+                                    now = now,
+                                    names = monthNames
                                 )
                             }
                             cache.count = snapshot.size

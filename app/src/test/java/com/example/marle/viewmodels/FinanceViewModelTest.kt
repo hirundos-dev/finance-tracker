@@ -17,7 +17,6 @@ import com.example.marle.utils.SnackbarType
 import com.example.marle.utils.UiEvent
 import com.example.marle.utils.endOfMonth
 import com.example.marle.utils.endOfYear
-import com.example.marle.utils.getMonthName
 import com.example.marle.utils.startOfMonth
 import com.example.marle.utils.startOfYear
 import io.kotest.matchers.collections.shouldHaveSize
@@ -139,7 +138,6 @@ class FinanceViewModelTest {
 
             months shouldBe listOf(
                 FinanceViewModel.MonthSummary(
-                    label = getMonthName(0),
                     year = 2026,
                     month = 0,
                     income = 100.0,
@@ -173,7 +171,6 @@ class FinanceViewModelTest {
 
             years shouldBe listOf(
                 FinanceViewModel.YearSummary(
-                    label = "2025",
                     year = 2025,
                     income = 10.0,
                     expense = 5.0,
@@ -181,7 +178,6 @@ class FinanceViewModelTest {
                     incomeCategories = emptyList()
                 ),
                 FinanceViewModel.YearSummary(
-                    label = "2026",
                     year = 2026,
                     income = 100.0,
                     expense = 40.0,

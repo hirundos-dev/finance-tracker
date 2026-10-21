@@ -82,7 +82,6 @@ class FinanceViewModel @Inject constructor(
 
     @Stable
     data class MonthSummary(
-        val label: String,
         val year: Int,
         val month: Int,
         val income: Double,
@@ -93,7 +92,6 @@ class FinanceViewModel @Inject constructor(
 
     @Stable
     data class YearSummary(
-        val label: String,
         val year: Int,
         val income: Double,
         val expense: Double,
@@ -121,7 +119,6 @@ class FinanceViewModel @Inject constructor(
                 .sortedByDescending { it.totalAmount }
 
             YearSummary(
-                label = year.toString(),
                 year = year,
                 income = income,
                 expense = expense,

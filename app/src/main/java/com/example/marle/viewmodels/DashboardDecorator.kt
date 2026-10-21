@@ -9,7 +9,6 @@ private const val DEFAULT_FALLBACK_COLOR = 0xFF9E9E9E
 
 @Stable
 data class MonthData(
-    val label: String,
     val year: Int,
     val month: Int,
     val income: Double,
@@ -46,7 +45,6 @@ fun buildMonthData(
         }
         val allCats = (expenseCats + incomeCats).sortedByDescending { kotlin.math.abs(it.amount) }
         MonthData(
-            label = ms.label,
             year = ms.year,
             month = ms.month,
             income = ms.income,
@@ -85,7 +83,6 @@ fun buildYearData(
         }
         val allCats = (expenseCats + incomeCats).sortedByDescending { kotlin.math.abs(it.amount) }
         MonthData(
-            label = ys.label,
             year = ys.year,
             month = -1,
             income = ys.income,

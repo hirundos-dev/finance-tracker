@@ -8,62 +8,58 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
-import java.util.Locale
-
-private val ru = Locale.forLanguageTag("ru")
-private val en = Locale.forLanguageTag("en")
 
 class DateUtilsTest {
 
     @Test
     fun `getMonthName january ru`() {
-        getMonthName(0, ru) shouldBe "Январь"
+        getMonthName(0, ruMonthNames) shouldBe "Январь"
     }
 
     @Test
     fun `getMonthName january en`() {
-        getMonthName(0, en) shouldBe "January"
+        getMonthName(0, enMonthNames) shouldBe "January"
     }
 
     @Test
     fun `getMonthName december ru`() {
-        getMonthName(11, ru) shouldBe "Декабрь"
+        getMonthName(11, ruMonthNames) shouldBe "Декабрь"
     }
 
     @Test
     fun `getMonthName out of range`() {
-        getMonthName(12, ru) shouldBe ""
+        getMonthName(12, ruMonthNames) shouldBe ""
     }
 
     @Test
     fun `getMonthNameGenitive january ru`() {
-        getMonthNameGenitive(0, ru) shouldBe "января"
+        getMonthNameGenitive(0, ruMonthNames) shouldBe "января"
     }
 
     @Test
     fun `getMonthNameGenitive january en equals nominative`() {
-        getMonthNameGenitive(0, en) shouldBe "January"
+        getMonthNameGenitive(0, enMonthNames) shouldBe "January"
     }
 
     @Test
     fun `getMonthNameGenitive december ru`() {
-        getMonthNameGenitive(11, ru) shouldBe "декабря"
+        getMonthNameGenitive(11, ruMonthNames) shouldBe "декабря"
     }
 
     @Test
     fun `getMonthNameGenitive out of range`() {
-        getMonthNameGenitive(12, ru) shouldBe ""
+        getMonthNameGenitive(12, ruMonthNames) shouldBe ""
     }
 
     @Test
     fun `getShortMonthName january ru and en`() {
-        getShortMonthName(0, ru) shouldBe "янв"
-        getShortMonthName(0, en) shouldBe "Jan"
+        getShortMonthName(0, ruMonthNames) shouldBe "янв"
+        getShortMonthName(0, enMonthNames) shouldBe "Jan"
     }
 
     @Test
     fun `getShortMonthName out of range`() {
-        getShortMonthName(12, ru) shouldBe ""
+        getShortMonthName(12, ruMonthNames) shouldBe ""
     }
 
     @Test
@@ -113,50 +109,50 @@ class DateUtilsTest {
     @Test
     fun `toHistoryDateLabel today ru`() {
         val now = LocalDate.of(2026, 3, 15)
-        toHistoryDateLabel(millisAt(2026, 3, 15), now, ru) shouldBe "Сегодня"
+        toHistoryDateLabel(millisAt(2026, 3, 15), now, ruMonthNames) shouldBe "Сегодня"
     }
 
     @Test
     fun `toHistoryDateLabel today en`() {
         val now = LocalDate.of(2026, 3, 15)
-        toHistoryDateLabel(millisAt(2026, 3, 15), now, en) shouldBe "Today"
+        toHistoryDateLabel(millisAt(2026, 3, 15), now, enMonthNames) shouldBe "Today"
     }
 
     @Test
     fun `toHistoryDateLabel yesterday ru`() {
         val now = LocalDate.of(2026, 3, 15)
-        toHistoryDateLabel(millisAt(2026, 3, 14), now, ru) shouldBe "Вчера"
+        toHistoryDateLabel(millisAt(2026, 3, 14), now, ruMonthNames) shouldBe "Вчера"
     }
 
     @Test
     fun `toHistoryDateLabel yesterday en`() {
         val now = LocalDate.of(2026, 3, 15)
-        toHistoryDateLabel(millisAt(2026, 3, 14), now, en) shouldBe "Yesterday"
+        toHistoryDateLabel(millisAt(2026, 3, 14), now, enMonthNames) shouldBe "Yesterday"
     }
 
     @Test
     fun `toHistoryDateLabel older date current year ru`() {
         // now задаётся явно: раньше тест опирался на реальный 2026 год и покраснел бы в 2027.
         val now = LocalDate.of(2026, 3, 20)
-        toHistoryDateLabel(millisAt(2026, 3, 15), now, ru) shouldBe "15 марта"
+        toHistoryDateLabel(millisAt(2026, 3, 15), now, ruMonthNames) shouldBe "15 марта"
     }
 
     @Test
     fun `toHistoryDateLabel older date current year en`() {
         val now = LocalDate.of(2026, 3, 20)
-        toHistoryDateLabel(millisAt(2026, 3, 15), now, en) shouldBe "15 March"
+        toHistoryDateLabel(millisAt(2026, 3, 15), now, enMonthNames) shouldBe "15 March"
     }
 
     @Test
     fun `toHistoryDateLabel different year ru`() {
         val now = LocalDate.of(2026, 3, 20)
-        toHistoryDateLabel(millisAt(2024, 3, 15), now, ru) shouldBe "15 марта 2024"
+        toHistoryDateLabel(millisAt(2024, 3, 15), now, ruMonthNames) shouldBe "15 марта 2024"
     }
 
     @Test
     fun `toHistoryDateLabel different year en`() {
         val now = LocalDate.of(2026, 3, 20)
-        toHistoryDateLabel(millisAt(2024, 3, 15), now, en) shouldBe "15 March 2024"
+        toHistoryDateLabel(millisAt(2024, 3, 15), now, enMonthNames) shouldBe "15 March 2024"
     }
 
     @Test
@@ -174,7 +170,7 @@ class DateUtilsTest {
         val now = ZonedDateTime.now(ZoneId.systemDefault())
         val start = startOfMonth(now.monthValue - 1, now.year)
         val end = endOfMonth(now.monthValue - 1, now.year)
-        periodLabel(PeriodLabelMode.CURRENT_MONTH, start, end, ru) shouldBe getMonthName(now.monthValue - 1, ru)
+        periodLabel(PeriodLabelMode.CURRENT_MONTH, start, end, ruMonthNames) shouldBe getMonthName(now.monthValue - 1, ruMonthNames)
     }
 
     @Test
@@ -182,51 +178,51 @@ class DateUtilsTest {
         val now = ZonedDateTime.now(ZoneId.systemDefault())
         val start = startOfMonth(now.monthValue - 1, now.year)
         val end = endOfMonth(now.monthValue - 1, now.year)
-        periodLabel(PeriodLabelMode.CURRENT_MONTH, start, end, en) shouldBe getMonthName(now.monthValue - 1, en)
+        periodLabel(PeriodLabelMode.CURRENT_MONTH, start, end, enMonthNames) shouldBe getMonthName(now.monthValue - 1, enMonthNames)
     }
 
     @Test
     fun `periodLabel short ru uses short month`() {
         val start = startOfMonth(7, 2026)
         val end = endOfMonth(7, 2026)
-        periodLabel(PeriodLabelMode.SHORT, start, end, ru) shouldBe "1-31 авг"
+        periodLabel(PeriodLabelMode.SHORT, start, end, ruMonthNames) shouldBe "1-31 авг"
     }
 
     @Test
     fun `periodLabel short en uses short month`() {
         val start = startOfMonth(7, 2026)
         val end = endOfMonth(7, 2026)
-        periodLabel(PeriodLabelMode.SHORT, start, end, en) shouldBe "1-31 Aug"
+        periodLabel(PeriodLabelMode.SHORT, start, end, enMonthNames) shouldBe "1-31 Aug"
     }
 
     @Test
     fun `periodLabel custom ru uses full range`() {
         val start = startOfMonth(7, 2026)
         val end = endOfMonth(7, 2026)
-        periodLabel(PeriodLabelMode.CUSTOM, start, end, ru) shouldBe "1 - 31 августа"
+        periodLabel(PeriodLabelMode.CUSTOM, start, end, ruMonthNames) shouldBe "1 - 31 августа"
     }
 
     @Test
     fun `periodLabel custom en uses full range`() {
         val start = startOfMonth(7, 2026)
         val end = endOfMonth(7, 2026)
-        periodLabel(PeriodLabelMode.CUSTOM, start, end, en) shouldBe "1 - 31 August"
+        periodLabel(PeriodLabelMode.CUSTOM, start, end, enMonthNames) shouldBe "1 - 31 August"
     }
 
     @Test
     fun `monthOrYearLabel month ru localizes at render time`() {
-        monthOrYearLabel(8, 2026, ru) shouldBe "Сентябрь"
+        monthOrYearLabel(8, 2026, ruMonthNames) shouldBe "Сентябрь"
     }
 
     @Test
     fun `monthOrYearLabel month en localizes at render time`() {
-        monthOrYearLabel(8, 2026, en) shouldBe "September"
+        monthOrYearLabel(8, 2026, enMonthNames) shouldBe "September"
     }
 
     @Test
     fun `monthOrYearLabel year mode returns year only`() {
-        monthOrYearLabel(-1, 2026, ru) shouldBe "2026"
-        monthOrYearLabel(-1, 2026, en) shouldBe "2026"
+        monthOrYearLabel(-1, 2026, ruMonthNames) shouldBe "2026"
+        monthOrYearLabel(-1, 2026, enMonthNames) shouldBe "2026"
     }
 
     @Test

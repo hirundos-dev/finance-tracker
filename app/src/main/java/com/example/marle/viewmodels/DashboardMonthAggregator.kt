@@ -4,7 +4,6 @@ import com.example.marle.data.CategoryTotalWithCount
 import com.example.marle.data.MonthCategoryDto
 import com.example.marle.data.MonthTotalDto
 import com.example.marle.data.TransactionType
-import com.example.marle.utils.getMonthName
 
 fun buildMonthSummaries(
     totals: List<MonthTotalDto>,
@@ -37,7 +36,6 @@ fun buildMonthSummaries(
         val (income, expense) = totalMap[year to month] ?: (0.0 to 0.0)
         val (expenseCats, incomeCats) = catMap[year to month] ?: (emptyList<CategoryTotalWithCount>() to emptyList<CategoryTotalWithCount>())
         FinanceViewModel.MonthSummary(
-            label = getMonthName(m0),
             year = year,
             month = m0,
             income = income,

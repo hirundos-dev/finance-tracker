@@ -12,16 +12,17 @@ data class DayGroup(
 
 fun buildDayGroups(
     transactions: List<Transaction>,
-    now: LocalDate
+    now: LocalDate,
+    names: MonthNames
 ): List<DayGroup> {
     if (transactions.isEmpty()) return emptyList()
     val groups = mutableListOf<DayGroup>()
     var currentTransactions = mutableListOf<Transaction>()
-    var currentLabel = toHistoryDateLabel(transactions.first().date, now)
+    var currentLabel = toHistoryDateLabel(transactions.first().date, now, names)
     var currentStart = 0
     for (i in transactions.indices) {
         val transaction = transactions[i]
-        val label = toHistoryDateLabel(transaction.date, now)
+        val label = toHistoryDateLabel(transaction.date, now, names)
         if (label != currentLabel) {
             groups += DayGroup(
                 firstIndex = currentStart,
@@ -47,13 +48,14 @@ fun buildDayGroups(
 fun appendDayGroups(
     prev: List<DayGroup>,
     newTransactions: List<Transaction>,
-    now: LocalDate
+    now: LocalDate,
+    names: MonthNames
 ): List<DayGroup> {
     if (newTransactions.isEmpty()) return prev
-    if (prev.isEmpty()) return buildDayGroups(newTransactions, now)
+    if (prev.isEmpty()) return buildDayGroups(newTransactions, now, names)
 
     val baseIndex = prev.last().lastIndex + 1
-    val rebuilt = buildDayGroups(newTransactions, now).map { group ->
+    val rebuilt = buildDayGroups(newTransactions, now, names).map { group ->
         group.copy(
             firstIndex = group.firstIndex + baseIndex,
             lastIndex = group.lastIndex + baseIndex
@@ -62,7 +64,7 @@ fun appendDayGroups(
 
     val prevLast = prev.last()
     val firstNew = newTransactions.first()
-    val mergedFirst = if (toHistoryDateLabel(firstNew.date, now) == prevLast.label) {
+    val mergedFirst = if (toHistoryDateLabel(firstNew.date, now, names) == prevLast.label) {
         val rebuiltFirst = rebuilt.first()
         val mergedTx = prevLast.transactions + rebuiltFirst.transactions
         prev.dropLast(1) + prevLast.copy(
