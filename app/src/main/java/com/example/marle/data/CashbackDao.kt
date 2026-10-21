@@ -24,7 +24,9 @@ interface CashbackDao {
             c.id AS category_id,
             c.name AS category_name,
             c.presetKey AS category_presetKey,
-            c.isCustom AS category_isCustom
+            c.isCustom AS category_isCustom,
+            c.iconName AS category_iconName,
+            c.colorIndex AS category_colorIndex
         FROM cashback_entries e
         INNER JOIN banks b ON b.id = e.bankId
         INNER JOIN cashback_categories c ON c.id = e.categoryId
@@ -63,6 +65,14 @@ interface CashbackDao {
 
     @Query("DELETE FROM cashback_categories WHERE id = :id")
     suspend fun deleteCategory(id: Long)
+
+    /**
+     * Правка только визуала категории. Не `@Update` целой сущностью: вызов из UI
+     * передаёт лишь иконку и цвет, а снимок сущности мог устареть — так `name`
+     * и `presetKey` не перезаписываются случайно.
+     */
+    @Query("UPDATE cashback_categories SET iconName = :iconName, colorIndex = :colorIndex WHERE id = :id")
+    suspend fun updateCategoryVisuals(id: Long, iconName: String, colorIndex: Int)
 
     @Transaction
     suspend fun replaceBankMonth(bankId: Long, year: Int, month: Int, entries: List<CashbackEntry>) {

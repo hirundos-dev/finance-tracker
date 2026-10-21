@@ -5,6 +5,7 @@ import app.cash.turbine.test
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.nulls.shouldNotBeNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
@@ -161,6 +162,50 @@ class CashbackDaoTest {
         dao.observeBanks().test {
             awaitItem().map { it.name } shouldBe listOf("Альфа", "ВТБ", "Свой")
             cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    /**
+     * Контракт 9.25: выбранные пользователем иконка и цвет доезжают до виджета
+     * через тот же запрос, что читает Обзор (`observeEntries` → `CashbackEntryRow`).
+     * Поэтому проверяется не только запись, но и то, что join отдаёт новые колонки.
+     */
+    @Test
+    fun updateCategoryVisuals_is_visible_through_observeEntries() = runTest {
+        val bankId = bank()
+        val categoryId = dao.insertCategory(
+            CashbackCategory(name = "Зоотовары", isCustom = true, iconName = "", colorIndex = CashbackColorUnset)
+        )
+        dao.upsertEntry(entry(bankId, categoryId, 5.0))
+
+        dao.updateCategoryVisuals(categoryId, iconName = "Pets", colorIndex = 7)
+
+        dao.observeEntries(2026, 9).test {
+            val row = awaitItem().single()
+            row.category.iconName shouldBe "Pets"
+            row.category.colorIndex shouldBe 7
+            // имя и признак «своя» не перезаписаны частичным апдейтом
+            row.category.name shouldBe "Зоотовары"
+            row.category.isCustom shouldBe true
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun updateCategoryVisuals_touches_only_one_row() = runTest {
+        val first = dao.insertCategory(CashbackCategory(name = "Первая", iconName = "Home", colorIndex = 1))
+        val second = dao.insertCategory(CashbackCategory(name = "Вторая", iconName = "Work", colorIndex = 2))
+
+        dao.updateCategoryVisuals(first, iconName = "Pets", colorIndex = 3)
+
+        val cats = dao.observeCategories().first()
+        cats.first { it.id == first }.let {
+            it.iconName shouldBe "Pets"
+            it.colorIndex shouldBe 3
+        }
+        cats.first { it.id == second }.let {
+            it.iconName shouldBe "Work"
+            it.colorIndex shouldBe 2
         }
     }
 }

@@ -16,7 +16,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         CashbackCategory::class,
         CashbackEntry::class
     ],
-    version = 14,
+    version = 15,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -245,6 +245,51 @@ abstract class FinanceDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * 14 -> 15: у категории кешбэка появились свои иконка и цвет (backlog 9.25).
+         * До этого иконка выводилась в Kotlin из `presetKey`, а цвет — по кругу
+         * `id mod 17`. Чтобы вид не поменялся ни у кого:
+         *
+         * - `iconName` проставляется **только преднастройкам** (по `presetKey`,
+         *   через тот же [cashbackPresetIconName], что и засев свежей установки —
+         *   иначе пути «обновление» и «переустановка» разошлись бы);
+         * - `colorIndex` остаётся [CashbackColorUnset], то есть прежнее правило
+         *   по кругу. Вычислять `id mod 17` в SQL не нужно и вредно: правило
+         *   должно жить в одном месте.
+         *
+         * Свои категории получают пустую иконку (UI покажет фолбэк) — ровно то,
+         * что они показывали и раньше.
+         */
+        val MIGRATION_14_15 = object : Migration(14, 15) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE cashback_categories ADD COLUMN iconName TEXT NOT NULL DEFAULT ''"
+                )
+                db.execSQL(
+                    "ALTER TABLE cashback_categories ADD COLUMN colorIndex INTEGER NOT NULL DEFAULT $CashbackColorUnset"
+                )
+                cashbackCategoryPresets.forEach { preset ->
+                    val icon = cashbackPresetIconName(preset.presetKey)
+                    if (icon.isEmpty()) return@forEach
+                    db.execSQL(
+                        "UPDATE cashback_categories SET iconName = ? WHERE presetKey = ?",
+                        arrayOf(icon, preset.presetKey)
+                    )
+                }
+            }
+        }
+
+        /**
+         * Все миграции в порядке применения — единственный список, чтобы
+         * `AppModule` и тесты не расходились (раньше список жил только в DI,
+         * и тест «свежая установка = обновление» не мог открыть боевую БД).
+         */
+        fun allMigrations(): Array<Migration> = arrayOf(
+            MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6,
+            MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11,
+            MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15
+        )
+
         val seedDefaultCategory = object : RoomDatabase.Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) {
                 super.onCreate(db)
@@ -255,11 +300,17 @@ abstract class FinanceDatabase : RoomDatabase() {
             }
         }
 
-        /** Свежая установка: те же преднастройки, что и в миграции 12→13. */
+        /**
+         * Свежая установка: те же преднастройки, что и в миграции 12→13, но схема
+         * сразу версии 15, поэтому колонки визуала заполняются прямо при вставке
+         * (`withVisuals = true`). Без этого пути «обновился» и «поставил заново»
+         * разошлись бы: в миграции иконки проставляет [MIGRATION_14_15], а тут
+         * их иначе неоткуда взять.
+         */
         val seedCashbackPresets = object : RoomDatabase.Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) {
                 super.onCreate(db)
-                cashbackSeedSql().forEach(db::execSQL)
+                cashbackSeedSql(withVisuals = true).forEach(db::execSQL)
             }
         }
 

@@ -15,19 +15,6 @@ import com.example.marle.data.CategoryDao
 import com.example.marle.data.CategoryRepository
 import com.example.marle.data.CategoryRepositoryImpl
 import com.example.marle.data.FinanceDatabase
-import com.example.marle.data.FinanceDatabase.Companion.MIGRATION_1_2
-import com.example.marle.data.FinanceDatabase.Companion.MIGRATION_2_3
-import com.example.marle.data.FinanceDatabase.Companion.MIGRATION_3_4
-import com.example.marle.data.FinanceDatabase.Companion.MIGRATION_4_5
-import com.example.marle.data.FinanceDatabase.Companion.MIGRATION_5_6
-import com.example.marle.data.FinanceDatabase.Companion.MIGRATION_6_7
-import com.example.marle.data.FinanceDatabase.Companion.MIGRATION_7_8
-import com.example.marle.data.FinanceDatabase.Companion.MIGRATION_8_9
-import com.example.marle.data.FinanceDatabase.Companion.MIGRATION_9_10
-import com.example.marle.data.FinanceDatabase.Companion.MIGRATION_10_11
-import com.example.marle.data.FinanceDatabase.Companion.MIGRATION_11_12
-import com.example.marle.data.FinanceDatabase.Companion.MIGRATION_12_13
-import com.example.marle.data.FinanceDatabase.Companion.MIGRATION_13_14
 import com.example.marle.data.FinanceDatabase.Companion.seedDefaultCategory
 import com.example.marle.data.FinanceDatabase.Companion.seedCashbackPresets
 import com.example.marle.data.GoalDao
@@ -61,7 +48,7 @@ object AppModule {
         )
             .addCallback(seedDefaultCategory)
             .addCallback(seedCashbackPresets)
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14)
+            .addMigrations(*FinanceDatabase.allMigrations())
             .build()
     }
 

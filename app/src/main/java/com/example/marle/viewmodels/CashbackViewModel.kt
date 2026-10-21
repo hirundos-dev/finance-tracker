@@ -124,11 +124,11 @@ class CashbackViewModel @Inject constructor(
         }
     }
 
-    fun addCustomCategory(name: String) {
+    fun addCustomCategory(name: String, iconName: String, colorIndex: Int) {
         val trimmed = name.trim()
         if (trimmed.isEmpty()) return
         viewModelScope.safeLaunch(eventHelper, context.getString(R.string.cashback_save_error)) {
-            val id = repository.addCustomCategory(trimmed)
+            val id = repository.addCustomCategory(trimmed, iconName, colorIndex)
             if (id < 0) {
                 eventHelper.sendEvent(
                     UiEvent.ShowSnackbar(context.getString(R.string.cashback_category_exists), SnackbarType.WARNING)
@@ -138,6 +138,14 @@ class CashbackViewModel @Inject constructor(
                     UiEvent.ShowSnackbar(context.getString(R.string.cashback_category_added), SnackbarType.SUCCESS)
                 )
             }
+        }
+    }
+
+    /** Правка иконки и цвета уже существующей категории (в т.ч. преднастроенной). */
+    fun updateCategoryVisuals(id: Long, iconName: String, colorIndex: Int) {
+        if (id <= 0) return
+        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.cashback_save_error)) {
+            repository.updateCategoryVisuals(id, iconName, colorIndex)
         }
     }
 

@@ -1,5 +1,6 @@
 package com.example.marle.data
 
+import com.example.marle.ui.theme.categoryPalette
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import org.junit.Test
@@ -78,5 +79,53 @@ class CashbackPresetsTest {
     @Test
     fun `bank logo key derives from the preset key`() {
         bankPresetLogoKey("tbank") shouldBe "logo_tbank"
+    }
+
+    @Test
+    fun `color palette size matches the palette list`() {
+        // CashbackColorPaletteSize — знаменатель правила «цвет по кругу»
+        // (миграция и чтение). Если палитру расширят, а константу забудут,
+        // цвета по кругу и сохранённые индексы разъедутся молча.
+        categoryPalette.size shouldBe CashbackColorPaletteSize
+    }
+
+    @Test
+    fun `seed sql stays compatible with pre-15 schema`() {        // Засев по умолчанию обслуживает миграции 12→13 / 13→14, где колонок
+        // iconName/colorIndex ещё нет. Их упоминание в INSERT уронило бы
+        // старые миграции с "no column named iconName" (так и случилось).
+        val categoriesSql = cashbackSeedSql().first { it.contains("INTO cashback_categories(") }
+        categoriesSql.contains("iconName") shouldBe false
+        categoriesSql.contains("colorIndex") shouldBe false
+        categoriesSql.contains("(name, presetKey, isCustom)") shouldBe true
+    }
+
+    @Test
+    fun `seed sql for a fresh v15 database fills the visual columns`() {
+        // Свежая установка: схема сразу версии 15, колонки iconName/colorIndex
+        // объявлены NOT NULL без DEFAULT. INSERT без них молча теряет строки
+        // (OR IGNORE глушит нарушение ограничения) — поэтому они обязательны.
+        val categoriesSql = cashbackSeedSql(withVisuals = true)
+            .first { it.contains("INTO cashback_categories(") }
+        categoriesSql.contains("(name, presetKey, isCustom, iconName, colorIndex)") shouldBe true
+        cashbackCategoryPresets.forEach { preset ->
+            val iconName = cashbackPresetIconName(preset.presetKey)
+            iconName.isNotEmpty() shouldBe true
+            categoriesSql.contains("'$iconName'") shouldBe true
+        }
+        // цвет не назначается — выводится из id по кругу при чтении
+        categoriesSql.contains(", $CashbackColorUnset)") shouldBe true
+    }
+
+    @Test
+    fun `every preset icon name exists in the icon catalog`() {
+        // Иконка преднастройки хранится в БД именем и резолвится через
+        // availableIconsByName. Имя вне каталога = молчаливый фолбэк на Category,
+        // поэтому сверяем набор явно (так и всплыл Smartphone вместо Phone).
+        val catalog = availableIcons.map { it.name }.toSet()
+        cashbackCategoryPresets.forEach { preset ->
+            val iconName = cashbackPresetIconName(preset.presetKey)
+            iconName.isNotEmpty() shouldBe true
+            catalog.contains(iconName) shouldBe true
+        }
     }
 }

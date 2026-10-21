@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,6 +34,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
@@ -41,6 +45,11 @@ import com.example.marle.R
 import com.example.marle.data.Bank
 import com.example.marle.data.CashbackCategory
 import com.example.marle.data.availableColors
+import com.example.marle.data.availableIcons
+import com.example.marle.data.iconLabelRes
+import com.example.marle.ui.cashbackCategoryColorIndex
+import com.example.marle.ui.cashbackCategoryColors
+import com.example.marle.ui.components.AppIcon24
 import com.example.marle.ui.components.AppTextField
 import com.example.marle.ui.components.BackIcon
 import com.example.marle.ui.components.BankAvatar
@@ -50,6 +59,7 @@ import com.example.marle.ui.components.Button
 import com.example.marle.ui.components.ButtonBar
 import com.example.marle.ui.components.ButtonSize
 import com.example.marle.ui.components.ButtonVariant
+import com.example.marle.ui.components.CategoryAvatar
 import com.example.marle.ui.components.CustomNavigationBar
 import com.example.marle.ui.components.DeleteIcon
 import com.example.marle.ui.components.ModalCard
@@ -57,6 +67,7 @@ import com.example.marle.ui.components.ModalCardAction
 import com.example.marle.ui.components.ModalCardActionType
 import com.example.marle.ui.theme.FinanceTheme
 import com.example.marle.ui.theme.FinanceTypography
+import com.example.marle.ui.theme.categoryPalette
 import com.example.marle.ui.tokens.Radius
 import com.example.marle.ui.tokens.Spacing
 import com.example.marle.utils.formatAmountEdit
@@ -84,7 +95,14 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
 
     var showCategoryDialog by remember { mutableStateOf(false) }
     var newCategoryName by remember { mutableStateOf("") }
+    var newCategoryIcon by remember { mutableStateOf(availableIcons.firstOrNull()?.name.orEmpty()) }
+    var newCategoryColor by remember { mutableStateOf(0) }
     var deleteCategoryId by remember { mutableStateOf(NoId) }
+
+    // Правка визуала существующей категории (в т.ч. преднастроенной).
+    var editCategoryId by remember { mutableStateOf(NoId) }
+    var editCategoryIcon by remember { mutableStateOf("") }
+    var editCategoryColor by remember { mutableStateOf(0) }
 
     // Предзаполнение процентов выбранного банка из загруженного месяца.
     LaunchedEffect(selectedBankId, groups) {
@@ -171,6 +189,11 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
                         category = category,
                         value = percentInputs[category.id].orEmpty(),
                         onValueChange = { percentInputs = percentInputs + (category.id to it) },
+                        onEdit = {
+                            editCategoryIcon = category.iconName
+                            editCategoryColor = cashbackCategoryColorIndex(category)
+                            editCategoryId = category.id
+                        },
                         onDelete = if (category.isCustom) {
                             { deleteCategoryId = category.id }
                         } else null
@@ -181,6 +204,8 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
                     text = stringResource(R.string.cashback_add_category),
                     onClick = {
                         newCategoryName = ""
+                        newCategoryIcon = availableIcons.firstOrNull()?.name.orEmpty()
+                        newCategoryColor = 0
                         showCategoryDialog = true
                     }
                 )
@@ -228,7 +253,7 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
             text = stringResource(R.string.cashback_save),
             enabled = newCategoryName.isNotBlank(),
             onClick = {
-                viewModel.addCustomCategory(newCategoryName)
+                viewModel.addCustomCategory(newCategoryName, newCategoryIcon, newCategoryColor)
                 showCategoryDialog = false
             }
         ),
@@ -243,6 +268,47 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
                 onValueChange = { newCategoryName = it },
                 label = stringResource(R.string.cashback_category_name_hint),
                 modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(Spacing.md))
+            CategoryIconPicker(
+                selectedIconName = newCategoryIcon,
+                onSelect = { newCategoryIcon = it }
+            )
+            Spacer(modifier = Modifier.height(Spacing.md))
+            CategoryColorPicker(
+                selectedIndex = newCategoryColor,
+                onSelect = { newCategoryColor = it }
+            )
+        }
+    )
+
+    // Правка визуала уже существующей категории: имя не меняется — только
+    // иконка и цвет, поэтому диалог без текстового поля.
+    ModalCard(
+        visible = editCategoryId != NoId,
+        onDismiss = { editCategoryId = NoId },
+        title = stringResource(R.string.cashback_edit_category),
+        primaryAction = ModalCardAction(
+            text = stringResource(R.string.cashback_save),
+            onClick = {
+                viewModel.updateCategoryVisuals(editCategoryId, editCategoryIcon, editCategoryColor)
+                editCategoryId = NoId
+            }
+        ),
+        secondaryAction = ModalCardAction(
+            text = stringResource(R.string.cashback_cancel),
+            type = ModalCardActionType.SECONDARY,
+            onClick = { editCategoryId = NoId }
+        ),
+        extraContent = {
+            CategoryIconPicker(
+                selectedIconName = editCategoryIcon,
+                onSelect = { editCategoryIcon = it }
+            )
+            Spacer(modifier = Modifier.height(Spacing.md))
+            CategoryColorPicker(
+                selectedIndex = editCategoryColor,
+                onSelect = { editCategoryColor = it }
             )
         }
     )
@@ -324,6 +390,7 @@ private fun PercentRow(
     category: CashbackCategory,
     value: String,
     onValueChange: (String) -> Unit,
+    onEdit: () -> Unit,
     onDelete: (() -> Unit)?
 ) {
     Row(
@@ -333,6 +400,13 @@ private fun PercentRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
+        // Кружок категории — вход в правку иконки/цвета. Отдельная цель нажатия,
+        // поэтому не внутри `onEdit` у всей строки: поле процента кликать нельзя.
+        CategoryAvatar(
+            category = category,
+            size = 40.dp,
+            modifier = Modifier.clickable(onClick = onEdit)
+        )
         Text(
             text = cashbackCategoryLabel(category),
             style = FinanceTypography.body1,
@@ -406,6 +480,74 @@ private fun ColorPicker(selectedIndex: Int, onSelect: (Int) -> Unit) {
                         if (index == selectedIndex) {
                             Modifier.border(2.dp, Color.White, CircleShape)
                         } else Modifier
+                    )
+                    .clickable { onSelect(index) }
+            )
+        }
+    }
+}
+
+/**
+ * Пикер иконки категории: тот же список, что у категорий трат (`availableIcons`).
+ * Иконка показывается нейтральным цветом — выбор цвета здесь отдельно, а
+ * совмещать их в превью значило бы показывать неверный цвет до его выбора.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CategoryIconPicker(selectedIconName: String, onSelect: (String) -> Unit) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+    ) {
+        availableIcons.forEach { option ->
+            val isSelected = option.name == selectedIconName
+            val iconLabel = stringResource(iconLabelRes(option.name))
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(
+                        if (isSelected) FinanceTheme.colors.brandDefault
+                        else FinanceTheme.colors.backgroundSurface03
+                    )
+                    .clickable { onSelect(option.name) }
+                    .semantics { contentDescription = iconLabel },
+                contentAlignment = Alignment.Center
+            ) {
+                AppIcon24(
+                    option.icon,
+                    contentDescription = null,
+                    tint = if (isSelected) Color.White else FinanceTheme.colors.textDefault
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Пикер цвета категории — 17 палитр из `categoryPalette`, а не 22 цвета
+ * `availableColors` у трат: только у палитры есть пара «фон/иконка» на тему,
+ * и только она совпадает с виджетом кешбэка на Обзоре.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CategoryColorPicker(selectedIndex: Int, onSelect: (Int) -> Unit) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+    ) {
+        categoryPalette.forEachIndexed { index, palette ->
+            val isSelected = index == selectedIndex
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(cashbackCategoryColors(index).first)
+                    .then(
+                        if (isSelected) Modifier.border(2.dp, Color.White, CircleShape)
+                        else Modifier
                     )
                     .clickable { onSelect(index) }
             )

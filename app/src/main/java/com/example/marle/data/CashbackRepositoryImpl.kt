@@ -63,7 +63,7 @@ class CashbackRepositoryImpl(
         }.getOrDefault(-1L)
     }
 
-    override suspend fun addCustomCategory(name: String): Long {
+    override suspend fun addCustomCategory(name: String, iconName: String, colorIndex: Int): Long {
         val trimmed = name.trim()
         if (trimmed.isEmpty()) return -1L
         return runCatching {
@@ -71,7 +71,9 @@ class CashbackRepositoryImpl(
                 CashbackCategory(
                     name = trimmed,
                     presetKey = "",
-                    isCustom = true
+                    isCustom = true,
+                    iconName = iconName,
+                    colorIndex = colorIndex
                 )
             )
             if (id == -1L) {
@@ -84,6 +86,16 @@ class CashbackRepositoryImpl(
             _onError.tryEmit(Unit)
             throw e
         }.getOrDefault(-1L)
+    }
+
+    override suspend fun updateCategoryVisuals(id: Long, iconName: String, colorIndex: Int) {
+        runCatching {
+            cashbackDao.updateCategoryVisuals(id, iconName, colorIndex)
+        }.onFailure { e ->
+            logger.log(Level.SEVERE, "updateCategoryVisuals failed", e)
+            _onError.tryEmit(Unit)
+            throw e
+        }
     }
 
     override suspend fun deleteBank(id: Long) {

@@ -12,7 +12,8 @@ interface CashbackRepository {
 
     suspend fun saveBankMonth(bankId: Long, year: Int, month: Int, entries: List<CashbackEntry>)
     suspend fun addCustomBank(name: String, colorIndex: Int): Long
-    suspend fun addCustomCategory(name: String): Long
+    suspend fun addCustomCategory(name: String, iconName: String, colorIndex: Int): Long
+    suspend fun updateCategoryVisuals(id: Long, iconName: String, colorIndex: Int)
 
     suspend fun deleteBank(id: Long)
     suspend fun deleteCategory(id: Long)

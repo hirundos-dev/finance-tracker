@@ -84,7 +84,7 @@ class MigrationTest {
         }
 
         val db = helper.runMigrationsAndValidate(
-            TEST_DB, 14, true,
+            TEST_DB, 15, true,
             FinanceDatabase.MIGRATION_1_2,
             FinanceDatabase.MIGRATION_2_3,
             FinanceDatabase.MIGRATION_3_4,
@@ -97,7 +97,8 @@ class MigrationTest {
             FinanceDatabase.MIGRATION_10_11,
             FinanceDatabase.MIGRATION_11_12,
             FinanceDatabase.MIGRATION_12_13,
-            FinanceDatabase.MIGRATION_13_14
+            FinanceDatabase.MIGRATION_13_14,
+            FinanceDatabase.MIGRATION_14_15
         )
 
         val catCursor = db.query("SELECT name FROM sqlite_master WHERE type='table' AND name='categories'")
@@ -304,8 +305,127 @@ class MigrationTest {
     }
 
     @Test
-    fun migration_8_to_9_deduplicates() {
-        createRawDatabase(8) {
+    fun migration_14_to_15_moves_preset_icons_into_the_table() {
+        // Состояние пользователя на версии 14: все преднастройки без своих иконок
+        // (они выводились в Kotlin из presetKey), плюс своя категория и запись
+        // кешбэка, ссылающаяся на преднастройку.
+        helper.createDatabase(TEST_DB, 14).apply {
+            execSQL("INSERT INTO banks(name, presetKey, colorIndex, logoKey, isCustom) VALUES('Т-Банк','tbank',0,'logo_tbank',0)")
+            execSQL("INSERT INTO cashback_categories(name, presetKey, isCustom) VALUES('Продукты','groceries',0)")
+            execSQL("INSERT INTO cashback_categories(name, presetKey, isCustom) VALUES('Красота','beauty',0)")
+            execSQL("INSERT INTO cashback_categories(name, presetKey, isCustom) VALUES('Электроника','electronics',0)")
+            execSQL("INSERT INTO cashback_categories(name, presetKey, isCustom) VALUES('Мои траты','',1)")
+            // Запись кешбэка ссылается на преднастройки: миграция не должна её задеть.
+            execSQL(
+                "INSERT INTO cashback_entries(bankId, categoryId, percent, year, month) " +
+                    "SELECT b.id, c.id, 5.0, 2026, 1 FROM banks b, cashback_categories c " +
+                    "WHERE b.presetKey = 'tbank' AND c.presetKey = 'groceries'"
+            )
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(TEST_DB, 15, true, FinanceDatabase.MIGRATION_14_15)
+
+        // Преднастройки получили ту же иконку, что раньше выводил Kotlin из presetKey:
+        // набор берём из общей функции, а не литералами — иначе тест закрепит
+        // копию маппинга и разойдётся с ним при правке.
+        listOf("groceries", "beauty", "electronics").forEach { presetKey ->
+            val expected = cashbackPresetIconName(presetKey)
+            expected.isNotEmpty() shouldBe true
+            val cursor = db.query(
+                "SELECT iconName FROM cashback_categories WHERE presetKey = ?",
+                arrayOf(presetKey)
+            )
+            cursor.moveToFirst() shouldBe true
+            cursor.getString(0) shouldBe expected
+            cursor.close()
+        }
+
+        // "Электроника" — сторож имени иконки: в БД хранится имя из availableIcons,
+        // и значение обязано там существовать, иначе UI молча уйдёт в фолбэк.
+        val electronicsCursor = db.query(
+            "SELECT iconName FROM cashback_categories WHERE presetKey = 'electronics'"
+        )
+        electronicsCursor.moveToFirst() shouldBe true
+        availableIconsByName.containsKey(electronicsCursor.getString(0)) shouldBe true
+        electronicsCursor.close()
+
+        // Своя категория осталась без иконки — UI покажет фолбэк, как и раньше.
+        val customCursor = db.query("SELECT iconName, colorIndex FROM cashback_categories WHERE isCustom = 1")
+        customCursor.moveToFirst() shouldBe true
+        customCursor.getString(0) shouldBe ""
+        customCursor.close()
+
+        // Цвет не назначается миграцией: он и раньше считался по кругу от id.
+        val colorCursor = db.query("SELECT COUNT(*) FROM cashback_categories WHERE colorIndex = $CashbackColorUnset")
+        colorCursor.moveToFirst()
+        colorCursor.getLong(0) shouldBe 4
+        colorCursor.close()
+
+        // Имена и presetKey не переписаны: миграция трогает только iconName.
+        val tallyCursor = db.query("SELECT COUNT(*) FROM cashback_categories WHERE name = '' OR presetKey IS NULL")
+        tallyCursor.moveToFirst()
+        tallyCursor.getLong(0) shouldBe 0
+        tallyCursor.close()
+
+        // Ссылки на категории не пострадали.
+        val entryCursor = db.query("SELECT COUNT(*) FROM cashback_entries")
+        entryCursor.moveToFirst()
+        entryCursor.getLong(0) shouldBe 1
+        entryCursor.close()
+
+        db.close()
+    }
+
+    @Test
+    fun fresh_install_and_upgrade_agree_on_preset_icons() {
+        // Два разных пути могут разойтись: свежая установка идёт через onCreate
+        // (колбэк seedCashbackPresets), обновление — через MIGRATION_14_15.
+        // Иконки преднастроек обязаны совпасть, иначе «переустановил» меняет вид.
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+
+        // Путь 1: свежая БД версии 15 с боевыми колбэками и миграциями.
+        // Отдельное имя файла: TEST_DB принадлежит правилу MigrationTestHelper,
+        // и переиспользование имени смешало бы оба пути в одном файле.
+        val freshDbName = "$TEST_DB-fresh"
+        context.deleteDatabase(freshDbName)
+        val fresh = androidx.room.Room.databaseBuilder(context, FinanceDatabase::class.java, freshDbName)
+            .addMigrations(*FinanceDatabase.allMigrations())
+            .addCallback(FinanceDatabase.seedDefaultCategory)
+            .addCallback(FinanceDatabase.seedCashbackPresets)
+            .allowMainThreadQueries()
+            .build()
+
+        val freshIcons = mutableMapOf<String, String>()
+        fresh.openHelper.readableDatabase
+            .query("SELECT presetKey, iconName FROM cashback_categories WHERE presetKey != ''")
+            .use { c ->
+                while (c.moveToNext()) freshIcons[c.getString(0)] = c.getString(1)
+            }
+        fresh.close()
+
+        // Путь 2: обновление до 15 из БД 14, засеянной так же, как версия 13.
+        helper.createDatabase(TEST_DB, 14).apply {
+            cashbackSeedSql().forEach { execSQL(it) }
+            close()
+        }
+        val upgraded = helper.runMigrationsAndValidate(TEST_DB, 15, true, FinanceDatabase.MIGRATION_14_15)
+        val upgradedIcons = mutableMapOf<String, String>()
+        upgraded.query("SELECT presetKey, iconName FROM cashback_categories WHERE presetKey != ''")
+            .use { c ->
+                while (c.moveToNext()) upgradedIcons[c.getString(0)] = c.getString(1)
+            }
+        upgraded.close()
+
+        // свежая установка реально засеяла преднастройки
+        freshIcons.size shouldBe cashbackCategoryPresets.size
+        // и картинка совпала с обновлением
+        upgradedIcons shouldBe freshIcons
+        // и ни одна иконка не пустая — иначе оба пути согласованно «сломаны»
+        freshIcons.values.all { it.isNotEmpty() } shouldBe true
+    }
+
+    @Test
+    fun migration_8_to_9_deduplicates() {        createRawDatabase(8) {
             execSQL("CREATE TABLE IF NOT EXISTS `transactions` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `amount` REAL NOT NULL, `category` TEXT NOT NULL, `type` TEXT NOT NULL, `date` INTEGER NOT NULL, `note` TEXT NOT NULL)")
             execSQL("CREATE INDEX IF NOT EXISTS `index_transactions_date` ON `transactions` (`date`)")
             execSQL("CREATE INDEX IF NOT EXISTS `index_transactions_type` ON `transactions` (`type`)")

@@ -8,10 +8,10 @@ import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.LocalGasStation
 import androidx.compose.material.icons.rounded.LocalPharmacy
 import androidx.compose.material.icons.rounded.Luggage
+import androidx.compose.material.icons.rounded.Phone
 import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.ShoppingCart
-import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -20,15 +20,31 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.example.marle.data.CashbackCategory
+import com.example.marle.data.CashbackColorPaletteSize
+import com.example.marle.data.CashbackColorUnset
+import com.example.marle.data.availableIconsByName
 import com.example.marle.ui.theme.categoryPalette
-import kotlin.math.absoluteValue
 
 /**
- * Иконка категории кешбэка. У [CashbackCategory] нет своей иконки в БД, поэтому
- * преднастроенные получают её по `presetKey`, а созданные пользователем —
- * общий фолбэк. Выбор иконки пользователем — отдельная задача (backlog 9.25).
+ * Иконка категории кешбэка.
+ *
+ * Берётся из БД (`iconName`), которую заполняет миграция 14→15 у преднастроек
+ * и пользователь — у своих категорий. Фолбэк на `presetKey` оставлен для строк
+ * с пустым `iconName` (такие существуют, если миграция не проставила значение,
+ * например у своих категорий старой версии) и на случай, когда выбранная
+ * иконка исчезла из `availableIcons`.
  */
-private val iconByPresetKey: Map<String, ImageVector> = mapOf(
+fun cashbackCategoryIcon(category: CashbackCategory): ImageVector =
+    availableIconsByName[category.iconName]?.icon
+        ?: legacyIconByPresetKey[category.presetKey]
+        ?: Icons.Rounded.Category
+
+/**
+ * Прежний маппинг «presetKey → иконка». Источник истины теперь в `iconName`
+ * (`data/CashbackPresets.kt`), но старые строки без него должны выглядеть как
+ * раньше, поэтому маппинг сохраняется как фолбэк.
+ */
+private val legacyIconByPresetKey: Map<String, ImageVector> = mapOf(
     "groceries" to Icons.Rounded.ShoppingCart,
     "restaurants" to Icons.Rounded.Restaurant,
     "beauty" to Icons.Rounded.Spa,
@@ -37,18 +53,25 @@ private val iconByPresetKey: Map<String, ImageVector> = mapOf(
     "transport" to Icons.Rounded.DirectionsCar,
     "fuel" to Icons.Rounded.LocalGasStation,
     "clothes" to Icons.Rounded.Checkroom,
-    "electronics" to Icons.Rounded.Smartphone,
+    // "Phone", а не Smartphone: маппинг обязан совпадать с `presetIconNames`
+    // в data/CashbackPresets.kt, иначе обновлённые и неразмеченные строки
+    // выглядели бы по-разному.
+    "electronics" to Icons.Rounded.Phone,
     "travel" to Icons.Rounded.Luggage,
     "all" to Icons.AutoMirrored.Rounded.ReceiptLong
 )
 
-/** Иконка преднастроенной категории, иначе — нейтральный фолбэк. */
-fun cashbackCategoryIcon(category: CashbackCategory): ImageVector =
-    iconByPresetKey[category.presetKey] ?: Icons.Rounded.Category
-
-/** Цвет по кругу: категорий может быть больше, чем палитр, повторы принимаются осознанно. */
-fun cashbackCategoryColorIndex(categoryId: Long): Int =
-    (categoryId.absoluteValue % categoryPalette.size).toInt()
+/**
+ * Индекс палитры категории: сохранённый, а если он не задан
+ * ([CashbackColorUnset] — так было до миграции 14→15) — по кругу от `id`.
+ * Повторы принимаются осознанно: категорий может быть больше, чем палитр.
+ */
+fun cashbackCategoryColorIndex(category: CashbackCategory): Int =
+    if (category.colorIndex == CashbackColorUnset) {
+        (category.id % CashbackColorPaletteSize).toInt().let { if (it < 0) it + CashbackColorPaletteSize else it }
+    } else {
+        category.colorIndex
+    }
 
 /**
  * Цвета кружка категории для текущей темы: фон и иконка.
@@ -68,4 +91,4 @@ fun cashbackCategoryColors(colorIndex: Int): Pair<Color, Color> {
 @Composable
 @ReadOnlyComposable
 fun cashbackCategoryColorsOf(category: CashbackCategory): Pair<Color, Color> =
-    cashbackCategoryColors(cashbackCategoryColorIndex(category.id))
+    cashbackCategoryColors(cashbackCategoryColorIndex(category))

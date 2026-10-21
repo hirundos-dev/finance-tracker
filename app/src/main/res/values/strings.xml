@@ -307,6 +307,7 @@
     <string name="cashback_add_title">Кешбэк</string>
     <string name="cashback_add_bank">Добавить банк</string>
     <string name="cashback_add_category">Добавить категорию</string>
+    <string name="cashback_edit_category">Иконка и цвет</string>
     <string name="cashback_save">Сохранить</string>
     <string name="cashback_cancel">Отмена</string>
     <string name="cashback_bank_name_hint">Название банка</string>

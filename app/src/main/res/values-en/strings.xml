@@ -306,6 +306,7 @@
     <string name="cashback_add_title">Cashback</string>
     <string name="cashback_add_bank">Add bank</string>
     <string name="cashback_add_category">Add category</string>
+    <string name="cashback_edit_category">Icon and color</string>
     <string name="cashback_save">Save</string>
     <string name="cashback_cancel">Cancel</string>
     <string name="cashback_bank_name_hint">Bank name</string>

@@ -49,19 +49,76 @@ val cashbackCategoryPresets: List<CashbackCategoryPreset> = listOf(
 fun bankPresetLogoKey(presetKey: String): String = "logo_$presetKey"
 
 /**
- * SQL-засев преднастроек: `INSERT OR IGNORE` по уникальному имени, поэтому
- * повторный вызов не создаёт дублей. Используется и миграцией 12→13, и колбэком
- * создания БД — оба пути обязаны давать одинаковый набор.
+ * Иконка преднастроенной категории — **имя** из `availableIcons` (не `ImageVector`).
+ *
+ * Имя, а не сам [androidx.compose.ui.graphics.vector.ImageVector]: та же строка
+ * хранится в БД (`cashback_categories.iconName`) и должна читаться без Compose.
+ * Живёт здесь рядом с [cashbackCategoryPresets], потому что используется в трёх
+ * местах, которые обязаны совпадать: SQL-засев, миграция 14→15 и (как фолбэк
+ * для неразмеченных строк) чтение.
  */
-fun cashbackSeedSql(): List<String> {
+private val presetIconNames: Map<String, String> = mapOf(
+    "groceries" to "ShoppingCart",
+    "restaurants" to "Restaurant",
+    "beauty" to "Spa",
+    "medicine" to "LocalPharmacy",
+    "sport" to "FitnessCenter",
+    "transport" to "DirectionsCar",
+    "fuel" to "LocalGasStation",
+    "clothes" to "Checkroom",
+    // "Phone", не "Smartphone": в БД хранится имя из `availableIcons`, а
+    // Smartphone в каталоге нет — прежний `Icons.Rounded.Smartphone` был
+    // ImageVector напрямую и именем не сверялся.
+    "electronics" to "Phone",
+    "travel" to "Luggage",
+    "all" to "ReceiptLong"
+)
+
+/** Имя иконки преднастройки; для неизвестного ключа — пусто (UI даст фолбэк). */
+fun cashbackPresetIconName(presetKey: String): String = presetIconNames[presetKey].orEmpty()
+
+/** Число палитр — знаменатель правила «цвет по кругу» (`id mod 17`). */
+const val CashbackColorPaletteSize = 17
+
+/** «Цвет не выбран»: читается как «по кругу от id», поэтому не меняет вид. */
+const val CashbackColorUnset = -1
+
+/**
+ * SQL-засев преднастроек: `INSERT OR IGNORE` по уникальному имени, поэтому
+ * повторный вызов не создаёт дублей.
+ *
+ * @param withVisuals `true` только для свежей установки, где схема сразу версии 15
+ *  и колонки `iconName`/`colorIndex` существуют **и объявлены `NOT NULL` без
+ *  DEFAULT**. Именно поэтому флаг нужен: `INSERT` без этих колонок нарушает
+ *  ограничение, а `OR IGNORE` глушит ошибку — таблица молча остаётся пустой
+ *  (проверено тестом `fresh_install_and_upgrade_agree_on_preset_icons`).
+ *  Для миграций 12→13 и 13→14 флаг `false`: там этих колонок ещё нет, и
+ *  упоминание их роняет вставку с `no column named iconName`.
+ *
+ * `colorIndex` при `withVisuals = true` — [CashbackColorUnset]: конкретный цвет
+ * не назначается, он выводится из `id` при чтении. Так свежая установка и
+ * обновление дают один и тот же вид без дублирования правила в SQL.
+ * Иконки преднастроек в обоих путях берутся из [cashbackPresetIconName].
+ */
+fun cashbackSeedSql(withVisuals: Boolean = false): List<String> {
     val banks = bankPresets.joinToString(", ") { preset ->
         "('${preset.name}', '${preset.presetKey}', ${preset.colorIndex}, '${preset.logoKey}', 0)"
     }
-    val categories = cashbackCategoryPresets.joinToString(", ") { preset ->
-        "('${preset.name}', '${preset.presetKey}', 0)"
-    }
+    val categories =
+        if (withVisuals) {
+            cashbackCategoryPresets.joinToString(", ") { preset ->
+                "('${preset.name}', '${preset.presetKey}', 0, " +
+                    "'${cashbackPresetIconName(preset.presetKey)}', $CashbackColorUnset)"
+            }
+        } else {
+            cashbackCategoryPresets.joinToString(", ") { preset ->
+                "('${preset.name}', '${preset.presetKey}', 0)"
+            }
+        }
+    val categoriesColumns =
+        if (withVisuals) "(name, presetKey, isCustom, iconName, colorIndex)" else "(name, presetKey, isCustom)"
     return listOf(
         "INSERT OR IGNORE INTO banks(name, presetKey, colorIndex, logoKey, isCustom) VALUES $banks",
-        "INSERT OR IGNORE INTO cashback_categories(name, presetKey, isCustom) VALUES $categories"
+        "INSERT OR IGNORE INTO cashback_categories$categoriesColumns VALUES $categories"
     )
 }

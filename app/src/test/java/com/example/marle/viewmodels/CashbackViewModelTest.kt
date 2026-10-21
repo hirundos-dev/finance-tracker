@@ -158,8 +158,26 @@ class CashbackViewModelTest {
 
     @Test
     fun `addCustomCategory ignores a blank name`() = runTest {
-        viewModel.addCustomCategory("   ")
-        coVerify(exactly = 0) { repository.addCustomCategory(any()) }
+        viewModel.addCustomCategory("   ", iconName = "ShoppingCart", colorIndex = 2)
+        coVerify(exactly = 0) { repository.addCustomCategory(any(), any(), any()) }
+    }
+
+    @Test
+    fun `addCustomCategory passes the icon and color to the repository`() = runTest {
+        viewModel.addCustomCategory("Зоотовары", iconName = "Pets", colorIndex = 5)
+        coVerify { repository.addCustomCategory("Зоотовары", "Pets", 5) }
+    }
+
+    @Test
+    fun `updateCategoryVisuals ignores a non-positive id`() = runTest {
+        viewModel.updateCategoryVisuals(id = 0, iconName = "Pets", colorIndex = 5)
+        coVerify(exactly = 0) { repository.updateCategoryVisuals(any(), any(), any()) }
+    }
+
+    @Test
+    fun `updateCategoryVisuals passes the icon and color to the repository`() = runTest {
+        viewModel.updateCategoryVisuals(id = 7, iconName = "Pets", colorIndex = 5)
+        coVerify { repository.updateCategoryVisuals(7, "Pets", 5) }
     }
 
     @Test
