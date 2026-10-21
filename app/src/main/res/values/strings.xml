@@ -331,7 +331,7 @@
         <item quantity="few">%d банка</item>
         <item quantity="other">%d банков</item>
     </plurals>
-    <!-- Разделитель диапазона — среднее тире с неразрывными пробелами; процент без пробела -->
-    <string name="cashback_widget_range">%1$s&#8239;–&#8239;%2$s</string>
+    <!-- Диапазон процентов: «1 – 5%» — среднее тире с обычными пробелами, процент без пробела -->
+    <string name="cashback_widget_range">%1$s – %2$s</string>
     <string name="cashback_widget_summary">%1$s · %2$s · %3$s</string>
 </resources>

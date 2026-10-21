@@ -328,6 +328,6 @@
         <item quantity="one">%d bank</item>
         <item quantity="other">%d banks</item>
     </plurals>
-    <string name="cashback_widget_range">%1$s&#8239;–&#8239;%2$s</string>
+    <string name="cashback_widget_range">%1$s – %2$s</string>
     <string name="cashback_widget_summary">%1$s · %2$s · %3$s</string>
 </resources>
