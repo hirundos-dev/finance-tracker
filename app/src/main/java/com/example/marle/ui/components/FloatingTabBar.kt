@@ -48,6 +48,7 @@ import com.example.marle.ui.theme.MarleTheme
 import com.example.marle.ui.theme.FinanceTypography
 import com.example.marle.ui.theme.elevationShadow
 import com.example.marle.ui.tokens.Spacing
+import com.example.marle.utils.LocalHaptics
 
 data class TabItem(
     val label: String,
@@ -122,6 +123,7 @@ private fun RowScope.TabSlot(
 ) {
     val colors = FinanceTheme.colors
     val contentColor = if (selected) colors.textDefault else colors.textMuted
+    val haptics = LocalHaptics.current
     Column(
         modifier = Modifier
             .weight(1f)
@@ -135,7 +137,12 @@ private fun RowScope.TabSlot(
             .selectable(
                 selected = selected,
                 role = Role.Tab,
-                onClick = onClick
+                onClick = {
+                    // Отклик только при смене вкладки: повторный тап по активной
+                    // ничего не меняет, тикать не о чем.
+                    if (!selected) haptics.select()
+                    onClick()
+                }
             )
             .semantics(mergeDescendants = true) {},
         horizontalAlignment = Alignment.CenterHorizontally,

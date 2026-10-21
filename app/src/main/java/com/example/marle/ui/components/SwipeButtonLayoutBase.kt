@@ -43,6 +43,7 @@ import com.example.marle.ui.theme.FinanceTheme
 import com.example.marle.ui.theme.MarleTheme
 import com.example.marle.ui.tokens.Radius
 import com.example.marle.ui.tokens.Spacing
+import com.example.marle.utils.LocalHaptics
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -81,6 +82,7 @@ fun SwipeButtonLayoutBase(
 ) {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
+    val haptics = LocalHaptics.current
 
     val editLabel = stringResource(R.string.change)
     val deleteLabel = stringResource(R.string.delete)
@@ -114,6 +116,7 @@ fun SwipeButtonLayoutBase(
             IconButton(
                 onClick = {
                     scope.launch { offsetX.animateTo(0f, SwipeAnimationSpec) }
+                    haptics.select()
                     onEdit()
                 },
                 modifier = Modifier.size(buttonSize)
@@ -139,6 +142,7 @@ fun SwipeButtonLayoutBase(
                 IconButton(
                     onClick = {
                         scope.launch { offsetX.animateTo(0f, SwipeAnimationSpec) }
+                        haptics.confirm()
                         onDelete()
                     },
                     modifier = Modifier.size(buttonSize)

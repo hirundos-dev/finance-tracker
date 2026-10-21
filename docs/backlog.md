@@ -1010,6 +1010,7 @@ All items follow the template from `docs/improvement.md`.
 3. ~~**`heroImage` не заполнен**~~ — заполнен в `BackupScreen.kt:137` и `EditCategoryScreen.kt:265`, для этого добавлен компонент `ModalHero.kt`.
 **Следствия:** из `AndroidManifest.xml` снято разрешение `VIBRATE` — после удаления `VibrationController` оно осиротело, а `performHapticFeedback` его не требует. Удалены тесты «не вибрирует» из `SettingsViewModelTest`: свойство «ViewModel не трогает вибромотор» теперь гарантировано типами (`Haptics` требует `HapticFeedback`, доступный только в композиции), но явной фиксации в тестах больше нет.
 **Риски (остаются):** тактильное ощущение на эмуляторе не проверяется в принципе — подтвердить может только человек на реальном устройстве.
+**Расширено (2026-10-21):** покрытие выросло с «элементы выбора + три модалки» до действий: сохранение операции (`AddTransaction.kt`, `EditTransactionScreen.kt`) — `confirm()`, ошибка валидации — `error()`; свайп-«изменить» — `select()`, свайп-«удалить» — `confirm()` (`SwipeButtonLayoutBase.kt`); смена вкладки (`FloatingTabBar.kt`) — `select()` и только при реальной смене вкладки; пять модалок `AddCashbackScreen.kt` — `confirm()`. `ModalCard` не менялся: ручные `haptics.confirm()` в `BackupScreen`/`EditCategoryScreen`/`PrivacyHintDialog` остались (перенос в компонент дал бы двойной тик). Инструментальные тесты: `FloatingTabBarHapticsTest`, `SwipeButtonLayoutHapticsTest`.
 
 ---
 

@@ -31,6 +31,7 @@ import com.example.marle.data.TransactionType
 import com.example.marle.ui.theme.FinanceTheme
 import com.example.marle.ui.theme.MarleTheme
 import com.example.marle.ui.theme.FinanceTypography
+import com.example.marle.utils.LocalHaptics
 import com.example.marle.utils.formatAmountEdit
 import com.example.marle.utils.parseAmountEdit
 import com.example.marle.utils.DateMask
@@ -96,6 +97,8 @@ private fun EditTransactionScreenContent(
     var dateError by rememberSaveable { mutableStateOf(false) }
     var amountError by rememberSaveable { mutableStateOf(false) }
 
+    val haptics = LocalHaptics.current
+
     // Заполнение из БД должно случиться один раз на запись. Без этого поворот экрана
     // затирал несохранённые правки: `transaction` живёт в `remember` и после
     // пересоздания Activity загружается заново, ключ эффекта меняется null → id,
@@ -147,7 +150,10 @@ private fun EditTransactionScreenContent(
                                                 date = selectedDate
                                             )
                                         )
+                                        haptics.confirm()
                                     }
+                                } else {
+                                    haptics.error()
                                 }
                             },
                             size = ButtonSize.L,

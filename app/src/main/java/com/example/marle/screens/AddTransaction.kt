@@ -47,6 +47,7 @@ import com.example.marle.data.TransactionType
 import com.example.marle.ui.theme.FinanceTheme
 import com.example.marle.ui.theme.MarleTheme
 import com.example.marle.ui.theme.FinanceTypography
+import com.example.marle.utils.LocalHaptics
 import com.example.marle.utils.parseKeywords
 import com.example.marle.viewmodels.CategoriesViewModel
 import androidx.compose.ui.res.stringResource
@@ -162,6 +163,7 @@ private fun AddTransactionContent(
     var userPickedCategory by rememberSaveable { mutableStateOf(false) }
     var showError by rememberSaveable { mutableStateOf(false) }
 
+    val haptics = LocalHaptics.current
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
 
@@ -238,6 +240,7 @@ private fun AddTransactionContent(
                                     onAddTransaction(transaction)
                                     keyboardController?.hide()
                                     onSaved()
+                                    haptics.confirm()
                                 } else {
                                     val parts = inputText.trim().split(whitespaceSplitRegex, limit = 2)
                                     val amountValue = parts[0].replace(",", ".").toDoubleOrNull()
@@ -261,12 +264,15 @@ private fun AddTransactionContent(
                                         onAddTransaction(transaction)
                                         keyboardController?.hide()
                                         onSaved()
+                                        haptics.confirm()
                                     } else {
                                         showError = true
+                                        haptics.error()
                                     }
                                 }
                             } else {
                                 showError = true
+                                haptics.error()
                             }
                         },
                         size = ButtonSize.L,

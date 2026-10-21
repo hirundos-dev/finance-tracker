@@ -70,6 +70,7 @@ import com.example.marle.ui.theme.FinanceTypography
 import com.example.marle.ui.theme.categoryPalette
 import com.example.marle.ui.tokens.Radius
 import com.example.marle.ui.tokens.Spacing
+import com.example.marle.utils.LocalHaptics
 import com.example.marle.utils.formatAmountEdit
 import com.example.marle.utils.parsePercentInput
 import com.example.marle.viewmodels.CashbackViewModel
@@ -83,6 +84,7 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
     val banks = viewModel.banks.collectAsStateWithLifecycle().value
     val categories = viewModel.categories.collectAsStateWithLifecycle().value
     val groups = viewModel.selectedGroups.collectAsStateWithLifecycle().value
+    val haptics = LocalHaptics.current
 
     var selectedBankId by rememberSaveable { mutableStateOf(NoBank) }
     var percentInputs by remember { mutableStateOf(emptyMap<Long, String>()) }
@@ -221,6 +223,7 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
             text = stringResource(R.string.cashback_save),
             enabled = newBankName.isNotBlank(),
             onClick = {
+                haptics.confirm()
                 viewModel.addCustomBank(newBankName, newBankColorIndex)
                 showBankDialog = false
             }
@@ -253,6 +256,7 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
             text = stringResource(R.string.cashback_save),
             enabled = newCategoryName.isNotBlank(),
             onClick = {
+                haptics.confirm()
                 viewModel.addCustomCategory(newCategoryName, newCategoryIcon, newCategoryColor)
                 showCategoryDialog = false
             }
@@ -291,6 +295,7 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
         primaryAction = ModalCardAction(
             text = stringResource(R.string.cashback_save),
             onClick = {
+                haptics.confirm()
                 viewModel.updateCategoryVisuals(editCategoryId, editCategoryIcon, editCategoryColor)
                 editCategoryId = NoId
             }
@@ -321,6 +326,7 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
         primaryAction = ModalCardAction(
             text = stringResource(R.string.cashback_delete_confirm),
             onClick = {
+                haptics.confirm()
                 viewModel.deleteBank(deleteBankId)
                 if (deleteBankId == selectedBankId) selectedBankId = NoBank
                 deleteBankId = NoId
@@ -341,6 +347,7 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
         primaryAction = ModalCardAction(
             text = stringResource(R.string.cashback_delete_confirm),
             onClick = {
+                haptics.confirm()
                 viewModel.deleteCategory(deleteCategoryId)
                 deleteCategoryId = NoId
             }
