@@ -1,3 +1,13 @@
+### 2026-10-21 — test: контракт маршрутов навигации
+
+| | |
+|---|---|
+| 🔍 Root Cause | Задача backlog 12.22: у навигации не было ни одного теста — строки маршрутов в `navigation/Screen.kt` и регистрация экранов в `navigation/NavGraph.kt` нигде не проверялись, поэтому опечатка в `route`/`routePattern` прошла бы незамеченной, пока пользователь не нажал на несуществующий экран. Полноценный instrumented-тест самого графа потребовал бы новой зависимости `androidx.navigation:navigation-testing` (`TestNavHostController`), а добавление зависимости без обсуждения в проекте запрещено. |
+| 🔧 Fix | Добавлен `app/src/androidTest/java/com/example/marle/navigation/MarleNavGraphTest.kt` — два теста на **контракт маршрутов**: `screenRoutes_haveExpectedStart` (стартовый и основные маршруты: `overview`, `add_transaction`, `settings`, `overview_beta`, `cashback`) и `screenRoutePatterns_forArgs` (шаблоны с аргументами: `edit_transaction/{id}`, `edit_goal/{id}`, `category_transactions/{name}/{year}/{month}`). Новых зависимостей нет. |
+| 📡 Blast Zone | `navigation/Screen.kt` и `navigation/NavGraph.kt` не изменялись — тест фиксирует существующий контракт. Файл лежит в `androidTest`, поэтому production-код и юнит-тесты не затронуты. |
+| ⚠️ Risks | Тест не проверяет сам граф `NavGraph` (какие `composable` на каких маршрутах зарегистрированы) — только строки маршрутов; для этого нужен `navigation-testing`, поэтому пункт бэклога закрыт частично. Тест упадёт при осознанном переименовании маршрута — это ожидаемый сигнал, а не поломка. Не проверено: реальный переход между экранами. |
+| ✅ How to Verify | `compileDebugAndroidTestKotlin` — BUILD SUCCESSFUL. `connectedDebugAndroidTest` на эмуляторе Pixel_9_Pro — **84 теста, 0 падений**, из них 2 новых. |
+
 ### 2026-10-21 — feat: своя иконка и цвет у категории кешбэка (миграция 14→15)
 
 | | |
