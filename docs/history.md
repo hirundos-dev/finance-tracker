@@ -1,3 +1,13 @@
+### 2026-10-23 — test: флейк BackupViewModelTest — помощник ждал эмит, которого уже не будет
+
+| | |
+|---|---|
+| 🔍 Root Cause | `awaitImportCompletion()` подписывался на `isImporting` уже после `importFile()`. Импорт идёт в `withContext(Dispatchers.IO)` и завершается быстрее, чем тест доходит до подписки; тогда StateFlow отдаёт текущее `false`, `sawTrue` остаётся `false`, цикл `do/while` уходит во второй `awaitItem()` — а второго эмита не будет: `TurbineAssertionError: No value produced in 3s`. Обычно подписка успевала на `true`, поэтому падало только в полном прогоне (гонка по времени). |
+| 🔧 Fix | Помощник переписан: `if (awaitItem()) awaitItem() shouldBe false` — если пришло `true` (импорт идёт), ждём `false`; если сразу `false` (импорт уже завершён), ждать нечего. Product-код не менялся. Добавлен детерминированный регресс-тест `awaitImportCompletion не зависает, если импорт уже завершён` (повторный вызов на завершённом импорте; на старом помощнике падал с тем же таймаутом). |
+| 📡 Blast Zone | Только `BackupViewModelTest`. Тест-класс — 20 тестов, зелёный; полный `testDebugUnitTest --rerun-tasks` дважды — 479 тестов, успешно. Причина доказана отдельным прогоном с `Thread.sleep(300)` перед ожиданием: старый помощник падал ровно с `No value produced in 3s`. |
+| ⚠️ Risks | Помощник больше не гарантирует, что состояние проходило через `true`; это покрыто тестом `importFile updates totalTransactions` и самим ViewModel (`_isImporting.value = true` выставляется синхронно до запуска корутины). |
+| ✅ How to Verify | `./gradlew testDebugUnitTest --rerun-tasks` — зелёный, два прогона подряд. |
+
 ### 2026-10-23 — fix: высота карточки кешбэка — минимум 176dp, как в макете
 
 | | |

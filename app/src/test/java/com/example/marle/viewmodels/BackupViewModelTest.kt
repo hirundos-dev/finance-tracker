@@ -456,12 +456,31 @@ class BackupViewModelTest {
         coVerify(exactly = 0) { BackupManager.importFromJSON(any()) }
     }
 
+    // Регрессия: подписка на isImporting идёт уже после завершения импорта —
+    // StateFlow отдаёт конечное false, ждать второго эмита нечего.
+    @Test
+    fun `awaitImportCompletion не зависает, если импорт уже завершён`() = runTest {
+        every { CSVHelper.importFromCSV(any()) } returns BackupData(
+            categories = listOf(testCategory), transactions = listOf(testTransaction)
+        )
+        every { contentResolver.openInputStream(any()) } returns
+            ByteArrayInputStream("#FINANCETRACKER BACKUP".toByteArray())
+
+        viewModel.importFile(mockk<Uri>(), ImportMode.RESTORE)
+        awaitImportCompletion()
+        awaitImportCompletion()
+
+        coVerify { restoreRepository.replaceAll(any(), any(), any()) }
+    }
+
+    /**
+     * Ждёт завершения импорта. Подписка идёт уже после `importFile`, поэтому StateFlow может
+     * отдать сразу конечное `false`: импорт успевает закончиться раньше (на быстрых моках это
+     * гонка, из-за неё тест падал по таймауту). В этом случае ждать нечего.
+     */
     private suspend fun awaitImportCompletion() {
         viewModel.isImporting.test {
-            var sawTrue = false
-            do {
-                if (awaitItem()) sawTrue = true
-            } while (!(sawTrue && !awaitItem()))
+            if (awaitItem()) awaitItem() shouldBe false
             cancelAndIgnoreRemainingEvents()
         }
     }
