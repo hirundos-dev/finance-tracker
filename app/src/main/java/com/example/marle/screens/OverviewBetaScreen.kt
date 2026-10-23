@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -109,6 +110,14 @@ private val CashbackCategoriesTextStyle = TextStyle(
  * внутри карточки 296dp, кружок 40dp с нахлёстом 8 → шаг 32dp, `32 × 9 − 8 = 280 ≤ 296`.
  */
 private const val CashbackMaxAvatars = 9
+
+/**
+ * Высота карточки кешбэка — из макета (`Frame 206`: 328×176). Держим её постоянной,
+ * чтобы блок не «прыгал» при смене числа категорий: две строки списка дают ровно 176dp,
+ * одна строка — на 16dp меньше, поэтому задаётся минимум, а не фиксированная высота
+ * (при увеличенном системном шрифте текст не должен обрезаться).
+ */
+private val CashbackWidgetMinHeight = 176.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -359,6 +368,7 @@ private fun CashbackWidgetCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .heightIn(min = CashbackWidgetMinHeight)
             .mediumShadow(shape)
             .background(FinanceTheme.colors.backgroundSurface01, shape)
             .clickable(
