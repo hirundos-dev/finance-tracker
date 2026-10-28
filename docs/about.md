@@ -258,9 +258,9 @@ Current version: **12**. 11 миграций (v1 → v12).
 - Модули: `@Module @InstallIn`. Кодогенерация — KSP (не kapt).
 
 ### Testing
-- **Unit:** 479 тестов в 12 модулях (`testDebugUnitTest`): app 76, `:core:common` 15,
+- **Unit:** 481 тест в 12 модулях (`testDebugUnitTest`): app 76, `:core:common` 15,
   `:core:designsystem` 9, `:core:ui` 9, `:core:data` 75, `:core:presentation` 111,
-  `:feature:settings` 17, `:feature:backup` 86, `:feature:reminders` 40,
+  `:feature:settings` 17, `:feature:backup` 86, `:feature:reminders` 42,
   `:feature:transactions` 41; `:feature:categories`, `:feature:goals`,
   `:feature:cashback`, `:feature:overview` пока без собственных тестов (экраны
   покрыты androidTest и тестами ViewModel'ей в core). Покрытие: FormatUtils, DateUtils,

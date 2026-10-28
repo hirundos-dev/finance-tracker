@@ -16,13 +16,15 @@ import javax.inject.Singleton
 class ReminderScheduler @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
-    private val PERIODIC_WORK_NAME = "reminders_periodic"
-    private val IMMEDIATE_WORK_NAME = "reminders_immediate"
-
     fun schedulePeriodic() {
         val request = PeriodicWorkRequestBuilder<ReminderWorker>(1, TimeUnit.DAYS)
             .build()
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+        val workManager = WorkManager.getInstance(context)
+        // Задание, поставленное до переезда воркера в :feature:reminders, хранит старый FQN
+        // (`com.example.marle.notifications.ReminderWorker`). KEEP такое задание не пересоздаст,
+        // и оно навсегда падает с ClassNotFoundException — снимаем его перед постановкой нового.
+        workManager.cancelUniqueWork(LEGACY_PERIODIC_WORK_NAME)
+        workManager.enqueueUniquePeriodicWork(
             PERIODIC_WORK_NAME,
             ExistingPeriodicWorkPolicy.KEEP,
             request
@@ -52,5 +54,16 @@ class ReminderScheduler @Inject constructor(
             ExistingWorkPolicy.REPLACE,
             request
         )
+    }
+
+    companion object {
+        /**
+         * Имя периодического задания версионировано: WorkManager хранит в своей БД FQN воркера,
+         * поэтому задание, поставленное до переезда `ReminderWorker` в `:feature:reminders`,
+         * нельзя переиспользовать (см. [LEGACY_PERIODIC_WORK_NAME]).
+         */
+        internal const val PERIODIC_WORK_NAME = "reminders_periodic_v2"
+        internal const val IMMEDIATE_WORK_NAME = "reminders_immediate"
+        internal const val LEGACY_PERIODIC_WORK_NAME = "reminders_periodic"
     }
 }
