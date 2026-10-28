@@ -49,8 +49,8 @@ import com.example.marle.core.ui.components.Button
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
 import com.example.marle.core.ui.components.CustomNavigationBar
-import com.example.marle.ui.components.ModalCard
-import com.example.marle.ui.components.ModalCardAction
+import com.example.marle.core.ui.components.ModalCard
+import com.example.marle.core.ui.components.ModalCardAction
 import com.example.marle.core.ui.components.ModalHero
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme

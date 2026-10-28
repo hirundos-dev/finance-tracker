@@ -8,6 +8,7 @@ import io.kotest.matchers.shouldBe
 import org.junit.Test
 import java.time.LocalDate
 import java.util.Locale
+import com.example.marle.core.ui.components.Avatar
 
 class CashbackCalcTest {
 

@@ -23,7 +23,7 @@ import com.example.marle.core.ui.components.Button
 import com.example.marle.core.ui.components.ButtonBar
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
-import com.example.marle.ui.components.ChipFlow
+import com.example.marle.core.ui.components.ChipFlow
 import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.ui.components.UniversalBottomSheet
 import com.example.marle.data.Transaction
@@ -35,8 +35,8 @@ import com.example.marle.core.ui.haptics.LocalHaptics
 import com.example.marle.core.common.formatAmountEdit
 import com.example.marle.core.common.parseAmountEdit
 import com.example.marle.core.common.DateMask
-import com.example.marle.ui.components.AppDateField
-import com.example.marle.ui.components.AppTextField
+import com.example.marle.core.ui.components.AppDateField
+import com.example.marle.core.ui.components.AppTextField
 import com.example.marle.viewmodels.CategoriesViewModel
 import com.example.marle.viewmodels.FinanceViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle

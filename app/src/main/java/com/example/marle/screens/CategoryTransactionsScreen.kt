@@ -31,15 +31,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.CustomNavigationBar
-import com.example.marle.ui.components.EmptyState
-import com.example.marle.ui.components.MaskedAmountText
-import com.example.marle.ui.components.AccordionItem
+import com.example.marle.core.ui.components.EmptyState
+import com.example.marle.core.ui.components.MaskedAmountText
+import com.example.marle.core.ui.components.AccordionItem
 import com.example.marle.ui.components.SwipeTransactionRow
-import com.example.marle.ui.components.rememberSwipeState
+import com.example.marle.core.ui.components.rememberSwipeState
 import com.example.marle.core.ui.components.CellTag
 import com.example.marle.core.ui.components.LoadingBlock
-import com.example.marle.ui.components.UniversalCell
-import com.example.marle.ui.components.SwipeState
+import com.example.marle.core.ui.components.UniversalCell
+import com.example.marle.core.ui.components.SwipeState
 import com.example.marle.ui.CategoryVisuals
 import com.example.marle.core.designsystem.tokens.Radius
 
@@ -70,6 +70,7 @@ import com.example.marle.utils.startOfYear
 import com.example.marle.utils.endOfYear
 import com.example.marle.data.Category
 import com.example.marle.data.availableColors
+import com.example.marle.core.ui.R as CoreUiR
 
 
 @Composable
@@ -240,7 +241,7 @@ private fun CategoryTransactionsScreenContent(
                     Spacer(modifier = Modifier.width(12.dp)) // Отступ между суммой и тегом
 
                     CellTag(
-                        text = if (masked) "$arrow ${stringResource(R.string.privacy_amount_placeholder)}" else "$arrow ${formatMoney(absDiff, currency = LocalCurrency.current)}",
+                        text = if (masked) "$arrow ${stringResource(CoreUiR.string.privacy_amount_placeholder)}" else "$arrow ${formatMoney(absDiff, currency = LocalCurrency.current)}",
                         color = diffColor,
                         modifier = Modifier.padding(top = 2.dp)
                     )
@@ -263,7 +264,7 @@ private fun CategoryTransactionsScreenContent(
                 LoadingBlock(modifier = Modifier.fillMaxSize())
             } else if (transactions.isEmpty()) {
                 EmptyState(
-                    painter = painterResource(R.drawable.empty_state),
+                    painter = painterResource(CoreUiR.drawable.empty_state),
                     title = stringResource(R.string.empty_no_category_transactions),
                     modifier = Modifier.fillMaxSize()
                 )

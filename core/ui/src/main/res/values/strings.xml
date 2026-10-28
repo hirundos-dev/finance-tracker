@@ -18,4 +18,20 @@
     <string name="settings_beta">Бета-обзор</string>
     <string name="settings_about">О приложении</string>
     <string name="settings_save_error">Не удалось сохранить настройку</string>
+    <string name="nav_overview">Финансы</string>
+    <string name="retry">Повторить</string>
+    <string name="change">Изменить</string>
+    <string name="reset">Сбросить</string>
+    <string name="avatar">Аватар</string>
+    <string name="privacy_hint_title">Суммы скрыты</string>
+    <string name="privacy_hint_message">Когда экран повёрнут вниз, суммы скрыты на всех экранах.\nПереверните телефон ещё раз — суммы появятся снова.</string>
+    <string name="privacy_hint_got_it">Понятно</string>
+    <string name="privacy_hint_never">Больше не показывать</string>
+    <string name="privacy_sum_hidden">Сумма скрыта</string>
+    <string name="privacy_amount_placeholder">•••</string>
+    <string name="goal_completed">Цель выполнена!</string>
+    <string name="clear_input">Очистить</string>
+    <string name="transaction_date_picker">Открыть календарь</string>
+    <string name="accessibility_expanded">Развёрнуто</string>
+    <string name="accessibility_collapsed">Свёрнуто</string>
 </resources>

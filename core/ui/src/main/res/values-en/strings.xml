@@ -18,4 +18,20 @@
     <string name="settings_beta">Beta overview</string>
     <string name="settings_about">About the app</string>
     <string name="settings_save_error">Could not save the setting</string>
+    <string name="nav_overview">Finance</string>
+    <string name="retry">Retry</string>
+    <string name="change">Change</string>
+    <string name="reset">Reset</string>
+    <string name="avatar">Avatar</string>
+    <string name="privacy_hint_title">Amounts hidden</string>
+    <string name="privacy_hint_message">When the screen is face down, amounts are hidden on all screens.\nTurn the phone over again — amounts will show once more.</string>
+    <string name="privacy_hint_got_it">Got it</string>
+    <string name="privacy_hint_never">Don\'t show again</string>
+    <string name="privacy_sum_hidden">Amount hidden</string>
+    <string name="privacy_amount_placeholder">•••</string>
+    <string name="goal_completed">Goal achieved!</string>
+    <string name="clear_input">Clear</string>
+    <string name="transaction_date_picker">Open calendar</string>
+    <string name="accessibility_expanded">Expanded</string>
+    <string name="accessibility_collapsed">Collapsed</string>
 </resources>

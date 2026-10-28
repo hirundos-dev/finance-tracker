@@ -1,3 +1,13 @@
+### 2026-10-28 — refactor: довынести UI-компоненты в core:ui (этап 4 закрыт)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Этап 4 был закрыт частично: 18 компонентов остались в `:app`, потому что ссылались на `R.string`/`R.drawable` из ресурсов `:app`. После этапа 6 общие строки уже жили в `:core:ui`, поэтому блокер исчез — но компоненты всё ещё были недоступны фичам, и `:app` не мог похудеть. |
+| 🔧 Fix | В `:core:ui` переехали `AccordionItem`, `AppDateField`, `AppImage`, `AppSearchField`, `AppTextField`, `Avatar`, `Chip`, `EmptyState`, `ErrorBlock`, `FloatingTabBar`, `GoalProgressCell`, `MaskedAmountText`, `ModalCard`, `PanelHeader`, `PrivacyHintDialog`, `Snackbar`, `SwipeButtonLayoutBase`, `UniversalCell`. Вместе с ними — 16 строк (`privacy_*`, `retry`, `reset`, `nav_overview`, `avatar`, `change`, `clear_input`, `goal_completed`, `transaction_date_picker`, `accessibility_*`) и дроуаблы `empty_state`, `ic_close_small`. У пакета компонентов теперь `com.example.marle.core.ui.components`, ссылки на ресурсы — `com.example.marle.core.ui.R`; в `:core:ui` добавлена зависимость `navigation-compose` (нужна `FloatingTabBar`). Импорты и `CoreUiR`-ссылки поправлены в `:app`/`:feature:settings`. |
+| 📡 Blast Zone | Тронуты только `core/ui` (код, строки, дроуаблы, build.gradle.kts) и импорты/`R`-ссылки в `:app` и `:feature:settings`. Не тронуты бизнес-логика, БД, навигация, ViewModel. Остались в `:app` по объективным причинам: `BankAvatar`, `CategoryAvatar`, `SwipeTransactionRow` (зависят от `:core:data`), `SplashScreen` (зависит от `FinanceViewModel`) и неиспользуемый `BottomSheet`. Проверки: `assembleDebug` — успешно; `testDebugUnitTest` — 479 тестов, 0 падений; `:app:assembleDebugAndroidTest` — APK собирается. |
+| ⚠️ Risks | `FloatingTabBar` в `:core:ui` теперь тянет `navigation-compose` — модуль UI-кита стал зависеть от навигации. Если это станет мешать, `FloatingTabBar` можно вынести в `:core:navigation`. Тесты компонентов (`ModalHeroTest`, `PrivacyHintDialogTest`, `SwipeButtonLayoutAccessibilityTest`, `ToggleSemanticsAccessibilityTest`, `FloatingTabBarHapticsTest`) пока остаются в androidTest `:app` и обращаются к `core.ui.R`; при желании их можно перенести в `:core:ui` вместе с тестовой инфраструктурой. |
+| ✅ How to Verify | `./gradlew assembleDebug testDebugUnitTest :app:assembleDebugAndroidTest` — всё зелёное; `grep` по `:app` не находит `com.example.marle.ui.components.ModalCard` (класс живёт в `core.ui`); на устройстве экраны с модалками, чипами, пустыми состояниями и нижней навигацией выглядят как раньше. |
+
 ### 2026-10-28 — refactor: мультимодульность, этапы 5–6 (core:data и feature:settings)
 
 | | |

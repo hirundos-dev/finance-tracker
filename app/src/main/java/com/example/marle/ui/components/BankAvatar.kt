@@ -17,6 +17,7 @@ import com.example.marle.utils.avatarOverflowCount
 import com.example.marle.utils.bankStackWidthPx
 import kotlin.math.roundToInt
 import com.example.marle.core.ui.components.AvatarOverflow
+import com.example.marle.core.ui.components.Avatar
 
 /** Логотип банка: ассет по [Bank.logoKey], иначе фолбэк — круг с первой буквой названия. */
 @Composable

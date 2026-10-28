@@ -21,6 +21,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import com.example.marle.core.ui.R as CoreUiR
+import com.example.marle.core.ui.components.SwipeButtonLayoutBase
 
 @OptIn(ExperimentalTestApi::class)
 class SwipeButtonLayoutAccessibilityTest {
@@ -48,7 +49,7 @@ class SwipeButtonLayoutAccessibilityTest {
             }
         }
 
-        val editLabel = context.getString(R.string.change)
+        val editLabel = context.getString(CoreUiR.string.change)
         val deleteLabel = context.getString(CoreUiR.string.delete)
 
         val row = rule.onNode(rowMatcher())
@@ -76,7 +77,7 @@ class SwipeButtonLayoutAccessibilityTest {
             }
         }
 
-        val editLabel = context.getString(R.string.change)
+        val editLabel = context.getString(CoreUiR.string.change)
 
         val row = rule.onNode(rowMatcher())
         val actions = row.fetchSemanticsNode().config[SemanticsActions.CustomActions]
@@ -99,7 +100,7 @@ class SwipeButtonLayoutAccessibilityTest {
             }
         }
 
-        val editLabel = context.getString(R.string.change)
+        val editLabel = context.getString(CoreUiR.string.change)
         val deleteLabel = context.getString(CoreUiR.string.delete)
 
         rule.onAllNodesWithContentDescription(editLabel).assertCountEquals(0)

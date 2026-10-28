@@ -207,7 +207,7 @@ private fun OverviewAvailableCard(
         stringResource(R.string.overview_beta_available_in, monthLabel)
     }
     val shownText = if (masked) {
-        stringResource(R.string.privacy_amount_placeholder)
+        stringResource(CoreUiR.string.privacy_amount_placeholder)
     } else {
         formatMoney(shown, showSign = shown < 0, currency = currency)
     }
@@ -459,7 +459,7 @@ private fun CardLegendItem(
             Text(text = label, style = FinanceTypography.caption, color = CardLabel)
         }
         Text(
-            text = if (masked) stringResource(R.string.privacy_amount_placeholder)
+            text = if (masked) stringResource(CoreUiR.string.privacy_amount_placeholder)
             else formatMoney(amount, currency = currency),
             style = FinanceTypography.body2,
             color = CardValue

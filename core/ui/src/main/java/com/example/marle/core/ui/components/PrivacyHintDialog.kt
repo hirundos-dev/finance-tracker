@@ -1,11 +1,11 @@
-package com.example.marle.ui.components
+package com.example.marle.core.ui.components
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.marle.R
+import com.example.marle.core.ui.R
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.ui.haptics.LocalHaptics
 import com.example.marle.core.ui.components.Button

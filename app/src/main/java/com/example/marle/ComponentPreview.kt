@@ -17,6 +17,8 @@ import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.AddIcon
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.SearchIcon
+import com.example.marle.core.ui.components.Avatar
+import com.example.marle.core.ui.components.Chip
 
 // ===== ПРЕВЬЮ ВСЕХ СОСТОЯНИЙ КОМПОНЕНТА =====
 

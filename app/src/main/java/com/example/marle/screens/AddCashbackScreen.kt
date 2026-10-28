@@ -50,7 +50,7 @@ import com.example.marle.data.iconLabelRes
 import com.example.marle.ui.cashbackCategoryColorIndex
 import com.example.marle.ui.cashbackCategoryColors
 import com.example.marle.core.ui.components.AppIcon24
-import com.example.marle.ui.components.AppTextField
+import com.example.marle.core.ui.components.AppTextField
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.ui.components.BankAvatar
 import com.example.marle.core.ui.components.BarBackground
@@ -62,9 +62,9 @@ import com.example.marle.core.ui.components.ButtonVariant
 import com.example.marle.ui.components.CategoryAvatar
 import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.DeleteIcon
-import com.example.marle.ui.components.ModalCard
-import com.example.marle.ui.components.ModalCardAction
-import com.example.marle.ui.components.ModalCardActionType
+import com.example.marle.core.ui.components.ModalCard
+import com.example.marle.core.ui.components.ModalCardAction
+import com.example.marle.core.ui.components.ModalCardActionType
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.theme.categoryPalette

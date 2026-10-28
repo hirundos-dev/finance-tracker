@@ -22,9 +22,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.compose.ui.res.painterResource
 import com.example.marle.R
 import com.example.marle.core.ui.components.AppIcon24
-import com.example.marle.ui.components.EmptyState
+import com.example.marle.core.ui.components.EmptyState
 import com.example.marle.core.ui.components.LoadingBlock
-import com.example.marle.ui.components.MaskedAmountText
+import com.example.marle.core.ui.components.MaskedAmountText
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -36,7 +36,7 @@ import com.example.marle.core.ui.components.GoalsIcon
 import com.example.marle.core.ui.components.HistoryIcon
 import com.example.marle.core.ui.components.Segment
 import com.example.marle.core.ui.components.SegmentedControl
-import com.example.marle.ui.components.UniversalCell
+import com.example.marle.core.ui.components.UniversalCell
 import com.example.marle.data.CategoryExpense
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
@@ -145,7 +145,7 @@ private fun DashboardContent(
         contentWindowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Top),
         topBar = {
             CustomNavigationBar(
-                title = stringResource(R.string.nav_overview),
+                title = stringResource(CoreUiR.string.nav_overview),
                 rightIcon1 = { HistoryIcon() },
                 rightAction1 = {
                     navController.navigate(Screen.History.route) { launchSingleTop = true }
@@ -172,7 +172,7 @@ private fun DashboardContent(
                     LoadingBlock(modifier = Modifier.fillMaxSize())
                 } else if (activeData.isEmpty()) {
                     EmptyState(
-                        painter = painterResource(R.drawable.empty_state),
+                        painter = painterResource(CoreUiR.drawable.empty_state),
                         title = stringResource(R.string.no_transactions_short),
                         description = stringResource(R.string.add_first_transaction),
                         modifier = Modifier.fillMaxSize()
@@ -375,7 +375,7 @@ private fun MonthCategoriesList(
 
     if (!hasData) {
         EmptyState(
-            painter = painterResource(R.drawable.empty_state),
+            painter = painterResource(CoreUiR.drawable.empty_state),
             title = stringResource(R.string.no_transactions_short),
             description = stringResource(R.string.add_first_transaction),
             modifier = Modifier.fillMaxWidth().padding(32.dp)

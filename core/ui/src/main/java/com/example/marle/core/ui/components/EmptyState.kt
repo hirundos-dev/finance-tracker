@@ -1,4 +1,4 @@
-package com.example.marle.ui.components
+package com.example.marle.core.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -92,7 +92,7 @@ fun EmptyState(
 private fun EmptyStatePreview_Full() {
     MarleTheme {
         EmptyState(
-            painter = painterResource(com.example.marle.R.drawable.empty_state),
+            painter = painterResource(com.example.marle.core.ui.R.drawable.empty_state),
             title = "Нет транзакций",
             description = "Добавьте первую транзакцию",
             buttonText = "Создать",

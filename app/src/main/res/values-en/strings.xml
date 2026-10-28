@@ -3,7 +3,6 @@
     <string name="app_name">marle</string>
 
     <!-- Навигация / Заголовки -->
-    <string name="nav_overview">Finance</string>
     <string name="nav_history">Transaction History</string>
 
     <!-- Дашборд -->
@@ -16,10 +15,6 @@
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
     <string name="apply">Apply</string>
-    <string name="retry">Retry</string>
-    <string name="change">Change</string>
-    <string name="reset">Reset</string>
-    <string name="avatar">Avatar</string>
 
     <!-- История / Фильтры -->
     <string name="select_period">Select period</string>
@@ -64,12 +59,6 @@
     <string name="empty_no_category_transactions">No transactions in this category</string>
 
     <!-- Настройки -->
-    <string name="privacy_hint_title">Amounts hidden</string>
-    <string name="privacy_hint_message">When the screen is face down, amounts are hidden on all screens.\nTurn the phone over again — amounts will show once more.</string>
-    <string name="privacy_hint_got_it">Got it</string>
-    <string name="privacy_hint_never">Don\'t show again</string>
-    <string name="privacy_sum_hidden">Amount hidden</string>
-    <string name="privacy_amount_placeholder">•••</string>
     <string name="donut_other">Other</string>
     <string name="leaderboard_expand">Expand</string>
     <string name="leaderboard_collapse">Collapse</string>
@@ -164,13 +153,10 @@
     <string name="goals_empty_description">Add your first financial goal</string>
     <string name="goal_edit_title">Edit goal</string>
     <string name="goal_updated">Goal updated</string>
-    <string name="goal_completed">Goal achieved!</string>
     <string name="of_target">of %s</string>
     <string name="percent_completed">%d%% completed</string>
 
     <!-- Поля ввода -->
-    <string name="clear_input">Clear</string>
-    <string name="transaction_date_picker">Open calendar</string>
     <string name="transaction_date_invalid">Enter a date in dd.MM.yyyy format</string>
     <string name="transaction_amount_invalid">Enter an amount greater than zero</string>
 
@@ -187,8 +173,6 @@
     <string name="loading">Loading</string>
 
     <!-- Accessibility -->
-    <string name="accessibility_expanded">Expanded</string>
-    <string name="accessibility_collapsed">Collapsed</string>
 
     <!-- Category icons (screen-reader labels) -->
     <string name="icon_shopping_cart">Shopping</string>

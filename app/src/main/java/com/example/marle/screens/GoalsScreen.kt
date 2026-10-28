@@ -26,11 +26,11 @@ import com.example.marle.core.ui.components.ButtonBar
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
 import com.example.marle.core.ui.components.CustomNavigationBar
-import com.example.marle.ui.components.EmptyState
+import com.example.marle.core.ui.components.EmptyState
 import com.example.marle.core.ui.components.LoadingBlock
-import com.example.marle.ui.components.GoalProgressCell
-import com.example.marle.ui.components.SwipeButtonLayoutBase
-import com.example.marle.ui.components.rememberSwipeState
+import com.example.marle.core.ui.components.GoalProgressCell
+import com.example.marle.core.ui.components.SwipeButtonLayoutBase
+import com.example.marle.core.ui.components.rememberSwipeState
 import com.example.marle.data.Goal
 import com.example.marle.data.availableColors
 import com.example.marle.data.availableIconsByName
@@ -42,6 +42,7 @@ import com.example.marle.core.designsystem.theme.elevationShadow
 import com.example.marle.viewmodels.GoalWithProgress
 import com.example.marle.viewmodels.GoalsViewModel
 import com.example.marle.core.ui.R as CoreUiR
+import com.example.marle.core.ui.components.SwipeState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -85,7 +86,7 @@ private fun GoalsScreenContent(
                 LoadingBlock(modifier = Modifier.weight(1f).fillMaxWidth())
             } else if (goals.isEmpty()) {
                 EmptyState(
-                    painter = painterResource(R.drawable.empty_state),
+                    painter = painterResource(CoreUiR.drawable.empty_state),
                     title = stringResource(R.string.goals_empty_title),
                     description = stringResource(R.string.goals_empty_description),
                     modifier = Modifier.weight(1f).fillMaxWidth()

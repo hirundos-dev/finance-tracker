@@ -24,6 +24,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import com.example.marle.core.ui.components.SwipeButtonLayoutBase
 
 /**
  * Кнопки свайпа не отданы в дерево доступности (строка отдаёт его через

@@ -67,6 +67,15 @@ import com.example.marle.core.ui.components.PullToRefresh
 import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.CategoryIcon
+import com.example.marle.core.ui.components.AppSearchField
+import com.example.marle.core.ui.components.Chip
+import com.example.marle.core.ui.components.ChipSelect
+import com.example.marle.core.ui.components.EmptyState
+import com.example.marle.core.ui.components.ErrorBlock
+import com.example.marle.core.ui.components.rememberSwipeState
+import com.example.marle.core.ui.R as CoreUiR
+import com.example.marle.core.ui.components.SearchBounds
+import com.example.marle.core.ui.components.SwipeState
 
 private val transactionTypeSaver = Saver<TransactionType?, String>(
     save = { it?.name },
@@ -430,7 +439,7 @@ private fun HistoryScreenContent(
                         // Пусто по-разному звучит для пустого периода и для запроса, который ничего не нашёл
                         val isSearching = debouncedQuery.isNotBlank()
                         EmptyState(
-                            painter = painterResource(R.drawable.empty_state),
+                            painter = painterResource(CoreUiR.drawable.empty_state),
                             title = stringResource(
                                 if (isSearching) R.string.empty_no_results else R.string.empty_no_transactions_period
                             ),

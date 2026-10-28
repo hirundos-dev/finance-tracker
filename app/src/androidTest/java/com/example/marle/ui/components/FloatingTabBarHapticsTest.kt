@@ -15,6 +15,8 @@ import com.example.marle.core.ui.haptics.LocalHaptics
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import com.example.marle.core.ui.components.FloatingTabBar
+import com.example.marle.core.ui.components.TabItem
 
 /**
  * Переключение вкладки — такой же выбор, как чип или сегмент, поэтому отклик

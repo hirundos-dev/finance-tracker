@@ -1,6 +1,6 @@
 package com.example.marle.screens
 
-import com.example.marle.ui.components.SearchBounds
+import com.example.marle.core.ui.components.SearchBounds
 import io.kotest.matchers.shouldBe
 import org.junit.Test
 

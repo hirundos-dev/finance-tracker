@@ -34,11 +34,14 @@
 - [x] 4.4 `./gradlew assembleDebug` — успешно
 
 > Перенесён 21 компонент без ресурсов `R.*` и без зависимостей от `data`/`viewmodels`.
-> Остались в `:app`: компоненты на `R.string`/`R.drawable` (CustomNavigationBar, ModalCard,
-> PrivacyHintDialog, Chip, EmptyState, ErrorBlock, UniversalCell, SwipeButtonLayoutBase,
-> AccordionItem, AppDateField, AppImage, AppSearchField, AppTextField, Avatar, MaskedAmountText,
-> PanelHeader, SplashScreen, FloatingTabBar) и завязанные на `data` (BankAvatar, CategoryAvatar,
-> SwipeTransactionRow, GoalProgressCell) — их вынос требует переноса ресурсов и `:core:data`.
+> После переноса ресурсов в `:core:ui` (этап 6) туда же уехали ещё 18: AccordionItem, AppDateField,
+> AppImage, AppSearchField, AppTextField, Avatar, Chip, EmptyState, ErrorBlock, FloatingTabBar,
+> GoalProgressCell, MaskedAmountText, ModalCard, PanelHeader, PrivacyHintDialog, Snackbar,
+> SwipeButtonLayoutBase, UniversalCell (вместе со строками `privacy_*`, `retry`, `reset`,
+> `nav_overview`, `avatar`, `change`, `clear_input`, `goal_completed`, `transaction_date_picker`,
+> `accessibility_*` и дроуаблами `empty_state`, `ic_close_small`).
+> Остались в `:app`: `BankAvatar`, `CategoryAvatar`, `SwipeTransactionRow` (завязаны на `:core:data`),
+> `SplashScreen` (завязан на `FinanceViewModel`) и неиспользуемый `BottomSheet`.
 
 ## 5. core:data
 - [x] 5.1 Перенести `data/` (Entity/DAO/Database/Migrations/Repository)

@@ -30,15 +30,15 @@ import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.core.ui.components.AppIcon24
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.CustomNavigationBar
-import com.example.marle.ui.components.EmptyState
-import com.example.marle.ui.components.MaskedAmountText
+import com.example.marle.core.ui.components.EmptyState
+import com.example.marle.core.ui.components.MaskedAmountText
 import com.example.marle.ui.components.SwipeTransactionRow
 import com.example.marle.core.ui.components.LoadingBlock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
-import com.example.marle.ui.components.rememberSwipeState
+import com.example.marle.core.ui.components.rememberSwipeState
 import com.example.marle.core.designsystem.theme.ElevationLevel
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
@@ -53,6 +53,8 @@ import com.example.marle.feature.settings.SettingsViewModel
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.marle.core.ui.R as CoreUiR
+import com.example.marle.core.ui.components.SwipeState
 
 @Composable
 fun GoalTransactionsScreen(
@@ -184,7 +186,7 @@ private fun GoalTransactionsScreenContent(
                 LoadingBlock(modifier = Modifier.fillMaxSize())
             } else if (transactions.isEmpty()) {
                 EmptyState(
-                    painter = painterResource(R.drawable.empty_state),
+                    painter = painterResource(CoreUiR.drawable.empty_state),
                     title = stringResource(R.string.empty_no_category_transactions),
                     modifier = Modifier.fillMaxSize()
                 )

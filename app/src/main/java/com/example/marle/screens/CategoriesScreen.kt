@@ -26,10 +26,10 @@ import com.example.marle.core.ui.components.Button
 import com.example.marle.core.ui.components.ButtonBar
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
-import com.example.marle.ui.components.EmptyState
+import com.example.marle.core.ui.components.EmptyState
 import com.example.marle.core.ui.components.LoadingBlock
 import com.example.marle.core.ui.components.CustomNavigationBar
-import com.example.marle.ui.components.UniversalCell
+import com.example.marle.core.ui.components.UniversalCell
 import com.example.marle.data.availableColors
 import com.example.marle.data.availableIcons
 import com.example.marle.data.availableIconsByName
@@ -92,7 +92,7 @@ private fun CategoriesScreenContent(
                 LoadingBlock(modifier = Modifier.weight(1f).fillMaxWidth())
             } else if (allCategories.isEmpty()) {
                 EmptyState(
-                    painter = painterResource(R.drawable.empty_state),
+                    painter = painterResource(CoreUiR.drawable.empty_state),
                     title = stringResource(R.string.category_no_categories),
                     description = stringResource(R.string.category_empty_hint),
                     modifier = Modifier.weight(1f).fillMaxWidth()

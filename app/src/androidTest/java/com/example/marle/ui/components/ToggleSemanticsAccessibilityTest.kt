@@ -14,6 +14,8 @@ import org.junit.Test
 import com.example.marle.core.ui.components.Checkbox
 import com.example.marle.core.ui.components.RadioButton
 import com.example.marle.core.ui.components.Switch
+import com.example.marle.core.ui.components.Chip
+import com.example.marle.core.ui.components.ChipSelect
 
 class ToggleSemanticsAccessibilityTest {
 
@@ -87,7 +89,7 @@ class ToggleSemanticsAccessibilityTest {
         }
 
         val context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
-        val resetLabel = context.getString(com.example.marle.R.string.reset)
+        val resetLabel = context.getString(com.example.marle.core.ui.R.string.reset)
         val node = rule.onNode(hasContentDescription(resetLabel)).fetchSemanticsNode()
         val minPx = (24 * context.resources.displayMetrics.density).toInt()
         assertTrue(

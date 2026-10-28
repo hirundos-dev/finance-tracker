@@ -17,8 +17,8 @@ import com.example.marle.core.ui.components.Button
 import com.example.marle.core.ui.components.ButtonBar
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
-import com.example.marle.ui.components.ChipFlow
-import com.example.marle.ui.components.AppTextField
+import com.example.marle.core.ui.components.ChipFlow
+import com.example.marle.core.ui.components.AppTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable

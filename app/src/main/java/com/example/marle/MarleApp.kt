@@ -7,9 +7,9 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.marle.ui.components.AppSnackbarHost
-import com.example.marle.ui.components.MainNavigationBar
-import com.example.marle.ui.components.PrivacyHintDialog
+import com.example.marle.core.ui.components.AppSnackbarHost
+import com.example.marle.core.ui.components.MainNavigationBar
+import com.example.marle.core.ui.components.PrivacyHintDialog
 import com.example.marle.navigation.MarleNavGraph
 import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.core.common.EventHelper

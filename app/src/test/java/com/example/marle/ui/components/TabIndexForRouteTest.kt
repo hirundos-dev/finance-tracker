@@ -3,6 +3,7 @@ package com.example.marle.ui.components
 import com.example.marle.core.ui.navigation.Screen
 import io.kotest.matchers.shouldBe
 import org.junit.Test
+import com.example.marle.core.ui.components.tabIndexForRoute
 
 class TabIndexForRouteTest {
 

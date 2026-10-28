@@ -28,7 +28,7 @@ import com.example.marle.core.ui.components.AddIcon
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.ui.components.BankAvatarStack
 import com.example.marle.core.ui.components.CustomNavigationBar
-import com.example.marle.ui.components.EmptyState
+import com.example.marle.core.ui.components.EmptyState
 import com.example.marle.core.ui.components.Segment
 import com.example.marle.core.ui.components.SegmentedControl
 import com.example.marle.core.designsystem.theme.FinanceTheme

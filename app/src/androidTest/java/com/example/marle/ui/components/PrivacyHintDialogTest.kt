@@ -19,6 +19,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import com.example.marle.core.ui.R as CoreUiR
+import com.example.marle.core.ui.components.ModalCard
+import com.example.marle.core.ui.components.PrivacyHintDialog
 
 /**
  * Privacy-hint должен быть нашей ModalCard, а не Material AlertDialog.
@@ -61,7 +63,7 @@ class PrivacyHintDialogTest {
         val feedback = RecordingHapticFeedback()
         setDialogWithRecordingHaptics(feedback)
 
-        rule.onNodeWithText(str(R.string.privacy_hint_got_it)).performClick()
+        rule.onNodeWithText(str(CoreUiR.string.privacy_hint_got_it)).performClick()
         rule.waitForIdle()
 
         assertEquals(listOf(HapticFeedbackType.Confirm), feedback.performed)
@@ -72,7 +74,7 @@ class PrivacyHintDialogTest {
         val feedback = RecordingHapticFeedback()
         setDialogWithRecordingHaptics(feedback)
 
-        rule.onNodeWithText(str(R.string.privacy_hint_never)).performClick()
+        rule.onNodeWithText(str(CoreUiR.string.privacy_hint_never)).performClick()
         rule.waitForIdle()
 
         assertEquals(listOf(HapticFeedbackType.Confirm), feedback.performed)
@@ -87,8 +89,8 @@ class PrivacyHintDialogTest {
         }
         rule.waitForIdle()
 
-        rule.onNodeWithText(str(R.string.privacy_hint_title)).assertIsDisplayed()
-        rule.onNodeWithText(str(R.string.privacy_hint_message), substring = true).assertIsDisplayed()
+        rule.onNodeWithText(str(CoreUiR.string.privacy_hint_title)).assertIsDisplayed()
+        rule.onNodeWithText(str(CoreUiR.string.privacy_hint_message), substring = true).assertIsDisplayed()
     }
 
     @Test
@@ -113,7 +115,7 @@ class PrivacyHintDialogTest {
         }
         rule.waitForIdle()
 
-        rule.onNodeWithText(str(R.string.privacy_hint_got_it)).performClick()
+        rule.onNodeWithText(str(CoreUiR.string.privacy_hint_got_it)).performClick()
         rule.waitForIdle()
 
         assertEquals(1, gotIt)
@@ -129,7 +131,7 @@ class PrivacyHintDialogTest {
         }
         rule.waitForIdle()
 
-        rule.onNodeWithText(str(R.string.privacy_hint_never)).performClick()
+        rule.onNodeWithText(str(CoreUiR.string.privacy_hint_never)).performClick()
         rule.waitForIdle()
 
         assertEquals(1, never)

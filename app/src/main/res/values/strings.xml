@@ -3,7 +3,6 @@
     <string name="app_name">marle</string>
 
     <!-- Навигация / Заголовки -->
-    <string name="nav_overview">Финансы</string>
     <string name="nav_history">История операций</string>
 
     <!-- Дашборд -->
@@ -16,10 +15,6 @@
     <string name="save">Сохранить</string>
     <string name="cancel">Отмена</string>
     <string name="apply">Применить</string>
-    <string name="retry">Повторить</string>
-    <string name="change">Изменить</string>
-    <string name="reset">Сбросить</string>
-    <string name="avatar">Аватар</string>
 
     <!-- История / Фильтры -->
     <string name="select_period">Выберите период</string>
@@ -64,12 +59,6 @@
     <string name="empty_no_category_transactions">Нет транзакций в этой категории</string>
 
     <!-- Настройки -->
-    <string name="privacy_hint_title">Суммы скрыты</string>
-    <string name="privacy_hint_message">Когда экран повёрнут вниз, суммы скрыты на всех экранах.\nПереверните телефон ещё раз — суммы появятся снова.</string>
-    <string name="privacy_hint_got_it">Понятно</string>
-    <string name="privacy_hint_never">Больше не показывать</string>
-    <string name="privacy_sum_hidden">Сумма скрыта</string>
-    <string name="privacy_amount_placeholder">•••</string>
     <string name="donut_other">Другое</string>
     <string name="leaderboard_expand">Развернуть</string>
     <string name="leaderboard_collapse">Свернуть</string>
@@ -165,13 +154,10 @@
     <string name="goals_empty_description">Добавьте первую финансовую цель</string>
     <string name="goal_edit_title">Редактировать цель</string>
     <string name="goal_updated">Цель обновлена</string>
-    <string name="goal_completed">Цель выполнена!</string>
     <string name="of_target">из %s</string>
     <string name="percent_completed">%d%% выполнено</string>
 
     <!-- Поля ввода -->
-    <string name="clear_input">Очистить</string>
-    <string name="transaction_date_picker">Открыть календарь</string>
     <string name="transaction_date_invalid">Введите дату в формате дд.ММ.гггг</string>
     <string name="transaction_amount_invalid">Введите сумму больше нуля</string>
 
@@ -188,8 +174,6 @@
     <string name="loading">Загрузка</string>
 
     <!-- Доступность -->
-    <string name="accessibility_expanded">Развёрнуто</string>
-    <string name="accessibility_collapsed">Свёрнуто</string>
 
     <!-- Иконки категорий (подписи для экранного диктора) -->
     <string name="icon_shopping_cart">Покупки</string>
