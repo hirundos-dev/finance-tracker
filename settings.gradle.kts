@@ -36,5 +36,6 @@ include(
     ":feature:transactions",
     ":feature:categories",
     ":feature:goals",
+    ":feature:cashback",
 )
  

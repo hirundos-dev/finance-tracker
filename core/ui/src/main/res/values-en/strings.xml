@@ -85,4 +85,16 @@
     <string name="category_icon_label">Icon</string>
     <string name="category_color_label">Color</string>
     <string name="empty_no_category_transactions">No transactions in this category</string>
+    <string name="cashback_title">Cashback</string>
+    <string name="cashback_category_groceries">Groceries</string>
+    <string name="cashback_category_restaurants">Restaurants &amp; cafes</string>
+    <string name="cashback_category_beauty">Beauty</string>
+    <string name="cashback_category_medicine">Medicine</string>
+    <string name="cashback_category_sport">Sport goods</string>
+    <string name="cashback_category_transport">Transport</string>
+    <string name="cashback_category_fuel">Fuel</string>
+    <string name="cashback_category_clothes">Clothes &amp; shoes</string>
+    <string name="cashback_category_electronics">Electronics</string>
+    <string name="cashback_category_travel">Travel</string>
+    <string name="cashback_category_all">All spending</string>
 </resources>

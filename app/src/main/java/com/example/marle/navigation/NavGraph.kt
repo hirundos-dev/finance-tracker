@@ -14,6 +14,9 @@ import com.example.marle.feature.goals.EditGoalScreen
 import com.example.marle.feature.goals.GoalTransactionsScreen
 import com.example.marle.feature.goals.GoalsScreen
 
+import com.example.marle.feature.cashback.AddCashbackScreen
+import com.example.marle.feature.cashback.CashbackScreen
+
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn

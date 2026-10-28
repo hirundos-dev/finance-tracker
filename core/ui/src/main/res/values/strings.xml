@@ -85,4 +85,16 @@
     <string name="category_icon_label">Иконка</string>
     <string name="category_color_label">Цвет</string>
     <string name="empty_no_category_transactions">Нет транзакций в этой категории</string>
+    <string name="cashback_title">Кешбэк</string>
+    <string name="cashback_category_groceries">Продукты</string>
+    <string name="cashback_category_restaurants">Рестораны и кафе</string>
+    <string name="cashback_category_beauty">Красота</string>
+    <string name="cashback_category_medicine">Медицина</string>
+    <string name="cashback_category_sport">Спорттовары</string>
+    <string name="cashback_category_transport">Транспорт</string>
+    <string name="cashback_category_fuel">АЗС</string>
+    <string name="cashback_category_clothes">Одежда и обувь</string>
+    <string name="cashback_category_electronics">Электроника</string>
+    <string name="cashback_category_travel">Путешествия</string>
+    <string name="cashback_category_all">Все траты</string>
 </resources>

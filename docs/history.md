@@ -1,3 +1,13 @@
+### 2026-10-28 — refactor: экраны кешбэка → `:feature:cashback`
+
+| | |
+|---|---|
+| 🔍 Root Cause | `CashbackScreen` и `AddCashbackScreen` оставались в `:app` вместе с общей для них и `OverviewBetaScreen` функцией `cashbackCategoryLabel()`. Пока кешбэк жил в `:app`, его нельзя было переиспользовать из фич, а `:app` продолжал держать экраны вместо точки входа. |
+| 🔧 Fix | Создан `:feature:cashback` (`com.example.marle.feature.cashback`, без Hilt — `CashbackViewModel` приходит параметром). Перенесены 2 экрана и 19 строк (табы, пустое состояние, формы добавления/удаления). `cashbackCategoryLabel()` вынесена в `:core:ui` (`CashbackCategoryLabel.kt`) вместе с 12 строками (`cashback_title` + `cashback_category_*`), потому что функция нужна и `CashbackScreen`, и оставшемуся в `:app` `OverviewBetaScreen`; внутри `:core:ui` она использует ресурсы своего модуля, снаружи импортируется как `com.example.marle.core.ui.cashbackCategoryLabel`. `OverviewBetaScreen` переведён на `CoreUiR.string.cashback_title`. |
+| 📡 Blast Zone | Проверены `:feature:cashback` (2 экрана, build-файл), `:core:ui` (`CashbackCategoryLabel.kt` + 12 строк на локаль), `:app` (`NavGraph`: импорты экранов; `OverviewBetaScreen`: `CoreUiR` + импорт функции; `app/build.gradle.kts`, `settings.gradle.kts`; `app/src/main/res/values{,-en}` — 19 строк удалены). Проверки: `:feature:cashback:assembleDebug`, `:app:assembleDebug` — успешно; `testDebugUnitTest` — 479 тестов, 0 падений; `:app:assembleDebugAndroidTest` — APK собирается. |
+| ⚠️ Risks | `cashbackCategoryLabel` стала публичной функцией `:core:ui` — её сигнатура и локализованные подписи теперь общий контракт двух модулей. Строки `cashback_*` (кроме виджетных) больше не существуют в `:app`. В `:app` остался неиспользуемый `cashback_add` и осиротевшие секции-комментарии — снимаются финальной чисткой. |
+| ✅ How to Verify | `./gradlew :feature:cashback:assembleDebug :app:assembleDebug testDebugUnitTest :app:assembleDebugAndroidTest` — зелёное. В приложении: экран кешбэка показывает текущий/будущий месяц, добавление банка и категории сохраняется, проценты валидируются, удаление спрашивает подтверждение; в «Обзоре» виджет кешбэка показывает те же названия категорий. |
+
 ### 2026-10-28 — refactor: экраны целей → `:feature:goals`
 
 | | |

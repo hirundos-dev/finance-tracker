@@ -1,4 +1,8 @@
-package com.example.marle.screens
+package com.example.marle.feature.cashback
+
+import com.example.marle.core.ui.cashbackCategoryLabel
+
+import com.example.marle.core.ui.R as CoreUiR
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -41,7 +45,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import com.example.marle.R
 import com.example.marle.data.Bank
 import com.example.marle.data.CashbackCategory
 import com.example.marle.core.ui.availableColors

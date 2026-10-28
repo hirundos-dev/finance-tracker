@@ -1,4 +1,8 @@
-package com.example.marle.screens
+package com.example.marle.feature.cashback
+
+import com.example.marle.core.ui.cashbackCategoryLabel
+
+import com.example.marle.core.ui.R as CoreUiR
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,7 +25,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import com.example.marle.R
 import com.example.marle.data.CashbackCategory
 import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.core.ui.components.AddIcon
@@ -51,7 +54,7 @@ fun CashbackScreen(
         containerColor = FinanceTheme.colors.backgroundSurface02,
         topBar = {
             CustomNavigationBar(
-                title = stringResource(R.string.cashback_title),
+                title = stringResource(CoreUiR.string.cashback_title),
                 leftIcon = { BackIcon() },
                 leftAction = { navController.popBackStack() },
                 rightIcon1 = { AddIcon() },
@@ -145,24 +148,4 @@ private fun CashbackCategoryCard(group: CashbackGroup, modifier: Modifier = Modi
             maxAvatars = 4
         )
     }
-}
-
-/** Имя категории: у преднастроенной — локализованное по `presetKey`, у своей — как ввёл пользователь. */
-@Composable
-internal fun cashbackCategoryLabel(category: CashbackCategory): String {
-    val resId = when (category.presetKey) {
-        "groceries" -> R.string.cashback_category_groceries
-        "restaurants" -> R.string.cashback_category_restaurants
-        "beauty" -> R.string.cashback_category_beauty
-        "medicine" -> R.string.cashback_category_medicine
-        "sport" -> R.string.cashback_category_sport
-        "transport" -> R.string.cashback_category_transport
-        "fuel" -> R.string.cashback_category_fuel
-        "clothes" -> R.string.cashback_category_clothes
-        "electronics" -> R.string.cashback_category_electronics
-        "travel" -> R.string.cashback_category_travel
-        "all" -> R.string.cashback_category_all
-        else -> null
-    }
-    return resId?.let { stringResource(it) } ?: category.name
 }

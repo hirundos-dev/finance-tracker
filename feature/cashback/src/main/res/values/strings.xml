@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Строки экрана кешбэка: список категорий и форма добавления банка/категории. -->
+    <string name="cashback_tab_current">Текущий</string>
+    <string name="cashback_tab_next">Будущий</string>
+    <string name="cashback_empty_title">Пока пусто</string>
+    <string name="cashback_empty_description">Добавьте банки и категории кешбэка — подскажем, какой картой платить</string>
+    <string name="cashback_add_button">Добавить кешбэк</string>
+    <string name="cashback_add_title">Кешбэк</string>
+    <string name="cashback_add_bank">Добавить банк</string>
+    <string name="cashback_add_category">Добавить категорию</string>
+    <string name="cashback_edit_category">Иконка и цвет</string>
+    <string name="cashback_save">Сохранить</string>
+    <string name="cashback_cancel">Отмена</string>
+    <string name="cashback_bank_name_hint">Название банка</string>
+    <string name="cashback_category_name_hint">Название категории</string>
+    <string name="cashback_percent_error">0 – 100</string>
+    <string name="cashback_delete_bank_title">Удалить банк?</string>
+    <string name="cashback_delete_bank_message">Кешбэк по этому банку во всех категориях будет удалён.</string>
+    <string name="cashback_delete_category_title">Удалить категорию?</string>
+    <string name="cashback_delete_category_message">Кешбэк по этой категории у всех банков будет удалён.</string>
+    <string name="cashback_delete_confirm">Удалить</string>
+</resources>

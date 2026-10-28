@@ -1,5 +1,7 @@
 package com.example.marle.screens
 
+import com.example.marle.core.ui.cashbackCategoryLabel
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -335,7 +337,7 @@ private fun CashbackSection(
             verticalArrangement = Arrangement.spacedBy(Spacing.sm)
         ) {
             Text(
-                text = stringResource(R.string.cashback_title),
+                text = stringResource(CoreUiR.string.cashback_title),
                 style = FinanceTypography.h3,
                 color = FinanceTheme.colors.textDefault
             )
