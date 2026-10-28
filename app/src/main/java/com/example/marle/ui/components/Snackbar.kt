@@ -19,7 +19,7 @@ import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
-import com.example.marle.utils.EventHelper
+import com.example.marle.core.common.EventHelper
 import com.example.marle.core.ui.haptics.LocalHaptics
 import com.example.marle.core.common.SnackbarType
 import com.example.marle.core.common.UiEvent

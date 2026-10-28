@@ -8,7 +8,7 @@ import androidx.work.WorkerParameters
 import com.example.marle.R
 import com.example.marle.data.TransactionRepository
 import com.example.marle.data.UserPreferencesRepository
-import com.example.marle.utils.AppLocaleManager
+import com.example.marle.data.AppLocaleManager
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.time.LocalDate

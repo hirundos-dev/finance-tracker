@@ -8,13 +8,14 @@ import com.example.marle.data.Category
 import com.example.marle.data.CategoryRepository
 import com.example.marle.data.TransactionRepository
 import com.example.marle.data.TransactionType
-import com.example.marle.utils.EventHelper
+import com.example.marle.core.common.EventHelper
 import com.example.marle.core.common.SnackbarType
 import com.example.marle.core.common.UiEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.*
 import javax.inject.Inject
+import com.example.marle.core.common.safeLaunch
 
 @HiltViewModel
 class CategoriesViewModel @Inject constructor(

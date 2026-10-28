@@ -1,4 +1,4 @@
-package com.example.marle.screens
+package com.example.marle.feature.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -30,16 +30,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.example.marle.R
-import com.example.marle.navigation.Screen
-import com.example.marle.ui.components.CustomNavigationBar
+import com.example.marle.feature.settings.R
+import com.example.marle.core.ui.navigation.Screen
+import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.SettingsGroupCard
 import com.example.marle.core.ui.components.SettingsRow
 import com.example.marle.core.ui.components.Switch
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.tokens.Spacing
-import com.example.marle.viewmodels.SettingsViewModel
+import com.example.marle.core.ui.R as CoreUiR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,7 +66,7 @@ private fun SettingsScreenContent(
         containerColor = FinanceTheme.colors.backgroundSurface02,
         topBar = {
             CustomNavigationBar(
-                title = stringResource(R.string.nav_settings)
+                title = stringResource(CoreUiR.string.nav_settings)
             )
         },
         contentWindowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Top)
@@ -93,7 +93,7 @@ private fun SettingsScreenContent(
                         onClick = { navController.navigate(Screen.Language.route) }
                     )
                     SettingsRow(
-                        title = stringResource(R.string.settings_currency),
+                        title = stringResource(CoreUiR.string.settings_currency),
                         subtitle = stringResource(R.string.settings_currency_subtitle),
                         icon = Icons.Rounded.CurrencyExchange,
                         onClick = { navController.navigate(Screen.Currency.route) }
@@ -115,13 +115,13 @@ private fun SettingsScreenContent(
             item {
                 SettingsGroupCard(title = stringResource(R.string.settings_group_data)) {
                     SettingsRow(
-                        title = stringResource(R.string.settings_backup),
+                        title = stringResource(CoreUiR.string.settings_backup),
                         subtitle = stringResource(R.string.settings_backup_subtitle),
                         icon = Icons.Rounded.Backup,
                         onClick = { navController.navigate(Screen.Backup.route) }
                     )
                     SettingsRow(
-                        title = stringResource(R.string.nav_categories),
+                        title = stringResource(CoreUiR.string.nav_categories),
                         subtitle = stringResource(R.string.settings_categories_subtitle),
                         icon = Icons.Rounded.Category,
                         onClick = { navController.navigate(Screen.Categories.route) }
@@ -131,19 +131,19 @@ private fun SettingsScreenContent(
             item {
                 SettingsGroupCard(title = stringResource(R.string.settings_group_misc)) {
                     SettingsRow(
-                        title = stringResource(R.string.settings_beta),
+                        title = stringResource(CoreUiR.string.settings_beta),
                         subtitle = stringResource(R.string.settings_beta_subtitle),
                         icon = Icons.Rounded.Science,
                         onClick = { navController.navigate(Screen.OverviewBeta.route) }
                     )
                     SettingsRow(
-                        title = stringResource(R.string.settings_notifications),
+                        title = stringResource(CoreUiR.string.settings_notifications),
                         subtitle = stringResource(R.string.settings_notifications_subtitle),
                         icon = Icons.Rounded.NotificationsActive,
                         onClick = { navController.navigate(Screen.Reminders.route) }
                     )
                     SettingsRow(
-                        title = stringResource(R.string.settings_about),
+                        title = stringResource(CoreUiR.string.settings_about),
                         subtitle = stringResource(R.string.settings_about_subtitle),
                         icon = Icons.Rounded.Info,
                         onClick = { navController.navigate(Screen.About.route) }

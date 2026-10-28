@@ -41,7 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.marle.R
-import com.example.marle.navigation.Screen
+import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.core.designsystem.theme.ElevationLevel
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
@@ -51,6 +51,7 @@ import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.ui.haptics.LocalHaptics
 import com.example.marle.core.ui.components.AppIcon24
 import com.example.marle.core.ui.haptics.Haptics
+import com.example.marle.core.ui.R as CoreUiR
 
 data class TabItem(
     val label: String,
@@ -181,7 +182,7 @@ private fun AddSlot(
     ) {
         AppIcon24(
             imageVector = Icons.Rounded.Add,
-            contentDescription = stringResource(R.string.add),
+            contentDescription = stringResource(CoreUiR.string.add),
             tint = colors.brandOnDefault
         )
     }
@@ -220,7 +221,7 @@ fun MainNavigationBar(
 @Composable
 private fun navigationTitle(screen: Screen): String = when (screen) {
     Screen.Overview -> stringResource(R.string.nav_overview)
-    Screen.Settings -> stringResource(R.string.nav_settings)
+    Screen.Settings -> stringResource(CoreUiR.string.nav_settings)
     else -> ""
 }
 

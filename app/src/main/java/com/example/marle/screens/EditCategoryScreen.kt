@@ -27,13 +27,13 @@ import androidx.navigation.compose.rememberNavController
 import com.example.marle.R
 import com.example.marle.core.ui.components.AppIcon24
 import com.example.marle.ui.components.AppTextField
-import com.example.marle.ui.components.BackIcon
+import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.BarBackground
 import com.example.marle.core.ui.components.Button
 import com.example.marle.core.ui.components.ButtonBar
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
-import com.example.marle.ui.components.CustomNavigationBar
+import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.ui.components.ModalCard
 import com.example.marle.ui.components.ModalCardAction
 import com.example.marle.core.ui.components.ModalHero
@@ -48,6 +48,7 @@ import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.viewmodels.CategoriesViewModel
 import com.example.marle.core.ui.haptics.Haptics
+import com.example.marle.core.ui.R as CoreUiR
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -125,7 +126,7 @@ private fun EditCategoryScreenContent(
                     {
                         AppIcon24(
                             Icons.Rounded.Delete,
-                            contentDescription = stringResource(R.string.delete),
+                            contentDescription = stringResource(CoreUiR.string.delete),
                             tint = FinanceTheme.colors.errorDefault
                         )
                     }
@@ -295,7 +296,7 @@ private fun EditCategoryScreenContent(
                 )
             },
             primaryAction = ModalCardAction(
-                text = stringResource(R.string.delete),
+                text = stringResource(CoreUiR.string.delete),
                 onClick = {
                     haptics.confirm()
                     showDeleteDialog = false

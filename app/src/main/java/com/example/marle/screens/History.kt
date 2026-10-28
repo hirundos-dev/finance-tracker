@@ -45,13 +45,13 @@ import com.example.marle.core.designsystem.theme.elevationShadow
 import com.example.marle.utils.*
 import com.example.marle.viewmodels.CategoriesViewModel
 import com.example.marle.viewmodels.FinanceViewModel
-import com.example.marle.viewmodels.SettingsViewModel
+import com.example.marle.feature.settings.SettingsViewModel
 import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.example.marle.core.designsystem.theme.ElevationLevel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.marle.navigation.Screen
+import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.core.designsystem.tokens.Spacing
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -64,6 +64,9 @@ import com.example.marle.core.ui.components.BarOrientation
 import com.example.marle.core.ui.components.ButtonBar
 import com.example.marle.core.ui.components.LoadingBlock
 import com.example.marle.core.ui.components.PullToRefresh
+import com.example.marle.core.ui.components.CustomNavigationBar
+import com.example.marle.core.ui.components.BackIcon
+import com.example.marle.core.ui.components.CategoryIcon
 
 private val transactionTypeSaver = Saver<TransactionType?, String>(
     save = { it?.name },

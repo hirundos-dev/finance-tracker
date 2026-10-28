@@ -1,6 +1,5 @@
-package com.example.marle.viewmodels
+package com.example.marle.core.common
 
-import com.example.marle.utils.EventHelper
 import com.example.marle.core.common.SnackbarType
 import com.example.marle.core.common.UiEvent
 import kotlinx.coroutines.CancellationException

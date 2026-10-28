@@ -20,12 +20,12 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.marle.R
 import com.example.marle.core.ui.components.AppIcon24
-import com.example.marle.ui.components.BackIcon
+import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.Button
 import com.example.marle.core.ui.components.ButtonBar
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
-import com.example.marle.ui.components.CustomNavigationBar
+import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.ui.components.EmptyState
 import com.example.marle.core.ui.components.LoadingBlock
 import com.example.marle.ui.components.GoalProgressCell
@@ -34,13 +34,14 @@ import com.example.marle.ui.components.rememberSwipeState
 import com.example.marle.data.Goal
 import com.example.marle.data.availableColors
 import com.example.marle.data.availableIconsByName
-import com.example.marle.navigation.Screen
+import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.core.designsystem.theme.ElevationLevel
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.elevationShadow
 import com.example.marle.viewmodels.GoalWithProgress
 import com.example.marle.viewmodels.GoalsViewModel
+import com.example.marle.core.ui.R as CoreUiR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,7 +69,7 @@ private fun GoalsScreenContent(
         containerColor = FinanceTheme.colors.backgroundSurface02,
         topBar = {
             CustomNavigationBar(
-                title = stringResource(R.string.goals_title),
+                title = stringResource(CoreUiR.string.goals_title),
                 leftIcon = { BackIcon() },
                 leftAction = { navController.popBackStack() }
             )
@@ -136,7 +137,7 @@ private fun GoalsScreenContent(
                         onClick = { navController.navigate(Screen.AddGoal.route) { launchSingleTop = true } },
                         size = ButtonSize.L,
                         variant = ButtonVariant.PRIMARY,
-                        icon = { AppIcon24(Icons.Rounded.Add, contentDescription = stringResource(R.string.add)) }
+                        icon = { AppIcon24(Icons.Rounded.Add, contentDescription = stringResource(CoreUiR.string.add)) }
                     ) { Text(stringResource(R.string.goal_add_button)) }
                 }
             )

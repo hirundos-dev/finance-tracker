@@ -11,8 +11,8 @@ import com.example.marle.ui.components.AppSnackbarHost
 import com.example.marle.ui.components.MainNavigationBar
 import com.example.marle.ui.components.PrivacyHintDialog
 import com.example.marle.navigation.MarleNavGraph
-import com.example.marle.navigation.Screen
-import com.example.marle.utils.EventHelper
+import com.example.marle.core.ui.navigation.Screen
+import com.example.marle.core.common.EventHelper
 import com.example.marle.core.ui.haptics.LocalHaptics
 
 import com.example.marle.viewmodels.BackupViewModel
@@ -20,8 +20,9 @@ import com.example.marle.viewmodels.CashbackViewModel
 import com.example.marle.viewmodels.CategoriesViewModel
 import com.example.marle.viewmodels.FinanceViewModel
 import com.example.marle.viewmodels.GoalsViewModel
-import com.example.marle.viewmodels.SettingsViewModel
+import com.example.marle.feature.settings.SettingsViewModel
 import com.example.marle.core.ui.haptics.Haptics
+import com.example.marle.core.common.FaceDownToggleGate
 
 @Composable
 fun MarleApp(

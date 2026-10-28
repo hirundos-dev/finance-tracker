@@ -49,6 +49,7 @@ import kotlin.math.roundToInt
 import com.example.marle.core.ui.components.AppIcon24
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.haptics.Haptics
+import com.example.marle.core.ui.R as CoreUiR
 
 @Stable
 class SwipeState(private val _activeKey: MutableState<Any?>) {
@@ -88,7 +89,7 @@ fun SwipeButtonLayoutBase(
     val haptics = LocalHaptics.current
 
     val editLabel = stringResource(R.string.change)
-    val deleteLabel = stringResource(R.string.delete)
+    val deleteLabel = stringResource(CoreUiR.string.delete)
 
     val buttonCount = if (onDelete != null) 2 else 1
     val totalButtonsWidth = buttonSize * buttonCount + (if (buttonCount > 1) buttonSpacing else 0.dp) + endPadding + startPadding
@@ -159,7 +160,7 @@ fun SwipeButtonLayoutBase(
                     ) {
                         AppIcon24(
                             Icons.Rounded.Delete,
-                            contentDescription = stringResource(R.string.delete),
+                            contentDescription = stringResource(CoreUiR.string.delete),
                             tint = FinanceTheme.colors.errorDefault
                         )
                     }

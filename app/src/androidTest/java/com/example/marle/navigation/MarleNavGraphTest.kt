@@ -2,6 +2,7 @@ package com.example.marle.navigation
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.example.marle.core.ui.navigation.Screen
 
 class MarleNavGraphTest {
     @Test

@@ -18,6 +18,7 @@ import com.example.marle.core.ui.haptics.LocalHaptics
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import com.example.marle.core.ui.R as CoreUiR
 
 /**
  * Privacy-hint должен быть нашей ModalCard, а не Material AlertDialog.
@@ -99,7 +100,7 @@ class PrivacyHintDialogTest {
         }
         rule.waitForIdle()
 
-        rule.onNode(hasContentDescription(str(R.string.close))).assertIsDisplayed()
+        rule.onNode(hasContentDescription(str(CoreUiR.string.close))).assertIsDisplayed()
     }
 
     @Test
@@ -144,7 +145,7 @@ class PrivacyHintDialogTest {
         }
         rule.waitForIdle()
 
-        rule.onNodeWithContentDescription(str(R.string.close)).performClick()
+        rule.onNodeWithContentDescription(str(CoreUiR.string.close)).performClick()
         rule.waitForIdle()
 
         assertEquals(1, gotIt)

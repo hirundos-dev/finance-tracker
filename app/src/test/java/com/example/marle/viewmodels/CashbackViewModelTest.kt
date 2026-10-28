@@ -7,7 +7,7 @@ import com.example.marle.data.CashbackCategory
 import com.example.marle.data.CashbackEntryRow
 import com.example.marle.data.CashbackRepository
 import com.example.marle.utils.CashbackPeriod
-import com.example.marle.utils.EventHelper
+import com.example.marle.core.common.EventHelper
 import com.example.marle.core.common.SnackbarType
 import com.example.marle.core.common.UiEvent
 import com.example.marle.utils.buildCashbackGroups
@@ -28,6 +28,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import com.example.marle.core.ui.navigation.Screen
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CashbackViewModelTest {

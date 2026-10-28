@@ -28,6 +28,7 @@ import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.ui.components.AppIcon16
 import com.example.marle.core.ui.components.AppIcon24
+import com.example.marle.core.ui.R as CoreUiR
 
 enum class PanelHeaderState { DEFAULT, DRAG, DOWN_POINT }
 
@@ -81,7 +82,7 @@ fun PanelHeader(
                     ) {
                         AppIcon16(
                             imageVector = Icons.Rounded.Close,
-                            contentDescription = stringResource(R.string.close),
+                            contentDescription = stringResource(CoreUiR.string.close),
                             tint = FinanceTheme.colors.textDefault
                         )
                     }

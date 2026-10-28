@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.work.ListenableWorker
 import com.example.marle.data.TransactionRepository
 import com.example.marle.data.UserPreferencesRepository
-import com.example.marle.utils.AppLocaleManager
+import com.example.marle.data.AppLocaleManager
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
 import io.mockk.coVerify

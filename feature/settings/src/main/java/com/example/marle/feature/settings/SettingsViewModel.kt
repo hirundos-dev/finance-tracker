@@ -1,4 +1,4 @@
-package com.example.marle.viewmodels
+package com.example.marle.feature.settings
 
 import android.content.Context
 import android.hardware.Sensor
@@ -7,11 +7,11 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.marle.R
+import com.example.marle.feature.settings.R
 import com.example.marle.data.UserPreferencesRepository
-import com.example.marle.ui.components.FaceDownToggleGate
+import com.example.marle.core.common.FaceDownToggleGate
 import com.example.marle.core.common.Currency
-import com.example.marle.utils.EventHelper
+import com.example.marle.core.common.EventHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,6 +20,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
+import com.example.marle.core.common.safeLaunch
+import com.example.marle.core.ui.R as CoreUiR
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
@@ -62,7 +64,7 @@ class SettingsViewModel @Inject constructor(
     init {
         // Чтение настроек из DataStore может упасть (повреждённый файл): без
         // safeLaunch исключение в viewModelScope роняло процесс.
-        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.settings_save_error)) {
+        viewModelScope.safeLaunch(eventHelper, context.getString(CoreUiR.string.settings_save_error)) {
             privacyHideEnabled.collect { enabled ->
                 if (enabled) {
                     registerSensor()
@@ -117,19 +119,19 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun setPrivacyHideEnabled(enabled: Boolean) {
-        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.settings_save_error)) {
+        viewModelScope.safeLaunch(eventHelper, context.getString(CoreUiR.string.settings_save_error)) {
             userPreferencesRepository.setPrivacyHideEnabled(enabled)
         }
     }
 
     fun setPrivacyHintNever() {
-        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.settings_save_error)) {
+        viewModelScope.safeLaunch(eventHelper, context.getString(CoreUiR.string.settings_save_error)) {
             userPreferencesRepository.setPrivacyHintNever()
         }
     }
 
     fun setCurrency(currency: Currency) {
-        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.settings_save_error)) {
+        viewModelScope.safeLaunch(eventHelper, context.getString(CoreUiR.string.settings_save_error)) {
             userPreferencesRepository.setCurrency(currency)
         }
     }

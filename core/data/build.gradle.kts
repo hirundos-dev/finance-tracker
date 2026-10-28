@@ -16,6 +16,12 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+
+    testOptions {
+        // AppLocaleManagerTest дёргает Configuration.setLocale — заглушки android.jar
+        // должны возвращать дефолты, иначе JVM-тест падает на «not mocked».
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 ksp {

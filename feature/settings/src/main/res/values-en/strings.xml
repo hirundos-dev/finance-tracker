@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_backup_subtitle">Export and import data</string>
+    <string name="settings_group_general">General</string>
+    <string name="settings_group_data">Data</string>
+    <string name="settings_group_misc">Other</string>
+    <string name="settings_categories_subtitle">Manage categories</string>
+    <string name="settings_about_subtitle">Version, license, data</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_subtitle">Light, dark or system</string>
+    <string name="settings_privacy_hide">Hide amounts when flipping the screen</string>
+    <string name="settings_privacy_hide_subtitle">Turn the phone face down — amounts are hidden on all screens</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_subtitle">Russian, English or system</string>
+    <string name="settings_currency_subtitle">Symbol shown with amounts</string>
+    <string name="settings_notifications_subtitle">Reminders about entries and backups</string>
+    <string name="settings_beta_subtitle">Experimental overview screen</string>
+    <string name="language_system">System</string>
+    <string name="language_russian">Русский</string>
+    <string name="language_english">English</string>
+</resources>

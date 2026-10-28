@@ -20,10 +20,14 @@ import com.example.marle.viewmodels.CashbackViewModel
 import com.example.marle.viewmodels.CategoriesViewModel
 import com.example.marle.viewmodels.FinanceViewModel
 import com.example.marle.viewmodels.GoalsViewModel
-import com.example.marle.viewmodels.LanguageViewModel
+import com.example.marle.feature.settings.LanguageViewModel
+import com.example.marle.feature.settings.LanguageScreen
+import com.example.marle.feature.settings.ThemeScreen
+import com.example.marle.feature.settings.SettingsScreen
 import com.example.marle.viewmodels.RemindersViewModel
-import com.example.marle.viewmodels.SettingsViewModel
-import com.example.marle.viewmodels.ThemeViewModel
+import com.example.marle.feature.settings.SettingsViewModel
+import com.example.marle.feature.settings.ThemeViewModel
+import com.example.marle.core.ui.navigation.Screen
 
 private val forwardTransition: AnimatedContentTransitionScope<*>.() -> androidx.compose.animation.EnterTransition = {
     slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(300)) + fadeIn(tween(300))

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_search">Поиск</string>
+    <string name="tab_history">История</string>
+    <string name="close">Закрыть</string>
+    <string name="delete">Удалить</string>
+    <string name="add">Добавить</string>
+    <string name="back">Назад</string>
+    <string name="edit">Редактировать</string>
+    <string name="menu">Меню</string>
+    <string name="categories_title">Категории</string>
+    <string name="goals_title">Цели</string>
+    <string name="nav_categories">Категории расходов</string>
+    <string name="nav_settings">Настройки</string>
+    <string name="settings_backup">Бэкап</string>
+    <string name="settings_currency">Валюта</string>
+    <string name="settings_notifications">Уведомления</string>
+    <string name="settings_beta">Бета-обзор</string>
+    <string name="settings_about">О приложении</string>
+    <string name="settings_save_error">Не удалось сохранить настройку</string>
+</resources>

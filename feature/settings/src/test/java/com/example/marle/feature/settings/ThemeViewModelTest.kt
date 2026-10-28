@@ -1,9 +1,9 @@
-package com.example.marle.viewmodels
+package com.example.marle.feature.settings
 
 import android.content.Context
 import com.example.marle.data.UserPreferencesRepository
 import com.example.marle.core.common.ThemeMode
-import com.example.marle.utils.EventHelper
+import com.example.marle.core.common.EventHelper
 import com.example.marle.core.common.SnackbarType
 import com.example.marle.core.common.UiEvent
 import app.cash.turbine.test

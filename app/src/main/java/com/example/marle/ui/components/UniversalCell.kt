@@ -28,6 +28,7 @@ import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.ui.components.AppIcon24
 import com.example.marle.core.ui.components.CellTag
+import com.example.marle.core.ui.R as CoreUiR
 
 @Composable
 fun UniversalCell(
@@ -135,7 +136,7 @@ fun UniversalCell(
                     ) {
                         AppIcon24(
                             Icons.Rounded.Delete,
-                            contentDescription = stringResource(R.string.delete),
+                            contentDescription = stringResource(CoreUiR.string.delete),
                             tint = FinanceTheme.colors.errorDefault
                         )
                     }

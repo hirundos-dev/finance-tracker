@@ -1,4 +1,4 @@
-package com.example.marle.utils
+package com.example.marle.core.common
 
 import app.cash.turbine.test
 import io.kotest.matchers.shouldBe

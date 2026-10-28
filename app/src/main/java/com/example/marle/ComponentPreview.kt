@@ -13,6 +13,10 @@ import com.example.marle.core.ui.components.*
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.ui.components.Bar
+import com.example.marle.core.ui.components.CustomNavigationBar
+import com.example.marle.core.ui.components.AddIcon
+import com.example.marle.core.ui.components.BackIcon
+import com.example.marle.core.ui.components.SearchIcon
 
 // ===== ПРЕВЬЮ ВСЕХ СОСТОЯНИЙ КОМПОНЕНТА =====
 

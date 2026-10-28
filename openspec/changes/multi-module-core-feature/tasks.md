@@ -55,14 +55,30 @@
 > `:core:data` зависит только от `:core:common` + compose-runtime (`@Stable`), без ui/designsystem.
 
 ## 6. First feature
-- [ ] 6.1 Выбрать самую изолированную фичу (например `:feature:settings`)
-- [ ] 6.2 Создать `feature/settings`
-- [ ] 6.3 Перенести экран, ViewModel (если только для неё), стили
-- [ ] 6.4 Обновить NavGraph в `:app`
-- [ ] 6.5 `./gradlew assembleDebug` — успешно
+- [x] 6.1 Выбрать самую изолированную фичу (например `:feature:settings`)
+- [x] 6.2 Создать `feature/settings`
+- [x] 6.3 Перенести экран, ViewModel (если только для неё), стили
+- [x] 6.4 Обновить NavGraph в `:app`
+- [x] 6.5 `./gradlew assembleDebug` — успешно
+
+> В `:feature:settings` переехали `SettingsScreen`, `ThemeScreen`, `LanguageScreen` и
+> `SettingsViewModel`, `ThemeViewModel`, `LanguageViewModel` + их тесты (17) и свои строки/дроуаблы.
+> Попутно поднято в core то, без чего фича не собиралась: `EventHelper`, `safeLaunch`,
+> `FaceDownSensor` → `:core:common`; `AppLocaleManager` → `:core:data`; `Screen`,
+> `CustomNavigationBar` и функция-иконки (`BackIcon`, `AddIcon`, …) → `:core:ui`.
+> Из-за `android.nonTransitiveRClass=true` общие строки живут в `:core:ui`
+> (`add`, `back`, `close`, `delete`, `nav_settings`, `settings_about`, …) и подключаются
+> как `import com.example.marle.core.ui.R as CoreUiR`.
+>
+> Известный долг: `SettingsViewModel` (приватность/датчик) пока импортируют экраны,
+> оставшиеся в `:app` (`History`, `Dashboard`, `CurrencyScreen`, `CategoryTransactionsScreen`,
+> `GoalTransactionsScreen`, `OverviewBetaScreen`) и `MainActivity`/`MarleApp`. Это допустимо
+> (`:app` → `:feature`), но при выносе этих экранов в свои фичи состояние приватности нужно
+> поднять в core. Экраны `About`, `Reminders`, `Backup`, `Currency` остались в `:app` —
+> они тянут `:core:ui`-компоненты с ресурсами и будут вынесены вместе со своими фичами.
 
 ## 7. Cleanup & verify
-- [ ] 7.1 Убрать пустые пакеты в `:app`
-- [ ] 7.2 `:app` оставить только точку входа + NavGraph
-- [ ] 7.3 `./gradlew testDebugUnitTest` — успешно
-- [ ] 7.4 Зафиксировать в `docs/history.md`
+- [x] 7.1 Убрать пустые пакеты в `:app`
+- [ ] 7.2 `:app` оставить только точку входа + NavGraph — осталось 18 экранов (`screens/`) и 6 ViewModel
+- [x] 7.3 `./gradlew testDebugUnitTest` — успешно
+- [x] 7.4 Зафиксировать в `docs/history.md`

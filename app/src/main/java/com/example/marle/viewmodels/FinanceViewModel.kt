@@ -13,7 +13,7 @@ import com.example.marle.data.TransactionRepository
 import com.example.marle.data.TransactionType
 import android.content.Context
 import com.example.marle.R
-import com.example.marle.utils.EventHelper
+import com.example.marle.core.common.EventHelper
 import com.example.marle.core.common.SnackbarType
 import com.example.marle.core.common.UiEvent
 import com.example.marle.utils.endOfMonth
@@ -28,6 +28,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import javax.inject.Inject
+import com.example.marle.core.common.safeLaunch
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel

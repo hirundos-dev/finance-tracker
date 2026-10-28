@@ -5,7 +5,7 @@ import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.example.marle.data.UserPreferencesRepository
 import com.example.marle.notifications.ReminderScheduler
-import com.example.marle.utils.AppLocaleManager
+import com.example.marle.data.AppLocaleManager
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope

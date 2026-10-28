@@ -19,7 +19,11 @@ android {
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.android)
+    // javax.inject для EventHelper (@Singleton/@Inject).
+    implementation(libs.hilt.android)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotest.assertions.core.jvm)
+    testImplementation(libs.turbine)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

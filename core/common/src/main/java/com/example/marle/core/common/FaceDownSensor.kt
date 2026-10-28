@@ -1,4 +1,4 @@
-package com.example.marle.ui.components
+package com.example.marle.core.common
 
 object FaceDownDetector {
     const val HIDE_THRESHOLD_Z = -8f

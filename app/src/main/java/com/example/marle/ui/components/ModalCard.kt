@@ -62,6 +62,7 @@ import com.example.marle.core.ui.components.AppIcon24
 import com.example.marle.core.ui.components.Button
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
+import com.example.marle.core.ui.R as CoreUiR
 
 enum class ModalCardScrimStyle {
     Light,
@@ -183,7 +184,7 @@ private fun ModalCardBody(
     horizontalMargin: Dp
 ) {
     val contentWidth = cardWidth - horizontalMargin * 2
-    val closeContentDescription = stringResource(R.string.close)
+    val closeContentDescription = stringResource(CoreUiR.string.close)
 
     val currentOnDismiss by rememberUpdatedState(onDismiss)
     val bodyModifier = if (enableSwipeDismiss) {

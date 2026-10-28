@@ -2,6 +2,7 @@ package com.example.marle.utils
 
 import android.content.res.Resources
 import com.example.marle.R
+import com.example.marle.data.AppLocaleManager
 
 /**
  * Названия месяцев и относительных дней для языка приложения.

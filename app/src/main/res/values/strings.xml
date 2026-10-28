@@ -5,10 +5,6 @@
     <!-- Навигация / Заголовки -->
     <string name="nav_overview">Финансы</string>
     <string name="nav_history">История операций</string>
-    <string name="nav_categories">Категории расходов</string>
-    <string name="nav_search">Поиск</string>
-    <string name="nav_settings">Настройки</string>
-    <string name="tab_history">История</string>
 
     <!-- Дашборд -->
     <string name="income_title">Доходы</string>
@@ -19,15 +15,9 @@
     <!-- Формы -->
     <string name="save">Сохранить</string>
     <string name="cancel">Отмена</string>
-    <string name="close">Закрыть</string>
     <string name="apply">Применить</string>
     <string name="retry">Повторить</string>
-    <string name="delete">Удалить</string>
-    <string name="add">Добавить</string>
-    <string name="back">Назад</string>
-    <string name="edit">Редактировать</string>
     <string name="change">Изменить</string>
-    <string name="menu">Меню</string>
     <string name="reset">Сбросить</string>
     <string name="avatar">Аватар</string>
 
@@ -74,17 +64,6 @@
     <string name="empty_no_category_transactions">Нет транзакций в этой категории</string>
 
     <!-- Настройки -->
-    <string name="settings_backup">Бэкап</string>
-    <string name="settings_backup_subtitle">Экспорт и импорт данных</string>
-    <string name="settings_group_general">Общие</string>
-    <string name="settings_group_data">Данные</string>
-    <string name="settings_group_misc">Прочее</string>
-    <string name="settings_categories_subtitle">Управление категориями</string>
-    <string name="settings_about_subtitle">Версия, лицензия, данные</string>
-    <string name="settings_theme">Тема</string>
-    <string name="settings_theme_subtitle">Светлая, тёмная или системная</string>
-    <string name="settings_privacy_hide">Скрыть баланс жестом</string>
-    <string name="settings_privacy_hide_subtitle">Переверните телефон экраном вниз, чтобы скрыть или показать баланс</string>
     <string name="privacy_hint_title">Суммы скрыты</string>
     <string name="privacy_hint_message">Когда экран повёрнут вниз, суммы скрыты на всех экранах.\nПереверните телефон ещё раз — суммы появятся снова.</string>
     <string name="privacy_hint_got_it">Понятно</string>
@@ -95,13 +74,6 @@
     <string name="leaderboard_expand">Развернуть</string>
     <string name="leaderboard_collapse">Свернуть</string>
     <string name="leaderboard_show_more">Показать ещё %1$d</string>
-    <string name="theme_system">Системная</string>
-    <string name="theme_light">Светлая</string>
-    <string name="theme_dark">Тёмная</string>
-    <string name="settings_language">Язык</string>
-    <string name="settings_language_subtitle">Русский, английский или системный</string>
-    <string name="settings_currency">Валюта</string>
-    <string name="settings_currency_subtitle">Обозначение сумм</string>
     <string name="currency_rub">Рубль</string>
     <string name="currency_usd">Доллар</string>
     <string name="currency_eur">Евро</string>
@@ -109,10 +81,6 @@
     <string name="currency_byn">Белорусский рубль</string>
     <string name="currency_gbp">Фунт</string>
     <string name="currency_jpy">Иена</string>
-    <string name="settings_notifications">Уведомления</string>
-    <string name="settings_notifications_subtitle">Напоминания о записях и бекапе</string>
-    <string name="settings_beta">Бета-обзор</string>
-    <string name="settings_beta_subtitle">Экспериментальный экран обзора</string>
     <string name="overview_beta_available_in">Доступно в %1$s</string>
     <string name="overview_beta_available_per_day">Доступно на день</string>
     <string name="overview_beta_toggle_mode">Переключить режим суммы</string>
@@ -120,9 +88,6 @@
     <string name="reminders_section_idle_subtitle">Если операций не было дольше порога</string>
     <string name="reminders_section_backup">Напоминать о бекапе</string>
     <string name="reminders_section_backup_subtitle">Если с экспорта прошло дольше порога</string>
-    <string name="language_system">Системный</string>
-    <string name="language_russian">Русский</string>
-    <string name="language_english">English</string>
     <string name="settings_data_management">Управление данными</string>
     <string name="settings_export_csv">Экспорт в CSV</string>
     <string name="settings_export_xlsx">Экспорт Excel (.xlsx)</string>
@@ -130,7 +95,6 @@
     <string name="settings_import">Импорт</string>
     <string name="settings_total_transactions">Всего транзакций: %d</string>
     <string name="settings_open_downloads">Открыть папку Downloads</string>
-    <string name="settings_about">О приложении</string>
     <string name="settings_version">Версия 1.0.0</string>
     <string name="settings_csv_format">CSV и JSON</string>
     <string name="settings_save_location">В папке Downloads/marle</string>
@@ -147,14 +111,12 @@
     <string name="settings_import_skipped">Пропущено строк с ошибками формата: %1$d</string>
     <string name="settings_import_invalid_file">В файле нет данных бэкапа — изменения не применены</string>
     <string name="settings_import_open_error">Не удалось открыть файл</string>
-    <string name="settings_save_error">Не удалось сохранить настройку</string>
 
     <!-- Поиск -->
     <string name="search_placeholder">Поиск по категориям, заметкам…</string>
 
     <!-- Ошибки -->
     <string name="error_load">Ошибка загрузки</string>
-    <string name="categories_title">Категории</string>
     <string name="app_title">Finance Tracker Compose</string>
     <string name="copyright">© 2025</string>
 
@@ -188,7 +150,6 @@
     <string name="category_delete_dialog_message">Категория будет удалена. Существующие записи останутся, но без категории.</string>
 
     <!-- Цели -->
-    <string name="goals_title">Цели</string>
     <string name="goal_new">Новая цель</string>
     <string name="goal_name_label">Название</string>
     <string name="goal_keyword_label">Ключевое слово</string>

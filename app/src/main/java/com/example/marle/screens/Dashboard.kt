@@ -30,10 +30,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.marle.ui.components.CustomNavigationBar
+import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.DonutChart
-import com.example.marle.ui.components.GoalsIcon
-import com.example.marle.ui.components.HistoryIcon
+import com.example.marle.core.ui.components.GoalsIcon
+import com.example.marle.core.ui.components.HistoryIcon
 import com.example.marle.core.ui.components.Segment
 import com.example.marle.core.ui.components.SegmentedControl
 import com.example.marle.ui.components.UniversalCell
@@ -56,11 +56,12 @@ import com.example.marle.core.common.formatMoney
 import com.example.marle.utils.monthOrYearLabel
 import com.example.marle.viewmodels.FinanceViewModel
 import com.example.marle.viewmodels.MonthData
-import com.example.marle.viewmodels.SettingsViewModel
+import com.example.marle.feature.settings.SettingsViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.Stable
-import com.example.marle.navigation.Screen
+import com.example.marle.core.ui.navigation.Screen
 import android.net.Uri
+import com.example.marle.core.ui.R as CoreUiR
 
 @Stable
 private data class CategoryItemDisplay(
@@ -244,7 +245,7 @@ private fun DashboardContent(
 
                     // Category list
                     Text(
-                        text = stringResource(R.string.categories_title),
+                        text = stringResource(CoreUiR.string.categories_title),
                         style = FinanceTypography.h3,
                         modifier = Modifier.fillMaxWidth()
                     )

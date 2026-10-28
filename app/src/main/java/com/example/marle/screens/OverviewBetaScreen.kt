@@ -53,10 +53,10 @@ import androidx.navigation.NavController
 import com.example.marle.R
 import com.example.marle.data.Bank
 import com.example.marle.data.CashbackCategory
-import com.example.marle.navigation.Screen
-import com.example.marle.ui.components.BackIcon
+import com.example.marle.core.ui.navigation.Screen
+import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.ui.components.CategoryAvatarRow
-import com.example.marle.ui.components.CustomNavigationBar
+import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.theme.MarleTheme
@@ -79,8 +79,9 @@ import com.example.marle.utils.getMonthNamePrepositional
 import com.example.marle.utils.sortGroupsByBestPercent
 import com.example.marle.viewmodels.CashbackViewModel
 import com.example.marle.viewmodels.FinanceViewModel
-import com.example.marle.viewmodels.SettingsViewModel
+import com.example.marle.feature.settings.SettingsViewModel
 import java.time.LocalDate
+import com.example.marle.core.ui.R as CoreUiR
 
 // ponytail: цвета карточки — по моку Figma (Frame 205), токенов в палитре проекта нет;
 // путь апгрейда: перенести в SemanticColors, когда дизайн-токены соберём в Figma
@@ -149,7 +150,7 @@ fun OverviewBetaScreen(
         containerColor = FinanceTheme.colors.backgroundSurface02,
         topBar = {
             CustomNavigationBar(
-                title = stringResource(R.string.settings_beta),
+                title = stringResource(CoreUiR.string.settings_beta),
                 leftIcon = { BackIcon() },
                 leftAction = { navController.popBackStack() }
             )

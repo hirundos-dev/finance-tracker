@@ -21,14 +21,14 @@ import com.example.marle.R
 import com.example.marle.data.Category
 import com.example.marle.data.TransactionType
 import com.example.marle.core.ui.components.AppIcon24
-import com.example.marle.ui.components.BackIcon
+import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.Button
 import com.example.marle.core.ui.components.ButtonBar
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
 import com.example.marle.ui.components.EmptyState
 import com.example.marle.core.ui.components.LoadingBlock
-import com.example.marle.ui.components.CustomNavigationBar
+import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.ui.components.UniversalCell
 import com.example.marle.data.availableColors
 import com.example.marle.data.availableIcons
@@ -40,7 +40,8 @@ import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.theme.elevationShadow
 import com.example.marle.viewmodels.CategoriesViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.marle.navigation.Screen
+import com.example.marle.core.ui.navigation.Screen
+import com.example.marle.core.ui.R as CoreUiR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,7 +70,7 @@ private fun CategoriesScreenContent(
         containerColor = FinanceTheme.colors.backgroundSurface02,
         topBar = {
             CustomNavigationBar(
-                title = stringResource(R.string.nav_categories),
+                title = stringResource(CoreUiR.string.nav_categories),
                 leftIcon = { BackIcon() },
                 leftAction = { navController.popBackStack() }
             )
@@ -145,7 +146,7 @@ private fun CategoriesScreenContent(
                         onClick = { navController.navigate(Screen.AddCategory.route) { launchSingleTop = true } },
                         size = ButtonSize.L,
                         variant = ButtonVariant.PRIMARY,
-                        icon = { AppIcon24(Icons.Rounded.Add, contentDescription = stringResource(R.string.add)) }
+                        icon = { AppIcon24(Icons.Rounded.Add, contentDescription = stringResource(CoreUiR.string.add)) }
                     )                     { Text(stringResource(R.string.category_add_button)) }
                 }
             )

@@ -9,7 +9,7 @@ import com.example.marle.data.CashbackCategory
 import com.example.marle.data.CashbackEntry
 import com.example.marle.data.CashbackRepository
 import com.example.marle.utils.CashbackGroup
-import com.example.marle.utils.EventHelper
+import com.example.marle.core.common.EventHelper
 import com.example.marle.core.common.SnackbarType
 import com.example.marle.core.common.UiEvent
 import com.example.marle.utils.buildCashbackGroups
@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
+import com.example.marle.core.common.safeLaunch
 
 /** Процент категории, который пользователь ввёл на экране добавления кешбэка. */
 data class CategoryPercent(val categoryId: Long, val percent: Double)

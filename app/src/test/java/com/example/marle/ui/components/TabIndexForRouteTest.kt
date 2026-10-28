@@ -1,6 +1,6 @@
 package com.example.marle.ui.components
 
-import com.example.marle.navigation.Screen
+import com.example.marle.core.ui.navigation.Screen
 import io.kotest.matchers.shouldBe
 import org.junit.Test
 

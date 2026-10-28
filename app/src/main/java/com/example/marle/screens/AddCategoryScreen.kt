@@ -25,13 +25,13 @@ import androidx.navigation.compose.rememberNavController
 import com.example.marle.R
 import com.example.marle.core.ui.components.AppIcon24
 import com.example.marle.ui.components.AppTextField
-import com.example.marle.ui.components.BackIcon
+import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.BarBackground
 import com.example.marle.core.ui.components.Button
 import com.example.marle.core.ui.components.ButtonBar
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
-import com.example.marle.ui.components.CustomNavigationBar
+import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.data.TransactionType
 import com.example.marle.data.availableColors
 import com.example.marle.data.availableIcons

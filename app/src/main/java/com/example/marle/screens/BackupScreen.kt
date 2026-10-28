@@ -44,11 +44,11 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import com.example.marle.R
-import com.example.marle.ui.components.BackIcon
+import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.Button
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
-import com.example.marle.ui.components.CustomNavigationBar
+import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.ui.components.ModalCard
 import com.example.marle.ui.components.ModalCardAction
 import com.example.marle.core.ui.components.ModalHero
@@ -60,6 +60,7 @@ import com.example.marle.viewmodels.ImportMode
 import com.example.marle.core.common.AndroidLogger
 import com.example.marle.core.ui.haptics.LocalHaptics
 import com.example.marle.core.ui.haptics.Haptics
+import com.example.marle.core.ui.R as CoreUiR
 
 private val backupLogger = AndroidLogger.getLogger("BackupScreen")
 
@@ -199,7 +200,7 @@ private fun BackupScreenContent(
         containerColor = FinanceTheme.colors.backgroundSurface02,
         topBar = {
             CustomNavigationBar(
-                title = stringResource(R.string.settings_backup),
+                title = stringResource(CoreUiR.string.settings_backup),
                 subtitle = stringResource(R.string.settings_data_management),
                 leftIcon = { BackIcon() },
                 leftAction = { navController.popBackStack() }

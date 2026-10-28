@@ -1,4 +1,4 @@
-package com.example.marle.ui.components
+package com.example.marle.core.common
 
 import io.kotest.matchers.shouldBe
 import org.junit.Test

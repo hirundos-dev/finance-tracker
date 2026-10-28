@@ -12,7 +12,7 @@ import com.example.marle.data.PeriodSummaryDto
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionRepository
 import com.example.marle.data.TransactionType
-import com.example.marle.utils.EventHelper
+import com.example.marle.core.common.EventHelper
 import com.example.marle.core.common.SnackbarType
 import com.example.marle.core.common.UiEvent
 import com.example.marle.utils.endOfMonth

@@ -23,5 +23,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "marle"
-include(":app", ":core:common", ":core:designsystem", ":core:ui", ":core:data")
+include(":app", ":core:common", ":core:designsystem", ":core:ui", ":core:data", ":feature:settings")
  

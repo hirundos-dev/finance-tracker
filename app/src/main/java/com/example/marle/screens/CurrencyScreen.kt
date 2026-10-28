@@ -25,8 +25,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.marle.R
-import com.example.marle.ui.components.BackIcon
-import com.example.marle.ui.components.CustomNavigationBar
+import com.example.marle.core.ui.components.BackIcon
+import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.RadioButton
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
@@ -34,7 +34,8 @@ import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.common.Currency
-import com.example.marle.viewmodels.SettingsViewModel
+import com.example.marle.feature.settings.SettingsViewModel
+import com.example.marle.core.ui.R as CoreUiR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,7 +62,7 @@ private fun CurrencyScreenContent(
         containerColor = FinanceTheme.colors.backgroundSurface02,
         topBar = {
             CustomNavigationBar(
-                title = stringResource(R.string.settings_currency),
+                title = stringResource(CoreUiR.string.settings_currency),
                 leftIcon = { BackIcon() },
                 leftAction = { navController.popBackStack() }
             )

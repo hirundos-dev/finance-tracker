@@ -28,7 +28,7 @@ import com.example.marle.notifications.ReminderScheduler
 import com.example.marle.ui.components.AppStartSplash
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.common.ThemeMode
-import com.example.marle.utils.EventHelper
+import com.example.marle.core.common.EventHelper
 import com.example.marle.core.ui.haptics.Haptics
 import com.example.marle.core.ui.LocalCurrency
 import com.example.marle.core.ui.haptics.LocalHaptics
@@ -41,8 +41,8 @@ import com.example.marle.viewmodels.CashbackViewModel
 import com.example.marle.viewmodels.CategoriesViewModel
 import com.example.marle.viewmodels.FinanceViewModel
 import com.example.marle.viewmodels.GoalsViewModel
-import com.example.marle.viewmodels.SettingsViewModel
-import com.example.marle.viewmodels.ThemeViewModel
+import com.example.marle.feature.settings.SettingsViewModel
+import com.example.marle.feature.settings.ThemeViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.flow.distinctUntilChanged

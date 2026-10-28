@@ -17,7 +17,7 @@ import com.example.marle.data.UserPreferencesRepository
 import com.example.marle.utils.BackupData
 import com.example.marle.utils.BackupManager
 import com.example.marle.utils.CSVHelper
-import com.example.marle.utils.EventHelper
+import com.example.marle.core.common.EventHelper
 import com.example.marle.core.common.SnackbarType
 import com.example.marle.core.common.UiEvent
 import com.example.marle.utils.XlsxHelper

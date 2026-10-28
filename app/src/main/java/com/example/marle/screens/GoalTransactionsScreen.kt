@@ -26,10 +26,10 @@ import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
 import com.example.marle.data.availableColors
 import com.example.marle.data.availableIconsByName
-import com.example.marle.navigation.Screen
+import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.core.ui.components.AppIcon24
-import com.example.marle.ui.components.BackIcon
-import com.example.marle.ui.components.CustomNavigationBar
+import com.example.marle.core.ui.components.BackIcon
+import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.ui.components.EmptyState
 import com.example.marle.ui.components.MaskedAmountText
 import com.example.marle.ui.components.SwipeTransactionRow
@@ -49,7 +49,7 @@ import com.example.marle.core.ui.LocalCurrency
 import com.example.marle.core.common.formatMoney
 import com.example.marle.viewmodels.FinanceViewModel
 import com.example.marle.viewmodels.GoalsViewModel
-import com.example.marle.viewmodels.SettingsViewModel
+import com.example.marle.feature.settings.SettingsViewModel
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle

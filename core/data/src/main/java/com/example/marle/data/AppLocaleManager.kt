@@ -1,4 +1,4 @@
-package com.example.marle.utils
+package com.example.marle.data
 
 import android.content.Context
 import android.content.res.Configuration

@@ -29,8 +29,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
 import androidx.compose.foundation.shape.RoundedCornerShape
 
-import com.example.marle.ui.components.BackIcon
-import com.example.marle.ui.components.CustomNavigationBar
+import com.example.marle.core.ui.components.BackIcon
+import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.ui.components.EmptyState
 import com.example.marle.ui.components.MaskedAmountText
 import com.example.marle.ui.components.AccordionItem
@@ -57,12 +57,12 @@ import com.example.marle.utils.NoteBucket
 import com.example.marle.utils.aggregateNoteBuckets
 import com.example.marle.viewmodels.CategoriesViewModel
 import com.example.marle.viewmodels.FinanceViewModel
-import com.example.marle.viewmodels.SettingsViewModel
+import com.example.marle.feature.settings.SettingsViewModel
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
 import com.example.marle.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.marle.navigation.Screen
+import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.utils.formatDateTime
 import com.example.marle.utils.startOfMonth
 import com.example.marle.utils.endOfMonth

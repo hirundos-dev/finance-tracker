@@ -39,8 +39,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.marle.ui.components.BackIcon
-import com.example.marle.ui.components.CustomNavigationBar
+import com.example.marle.core.ui.components.BackIcon
+import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.data.Category
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType

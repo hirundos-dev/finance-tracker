@@ -35,8 +35,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.marle.R
-import com.example.marle.ui.components.BackIcon
-import com.example.marle.ui.components.CustomNavigationBar
+import com.example.marle.core.ui.components.BackIcon
+import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.Segment
 import com.example.marle.core.ui.components.SegmentedControl
 import com.example.marle.core.ui.components.Switch
@@ -47,6 +47,7 @@ import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.viewmodels.RemindersViewModel
 import androidx.core.content.ContextCompat
+import com.example.marle.core.ui.R as CoreUiR
 
 private val IDLE_OPTIONS = listOf(3, 7, 14)
 private val BACKUP_OPTIONS = listOf(14, 30, 60)
@@ -137,7 +138,7 @@ private fun RemindersScreenContent(
         containerColor = FinanceTheme.colors.backgroundSurface02,
         topBar = {
             CustomNavigationBar(
-                title = stringResource(R.string.settings_notifications),
+                title = stringResource(CoreUiR.string.settings_notifications),
                 leftIcon = { BackIcon() },
                 leftAction = { navController.popBackStack() }
             )
