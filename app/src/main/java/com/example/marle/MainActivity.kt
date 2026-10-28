@@ -36,7 +36,7 @@ import com.example.marle.utils.endOfCurrentMonth
 import com.example.marle.utils.startOfCurrentMonth
 import com.example.marle.core.common.LauncherIconController
 import com.example.marle.core.common.LauncherIconState
-import com.example.marle.viewmodels.BackupViewModel
+import com.example.marle.feature.backup.BackupViewModel
 import com.example.marle.viewmodels.CashbackViewModel
 import com.example.marle.viewmodels.CategoriesViewModel
 import com.example.marle.viewmodels.FinanceViewModel

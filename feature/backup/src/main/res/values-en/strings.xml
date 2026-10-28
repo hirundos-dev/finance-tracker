@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_data_management">Data management</string>
+    <string name="settings_export_csv">Export to CSV</string>
+    <string name="settings_export_xlsx">Export Excel (.xlsx)</string>
+    <string name="settings_export_json">Export JSON (full backup)</string>
+    <string name="settings_import">Import</string>
+    <string name="settings_total_transactions">Total transactions: %d</string>
+    <string name="settings_open_downloads">Open Downloads folder</string>
+    <string name="settings_export_complete">Export finished!\nFile: %s\nFolder: Downloads/marle</string>
+    <string name="settings_export_error">Error exporting data</string>
+    <string name="settings_permission_denied">No access to files. Grant access in the app settings</string>
+    <string name="settings_import_restore_title">Import mode</string>
+    <string name="settings_import_restore_msg">Restore all data or add to existing?</string>
+    <string name="settings_import_restore">Restore (clear everything)</string>
+    <string name="settings_import_merge">Add to existing</string>
+    <string name="settings_import_restore_success">Restored: %1$d transactions, %2$d categories, %3$d goals</string>
+    <string name="settings_import_success">Added: %1$d transactions, %2$d categories, %3$d goals (skipped duplicates: %4$d)</string>
+    <string name="settings_import_error">Import error</string>
+    <string name="settings_import_skipped">Skipped rows with format errors: %1$d</string>
+    <string name="settings_import_invalid_file">No backup data found in the file — nothing was changed</string>
+    <string name="settings_import_open_error">Could not open the file</string>
+</resources>

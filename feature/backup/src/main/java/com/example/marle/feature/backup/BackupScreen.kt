@@ -1,4 +1,4 @@
-package com.example.marle.screens
+package com.example.marle.feature.backup
 
 import android.Manifest
 import android.content.Context
@@ -43,7 +43,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
-import com.example.marle.R
+import com.example.marle.feature.backup.R
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.Button
 import com.example.marle.core.ui.components.ButtonSize
@@ -55,8 +55,6 @@ import com.example.marle.core.ui.components.ModalHero
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
-import com.example.marle.viewmodels.BackupViewModel
-import com.example.marle.viewmodels.ImportMode
 import com.example.marle.core.common.AndroidLogger
 import com.example.marle.core.ui.haptics.LocalHaptics
 import com.example.marle.core.ui.haptics.Haptics

@@ -80,8 +80,20 @@
 > поднять в core. Экраны `About`, `Reminders`, `Backup`, `Currency` остались в `:app` —
 > они тянут `:core:ui`-компоненты с ресурсами и будут вынесены вместе со своими фичами.
 
+## 6a. `:feature:backup`
+- [x] 6a.1 Создать `feature/backup`, перенести `BackupScreen`, `BackupViewModel`, `BackupManager`, `CSVHelper`, `XlsxHelper`, `XlsxReader`, `XlsxWriter`, `ExcelDate` + 7 тестов
+- [x] 6a.2 Перенести строки `settings_*` (20) в ресурсы фичи, `error_load` → `:core:ui`
+- [x] 6a.3 Обновить `settings.gradle.kts`, `app/build.gradle.kts`, импорты в `MainActivity`/`MarleApp`/`NavGraph`
+- [x] 6a.4 `./gradlew assembleDebug` + `testDebugUnitTest` + `:app:assembleDebugAndroidTest` — успешно
+
+> `BackupViewModel` остаётся hoisted в `MainActivity` (activity-scope): импорт не должен
+> отменяться при уходе с экрана, поэтому `:app` → `:feature` зависимость здесь осознанная.
+> `BackupScreen` использует `CoreUiR.string.error_load` и свои `settings_*` строки.
+> Урок модуля: без `testImplementation(libs.org.json)` unit-тесты падают с
+> `JSONObject.optInt not mocked` — org.json в unit-тестах не мокается автоматически.
+
 ## 7. Cleanup & verify
 - [x] 7.1 Убрать пустые пакеты в `:app`
-- [ ] 7.2 `:app` оставить только точку входа + NavGraph — осталось 18 экранов (`screens/`) и 6 ViewModel
+- [ ] 7.2 `:app` оставить только точку входа + NavGraph — осталось 18 файлов в `screens/`, 5 ViewModel (`Finance`, `Categories`, `Goals`, `Cashback`, `Reminders`) и 2 вспомогательных класса дашборда
 - [x] 7.3 `./gradlew testDebugUnitTest` — успешно
 - [x] 7.4 Зафиксировать в `docs/history.md`

@@ -15,7 +15,7 @@ import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.core.common.EventHelper
 import com.example.marle.core.ui.haptics.LocalHaptics
 
-import com.example.marle.viewmodels.BackupViewModel
+import com.example.marle.feature.backup.BackupViewModel
 import com.example.marle.viewmodels.CashbackViewModel
 import com.example.marle.viewmodels.CategoriesViewModel
 import com.example.marle.viewmodels.FinanceViewModel

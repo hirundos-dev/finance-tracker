@@ -77,35 +77,14 @@
     <string name="reminders_section_idle_subtitle">Если операций не было дольше порога</string>
     <string name="reminders_section_backup">Напоминать о бекапе</string>
     <string name="reminders_section_backup_subtitle">Если с экспорта прошло дольше порога</string>
-    <string name="settings_data_management">Управление данными</string>
-    <string name="settings_export_csv">Экспорт в CSV</string>
-    <string name="settings_export_xlsx">Экспорт Excel (.xlsx)</string>
-    <string name="settings_export_json">Экспорт JSON (полный бэкап)</string>
-    <string name="settings_import">Импорт</string>
-    <string name="settings_total_transactions">Всего транзакций: %d</string>
-    <string name="settings_open_downloads">Открыть папку Downloads</string>
     <string name="settings_version">Версия 1.0.0</string>
     <string name="settings_csv_format">CSV и JSON</string>
     <string name="settings_save_location">В папке Downloads/marle</string>
-    <string name="settings_export_complete">Экспорт завершен!\nФайл: %s\nПапка: Downloads/marle</string>
-    <string name="settings_export_error">Ошибка при экспорте данных</string>
-    <string name="settings_permission_denied">Нет доступа к файлам. Разрешите доступ в настройках приложения</string>
-    <string name="settings_import_restore_title">Режим импорта</string>
-    <string name="settings_import_restore_msg">Восстановить все данные или добавить к существующим?</string>
-    <string name="settings_import_restore">Восстановить (очистить всё)</string>
-    <string name="settings_import_merge">Добавить к существующим</string>
-    <string name="settings_import_restore_success">Восстановлено: %1$d транзакций, %2$d категорий, %3$d целей</string>
-    <string name="settings_import_success">Добавлено: %1$d транзакций, %2$d категорий, %3$d целей (пропущено дублей: %4$d)</string>
-    <string name="settings_import_error">Ошибка импорта</string>
-    <string name="settings_import_skipped">Пропущено строк с ошибками формата: %1$d</string>
-    <string name="settings_import_invalid_file">В файле нет данных бэкапа — изменения не применены</string>
-    <string name="settings_import_open_error">Не удалось открыть файл</string>
 
     <!-- Поиск -->
     <string name="search_placeholder">Поиск по категориям, заметкам…</string>
 
     <!-- Ошибки -->
-    <string name="error_load">Ошибка загрузки</string>
     <string name="app_title">Finance Tracker Compose</string>
     <string name="copyright">© 2025</string>
 

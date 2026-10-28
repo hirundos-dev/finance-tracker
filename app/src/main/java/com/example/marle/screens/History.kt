@@ -429,7 +429,7 @@ private fun HistoryScreenContent(
 
                     pagedTransactions.loadState.refresh is LoadState.Error -> {
                         ErrorBlock(
-                            title = stringResource(R.string.error_load),
+                            title = stringResource(CoreUiR.string.error_load),
                             onRetry = { pagedTransactions.retry() },
                             modifier = Modifier.fillMaxSize()
                         )

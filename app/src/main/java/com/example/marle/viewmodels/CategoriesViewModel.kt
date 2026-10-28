@@ -16,6 +16,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.*
 import javax.inject.Inject
 import com.example.marle.core.common.safeLaunch
+import com.example.marle.core.ui.R as CoreUiR
 
 @HiltViewModel
 class CategoriesViewModel @Inject constructor(
@@ -28,9 +29,9 @@ class CategoriesViewModel @Inject constructor(
     val events: Flow<UiEvent> = eventHelper.events
 
     init {
-        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.error_load)) {
+        viewModelScope.safeLaunch(eventHelper, context.getString(CoreUiR.string.error_load)) {
             categoryRepository.onError.collect {
-                eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.error_load), SnackbarType.ERROR))
+                eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(CoreUiR.string.error_load), SnackbarType.ERROR))
             }
         }
     }

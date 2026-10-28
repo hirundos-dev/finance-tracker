@@ -15,7 +15,8 @@ import androidx.navigation.navArgument
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.marle.screens.*
 import com.example.marle.core.designsystem.theme.FinanceTheme
-import com.example.marle.viewmodels.BackupViewModel
+import com.example.marle.feature.backup.BackupViewModel
+import com.example.marle.feature.backup.BackupScreen
 import com.example.marle.viewmodels.CashbackViewModel
 import com.example.marle.viewmodels.CategoriesViewModel
 import com.example.marle.viewmodels.FinanceViewModel

@@ -1,22 +1,18 @@
-package com.example.marle.viewmodels
+package com.example.marle.feature.backup
 
 import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.marle.R
+import com.example.marle.feature.backup.R
 import com.example.marle.data.BackupRestoreRepository
 import com.example.marle.data.CategoryRepository
 import com.example.marle.data.GoalRepository
 import com.example.marle.data.TransactionRepository
 import com.example.marle.data.UserPreferencesRepository
-import com.example.marle.utils.BackupData
-import com.example.marle.utils.BackupManager
-import com.example.marle.utils.CSVHelper
 import com.example.marle.core.common.EventHelper
 import com.example.marle.core.common.SnackbarType
 import com.example.marle.core.common.UiEvent
-import com.example.marle.utils.XlsxHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
@@ -30,6 +26,7 @@ import com.example.marle.core.common.AndroidLogger
 import java.time.LocalDate
 import javax.inject.Inject
 import com.example.marle.core.common.safeLaunch
+import com.example.marle.core.ui.R as CoreUiR
 
 enum class ImportMode { RESTORE, IMPORT }
 
@@ -64,7 +61,7 @@ class BackupViewModel @Inject constructor(
     val isImporting: StateFlow<Boolean> = _isImporting.asStateFlow()
 
     fun refreshTotalCount() {
-        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.error_load)) {
+        viewModelScope.safeLaunch(eventHelper, context.getString(CoreUiR.string.error_load)) {
             _totalTransactions.value = repository.getTransactionCount()
         }
     }
