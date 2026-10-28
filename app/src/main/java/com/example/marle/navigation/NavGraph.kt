@@ -1,5 +1,10 @@
 package com.example.marle.navigation
 
+import com.example.marle.feature.categories.AddCategoryScreen
+import com.example.marle.feature.categories.EditCategoryScreen
+import com.example.marle.feature.categories.CategoriesScreen
+import com.example.marle.feature.categories.CategoryTransactionsScreen
+
 import com.example.marle.feature.transactions.AddTransaction
 import com.example.marle.feature.transactions.EditTransactionScreen
 import com.example.marle.feature.transactions.HistoryScreen
@@ -260,6 +265,8 @@ fun MarleNavGraph(
             val name = backStackEntry.arguments?.getString("name") ?: ""
             val year = backStackEntry.arguments?.getInt("year") ?: LocalDate.now().year
             val month = backStackEntry.arguments?.getInt("month") ?: 1
+            val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
+            val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
             CategoryTransactionsScreen(
                 categoryName = name,
                 year = year,
@@ -267,7 +274,8 @@ fun MarleNavGraph(
                 viewModel = viewModel,
                 categoriesViewModel = categoriesViewModel,
                 navController = navController,
-                settingsViewModel = settingsViewModel
+                privacyHideEnabled = privacyHideEnabled,
+                privacyHidden = privacyHidden
             )
         }
 

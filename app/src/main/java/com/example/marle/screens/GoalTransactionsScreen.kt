@@ -187,7 +187,7 @@ private fun GoalTransactionsScreenContent(
             } else if (transactions.isEmpty()) {
                 EmptyState(
                     painter = painterResource(CoreUiR.drawable.empty_state),
-                    title = stringResource(R.string.empty_no_category_transactions),
+                    title = stringResource(CoreUiR.string.empty_no_category_transactions),
                     modifier = Modifier.fillMaxSize()
                 )
             } else {

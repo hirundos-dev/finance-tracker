@@ -162,8 +162,18 @@
 > `cancel`/`save` переехали в `:core:ui`, поэтому `EditCategoryScreen`/`EditGoalScreen`
 > (пока в `:app`) используют `CoreUiR.string.cancel/save`.
 
+## 6g. `:feature:categories`
+- [x] 6g.1 Перенести `CategoriesScreen`, `AddCategoryScreen`, `EditCategoryScreen`, `CategoryTransactionsScreen` в `:feature:categories`
+- [x] 6g.2 Общие строки `category_color_label`, `category_icon_label`, `empty_no_category_transactions` → `:core:ui` (нужны и `goals`)
+- [x] 6g.3 `CategoryTransactionsScreen` больше не зависит от `SettingsViewModel`: флаги приватности приходят параметрами из `NavGraph`
+- [x] 6g.4 `./gradlew :feature:categories:assembleDebug` + `:app:assembleDebug` + `testDebugUnitTest` (479/0) + `:app:assembleDebugAndroidTest` — успешно
+
+> В `:app`-ресурсах остались осиротевшие комментарии-секции (категории, транзакции,
+> пустые состояния, поиск, ошибки) — убираются одной чисткой вместе с выносом
+> `dashboard`/`overview`, когда в `:app` почти не останется строк.
+
 ## 7. Cleanup & verify
 - [x] 7.1 Убрать пустые пакеты в `:app`
-- [ ] 7.2 `:app` оставить только точку входа + NavGraph — осталось 12 файлов в `screens/` (categories, goals, cashback, dashboard/overview); `viewmodels/`, `utils/` (`HistoryGroups`, `NoteBuckets`) удалены полностью
+- [ ] 7.2 `:app` оставить только точку входа + NavGraph — осталось 8 файлов в `screens/` (goals, cashback, dashboard/overview); `viewmodels/`, `utils/` удалены полностью
 - [x] 7.3 `./gradlew testDebugUnitTest` — успешно
 - [x] 7.4 Зафиксировать в `docs/history.md`

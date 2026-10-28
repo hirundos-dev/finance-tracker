@@ -68,6 +68,7 @@ dependencies {
     implementation(project(":feature:backup"))
     implementation(project(":feature:reminders"))
     implementation(project(":feature:transactions"))
+    implementation(project(":feature:categories"))
 
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.core.ktx)

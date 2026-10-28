@@ -9,27 +9,12 @@
     <string name="no_transactions_short">No transactions</string>
 
     <!-- Категории -->
-    <string name="category_new">New category</string>
-    <string name="category_edit">Edit category</string>
-    <string name="category_add_button">Add category</string>
-    <string name="category_no_categories">No categories</string>
-    <string name="category_empty_hint">Add your first category</string>
-    <string name="category_name_label">Category name</string>
-    <string name="category_icon_label">Icon</string>
-    <string name="category_color_label">Color</string>
-    <string name="category_keywords_label">Keywords</string>
-    <string name="category_keywords_placeholder">comma separated: taxi, metro</string>
 
     <!-- Транзакции -->
 
     <!-- Пустые состояния -->
-    <string name="empty_no_category_transactions">No transactions in this category</string>
 
     <!-- Настройки -->
-    <string name="donut_other">Other</string>
-    <string name="leaderboard_expand">Expand</string>
-    <string name="leaderboard_collapse">Collapse</string>
-    <string name="leaderboard_show_more">Show %1$d more</string>
     <string name="overview_beta_available_in">Available in %1$s</string>
     <string name="overview_beta_available_per_day">Available per day</string>
     <string name="overview_beta_toggle_mode">Toggle amount mode</string>
@@ -50,8 +35,6 @@
     </plurals>
 
     <!-- Уведомления (Snackbar) -->
-    <string name="category_delete_dialog_title">Delete category?</string>
-    <string name="category_delete_dialog_message">The category will be deleted. Existing entries will remain but without a category.</string>
 
     <!-- Goals -->
     <string name="goal_new">New goal</string>

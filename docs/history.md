@@ -1,3 +1,13 @@
+### 2026-10-28 — refactor: экраны категорий → `:feature:categories`
+
+| | |
+|---|---|
+| 🔍 Root Cause | `CategoriesScreen`, `AddCategoryScreen`, `EditCategoryScreen`, `CategoryTransactionsScreen` оставались в `:app`; `CategoryTransactionsScreen` при этом импортировал `SettingsViewModel` из `:feature:settings`, то есть экран, который логически принадлежит фиче категорий, тянул состояние чужой фичи. Это блокировало вынос `categories` и создавало feature → feature зависимость. |
+| 🔧 Fix | Создан `:feature:categories` (`com.example.marle.feature.categories`, без Hilt). Перенесены 4 экрана; 14 строк (`category_*`, `donut_other`, `leaderboard_*`) — в ресурсы фичи, 3 общие строки (`category_color_label`, `category_icon_label`, `empty_no_category_transactions`) — в `:core:ui`, потому что их используют и экраны целей. `CategoryTransactionsScreen` принимает `privacyHideEnabled`/`privacyHidden` булевыми параметрами; `NavGraph` собирает их из `SettingsViewModel` через `collectAsStateWithLifecycle()`. Экраны целей (`AddGoalScreen`, `EditGoalScreen`, `GoalTransactionsScreen`), пока оставшиеся в `:app`, переведены на `CoreUiR` для переехавших строк. |
+| 📡 Blast Zone | Проверены `:feature:categories` (4 экрана, build-файл), `:core:ui` (3 строки на локаль), `:app` (`NavGraph`: импорты 4 экранов + сбор флагов приватности; `AddGoalScreen`/`EditGoalScreen`/`GoalTransactionsScreen`: `CoreUiR`; `app/build.gradle.kts`, `settings.gradle.kts`). Проверки: `:feature:categories:assembleDebug` и `:app:assembleDebug` — успешно; `testDebugUnitTest` — 479 тестов, 0 падений; `:app:assembleDebugAndroidTest` — APK собирается. |
+| ⚠️ Risks | Строки `category_color_label`/`category_icon_label`/`empty_no_category_transactions` больше не существуют в `:app`-ресурсах — любые новые экраны `:app` должны ссылаться на `CoreUiR`. Флаги приватности для `CategoryTransactionsScreen` читаются в `NavGraph` (как и для `History`): при выносе навигации в отдельный модуль сбор состояния придётся переносить. В `:app/values{,-en}/strings.xml` остались пустые секции-комментарии после переноса строк — это долг одной финальной чистки. |
+| ✅ How to Verify | `./gradlew :feature:categories:assembleDebug :app:assembleDebug testDebugUnitTest :app:assembleDebugAndroidTest` — зелёное. В приложении: список категорий показывает иконки/цвета, создание и редактирование сохраняются, удаление спрашивает подтверждение, экран транзакций категории показывает лидерборд по заметкам и свайп-удаление, суммы скрываются при включённой приватности. |
+
 ### 2026-10-28 — refactor: экраны транзакций → `:feature:transactions`
 
 | | |

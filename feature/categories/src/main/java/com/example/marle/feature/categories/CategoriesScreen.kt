@@ -1,4 +1,4 @@
-package com.example.marle.screens
+package com.example.marle.feature.categories
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,7 +17,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.ui.res.painterResource
-import com.example.marle.R
 import com.example.marle.data.Category
 import com.example.marle.data.TransactionType
 import com.example.marle.core.ui.components.AppIcon24

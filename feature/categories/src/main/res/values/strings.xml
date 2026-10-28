@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Строки экрана категорий и его карточки лидерборда. -->
+    <string name="category_new">Новая категория</string>
+    <string name="category_edit">Редактировать категорию</string>
+    <string name="category_add_button">Добавить категорию</string>
+    <string name="category_no_categories">Нет категорий</string>
+    <string name="category_empty_hint">Добавьте первую категорию</string>
+    <string name="category_name_label">Название категории</string>
+    <string name="category_keywords_label">Ключевые слова</string>
+    <string name="category_keywords_placeholder">через запятую: такси, метро</string>
+    <string name="donut_other">Другое</string>
+    <string name="leaderboard_expand">Развернуть</string>
+    <string name="leaderboard_collapse">Свернуть</string>
+    <string name="leaderboard_show_more">Показать ещё %1$d</string>
+    <string name="category_delete_dialog_title">Удалить категорию?</string>
+    <string name="category_delete_dialog_message">Категория будет удалена. Существующие записи останутся, но без категории.</string>
+</resources>

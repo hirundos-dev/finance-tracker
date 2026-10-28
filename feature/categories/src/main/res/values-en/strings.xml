@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_new">New category</string>
+    <string name="category_edit">Edit category</string>
+    <string name="category_add_button">Add category</string>
+    <string name="category_no_categories">No categories</string>
+    <string name="category_empty_hint">Add your first category</string>
+    <string name="category_name_label">Category name</string>
+    <string name="category_keywords_label">Keywords</string>
+    <string name="category_keywords_placeholder">comma separated: taxi, metro</string>
+    <string name="donut_other">Other</string>
+    <string name="leaderboard_expand">Expand</string>
+    <string name="leaderboard_collapse">Collapse</string>
+    <string name="leaderboard_show_more">Show %1$d more</string>
+    <string name="category_delete_dialog_title">Delete category?</string>
+    <string name="category_delete_dialog_message">The category will be deleted. Existing entries will remain but without a category.</string>
+</resources>

@@ -191,7 +191,7 @@ private fun EditGoalScreenContent(
             )
 
             Spacer(modifier = Modifier.height(12.dp))
-            Text(stringResource(R.string.category_icon_label), style = FinanceTypography.label1, color = FinanceTheme.colors.textSoft)
+            Text(stringResource(CoreUiR.string.category_icon_label), style = FinanceTypography.label1, color = FinanceTheme.colors.textSoft)
             Spacer(modifier = Modifier.height(4.dp))
 
             FlowRow(
@@ -233,9 +233,9 @@ private fun EditGoalScreenContent(
             }
 
             Spacer(modifier = Modifier.height(12.dp))
-            Text(stringResource(R.string.category_color_label), style = FinanceTypography.label1, color = FinanceTheme.colors.textSoft)
+            Text(stringResource(CoreUiR.string.category_color_label), style = FinanceTypography.label1, color = FinanceTheme.colors.textSoft)
             Spacer(modifier = Modifier.height(4.dp))
-            val colorLabelBase = stringResource(R.string.category_color_label)
+            val colorLabelBase = stringResource(CoreUiR.string.category_color_label)
 
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),

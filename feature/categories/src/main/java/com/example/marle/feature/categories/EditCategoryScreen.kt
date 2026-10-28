@@ -1,4 +1,4 @@
-package com.example.marle.screens
+package com.example.marle.feature.categories
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,7 +24,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.example.marle.R
 import com.example.marle.core.ui.components.AppIcon24
 import com.example.marle.core.ui.components.AppTextField
 import com.example.marle.core.ui.components.BackIcon
@@ -192,7 +191,7 @@ private fun EditCategoryScreenContent(
             )
 
             Spacer(modifier = Modifier.height(12.dp))
-            Text(stringResource(R.string.category_icon_label), style = FinanceTypography.label1, color = FinanceTheme.colors.textSoft)
+            Text(stringResource(CoreUiR.string.category_icon_label), style = FinanceTypography.label1, color = FinanceTheme.colors.textSoft)
             Spacer(modifier = Modifier.height(4.dp))
 
             FlowRow(
@@ -234,9 +233,9 @@ private fun EditCategoryScreenContent(
             }
 
             Spacer(modifier = Modifier.height(12.dp))
-            Text(stringResource(R.string.category_color_label), style = FinanceTypography.label1, color = FinanceTheme.colors.textSoft)
+            Text(stringResource(CoreUiR.string.category_color_label), style = FinanceTypography.label1, color = FinanceTheme.colors.textSoft)
             Spacer(modifier = Modifier.height(4.dp))
-            val colorLabelBase = stringResource(R.string.category_color_label)
+            val colorLabelBase = stringResource(CoreUiR.string.category_color_label)
 
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),

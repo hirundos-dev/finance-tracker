@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
 
-package com.example.marle.screens
+package com.example.marle.feature.categories
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -57,10 +57,8 @@ import com.example.marle.data.NoteBucket
 import com.example.marle.data.aggregateNoteBuckets
 import com.example.marle.core.presentation.CategoriesViewModel
 import com.example.marle.core.presentation.FinanceViewModel
-import com.example.marle.feature.settings.SettingsViewModel
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
-import com.example.marle.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.utils.formatDateTime
@@ -81,12 +79,11 @@ fun CategoryTransactionsScreen(
     viewModel: FinanceViewModel,
     categoriesViewModel: CategoriesViewModel,
     navController: NavController,
-    settingsViewModel: SettingsViewModel
+    privacyHideEnabled: Boolean,
+    privacyHidden: Boolean
 ) {
     val decodedName = categoryName
 
-    val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
-    val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
     val masked = privacyHideEnabled && privacyHidden
 
     val expenseCats by categoriesViewModel.expenseCategories.collectAsStateWithLifecycle()
@@ -265,7 +262,7 @@ private fun CategoryTransactionsScreenContent(
             } else if (transactions.isEmpty()) {
                 EmptyState(
                     painter = painterResource(CoreUiR.drawable.empty_state),
-                    title = stringResource(R.string.empty_no_category_transactions),
+                    title = stringResource(CoreUiR.string.empty_no_category_transactions),
                     modifier = Modifier.fillMaxSize()
                 )
             } else {

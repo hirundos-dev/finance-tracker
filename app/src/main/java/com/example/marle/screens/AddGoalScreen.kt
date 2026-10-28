@@ -1,5 +1,7 @@
 package com.example.marle.screens
 
+import com.example.marle.core.ui.R as CoreUiR
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -145,7 +147,7 @@ private fun AddGoalScreenContent(
             )
 
             Spacer(modifier = Modifier.height(12.dp))
-            Text(stringResource(R.string.category_icon_label), style = FinanceTypography.label1, color = FinanceTheme.colors.textSoft)
+            Text(stringResource(CoreUiR.string.category_icon_label), style = FinanceTypography.label1, color = FinanceTheme.colors.textSoft)
             Spacer(modifier = Modifier.height(4.dp))
 
             FlowRow(
@@ -187,9 +189,9 @@ private fun AddGoalScreenContent(
             }
 
             Spacer(modifier = Modifier.height(12.dp))
-            Text(stringResource(R.string.category_color_label), style = FinanceTypography.label1, color = FinanceTheme.colors.textSoft)
+            Text(stringResource(CoreUiR.string.category_color_label), style = FinanceTypography.label1, color = FinanceTheme.colors.textSoft)
             Spacer(modifier = Modifier.height(4.dp))
-            val colorLabelBase = stringResource(R.string.category_color_label)
+            val colorLabelBase = stringResource(CoreUiR.string.category_color_label)
 
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),

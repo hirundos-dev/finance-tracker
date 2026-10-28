@@ -82,4 +82,7 @@
     <string name="icon_receipt_long">Receipt</string>
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
+    <string name="category_icon_label">Icon</string>
+    <string name="category_color_label">Color</string>
+    <string name="empty_no_category_transactions">No transactions in this category</string>
 </resources>
