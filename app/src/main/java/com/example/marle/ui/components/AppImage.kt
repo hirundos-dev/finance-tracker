@@ -13,7 +13,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.marle.R
-import com.example.marle.ui.theme.MarleTheme
+import com.example.marle.core.designsystem.theme.MarleTheme
 
 enum class AppImageSize(val dp: Dp) {
     SMALL(80.dp),

@@ -10,8 +10,8 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
-import com.example.marle.utils.AndroidLogger
-import com.example.marle.utils.Level
+import com.example.marle.core.common.AndroidLogger
+import com.example.marle.core.common.Level
 
 // Служебные символы FTS4, которые выбрасываются из запроса: кавычки, звёздочка,
 // скобки, каретка, фигурные скобки, !, ~, обратный слэш. Двоеточия здесь нет

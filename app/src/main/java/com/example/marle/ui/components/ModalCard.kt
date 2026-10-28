@@ -53,11 +53,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.marle.R
-import com.example.marle.ui.theme.FinanceTheme
-import com.example.marle.ui.theme.MarleTheme
-import com.example.marle.ui.theme.FinanceTypography
-import com.example.marle.ui.tokens.Radius
-import com.example.marle.ui.tokens.Spacing
+import com.example.marle.core.designsystem.theme.FinanceTheme
+import com.example.marle.core.designsystem.theme.MarleTheme
+import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.tokens.Radius
+import com.example.marle.core.designsystem.tokens.Spacing
 
 enum class ModalCardScrimStyle {
     Light,

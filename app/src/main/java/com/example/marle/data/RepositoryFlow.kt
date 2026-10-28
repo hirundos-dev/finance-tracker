@@ -6,8 +6,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.retryWhen
-import com.example.marle.utils.AndroidLogger
-import com.example.marle.utils.Level
+import com.example.marle.core.common.AndroidLogger
+import com.example.marle.core.common.Level
 
 /**
  * Гасит ошибки чтения из БД так, чтобы интерфейс не оставался пустым навсегда.

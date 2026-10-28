@@ -9,7 +9,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.example.marle.ui.theme.MarleTheme
+import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.utils.Haptics
 import com.example.marle.utils.LocalHaptics
 import org.junit.Assert.assertEquals

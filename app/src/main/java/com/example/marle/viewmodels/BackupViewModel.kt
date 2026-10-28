@@ -14,8 +14,8 @@ import com.example.marle.utils.BackupData
 import com.example.marle.utils.BackupManager
 import com.example.marle.utils.CSVHelper
 import com.example.marle.utils.EventHelper
-import com.example.marle.utils.SnackbarType
-import com.example.marle.utils.UiEvent
+import com.example.marle.core.common.SnackbarType
+import com.example.marle.core.common.UiEvent
 import com.example.marle.utils.XlsxHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -26,7 +26,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
-import com.example.marle.utils.AndroidLogger
+import com.example.marle.core.common.AndroidLogger
 import java.time.LocalDate
 import javax.inject.Inject
 

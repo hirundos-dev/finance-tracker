@@ -35,10 +35,10 @@ import com.example.marle.R
 import com.example.marle.ui.components.BackIcon
 import com.example.marle.ui.components.CustomNavigationBar
 import com.example.marle.ui.components.RadioButton
-import com.example.marle.ui.theme.FinanceTheme
-import com.example.marle.ui.theme.MarleTheme
-import com.example.marle.ui.theme.FinanceTypography
-import com.example.marle.ui.theme.ThemeMode
+import com.example.marle.core.designsystem.theme.FinanceTheme
+import com.example.marle.core.designsystem.theme.MarleTheme
+import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.common.ThemeMode
 import com.example.marle.viewmodels.ThemeViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)

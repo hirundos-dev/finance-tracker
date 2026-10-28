@@ -1,7 +1,7 @@
 package com.example.marle.data
 
-import com.example.marle.utils.AndroidLogger
-import com.example.marle.utils.Level
+import com.example.marle.core.common.AndroidLogger
+import com.example.marle.core.common.Level
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow

@@ -16,13 +16,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.marle.R
-import com.example.marle.ui.theme.FinanceTheme
-import com.example.marle.ui.theme.MarleTheme
-import com.example.marle.ui.theme.FinanceTypography
-import com.example.marle.ui.tokens.Radius
-import com.example.marle.ui.tokens.Spacing
+import com.example.marle.core.designsystem.theme.FinanceTheme
+import com.example.marle.core.designsystem.theme.MarleTheme
+import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.tokens.Radius
+import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.utils.LocalCurrency
-import com.example.marle.utils.formatMoney
+import com.example.marle.core.common.formatMoney
 
 @Composable
 fun GoalProgressCell(

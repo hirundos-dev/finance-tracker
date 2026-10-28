@@ -8,6 +8,8 @@ import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.Test
+import com.example.marle.core.common.LauncherIconController
+import com.example.marle.core.common.LauncherIconState
 
 class LauncherIconControllerTest {
 

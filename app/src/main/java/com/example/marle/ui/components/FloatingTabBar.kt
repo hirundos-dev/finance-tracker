@@ -42,12 +42,12 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.marle.R
 import com.example.marle.navigation.Screen
-import com.example.marle.ui.theme.ElevationLevel
-import com.example.marle.ui.theme.FinanceTheme
-import com.example.marle.ui.theme.MarleTheme
-import com.example.marle.ui.theme.FinanceTypography
-import com.example.marle.ui.theme.elevationShadow
-import com.example.marle.ui.tokens.Spacing
+import com.example.marle.core.designsystem.theme.ElevationLevel
+import com.example.marle.core.designsystem.theme.FinanceTheme
+import com.example.marle.core.designsystem.theme.MarleTheme
+import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.theme.elevationShadow
+import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.utils.LocalHaptics
 
 data class TabItem(

@@ -3,7 +3,7 @@ package com.example.marle.utils
 import android.content.Context
 import android.content.res.Configuration
 import com.example.marle.data.UserPreferencesRepository
-import com.example.marle.ui.theme.LanguageMode
+import com.example.marle.core.common.LanguageMode
 import kotlinx.coroutines.flow.first
 import java.util.Locale
 import javax.inject.Inject

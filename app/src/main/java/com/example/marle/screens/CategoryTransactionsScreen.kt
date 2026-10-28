@@ -41,18 +41,18 @@ import com.example.marle.ui.components.LoadingBlock
 import com.example.marle.ui.components.UniversalCell
 import com.example.marle.ui.components.SwipeState
 import com.example.marle.ui.CategoryVisuals
-import com.example.marle.ui.tokens.Radius
+import com.example.marle.core.designsystem.tokens.Radius
 
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
 import com.example.marle.data.availableIconsByName
-import com.example.marle.ui.theme.ElevationLevel
-import com.example.marle.ui.theme.FinanceTheme
-import com.example.marle.ui.theme.MarleTheme
-import com.example.marle.ui.theme.FinanceTypography
-import com.example.marle.ui.theme.elevationShadow
+import com.example.marle.core.designsystem.theme.ElevationLevel
+import com.example.marle.core.designsystem.theme.FinanceTheme
+import com.example.marle.core.designsystem.theme.MarleTheme
+import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.theme.elevationShadow
 import com.example.marle.utils.LocalCurrency
-import com.example.marle.utils.formatMoney
+import com.example.marle.core.common.formatMoney
 import com.example.marle.utils.NoteBucket
 import com.example.marle.utils.aggregateNoteBuckets
 import com.example.marle.viewmodels.CategoriesViewModel

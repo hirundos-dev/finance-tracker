@@ -1,4 +1,4 @@
-pluginManagement {
+﻿pluginManagement {
     repositories {
         google {
             content {
@@ -23,5 +23,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "marle"
-include(":app")
+include(":app", ":core:common", ":core:designsystem", ":core:ui", ":core:data")
  

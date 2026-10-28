@@ -12,7 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.marle.R
-import com.example.marle.ui.theme.MarleTheme
+import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.utils.Haptics
 import com.example.marle.utils.LocalHaptics
 import org.junit.Assert.assertEquals

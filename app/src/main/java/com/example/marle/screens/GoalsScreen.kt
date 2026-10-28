@@ -35,10 +35,10 @@ import com.example.marle.data.Goal
 import com.example.marle.data.availableColors
 import com.example.marle.data.availableIconsByName
 import com.example.marle.navigation.Screen
-import com.example.marle.ui.theme.ElevationLevel
-import com.example.marle.ui.theme.FinanceTheme
-import com.example.marle.ui.theme.MarleTheme
-import com.example.marle.ui.theme.elevationShadow
+import com.example.marle.core.designsystem.theme.ElevationLevel
+import com.example.marle.core.designsystem.theme.FinanceTheme
+import com.example.marle.core.designsystem.theme.MarleTheme
+import com.example.marle.core.designsystem.theme.elevationShadow
 import com.example.marle.viewmodels.GoalWithProgress
 import com.example.marle.viewmodels.GoalsViewModel
 

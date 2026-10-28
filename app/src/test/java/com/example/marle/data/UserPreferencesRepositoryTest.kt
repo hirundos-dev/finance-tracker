@@ -6,9 +6,9 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.core.DataStore
 import app.cash.turbine.test
-import com.example.marle.ui.theme.LanguageMode
-import com.example.marle.ui.theme.ThemeMode
-import com.example.marle.utils.Currency
+import com.example.marle.core.common.LanguageMode
+import com.example.marle.core.common.ThemeMode
+import com.example.marle.core.common.Currency
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi

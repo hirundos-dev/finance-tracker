@@ -33,11 +33,11 @@ import com.example.marle.ui.components.UniversalCell
 import com.example.marle.data.availableColors
 import com.example.marle.data.availableIcons
 import com.example.marle.data.availableIconsByName
-import com.example.marle.ui.theme.ElevationLevel
-import com.example.marle.ui.theme.FinanceTheme
-import com.example.marle.ui.theme.MarleTheme
-import com.example.marle.ui.theme.FinanceTypography
-import com.example.marle.ui.theme.elevationShadow
+import com.example.marle.core.designsystem.theme.ElevationLevel
+import com.example.marle.core.designsystem.theme.FinanceTheme
+import com.example.marle.core.designsystem.theme.MarleTheme
+import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.theme.elevationShadow
 import com.example.marle.viewmodels.CategoriesViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.marle.navigation.Screen

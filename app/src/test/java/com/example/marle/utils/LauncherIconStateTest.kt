@@ -2,6 +2,7 @@ package com.example.marle.utils
 
 import io.kotest.matchers.shouldBe
 import org.junit.Test
+import com.example.marle.core.common.LauncherIconState
 
 class LauncherIconStateTest {
 

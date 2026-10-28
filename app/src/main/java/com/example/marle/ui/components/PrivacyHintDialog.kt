@@ -6,7 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.marle.R
-import com.example.marle.ui.theme.MarleTheme
+import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.utils.LocalHaptics
 
 /**

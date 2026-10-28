@@ -11,11 +11,11 @@ import androidx.compose.ui.unit.dp
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
 import com.example.marle.ui.CategoryVisuals
-import com.example.marle.ui.theme.FinanceTheme
-import com.example.marle.ui.theme.MarleTheme
-import com.example.marle.ui.theme.FinanceTypography
+import com.example.marle.core.designsystem.theme.FinanceTheme
+import com.example.marle.core.designsystem.theme.MarleTheme
+import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.utils.LocalCurrency
-import com.example.marle.utils.formatMoney
+import com.example.marle.core.common.formatMoney
 
 @Composable
 fun SwipeTransactionRow(

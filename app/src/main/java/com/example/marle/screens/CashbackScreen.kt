@@ -31,10 +31,10 @@ import com.example.marle.ui.components.CustomNavigationBar
 import com.example.marle.ui.components.EmptyState
 import com.example.marle.ui.components.Segment
 import com.example.marle.ui.components.SegmentedControl
-import com.example.marle.ui.theme.FinanceTheme
-import com.example.marle.ui.theme.FinanceTypography
-import com.example.marle.ui.tokens.Radius
-import com.example.marle.ui.tokens.Spacing
+import com.example.marle.core.designsystem.theme.FinanceTheme
+import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.tokens.Radius
+import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.utils.CashbackGroup
 import com.example.marle.utils.formatPercent
 import com.example.marle.viewmodels.CashbackViewModel

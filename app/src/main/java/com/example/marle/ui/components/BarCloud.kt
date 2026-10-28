@@ -6,10 +6,10 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.marle.ui.tokens.Spacing
+import com.example.marle.core.designsystem.tokens.Spacing
 import androidx.compose.material3.Text
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.marle.ui.theme.MarleTheme
+import com.example.marle.core.designsystem.theme.MarleTheme
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

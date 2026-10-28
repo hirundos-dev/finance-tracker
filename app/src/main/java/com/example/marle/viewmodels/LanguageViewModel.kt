@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.marle.R
 import com.example.marle.data.UserPreferencesRepository
-import com.example.marle.ui.theme.LanguageMode
+import com.example.marle.core.common.LanguageMode
 import com.example.marle.utils.AppLocaleManager
 import com.example.marle.utils.EventHelper
 import dagger.hilt.android.lifecycle.HiltViewModel

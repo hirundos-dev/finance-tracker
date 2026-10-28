@@ -23,7 +23,7 @@ import com.example.marle.data.CashbackCategory
 import com.example.marle.data.CashbackColorPaletteSize
 import com.example.marle.data.CashbackColorUnset
 import com.example.marle.data.availableIconsByName
-import com.example.marle.ui.theme.categoryPalette
+import com.example.marle.core.designsystem.theme.categoryPalette
 
 /**
  * Иконка категории кешбэка.

@@ -9,8 +9,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.marle.ui.components.*
-import com.example.marle.ui.theme.MarleTheme
-import com.example.marle.ui.tokens.Spacing
+import com.example.marle.core.designsystem.theme.MarleTheme
+import com.example.marle.core.designsystem.tokens.Spacing
 
 // ===== ПРЕВЬЮ ВСЕХ СОСТОЯНИЙ КОМПОНЕНТА =====
 

@@ -36,9 +36,9 @@ import com.example.marle.ui.components.CustomNavigationBar
 import com.example.marle.ui.components.SettingsGroupCard
 import com.example.marle.ui.components.SettingsRow
 import com.example.marle.ui.components.Switch
-import com.example.marle.ui.theme.FinanceTheme
-import com.example.marle.ui.theme.MarleTheme
-import com.example.marle.ui.tokens.Spacing
+import com.example.marle.core.designsystem.theme.FinanceTheme
+import com.example.marle.core.designsystem.theme.MarleTheme
+import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.viewmodels.SettingsViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)

@@ -18,9 +18,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.example.marle.ui.theme.FinanceTheme
+import com.example.marle.core.designsystem.theme.FinanceTheme
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.marle.ui.theme.MarleTheme
+import com.example.marle.core.designsystem.theme.MarleTheme
 
 private val ProgressBarHeight = 8.dp
 private val ProgressBarCornerRadius = 4.dp

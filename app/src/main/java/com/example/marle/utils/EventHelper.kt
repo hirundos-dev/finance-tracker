@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.example.marle.core.common.UiEvent
 
 @Singleton
 class EventHelper @Inject constructor() {

@@ -1,6 +1,6 @@
 package com.example.marle.data
 
-import com.example.marle.ui.theme.categoryPalette
+import com.example.marle.core.designsystem.theme.categoryPalette
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import org.junit.Test

@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
 import com.example.marle.data.UserPreferencesRepository
-import com.example.marle.ui.theme.LanguageMode
+import com.example.marle.core.common.LanguageMode
 import io.kotest.matchers.shouldBe
 import io.mockk.coVerify
 import io.mockk.every

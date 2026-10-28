@@ -42,13 +42,13 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.marle.R
-import com.example.marle.ui.theme.ElevationLevel
-import com.example.marle.ui.theme.FinanceTheme
-import com.example.marle.ui.theme.FinanceTypography
-import com.example.marle.ui.theme.MarleTheme
-import com.example.marle.ui.theme.elevationShadow
-import com.example.marle.ui.tokens.Radius
-import com.example.marle.ui.tokens.Spacing
+import com.example.marle.core.designsystem.theme.ElevationLevel
+import com.example.marle.core.designsystem.theme.FinanceTheme
+import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.theme.MarleTheme
+import com.example.marle.core.designsystem.theme.elevationShadow
+import com.example.marle.core.designsystem.tokens.Radius
+import com.example.marle.core.designsystem.tokens.Spacing
 
 private val SearchFieldShape = RoundedCornerShape(Radius.btn)
 

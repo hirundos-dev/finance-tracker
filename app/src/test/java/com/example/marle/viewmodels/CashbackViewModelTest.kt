@@ -8,8 +8,8 @@ import com.example.marle.data.CashbackEntryRow
 import com.example.marle.data.CashbackRepository
 import com.example.marle.utils.CashbackPeriod
 import com.example.marle.utils.EventHelper
-import com.example.marle.utils.SnackbarType
-import com.example.marle.utils.UiEvent
+import com.example.marle.core.common.SnackbarType
+import com.example.marle.core.common.UiEvent
 import com.example.marle.utils.buildCashbackGroups
 import com.example.marle.utils.cashbackPeriod
 import io.kotest.matchers.shouldBe

@@ -3,6 +3,7 @@ package com.example.marle.utils
 import io.kotest.matchers.shouldBe
 import org.junit.Test
 import java.time.LocalDate
+import com.example.marle.core.common.computeAvailableCard
 
 class AvailableCardCalcTest {
 

@@ -5,6 +5,8 @@ import com.example.marle.data.CashbackCategory
 import com.example.marle.data.CashbackEntryRow
 import java.time.LocalDate
 import java.util.Locale
+import com.example.marle.core.common.formatAmountEdit
+import com.example.marle.core.common.parseAmountEdit
 
 /** Месяц кешбэка: `month` — 0..11 (январь = 0), как в БД. */
 data class CashbackPeriod(val year: Int, val month: Int)

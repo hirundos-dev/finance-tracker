@@ -7,8 +7,8 @@ import com.example.marle.data.GoalProgress
 import com.example.marle.data.GoalRepository
 import com.example.marle.data.TransactionRepository
 import com.example.marle.data.TransactionType
-import com.example.marle.utils.SnackbarType
-import com.example.marle.utils.UiEvent
+import com.example.marle.core.common.SnackbarType
+import com.example.marle.core.common.UiEvent
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery

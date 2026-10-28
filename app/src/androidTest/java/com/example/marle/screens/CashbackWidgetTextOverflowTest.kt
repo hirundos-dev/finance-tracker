@@ -19,8 +19,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.marle.ui.theme.MarleTheme
-import com.example.marle.ui.theme.OnestFont
+import com.example.marle.core.designsystem.theme.MarleTheme
+import com.example.marle.core.designsystem.theme.OnestFont
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test

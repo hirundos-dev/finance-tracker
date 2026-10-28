@@ -14,15 +14,15 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.marle.ui.theme.FinanceTheme
-import com.example.marle.ui.theme.MarleTheme
-import com.example.marle.ui.theme.FinanceTypography
-import com.example.marle.ui.tokens.Radius
-import com.example.marle.ui.tokens.Spacing
+import com.example.marle.core.designsystem.theme.FinanceTheme
+import com.example.marle.core.designsystem.theme.MarleTheme
+import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.tokens.Radius
+import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.utils.EventHelper
 import com.example.marle.utils.LocalHaptics
-import com.example.marle.utils.SnackbarType
-import com.example.marle.utils.UiEvent
+import com.example.marle.core.common.SnackbarType
+import com.example.marle.core.common.UiEvent
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 

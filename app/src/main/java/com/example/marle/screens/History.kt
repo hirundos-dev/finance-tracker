@@ -38,10 +38,10 @@ import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
 import com.example.marle.ui.CategoryVisuals
 import com.example.marle.ui.rememberCategoryVisuals
-import com.example.marle.ui.theme.FinanceTheme
-import com.example.marle.ui.theme.MarleTheme
-import com.example.marle.ui.theme.FinanceTypography
-import com.example.marle.ui.theme.elevationShadow
+import com.example.marle.core.designsystem.theme.FinanceTheme
+import com.example.marle.core.designsystem.theme.MarleTheme
+import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.theme.elevationShadow
 import com.example.marle.utils.*
 import com.example.marle.viewmodels.CategoriesViewModel
 import com.example.marle.viewmodels.FinanceViewModel
@@ -49,10 +49,10 @@ import com.example.marle.viewmodels.SettingsViewModel
 import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
-import com.example.marle.ui.theme.ElevationLevel
+import com.example.marle.core.designsystem.theme.ElevationLevel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.marle.navigation.Screen
-import com.example.marle.ui.tokens.Spacing
+import com.example.marle.core.designsystem.tokens.Spacing
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow

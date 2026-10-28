@@ -52,12 +52,12 @@ import com.example.marle.ui.components.CustomNavigationBar
 import com.example.marle.ui.components.ModalCard
 import com.example.marle.ui.components.ModalCardAction
 import com.example.marle.ui.components.ModalHero
-import com.example.marle.ui.theme.FinanceTheme
-import com.example.marle.ui.theme.MarleTheme
-import com.example.marle.ui.theme.FinanceTypography
+import com.example.marle.core.designsystem.theme.FinanceTheme
+import com.example.marle.core.designsystem.theme.MarleTheme
+import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.viewmodels.BackupViewModel
 import com.example.marle.viewmodels.ImportMode
-import com.example.marle.utils.AndroidLogger
+import com.example.marle.core.common.AndroidLogger
 import com.example.marle.utils.LocalHaptics
 
 private val backupLogger = AndroidLogger.getLogger("BackupScreen")

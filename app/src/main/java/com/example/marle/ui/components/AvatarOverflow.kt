@@ -12,8 +12,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.example.marle.ui.theme.FinanceTheme
-import com.example.marle.ui.theme.FinanceTypography
+import com.example.marle.core.designsystem.theme.FinanceTheme
+import com.example.marle.core.designsystem.theme.FinanceTypography
 
 /**
  * Кружок переполнения «+N»: сколько элементов не поместилось в ряд.

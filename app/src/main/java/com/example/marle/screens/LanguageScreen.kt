@@ -35,12 +35,12 @@ import com.example.marle.R
 import com.example.marle.ui.components.BackIcon
 import com.example.marle.ui.components.CustomNavigationBar
 import com.example.marle.ui.components.RadioButton
-import com.example.marle.ui.theme.FinanceTheme
-import com.example.marle.ui.theme.MarleTheme
-import com.example.marle.ui.theme.FinanceTypography
-import com.example.marle.ui.theme.LanguageMode
-import com.example.marle.ui.tokens.Radius
-import com.example.marle.ui.tokens.Spacing
+import com.example.marle.core.designsystem.theme.FinanceTheme
+import com.example.marle.core.designsystem.theme.MarleTheme
+import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.common.LanguageMode
+import com.example.marle.core.designsystem.tokens.Radius
+import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.viewmodels.LanguageViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 

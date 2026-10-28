@@ -3,6 +3,10 @@ package com.example.marle.utils
 import io.kotest.matchers.shouldBe
 import org.junit.Test
 import java.util.Locale
+import com.example.marle.core.common.Currency
+import com.example.marle.core.common.formatMoney
+import com.example.marle.core.common.formatAmountEdit
+import com.example.marle.core.common.parseAmountEdit
 
 private val ru = Locale.forLanguageTag("ru-RU")
 private val en = Locale.US

@@ -29,3 +29,7 @@ local.properties
 
 # Локальный индекс codegraph (MCP): строится командой `codegraph init`, в git не нужен.
 /.codegraph/
+
+# Артефакты сборки модулей (мультимодульная структура): /build покрывает только корень.
+/core/*/build/
+/feature/*/build/

@@ -2,11 +2,11 @@ package com.example.marle.viewmodels
 
 import android.content.Context
 import com.example.marle.data.UserPreferencesRepository
-import com.example.marle.ui.theme.LanguageMode
+import com.example.marle.core.common.LanguageMode
 import com.example.marle.utils.AppLocaleManager
 import com.example.marle.utils.EventHelper
-import com.example.marle.utils.SnackbarType
-import com.example.marle.utils.UiEvent
+import com.example.marle.core.common.SnackbarType
+import com.example.marle.core.common.UiEvent
 import app.cash.turbine.test
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
