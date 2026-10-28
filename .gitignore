@@ -26,3 +26,6 @@ local.properties
 # Рабочая папка superpowers sdd (леджер/отчёты задач): в git не ведём.
 # `.superpowers/audit/*` — evidence, на него ссылаются backlog.md и docs/audit/, он отслеживается.
 /.superpowers/sdd/
+
+# Локальный индекс codegraph (MCP): строится командой `codegraph init`, в git не нужен.
+/.codegraph/
