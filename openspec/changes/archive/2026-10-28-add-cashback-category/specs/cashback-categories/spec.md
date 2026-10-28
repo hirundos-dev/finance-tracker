@@ -3,7 +3,7 @@
 ## Purpose
 Справочник кастомных и преднастроенных категорий кешбэка. Позволяет пользователю создать собственную категорию с иконкой и цветом.
 
-## Requirements
+## ADDED Requirements
 
 ### Requirement: Add custom cashback category
 Пользователь должен иметь возможность добавить кастомную категорию кешбэка из экрана `AddCashbackScreen`.
@@ -38,3 +38,7 @@
 
 ### Requirement: Palette consistency
 Для категорий кешбэка используется `categoryPalette`, а не `availableColors`.
+
+#### Scenario: Palette source
+- **WHEN** рендерится иконка или цвет категории кешбэка
+- **THEN** цвет берётся из `categoryPalette`, а не из `availableColors` категорий операций
