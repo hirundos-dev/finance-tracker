@@ -107,8 +107,14 @@
 > приходить, пока данные приложения не очищены или пока не добавлен одноразовый
 > `cancelUniqueWork`-миграция. Для чистой установки проблемы нет.
 
+## 6c. `About`/`Currency` → `:feature:settings`
+- [x] 6c.1 Перенести `AboutScreen`, `CurrencyScreen` в `:feature:settings`
+- [x] 6c.2 Перенести 12 строк (`app_title`, `copyright`, `settings_version`, `settings_csv_format`, `settings_save_location`, `currency_*`)
+- [x] 6c.3 Явные импорты в `NavGraph` (wildcard `screens.*` сохранён для остальных)
+- [x] 6c.4 `./gradlew assembleDebug` + `testDebugUnitTest` + `:app:assembleDebugAndroidTest` — успешно
+
 ## 7. Cleanup & verify
 - [x] 7.1 Убрать пустые пакеты в `:app`
-- [ ] 7.2 `:app` оставить только точку входа + NavGraph — осталось 17 файлов в `screens/`, 4 ViewModel (`Finance`, `Categories`, `Goals`, `Cashback`) и 2 вспомогательных класса дашборда
+- [ ] 7.2 `:app` оставить только точку входа + NavGraph — осталось 15 файлов в `screens/`, 4 ViewModel (`Finance`, `Categories`, `Goals`, `Cashback`) и 2 вспомогательных класса дашборда
 - [x] 7.3 `./gradlew testDebugUnitTest` — успешно
 - [x] 7.4 Зафиксировать в `docs/history.md`

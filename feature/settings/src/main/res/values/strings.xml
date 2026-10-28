@@ -21,4 +21,16 @@
     <string name="language_system">Системный</string>
     <string name="language_russian">Русский</string>
     <string name="language_english">English</string>
+    <string name="currency_rub">Рубль</string>
+    <string name="currency_usd">Доллар</string>
+    <string name="currency_eur">Евро</string>
+    <string name="currency_kzt">Тенге</string>
+    <string name="currency_byn">Белорусский рубль</string>
+    <string name="currency_gbp">Фунт</string>
+    <string name="currency_jpy">Иена</string>
+    <string name="settings_version">Версия 1.0.0</string>
+    <string name="settings_csv_format">CSV и JSON</string>
+    <string name="settings_save_location">В папке Downloads/marle</string>
+    <string name="app_title">Finance Tracker Compose</string>
+    <string name="copyright">© 2025</string>
 </resources>

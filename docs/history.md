@@ -1,3 +1,13 @@
+### 2026-10-28 — refactor: About и Currency в `:feature:settings`
+
+| | |
+|---|---|
+| 🔍 Root Cause | `AboutScreen` и `CurrencyScreen` — часть настроек (версия/лицензия и выбор валюты через `SettingsViewModel`), но лежали в `:app/screens`, из-за чего 12 строк (`app_title`, `copyright`, `settings_version`, `settings_csv_format`, `settings_save_location`, `currency_*`) оставались в ресурсах приложения, а `:app` держал UI, целиком принадлежащий фиче. |
+| 🔧 Fix | Оба экрана перенесены в `feature/settings/src/main/java/com/example/marle/feature/settings` (пакет `com.example.marle.feature.settings`), 12 строк — в `feature/settings/src/main/res/values{,-en}`. `import com.example.marle.R` переписан на R фичи, импорт `SettingsViewModel` удалён (однопакетный). В `NavGraph` добавлены явные импорты `AboutScreen`/`CurrencyScreen`, т.к. wildcard `com.example.marle.screens.*` остался для остальных экранов. Логика и сигнатуры Composable не менялись. |
+| 📡 Blast Zone | Проверены `:feature:settings` (экраны, ресурсы), `:app` (`NavGraph` — только импорты), `app/src/main/res/values{,-en}` (12 ключей удалены, конфликтов имён с `core:ui` нет: все ключи были уникальны для этих двух экранов). Других потребителей `AboutScreen`/`CurrencyScreen` нет (ни в `test`, ни в `androidTest`). Проверки: `assembleDebug` — успешно; `testDebugUnitTest` — 479 тестов, 0 падений; `:app:assembleDebugAndroidTest` — APK собирается. |
+| ⚠️ Risks | Экраны используют `CoreUiR.string.settings_about`/`settings_currency` из `:core:ui` и `R.string.currency_*` из своей фичи — при будущем переносе валют в отдельную фичу ключи придётся двигать вместе с ней. Визуально ничего не менялось, поэтому скриншот-тестов не потребовалось. |
+| ✅ How to Verify | `./gradlew assembleDebug testDebugUnitTest` — зелёное; в приложении: Настройки → «О приложении» (версия, копирайт, формат CSV, папка сохранения) и Настройки → «Валюта» (7 валют, выбор сохраняется и отражается на Главной). |
+
 ### 2026-10-28 — refactor: вынести reminders в `:feature:reminders`
 
 | | |

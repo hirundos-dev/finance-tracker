@@ -28,6 +28,8 @@ import com.example.marle.feature.settings.SettingsScreen
 import com.example.marle.feature.reminders.RemindersViewModel
 import com.example.marle.feature.reminders.RemindersScreen
 import com.example.marle.feature.settings.SettingsViewModel
+import com.example.marle.feature.settings.CurrencyScreen
+import com.example.marle.feature.settings.AboutScreen
 import com.example.marle.feature.settings.ThemeViewModel
 import com.example.marle.core.ui.navigation.Screen
 

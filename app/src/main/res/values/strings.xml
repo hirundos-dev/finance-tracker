@@ -63,26 +63,14 @@
     <string name="leaderboard_expand">Развернуть</string>
     <string name="leaderboard_collapse">Свернуть</string>
     <string name="leaderboard_show_more">Показать ещё %1$d</string>
-    <string name="currency_rub">Рубль</string>
-    <string name="currency_usd">Доллар</string>
-    <string name="currency_eur">Евро</string>
-    <string name="currency_kzt">Тенге</string>
-    <string name="currency_byn">Белорусский рубль</string>
-    <string name="currency_gbp">Фунт</string>
-    <string name="currency_jpy">Иена</string>
     <string name="overview_beta_available_in">Доступно в %1$s</string>
     <string name="overview_beta_available_per_day">Доступно на день</string>
     <string name="overview_beta_toggle_mode">Переключить режим суммы</string>
-    <string name="settings_version">Версия 1.0.0</string>
-    <string name="settings_csv_format">CSV и JSON</string>
-    <string name="settings_save_location">В папке Downloads/marle</string>
 
     <!-- Поиск -->
     <string name="search_placeholder">Поиск по категориям, заметкам…</string>
 
     <!-- Ошибки -->
-    <string name="app_title">Finance Tracker Compose</string>
-    <string name="copyright">© 2025</string>
 
     <!-- Дашборд -->
     <string name="expenses_title">Расходы</string>
