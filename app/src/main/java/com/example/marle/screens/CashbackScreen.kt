@@ -26,7 +26,7 @@ import com.example.marle.data.CashbackCategory
 import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.core.ui.components.AddIcon
 import com.example.marle.core.ui.components.BackIcon
-import com.example.marle.ui.components.BankAvatarStack
+import com.example.marle.core.ui.components.BankAvatarStack
 import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.EmptyState
 import com.example.marle.core.ui.components.Segment

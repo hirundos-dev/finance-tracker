@@ -131,6 +131,21 @@
 > (`com.example.marle.core.ui`): её используют и UI-пикеры, и `:core:presentation`.
 > Порядок цветов = сохранённый `colorIndex` в БД, менять только с миграцией.
 
+## 6e. `:core:ui` — общие UI-остатки
+- [x] 6e.1 Перенести каталог иконок `CategoryIcons.kt` (+45 строк `icon_*` на локаль) и визуалы `CategoryVisuals`/`CashbackCategoryVisuals`
+- [x] 6e.2 Перенести `components/SwipeTransactionRow`, `components/BottomSheet`, `components/BankAvatar`, `components/CategoryAvatar`
+- [x] 6e.3 Вынести аватарные хелперы из `:core:presentation/CashbackCalc.kt` в `core/ui/.../AvatarLayout.kt` + `AvatarLayoutTest` (6 тестов), чтобы `:core:ui` не зависел от `:core:presentation`
+- [x] 6e.4 Перенести 46 `logo_*.png` в `core/ui/src/main/res/drawable-nodpi` и задачу `generateBankLogoMap` в `core/ui/build.gradle.kts` (собственный `R`, `kotlin.srcDir`, `preBuild`)
+- [x] 6e.5 `:core:ui` получил `implementation(project(":core:data"))` (компоненты принимают `Category`/`Transaction`/`CashbackCategory`/`Bank`)
+- [x] 6e.6 `./gradlew :core:ui:assembleDebug` + `:app:assembleDebug` + `testDebugUnitTest` (479/0) + `:app:assembleDebugAndroidTest` — успешно
+
+> `CashbackPresetsTest` читает `logo_*.png` с диска: после переноса путь ищется в
+> `core/ui/src/main/res/drawable-nodpi` (от `app/` и от корня репозитория). Если тесту
+> понадобится `:core:ui`, переносить его в `:core:data` нельзя — там будет цикл
+> (`:core:ui` → `:core:data`).
+> В `app/src/main/java/com/example/marle/ui/` остался только `components/SplashScreen.kt`
+> (`AppStartSplash`), он удалится вместе с выносом `:app`-навигации.
+
 ## 7. Cleanup & verify
 - [x] 7.1 Убрать пустые пакеты в `:app`
 - [ ] 7.2 `:app` оставить только точку входа + NavGraph — осталось 15 файлов в `screens/`; `viewmodels/` удалён полностью

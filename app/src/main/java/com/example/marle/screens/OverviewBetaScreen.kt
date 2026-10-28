@@ -55,7 +55,7 @@ import com.example.marle.data.Bank
 import com.example.marle.data.CashbackCategory
 import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.core.ui.components.BackIcon
-import com.example.marle.ui.components.CategoryAvatarRow
+import com.example.marle.core.ui.components.CategoryAvatarRow
 import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography

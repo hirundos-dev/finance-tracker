@@ -114,51 +114,6 @@
     <!-- Доступность -->
 
     <!-- Иконки категорий (подписи для экранного диктора) -->
-    <string name="icon_shopping_cart">Покупки</string>
-    <string name="icon_directions_car">Автомобиль</string>
-    <string name="icon_local_cafe">Кофе</string>
-    <string name="icon_movie">Кино</string>
-    <string name="icon_local_pharmacy">Аптека</string>
-    <string name="icon_phone">Телефон</string>
-    <string name="icon_work">Работа</string>
-    <string name="icon_card_giftcard">Подарок</string>
-    <string name="icon_restaurant">Ресторан</string>
-    <string name="icon_fitness_center">Спортзал</string>
-    <string name="icon_school">Школа</string>
-    <string name="icon_home">Дом</string>
-    <string name="icon_category">Категория</string>
-    <string name="icon_fastfood">Фастфуд</string>
-    <string name="icon_lunch_dining">Обед</string>
-    <string name="icon_icecream">Мороженое</string>
-    <string name="icon_set_meal">Ужин</string>
-    <string name="icon_local_gas_station">Заправка</string>
-    <string name="icon_train">Поезд</string>
-    <string name="icon_pedal_bike">Велосипед</string>
-    <string name="icon_build">Инструменты</string>
-    <string name="icon_power">Энергия</string>
-    <string name="icon_wifi">Wi-Fi</string>
-    <string name="icon_shopping_bag">Сумка</string>
-    <string name="icon_shopping_basket">Корзина</string>
-    <string name="icon_store">Магазин</string>
-    <string name="icon_music_note">Музыка</string>
-    <string name="icon_sports_soccer">Футбол</string>
-    <string name="icon_celebration">Праздник</string>
-    <string name="icon_local_hospital">Больница</string>
-    <string name="icon_favorite">Избранное</string>
-    <string name="icon_checkroom">Гардероб</string>
-    <string name="icon_pets">Питомцы</string>
-    <string name="icon_spa">Спа</string>
-    <string name="icon_luggage">Багаж</string>
-    <string name="icon_local_offer">Скидка</string>
-    <string name="icon_child_friendly">Дети</string>
-    <string name="icon_toys">Игрушки</string>
-    <string name="icon_savings">Копилка</string>
-    <string name="icon_star">Звезда</string>
-    <string name="icon_family_restroom">Семья</string>
-    <string name="icon_payments">Оплата</string>
-    <string name="icon_account_balance_wallet">Кошелёк</string>
-    <string name="icon_sports_esports">Игры</string>
-    <string name="icon_receipt_long">Чек</string>
 
     <!-- Кешбэк -->
     <string name="cashback_title">Кешбэк</string>

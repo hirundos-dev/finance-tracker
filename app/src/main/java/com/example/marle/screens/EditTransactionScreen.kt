@@ -25,7 +25,7 @@ import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
 import com.example.marle.core.ui.components.ChipFlow
 import com.example.marle.core.ui.components.CustomNavigationBar
-import com.example.marle.ui.components.UniversalBottomSheet
+import com.example.marle.core.ui.components.UniversalBottomSheet
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
 import com.example.marle.core.designsystem.theme.FinanceTheme

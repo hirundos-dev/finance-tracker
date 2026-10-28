@@ -1,4 +1,4 @@
-package com.example.marle.ui.components
+package com.example.marle.core.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -17,8 +17,6 @@ import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.tokens.Spacing
 import kotlinx.coroutines.launch
-import com.example.marle.core.ui.components.PanelHeader
-import com.example.marle.core.ui.components.PanelHeaderState
 
 /**
  * Универсальная модальная нижняя шторка (ModalBottomSheet).

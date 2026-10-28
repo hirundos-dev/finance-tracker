@@ -34,18 +34,18 @@ import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.EmptyState
 import com.example.marle.core.ui.components.MaskedAmountText
 import com.example.marle.core.ui.components.AccordionItem
-import com.example.marle.ui.components.SwipeTransactionRow
+import com.example.marle.core.ui.components.SwipeTransactionRow
 import com.example.marle.core.ui.components.rememberSwipeState
 import com.example.marle.core.ui.components.CellTag
 import com.example.marle.core.ui.components.LoadingBlock
 import com.example.marle.core.ui.components.UniversalCell
 import com.example.marle.core.ui.components.SwipeState
-import com.example.marle.ui.CategoryVisuals
+import com.example.marle.core.ui.CategoryVisuals
 import com.example.marle.core.designsystem.tokens.Radius
 
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
-import com.example.marle.data.availableIconsByName
+import com.example.marle.core.ui.availableIconsByName
 import com.example.marle.core.designsystem.theme.ElevationLevel
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
@@ -108,7 +108,7 @@ fun CategoryTransactionsScreen(
 
     val catVisuals = remember(category, catColor, catIcon) {
         val name = category?.name ?: ""
-        com.example.marle.ui.CategoryVisuals(
+        com.example.marle.core.ui.CategoryVisuals(
             iconMap = mapOf(name to catIcon),
             colorMap = mapOf(name to catColor)
         )

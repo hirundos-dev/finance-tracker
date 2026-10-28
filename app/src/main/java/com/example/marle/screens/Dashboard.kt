@@ -40,10 +40,10 @@ import com.example.marle.core.ui.components.UniversalCell
 import com.example.marle.data.CategoryExpense
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
-import com.example.marle.data.availableIconsByName
-import com.example.marle.data.getCategoryIcon
-import com.example.marle.ui.CategoryVisuals
-import com.example.marle.ui.rememberCategoryVisuals
+import com.example.marle.core.ui.availableIconsByName
+import com.example.marle.core.ui.getCategoryIcon
+import com.example.marle.core.ui.CategoryVisuals
+import com.example.marle.core.ui.rememberCategoryVisuals
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.designsystem.theme.ElevationLevel
 import com.example.marle.core.designsystem.theme.FinanceTheme
@@ -66,7 +66,7 @@ import com.example.marle.core.ui.R as CoreUiR
 @Stable
 private data class CategoryItemDisplay(
     val cat: CategoryExpense,
-    val catIcon: com.example.marle.data.IconOption?,
+    val catIcon: com.example.marle.core.ui.IconOption?,
     val percentage: Int,
     val formattedValue: String
 )

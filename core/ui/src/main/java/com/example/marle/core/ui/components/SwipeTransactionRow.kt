@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
 
-package com.example.marle.ui.components
+package com.example.marle.core.ui.components
 
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
@@ -10,18 +10,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
-import com.example.marle.ui.CategoryVisuals
+import com.example.marle.core.ui.CategoryVisuals
+import com.example.marle.core.ui.getCategoryIcon
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.ui.LocalCurrency
 import com.example.marle.core.common.formatMoney
-import com.example.marle.core.ui.components.AppIcon24
-import com.example.marle.core.ui.components.MaskedAmountText
-import com.example.marle.core.ui.components.SwipeButtonLayoutBase
-import com.example.marle.core.ui.components.UniversalCell
-import com.example.marle.core.ui.components.rememberSwipeState
-import com.example.marle.core.ui.components.SwipeState
 
 @Composable
 fun SwipeTransactionRow(
@@ -61,7 +56,7 @@ fun SwipeTransactionRow(
                 {
                     AppIcon24(
                         imageVector = categoryVisuals.iconMap[transaction.category]
-                            ?: com.example.marle.data.getCategoryIcon(transaction.category),
+                            ?: getCategoryIcon(transaction.category),
                         contentDescription = cellContentDescription,
                         tint = Color.White
                     )

@@ -31,8 +31,8 @@ import com.example.marle.core.ui.components.LoadingBlock
 import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.UniversalCell
 import com.example.marle.core.ui.availableColors
-import com.example.marle.data.availableIcons
-import com.example.marle.data.availableIconsByName
+import com.example.marle.core.ui.availableIcons
+import com.example.marle.core.ui.availableIconsByName
 import com.example.marle.core.designsystem.theme.ElevationLevel
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme

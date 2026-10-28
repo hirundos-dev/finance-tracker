@@ -1,4 +1,4 @@
-package com.example.marle.ui
+package com.example.marle.core.ui
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Category
@@ -8,8 +8,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.example.marle.data.Category
-import com.example.marle.core.ui.availableColors
-import com.example.marle.data.availableIconsByName
 
 @Stable
 data class CategoryVisuals(

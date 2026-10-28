@@ -1,4 +1,4 @@
-package com.example.marle.ui
+package com.example.marle.core.ui
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Category
@@ -22,7 +22,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.example.marle.data.CashbackCategory
 import com.example.marle.data.CashbackColorPaletteSize
 import com.example.marle.data.CashbackColorUnset
-import com.example.marle.data.availableIconsByName
 import com.example.marle.core.designsystem.theme.categoryPalette
 
 /**

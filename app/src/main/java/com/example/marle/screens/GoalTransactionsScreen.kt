@@ -25,14 +25,14 @@ import com.example.marle.data.Goal
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
 import com.example.marle.core.ui.availableColors
-import com.example.marle.data.availableIconsByName
+import com.example.marle.core.ui.availableIconsByName
 import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.core.ui.components.AppIcon24
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.EmptyState
 import com.example.marle.core.ui.components.MaskedAmountText
-import com.example.marle.ui.components.SwipeTransactionRow
+import com.example.marle.core.ui.components.SwipeTransactionRow
 import com.example.marle.core.ui.components.LoadingBlock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -111,7 +111,7 @@ private fun GoalTransactionsScreenContent(
     val catIcon = availableIconsByName[g.iconName]?.icon ?: Icons.Rounded.EmojiEvents
 
     val goalVisuals = remember(g, goalColor, catIcon) {
-        com.example.marle.ui.CategoryVisuals(
+        com.example.marle.core.ui.CategoryVisuals(
             iconMap = mapOf(g.keyword to catIcon),
             colorMap = mapOf(g.keyword to goalColor)
         )

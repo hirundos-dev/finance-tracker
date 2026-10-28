@@ -1,6 +1,7 @@
 package com.example.marle.data
 
 import com.example.marle.core.designsystem.theme.categoryPalette
+import com.example.marle.core.ui.availableIcons
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import org.junit.Test
@@ -26,9 +27,15 @@ class CashbackPresetsTest {
 
     @Test
     fun `every preset key has a logo file and every logo file has a preset`() {
-        // Тест читает ресурсы проекта, поэтому путь ищем от корня модуля app,
-        // а не от текущего каталога процесса (он зависит от раннера).
-        val logoDir = sequenceOf(File("src/main/res/drawable-nodpi"), File("app/src/main/res/drawable-nodpi"))
+        // Тест читает ресурсы проекта, поэтому путь ищем от корня репозитория
+        // (или от каталога модуля app), а не от текущего каталога процесса
+        // (он зависит от раннера). Логотипы банков живут в :core:ui.
+        val logoDir = sequenceOf(
+            File("../core/ui/src/main/res/drawable-nodpi"),
+            File("core/ui/src/main/res/drawable-nodpi"),
+            File("src/main/res/drawable-nodpi"),
+            File("app/src/main/res/drawable-nodpi")
+        )
             .firstOrNull { it.isDirectory }
             ?: error("Каталог drawable-nodpi не найден (cwd=${File(".").absolutePath})")
         val files = logoDir.listFiles()

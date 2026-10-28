@@ -1,4 +1,4 @@
-package com.example.marle.ui.components
+package com.example.marle.core.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -18,12 +18,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import com.example.marle.data.CashbackCategory
-import com.example.marle.ui.cashbackCategoryColorsOf
-import com.example.marle.ui.cashbackCategoryIcon
-import com.example.marle.utils.bankStackWidthPx
-import com.example.marle.utils.buildAvatarRowLayout
+import com.example.marle.core.ui.cashbackCategoryColorsOf
+import com.example.marle.core.ui.cashbackCategoryIcon
+import com.example.marle.core.ui.bankStackWidthPx
+import com.example.marle.core.ui.buildAvatarRowLayout
 import kotlin.math.roundToInt
-import com.example.marle.core.ui.components.AvatarOverflow
 
 /**
  * Кружок категории кешбэка: иконка на цветном фоне.

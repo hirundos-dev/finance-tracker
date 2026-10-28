@@ -1,4 +1,4 @@
-package com.example.marle.data
+package com.example.marle.core.ui
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
@@ -6,7 +6,7 @@ import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.example.marle.R
+import com.example.marle.core.ui.R
 
 @Stable
 data class IconOption(

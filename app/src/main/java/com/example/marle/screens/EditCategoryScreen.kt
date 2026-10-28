@@ -41,8 +41,8 @@ import com.example.marle.core.ui.haptics.LocalHaptics
 import com.example.marle.data.Category
 import com.example.marle.data.TransactionType
 import com.example.marle.core.ui.availableColors
-import com.example.marle.data.availableIcons
-import com.example.marle.data.iconLabelRes
+import com.example.marle.core.ui.availableIcons
+import com.example.marle.core.ui.iconLabelRes
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
