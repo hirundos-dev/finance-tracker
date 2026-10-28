@@ -9,6 +9,11 @@ import com.example.marle.feature.transactions.AddTransaction
 import com.example.marle.feature.transactions.EditTransactionScreen
 import com.example.marle.feature.transactions.HistoryScreen
 
+import com.example.marle.feature.goals.AddGoalScreen
+import com.example.marle.feature.goals.EditGoalScreen
+import com.example.marle.feature.goals.GoalTransactionsScreen
+import com.example.marle.feature.goals.GoalsScreen
+
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -363,12 +368,15 @@ fun MarleNavGraph(
             popExitTransition = { popForwardTransition() }
         ) { backStackEntry ->
             val goalId = backStackEntry.arguments?.getLong("goalId") ?: return@composable
+            val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
+            val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
             GoalTransactionsScreen(
                 goalId = goalId,
                 goalsViewModel = goalsViewModel,
                 financeViewModel = viewModel,
                 navController = navController,
-                settingsViewModel = settingsViewModel
+                privacyHideEnabled = privacyHideEnabled,
+                privacyHidden = privacyHidden
             )
         }
     }

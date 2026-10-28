@@ -1,4 +1,4 @@
-package com.example.marle.screens
+package com.example.marle.feature.goals
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -18,7 +18,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.example.marle.R
 import com.example.marle.core.ui.components.AppIcon24
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.Button

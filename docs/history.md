@@ -1,3 +1,13 @@
+### 2026-10-28 — refactor: экраны целей → `:feature:goals`
+
+| | |
+|---|---|
+| 🔍 Root Cause | `GoalsScreen`, `AddGoalScreen`, `EditGoalScreen`, `GoalTransactionsScreen` оставались в `:app`, а `GoalTransactionsScreen` импортировал `SettingsViewModel` из `:feature:settings` — то есть экран фичи целей зависел от состояния другой фичи. Это блокировало вынос целей и оставляло в `:app` четыре экрана. |
+| 🔧 Fix | Создан `:feature:goals` (`com.example.marle.feature.goals`, без Hilt — ViewModel'и приходят параметрами). Перенесены 4 экрана; 12 строк (`goal_*`, `goals_empty_*`, `of_target`, `percent_completed`) — в ресурсы фичи. Общие строки (`category_color_label`, `category_icon_label`, `empty_no_category_transactions`, `cancel`, `save`, `add`, `goals_title`, `empty_state`) уже лежат в `:core:ui` и подключаются через `CoreUiR`. `GoalTransactionsScreen` принимает `privacyHideEnabled`/`privacyHidden` булевыми параметрами; `NavGraph` собирает их из `SettingsViewModel` через `collectAsStateWithLifecycle()`. |
+| 📡 Blast Zone | Проверены `:feature:goals` (4 экрана, build-файл), `:app` (`NavGraph`: импорты 4 экранов + флаги приватности для `GoalTransactions`; `app/build.gradle.kts`, `settings.gradle.kts`), `app/src/main/res/values{,-en}` (12 строк удалены). Проверки: `:feature:goals:assembleDebug` и `:app:assembleDebug` — успешно; `testDebugUnitTest` — 479 тестов, 0 падений (app 76, core:common 15, core:designsystem 9, core:ui 9, core:data 75, core:presentation 111, feature:settings 17, feature:backup 86, feature:reminders 40, feature:transactions 41); `:app:assembleDebugAndroidTest` — APK собирается. |
+| ⚠️ Risks | Флаги приватности для третьего экрана читаются в `NavGraph` — при выносе навигации в модуль сбор состояния придётся переносить (общий долг `History`/`CategoryTransactions`/`GoalTransactions`). Строки `goal_*` больше не существуют в `:app`. В `app/values{,-en}/strings.xml` остались осиротевшие секции-комментарии — снимаются финальной чисткой вместе с `cashback`/`dashboard`. |
+| ✅ How to Verify | `./gradlew :feature:goals:assembleDebug :app:assembleDebug testDebugUnitTest :app:assembleDebugAndroidTest` — зелёное. В приложении: список целей показывает прогресс, создание/редактирование сохраняются, экран транзакций цели группируется по дням, суммы скрываются при включённой приватности. |
+
 ### 2026-10-28 — refactor: экраны категорий → `:feature:categories`
 
 | | |

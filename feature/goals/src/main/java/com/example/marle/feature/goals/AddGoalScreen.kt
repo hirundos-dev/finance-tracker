@@ -1,4 +1,4 @@
-package com.example.marle.screens
+package com.example.marle.feature.goals
 
 import com.example.marle.core.ui.R as CoreUiR
 
@@ -26,7 +26,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.example.marle.R
 import com.example.marle.core.ui.components.AppIcon24
 import com.example.marle.core.ui.components.AppTextField
 import com.example.marle.core.ui.components.BackIcon
@@ -36,7 +35,6 @@ import com.example.marle.core.ui.components.ButtonBar
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
 import com.example.marle.core.ui.components.CustomNavigationBar
-import com.example.marle.data.Goal
 import com.example.marle.core.ui.availableColors
 import com.example.marle.core.ui.availableIcons
 import com.example.marle.core.ui.iconLabelRes
@@ -47,41 +45,23 @@ import com.example.marle.core.presentation.GoalsViewModel
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun EditGoalScreen(
-    goalId: Long,
+fun AddGoalScreen(
     goalsViewModel: GoalsViewModel,
     navController: NavController
 ) {
-    var currentGoal by remember { mutableStateOf<Goal?>(null) }
-    var loaded by remember { mutableStateOf(false) }
-
-    LaunchedEffect(goalId) {
-        val goal = goalsViewModel.getGoalById(goalId)
-        if (goal != null) {
-            currentGoal = goal
-        }
-        loaded = true
-    }
-
-    EditGoalScreenContent(
-        goalId = goalId,
-        goal = currentGoal,
-        loaded = loaded,
+    AddGoalScreenContent(
         navController = navController,
-        onUpdateGoal = { name, keyword, amount, initialAmount, iconName, colorIndex ->
-            goalsViewModel.updateGoal(name, keyword, amount, initialAmount, iconName, colorIndex, goalId)
+        onAddGoal = { name, keyword, amount, initialAmount, iconName, colorIndex ->
+            goalsViewModel.addGoal(name, keyword, amount, initialAmount, iconName, colorIndex)
         }
     )
 }
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-private fun EditGoalScreenContent(
-    goalId: Long,
-    goal: Goal?,
-    loaded: Boolean,
+private fun AddGoalScreenContent(
     navController: NavController,
-    onUpdateGoal: (name: String, keyword: String, amount: Double, initialAmount: Double, iconName: String, colorIndex: Int) -> Unit
+    onAddGoal: (name: String, keyword: String, amount: Double, initialAmount: Double, iconName: String, colorIndex: Int) -> Unit
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     var keyword by rememberSaveable { mutableStateOf("") }
@@ -90,27 +70,11 @@ private fun EditGoalScreenContent(
     var selectedIconName by rememberSaveable { mutableStateOf(availableIcons.firstOrNull()?.name ?: "") }
     var selectedColorIndex by rememberSaveable { mutableIntStateOf(0) }
 
-    // Заполнение из БД — один раз на цель: иначе поворот экрана затирает
-    // несохранённые правки (goal перезагружается, поля восстановлены из saveable).
-    var filledForGoalId by rememberSaveable { mutableLongStateOf(-1L) }
-
-    LaunchedEffect(goal?.id) {
-        val g = goal ?: return@LaunchedEffect
-        if (filledForGoalId == g.id) return@LaunchedEffect
-        name = g.name
-        keyword = g.keyword
-        targetAmount = if (g.targetAmount % 1.0 == 0.0) g.targetAmount.toLong().toString() else g.targetAmount.toString()
-        initialAmount = if (g.initialAmount == 0.0) "" else if (g.initialAmount % 1.0 == 0.0) g.initialAmount.toLong().toString() else g.initialAmount.toString()
-        selectedIconName = g.iconName
-        selectedColorIndex = g.colorIndex
-        filledForGoalId = g.id
-    }
-
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
         topBar = {
             CustomNavigationBar(
-                title = stringResource(R.string.goal_edit_title),
+                title = stringResource(R.string.goal_new),
                 leftIcon = { BackIcon() },
                 leftAction = { navController.popBackStack() }
             )
@@ -123,7 +87,7 @@ private fun EditGoalScreenContent(
                         onClick = {
                             val amount = targetAmount.toDoubleOrNull()
                             if (name.isNotBlank() && keyword.isNotBlank() && amount != null && amount > 0) {
-                                onUpdateGoal(name, keyword, amount, initialAmount.toDoubleOrNull() ?: 0.0, selectedIconName, selectedColorIndex)
+                                onAddGoal(name, keyword, amount, initialAmount.toDoubleOrNull() ?: 0.0, selectedIconName, selectedColorIndex)
                                 navController.popBackStack()
                             }
                         },
@@ -131,20 +95,11 @@ private fun EditGoalScreenContent(
                         variant = ButtonVariant.PRIMARY,
                         enabled = name.isNotBlank() && keyword.isNotBlank() && targetAmount.toDoubleOrNull() != null &&
                                 (initialAmount.isBlank() || initialAmount.toDoubleOrNull() != null)
-                    ) { Text(stringResource(CoreUiR.string.save)) }
-                },
-                secondaryButton = {
-                    Button(
-                        onClick = { navController.popBackStack() },
-                        size = ButtonSize.L,
-                        variant = ButtonVariant.SECONDARY
-                    ) { Text(stringResource(CoreUiR.string.cancel)) }
+                    ) { Text(stringResource(R.string.goal_add_button)) }
                 }
             )
         }
     ) { paddingValues ->
-        if (!loaded) return@Scaffold
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -264,7 +219,6 @@ private fun EditGoalScreenContent(
                     )
                 }
             }
-
         }
     }
 }
@@ -272,22 +226,11 @@ private fun EditGoalScreenContent(
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Preview
 @Composable
-private fun EditGoalScreenPreview() {
+private fun AddGoalScreenPreview() {
     MarleTheme {
-        EditGoalScreenContent(
-            goalId = 1,
-            goal = Goal(
-                id = 1,
-                name = "Отпуск",
-                keyword = "отпуск",
-                targetAmount = 200_000.0,
-                initialAmount = 85_000.0,
-                iconName = "",
-                colorIndex = 1
-            ),
-            loaded = true,
+        AddGoalScreenContent(
             navController = rememberNavController(),
-            onUpdateGoal = { _, _, _, _, _, _ -> }
+            onAddGoal = { _, _, _, _, _, _ -> }
         )
     }
 }

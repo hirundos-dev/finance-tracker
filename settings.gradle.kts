@@ -35,5 +35,6 @@ include(
     ":feature:reminders",
     ":feature:transactions",
     ":feature:categories",
+    ":feature:goals",
 )
  

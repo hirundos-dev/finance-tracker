@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
 
-package com.example.marle.screens
+package com.example.marle.feature.goals
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -20,7 +20,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.example.marle.R
 import com.example.marle.data.Goal
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
@@ -49,7 +48,6 @@ import com.example.marle.core.ui.LocalCurrency
 import com.example.marle.core.common.formatMoney
 import com.example.marle.core.presentation.FinanceViewModel
 import com.example.marle.core.presentation.GoalsViewModel
-import com.example.marle.feature.settings.SettingsViewModel
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -62,13 +60,12 @@ fun GoalTransactionsScreen(
     goalsViewModel: GoalsViewModel,
     financeViewModel: FinanceViewModel,
     navController: NavController,
-    settingsViewModel: SettingsViewModel
+    privacyHideEnabled: Boolean,
+    privacyHidden: Boolean
 ) {
     var goal by remember { mutableStateOf<Goal?>(null) }
     LaunchedEffect(goalId) { goal = goalsViewModel.getGoalById(goalId) }
 
-    val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
-    val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
     val masked = privacyHideEnabled && privacyHidden
 
     GoalTransactionsScreenContent(

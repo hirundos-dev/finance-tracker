@@ -172,8 +172,14 @@
 > пустые состояния, поиск, ошибки) — убираются одной чисткой вместе с выносом
 > `dashboard`/`overview`, когда в `:app` почти не останется строк.
 
+## 6h. `:feature:goals`
+- [x] 6h.1 Перенести `GoalsScreen`, `AddGoalScreen`, `EditGoalScreen`, `GoalTransactionsScreen` в `:feature:goals`
+- [x] 6h.2 Перенести 12 строк (`goal_*`, `goals_empty_*`, `of_target`, `percent_completed`) в ресурсы фичи; общие `category_color_label`/`category_icon_label`/`empty_no_category_transactions` берутся из `CoreUiR`
+- [x] 6h.3 `GoalTransactionsScreen` больше не зависит от `SettingsViewModel`: флаги приватности приходят параметрами из `NavGraph`
+- [x] 6h.4 `./gradlew :feature:goals:assembleDebug` + `:app:assembleDebug` + `testDebugUnitTest` (479/0) + `:app:assembleDebugAndroidTest` — успешно
+
 ## 7. Cleanup & verify
 - [x] 7.1 Убрать пустые пакеты в `:app`
-- [ ] 7.2 `:app` оставить только точку входа + NavGraph — осталось 8 файлов в `screens/` (goals, cashback, dashboard/overview); `viewmodels/`, `utils/` удалены полностью
+- [ ] 7.2 `:app` оставить только точку входа + NavGraph — осталось 4 файла в `screens/` (cashback, dashboard/overview); `viewmodels/`, `utils/` удалены полностью
 - [x] 7.3 `./gradlew testDebugUnitTest` — успешно
 - [x] 7.4 Зафиксировать в `docs/history.md`
