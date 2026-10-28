@@ -1,11 +1,10 @@
-package com.example.marle.viewmodels
+package com.example.marle.feature.reminders
 
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.marle.R
+import com.example.marle.feature.reminders.R
 import com.example.marle.data.UserPreferencesRepository
-import com.example.marle.notifications.ReminderScheduler
 import com.example.marle.core.common.EventHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext

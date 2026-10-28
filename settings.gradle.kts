@@ -31,5 +31,6 @@ include(
     ":core:data",
     ":feature:settings",
     ":feature:backup",
+    ":feature:reminders",
 )
  

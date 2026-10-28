@@ -1,18 +1,17 @@
-package com.example.marle.notifications
+package com.example.marle.feature.reminders
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import com.example.marle.MainActivity
-import com.example.marle.R
+import com.example.marle.feature.reminders.R
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.example.marle.core.ui.R as CoreUiR
 
 @Singleton
 class NotificationController @Inject constructor(
@@ -64,15 +63,21 @@ class NotificationController @Inject constructor(
         if (!areNotificationsAvailable()) return false
         ensureChannel()
 
-        val pendingIntent = PendingIntent.getActivity(
-            context,
-            0,
-            Intent(context, MainActivity::class.java),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
+        // Launcher-интент вместо прямой ссылки на MainActivity: экран уведомлений
+        // живёт в feature-модуле и не может зависеть от :app.
+        val pendingIntent = context.packageManager
+            .getLaunchIntentForPackage(context.packageName)
+            ?.let { launchIntent ->
+                PendingIntent.getActivity(
+                    context,
+                    0,
+                    launchIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+            }
 
         val notification = NotificationCompat.Builder(context, REMINDERS_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_default)
+            .setSmallIcon(CoreUiR.drawable.ic_launcher_default)
             .setContentTitle(title)
             .setContentText(text)
             .setContentIntent(pendingIntent)

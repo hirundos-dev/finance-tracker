@@ -24,7 +24,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.marle.data.TransactionRepository
 import com.example.marle.data.TransactionType
-import com.example.marle.notifications.ReminderScheduler
+import com.example.marle.feature.reminders.ReminderScheduler
 import com.example.marle.ui.components.AppStartSplash
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.common.ThemeMode

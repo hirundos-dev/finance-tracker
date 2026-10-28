@@ -1,4 +1,4 @@
-package com.example.marle.screens
+package com.example.marle.feature.reminders
 
 import android.Manifest
 import android.os.Build
@@ -34,7 +34,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.example.marle.R
+import com.example.marle.feature.reminders.R
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.Segment
@@ -45,7 +45,6 @@ import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
-import com.example.marle.viewmodels.RemindersViewModel
 import androidx.core.content.ContextCompat
 import com.example.marle.core.ui.R as CoreUiR
 

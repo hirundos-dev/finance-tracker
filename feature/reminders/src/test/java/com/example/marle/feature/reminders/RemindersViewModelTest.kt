@@ -1,8 +1,7 @@
-package com.example.marle.viewmodels
+package com.example.marle.feature.reminders
 
 import android.content.Context
 import com.example.marle.data.UserPreferencesRepository
-import com.example.marle.notifications.ReminderScheduler
 import com.example.marle.core.common.EventHelper
 import com.example.marle.core.common.SnackbarType
 import com.example.marle.core.common.UiEvent

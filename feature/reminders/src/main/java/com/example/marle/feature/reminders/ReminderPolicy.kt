@@ -1,4 +1,4 @@
-package com.example.marle.notifications
+package com.example.marle.feature.reminders
 
 import java.time.Instant
 import java.time.LocalDate

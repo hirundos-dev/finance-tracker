@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_section_idle">Remind to record entries</string>
+    <string name="reminders_section_idle_subtitle">When there have been no entries for longer than the threshold</string>
+    <string name="reminders_section_backup">Remind about backups</string>
+    <string name="reminders_section_backup_subtitle">When the last export was longer ago than the threshold</string>
+    <string name="reminders_channel_name">Reminders</string>
+    <string name="reminder_idle_title">No recent entries</string>
+    <string name="reminder_idle_text">Don\'t forget to record your latest income and expenses</string>
+    <string name="reminder_empty_title">Start tracking operations</string>
+    <string name="reminder_empty_text">Add your first income or expense entry</string>
+    <string name="reminder_backup_title">Time to back up</string>
+    <string name="reminder_backup_text">Export your data so you don\'t lose it</string>
+</resources>

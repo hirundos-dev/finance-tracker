@@ -92,8 +92,23 @@
 > Урок модуля: без `testImplementation(libs.org.json)` unit-тесты падают с
 > `JSONObject.optInt not mocked` — org.json в unit-тестах не мокается автоматически.
 
+## 6b. `:feature:reminders`
+- [x] 6b.1 Создать `feature/reminders`, перенести `notifications/` (`NotificationController`, `ReminderPolicy`, `ReminderScheduler`, `ReminderWorker`), `RemindersScreen`, `RemindersViewModel` + 4 теста
+- [x] 6b.2 Перенести строки `reminder_*`/`reminders_*` (11), `ic_launcher_default` → `:core:ui`
+- [x] 6b.3 Разорвать зависимость `NotificationController` от `MainActivity` (launcher-интент), обновить `settings.gradle.kts`, `app/build.gradle.kts`, импорты
+- [x] 6b.4 `./gradlew assembleDebug` + `testDebugUnitTest` + `:app:assembleDebugAndroidTest` — успешно
+
+> `:feature:reminders` тянет `work-runtime-ktx` + `hilt-work` + `ksp(hilt-work-compiler)`:
+> `@HiltWorker` должен генерировать агрегированные deps в своём модуле.
+> Долг обновления: `ReminderScheduler` использует `ExistingPeriodicWorkPolicy.KEEP` и
+> имя работы `reminders_periodic`; на уже установленных сборках в WorkManager осталась
+> запись с прежним FQN `com.example.marle.notifications.ReminderWorker`. После обновления
+> она не сможет инстанцироваться (`KEEP` её не перезапишет) — напоминания перестанут
+> приходить, пока данные приложения не очищены или пока не добавлен одноразовый
+> `cancelUniqueWork`-миграция. Для чистой установки проблемы нет.
+
 ## 7. Cleanup & verify
 - [x] 7.1 Убрать пустые пакеты в `:app`
-- [ ] 7.2 `:app` оставить только точку входа + NavGraph — осталось 18 файлов в `screens/`, 5 ViewModel (`Finance`, `Categories`, `Goals`, `Cashback`, `Reminders`) и 2 вспомогательных класса дашборда
+- [ ] 7.2 `:app` оставить только точку входа + NavGraph — осталось 17 файлов в `screens/`, 4 ViewModel (`Finance`, `Categories`, `Goals`, `Cashback`) и 2 вспомогательных класса дашборда
 - [x] 7.3 `./gradlew testDebugUnitTest` — успешно
 - [x] 7.4 Зафиксировать в `docs/history.md`

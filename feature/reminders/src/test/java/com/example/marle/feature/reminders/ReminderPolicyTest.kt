@@ -1,4 +1,4 @@
-package com.example.marle.notifications
+package com.example.marle.feature.reminders
 
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.test.runTest

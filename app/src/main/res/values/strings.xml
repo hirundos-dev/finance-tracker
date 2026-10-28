@@ -73,10 +73,6 @@
     <string name="overview_beta_available_in">Доступно в %1$s</string>
     <string name="overview_beta_available_per_day">Доступно на день</string>
     <string name="overview_beta_toggle_mode">Переключить режим суммы</string>
-    <string name="reminders_section_idle">Напоминать о записи операций</string>
-    <string name="reminders_section_idle_subtitle">Если операций не было дольше порога</string>
-    <string name="reminders_section_backup">Напоминать о бекапе</string>
-    <string name="reminders_section_backup_subtitle">Если с экспорта прошло дольше порога</string>
     <string name="settings_version">Версия 1.0.0</string>
     <string name="settings_csv_format">CSV и JSON</string>
     <string name="settings_save_location">В папке Downloads/marle</string>
@@ -142,13 +138,6 @@
 
     <!-- Загрузка -->
     <!-- Уведомления (напоминания) -->
-    <string name="reminders_channel_name">Напоминания</string>
-    <string name="reminder_idle_title">Давно не было операций</string>
-    <string name="reminder_idle_text">Не забудьте записать последние доходы и расходы</string>
-    <string name="reminder_empty_title">Начните учёт операций</string>
-    <string name="reminder_empty_text">Добавьте первую запись о доходах или расходах</string>
-    <string name="reminder_backup_title">Пора сделать бекап</string>
-    <string name="reminder_backup_text">Экспортируйте данные, чтобы не потерять их</string>
 
     <string name="loading">Загрузка</string>
 

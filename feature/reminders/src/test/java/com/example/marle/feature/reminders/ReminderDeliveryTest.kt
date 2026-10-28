@@ -1,4 +1,4 @@
-package com.example.marle.notifications
+package com.example.marle.feature.reminders
 
 import android.content.Context
 import androidx.work.ListenableWorker

@@ -25,7 +25,8 @@ import com.example.marle.feature.settings.LanguageViewModel
 import com.example.marle.feature.settings.LanguageScreen
 import com.example.marle.feature.settings.ThemeScreen
 import com.example.marle.feature.settings.SettingsScreen
-import com.example.marle.viewmodels.RemindersViewModel
+import com.example.marle.feature.reminders.RemindersViewModel
+import com.example.marle.feature.reminders.RemindersScreen
 import com.example.marle.feature.settings.SettingsViewModel
 import com.example.marle.feature.settings.ThemeViewModel
 import com.example.marle.core.ui.navigation.Screen
