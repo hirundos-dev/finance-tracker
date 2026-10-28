@@ -1,10 +1,10 @@
-package com.example.marle.viewmodels
+package com.example.marle.core.presentation
 
 import com.example.marle.data.Category
 import com.example.marle.data.CategoryExpense
 import com.example.marle.data.CategoryTotalWithCount
 import com.example.marle.data.TransactionType
-import com.example.marle.data.availableColorLongs
+import com.example.marle.core.ui.availableColorLongs
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.collections.shouldHaveSize

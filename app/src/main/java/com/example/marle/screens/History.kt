@@ -32,7 +32,7 @@ import com.example.marle.ui.components.SwipeTransactionRow
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
 import com.example.marle.core.ui.components.RadioButton
-import com.example.marle.data.availableColors
+import com.example.marle.core.ui.availableColors
 import com.example.marle.data.availableIconsByName
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
@@ -43,8 +43,8 @@ import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.theme.elevationShadow
 import com.example.marle.utils.*
-import com.example.marle.viewmodels.CategoriesViewModel
-import com.example.marle.viewmodels.FinanceViewModel
+import com.example.marle.core.presentation.CategoriesViewModel
+import com.example.marle.core.presentation.FinanceViewModel
 import com.example.marle.feature.settings.SettingsViewModel
 import androidx.paging.LoadState
 import androidx.paging.PagingData

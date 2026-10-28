@@ -2,6 +2,7 @@ package com.example.marle.utils
 
 import com.example.marle.data.Transaction
 import java.time.LocalDate
+import com.example.marle.utils.toHistoryDateLabel
 
 data class DayGroup(
     val firstIndex: Int,

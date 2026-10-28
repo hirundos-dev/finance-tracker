@@ -1,8 +1,8 @@
-package com.example.marle.viewmodels
+package com.example.marle.core.presentation
 
 import android.content.Context
 import app.cash.turbine.test
-import com.example.marle.R
+import com.example.marle.core.presentation.R
 import com.example.marle.data.Category
 import com.example.marle.data.CategoryRepository
 import com.example.marle.data.TransactionRepository

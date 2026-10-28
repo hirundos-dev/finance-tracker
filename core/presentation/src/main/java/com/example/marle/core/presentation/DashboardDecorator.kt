@@ -1,9 +1,9 @@
-package com.example.marle.viewmodels
+package com.example.marle.core.presentation
 
 import androidx.compose.runtime.Stable
 import com.example.marle.data.Category
 import com.example.marle.data.CategoryExpense
-import com.example.marle.data.availableColorLongs
+import com.example.marle.core.ui.availableColorLongs
 
 private const val DEFAULT_FALLBACK_COLOR = 0xFF9E9E9E
 

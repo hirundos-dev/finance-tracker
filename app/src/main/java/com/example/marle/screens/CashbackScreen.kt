@@ -37,7 +37,7 @@ import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.utils.CashbackGroup
 import com.example.marle.utils.formatPercent
-import com.example.marle.viewmodels.CashbackViewModel
+import com.example.marle.core.presentation.CashbackViewModel
 
 @Composable
 fun CashbackScreen(

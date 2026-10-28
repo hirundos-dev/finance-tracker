@@ -12,7 +12,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import com.example.marle.data.Bank
-import com.example.marle.data.availableColors
+import com.example.marle.core.ui.availableColors
 import com.example.marle.utils.avatarOverflowCount
 import com.example.marle.utils.bankStackWidthPx
 import kotlin.math.roundToInt

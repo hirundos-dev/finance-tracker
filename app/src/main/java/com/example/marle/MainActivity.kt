@@ -37,10 +37,10 @@ import com.example.marle.utils.startOfCurrentMonth
 import com.example.marle.core.common.LauncherIconController
 import com.example.marle.core.common.LauncherIconState
 import com.example.marle.feature.backup.BackupViewModel
-import com.example.marle.viewmodels.CashbackViewModel
-import com.example.marle.viewmodels.CategoriesViewModel
-import com.example.marle.viewmodels.FinanceViewModel
-import com.example.marle.viewmodels.GoalsViewModel
+import com.example.marle.core.presentation.CashbackViewModel
+import com.example.marle.core.presentation.CategoriesViewModel
+import com.example.marle.core.presentation.FinanceViewModel
+import com.example.marle.core.presentation.GoalsViewModel
 import com.example.marle.feature.settings.SettingsViewModel
 import com.example.marle.feature.settings.ThemeViewModel
 import dagger.hilt.android.AndroidEntryPoint

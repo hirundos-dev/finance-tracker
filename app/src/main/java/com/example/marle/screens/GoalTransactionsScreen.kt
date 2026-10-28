@@ -24,7 +24,7 @@ import com.example.marle.R
 import com.example.marle.data.Goal
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
-import com.example.marle.data.availableColors
+import com.example.marle.core.ui.availableColors
 import com.example.marle.data.availableIconsByName
 import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.core.ui.components.AppIcon24
@@ -47,8 +47,8 @@ import com.example.marle.core.designsystem.theme.elevationShadow
 import com.example.marle.utils.formatDateTime
 import com.example.marle.core.ui.LocalCurrency
 import com.example.marle.core.common.formatMoney
-import com.example.marle.viewmodels.FinanceViewModel
-import com.example.marle.viewmodels.GoalsViewModel
+import com.example.marle.core.presentation.FinanceViewModel
+import com.example.marle.core.presentation.GoalsViewModel
 import com.example.marle.feature.settings.SettingsViewModel
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.res.painterResource

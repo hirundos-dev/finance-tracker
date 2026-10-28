@@ -77,8 +77,8 @@ import com.example.marle.core.common.formatMoney
 import com.example.marle.utils.formatPercent
 import com.example.marle.utils.getMonthNamePrepositional
 import com.example.marle.utils.sortGroupsByBestPercent
-import com.example.marle.viewmodels.CashbackViewModel
-import com.example.marle.viewmodels.FinanceViewModel
+import com.example.marle.core.presentation.CashbackViewModel
+import com.example.marle.core.presentation.FinanceViewModel
 import com.example.marle.feature.settings.SettingsViewModel
 import java.time.LocalDate
 import com.example.marle.core.ui.R as CoreUiR

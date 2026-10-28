@@ -54,8 +54,8 @@ import com.example.marle.core.ui.LocalCurrency
 import com.example.marle.utils.MonthNames
 import com.example.marle.core.common.formatMoney
 import com.example.marle.utils.monthOrYearLabel
-import com.example.marle.viewmodels.FinanceViewModel
-import com.example.marle.viewmodels.MonthData
+import com.example.marle.core.presentation.FinanceViewModel
+import com.example.marle.core.presentation.MonthData
 import com.example.marle.feature.settings.SettingsViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.Stable

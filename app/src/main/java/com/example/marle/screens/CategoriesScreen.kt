@@ -30,7 +30,7 @@ import com.example.marle.core.ui.components.EmptyState
 import com.example.marle.core.ui.components.LoadingBlock
 import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.UniversalCell
-import com.example.marle.data.availableColors
+import com.example.marle.core.ui.availableColors
 import com.example.marle.data.availableIcons
 import com.example.marle.data.availableIconsByName
 import com.example.marle.core.designsystem.theme.ElevationLevel
@@ -38,7 +38,7 @@ import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.theme.elevationShadow
-import com.example.marle.viewmodels.CategoriesViewModel
+import com.example.marle.core.presentation.CategoriesViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.core.ui.R as CoreUiR

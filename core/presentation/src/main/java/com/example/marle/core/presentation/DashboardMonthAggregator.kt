@@ -1,4 +1,4 @@
-package com.example.marle.viewmodels
+package com.example.marle.core.presentation
 
 import com.example.marle.data.CategoryTotalWithCount
 import com.example.marle.data.MonthCategoryDto

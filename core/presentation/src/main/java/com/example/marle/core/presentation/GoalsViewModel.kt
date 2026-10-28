@@ -1,9 +1,9 @@
-package com.example.marle.viewmodels
+package com.example.marle.core.presentation
 
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.marle.R
+import com.example.marle.core.presentation.R
 import com.example.marle.data.Goal
 import com.example.marle.data.GoalRepository
 import com.example.marle.data.Transaction

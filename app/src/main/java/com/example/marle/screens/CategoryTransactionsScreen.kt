@@ -55,8 +55,8 @@ import com.example.marle.core.ui.LocalCurrency
 import com.example.marle.core.common.formatMoney
 import com.example.marle.utils.NoteBucket
 import com.example.marle.utils.aggregateNoteBuckets
-import com.example.marle.viewmodels.CategoriesViewModel
-import com.example.marle.viewmodels.FinanceViewModel
+import com.example.marle.core.presentation.CategoriesViewModel
+import com.example.marle.core.presentation.FinanceViewModel
 import com.example.marle.feature.settings.SettingsViewModel
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
@@ -69,7 +69,7 @@ import com.example.marle.utils.endOfMonth
 import com.example.marle.utils.startOfYear
 import com.example.marle.utils.endOfYear
 import com.example.marle.data.Category
-import com.example.marle.data.availableColors
+import com.example.marle.core.ui.availableColors
 import com.example.marle.core.ui.R as CoreUiR
 
 

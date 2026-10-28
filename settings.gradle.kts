@@ -29,6 +29,7 @@ include(
     ":core:designsystem",
     ":core:ui",
     ":core:data",
+    ":core:presentation",
     ":feature:settings",
     ":feature:backup",
     ":feature:reminders",

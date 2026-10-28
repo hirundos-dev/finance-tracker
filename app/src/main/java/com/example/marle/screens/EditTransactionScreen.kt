@@ -37,8 +37,8 @@ import com.example.marle.core.common.parseAmountEdit
 import com.example.marle.core.common.DateMask
 import com.example.marle.core.ui.components.AppDateField
 import com.example.marle.core.ui.components.AppTextField
-import com.example.marle.viewmodels.CategoriesViewModel
-import com.example.marle.viewmodels.FinanceViewModel
+import com.example.marle.core.presentation.CategoriesViewModel
+import com.example.marle.core.presentation.FinanceViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.marle.core.ui.haptics.Haptics
 

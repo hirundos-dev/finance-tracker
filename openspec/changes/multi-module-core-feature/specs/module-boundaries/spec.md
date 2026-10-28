@@ -10,7 +10,13 @@
 
 #### Scenario: Core structure
 - **WHEN** рефакторинг завершён
-- **THEN** существуют `:core:common`, `:core:designsystem`, `:core:ui`, `:core:data`
+- **THEN** существуют `:core:common`, `:core:designsystem`, `:core:ui`, `:core:data`, `:core:presentation`
+
+#### Scenario: core:presentation scope
+- **WHEN** несколько фич используют одно и то же activity-scoped состояние (`FinanceViewModel`, `CategoriesViewModel`, `GoalsViewModel`, `CashbackViewModel`)
+- **THEN** эти ViewModel и общие presentation-хелперы (даты, форматирование, cashback-группировка) живут в `:core:presentation`
+- **THEN** `:core:presentation` зависит от `:core:common`, `:core:data`, `:core:ui` и НЕ зависит от `:feature:*`
+- **THEN** фичи получают нужный ViewModel/состояние параметром из `NavGraph`, а не импортом из другой фичи
 
 ### Requirement: Dependency rules
 Должны соблюдаться жёсткие правила зависимостей.
@@ -20,6 +26,7 @@
 - **THEN** `:feature:*` МОГУТ зависеть от `:core:*`
 - **THEN** `:core:*` НЕ должны зависеть от `:feature:*`
 - **THEN** `:core:data` НЕ должен зависеть от `:core:ui`/`:core:designsystem` (только чистые Android/Kotlin + Room)
+- **THEN** `:core:presentation` НЕ должен зависеть от `:core:designsystem` напрямую (Compose-runtime допустим для `@Stable`)
 - **THEN** `:app` МОЖЕТ зависеть от `:core:*` и `:feature:*` для сборки графа навигации
 - **THEN** `:feature:*` НЕ должны зависеть друг от друга напрямую
 

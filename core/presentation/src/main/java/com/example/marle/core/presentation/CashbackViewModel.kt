@@ -1,9 +1,9 @@
-package com.example.marle.viewmodels
+package com.example.marle.core.presentation
 
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.marle.R
+import com.example.marle.core.presentation.R
 import com.example.marle.data.Bank
 import com.example.marle.data.CashbackCategory
 import com.example.marle.data.CashbackEntry

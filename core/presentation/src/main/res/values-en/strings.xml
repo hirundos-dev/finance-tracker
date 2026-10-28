@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transaction_saved">Entry saved</string>
+    <string name="transaction_save_error">Save error</string>
+    <string name="transaction_deleted">Entry deleted</string>
+    <string name="transaction_delete_error">Delete error</string>
+    <string name="transaction_updated">Entry updated</string>
+    <string name="transaction_update_error">Update error</string>
+    <string name="category_added">Category added</string>
+    <string name="category_updated">Category updated</string>
+    <string name="category_cannot_delete_base">Base categories cannot be deleted</string>
+    <string name="category_deleted">Category deleted</string>
+    <string name="category_delete_error">Delete error</string>
+    <string name="category_save_error">Error saving category</string>
+    <string name="category_exists">A category with this name already exists. Change the name</string>
+    <string name="goal_added">Goal added</string>
+    <string name="goal_deleted">Goal deleted</string>
+    <string name="goal_save_error">Error saving goal</string>
+    <string name="goal_delete_error">Error deleting goal</string>
+    <string name="goal_updated">Goal updated</string>
+    <string name="cashback_saved">Cashback saved</string>
+    <string name="cashback_save_error">Error saving cashback</string>
+    <string name="cashback_bank_added">Bank added</string>
+    <string name="cashback_bank_exists">A bank with this name already exists. Change the name</string>
+    <string name="cashback_bank_deleted">Bank deleted</string>
+    <string name="cashback_category_added">Category added</string>
+    <string name="cashback_category_exists">A category with this name already exists. Change the name</string>
+    <string name="cashback_category_deleted">Category deleted</string>
+</resources>

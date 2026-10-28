@@ -85,19 +85,6 @@
     </plurals>
 
     <!-- Уведомления (Snackbar) -->
-    <string name="transaction_saved">Запись сохранена</string>
-    <string name="transaction_save_error">Ошибка сохранения</string>
-    <string name="transaction_deleted">Запись удалена</string>
-    <string name="transaction_delete_error">Ошибка удаления</string>
-    <string name="transaction_updated">Запись изменена</string>
-    <string name="transaction_update_error">Ошибка обновления</string>
-    <string name="category_added">Категория добавлена</string>
-    <string name="category_updated">Категория изменена</string>
-    <string name="category_cannot_delete_base">Базовые категории нельзя удалить</string>
-    <string name="category_deleted">Категория удалена</string>
-    <string name="category_delete_error">Ошибка удаления</string>
-    <string name="category_save_error">Ошибка сохранения категории</string>
-    <string name="category_exists">Категория с таким названием уже есть. Измените название</string>
     <string name="category_delete_dialog_title">Удалить категорию?</string>
     <string name="category_delete_dialog_message">Категория будет удалена. Существующие записи останутся, но без категории.</string>
 
@@ -109,14 +96,9 @@
     <string name="goal_target_amount_label">Целевая сумма</string>
     <string name="goal_initial_amount_label">Уже накоплено</string>
     <string name="goal_add_button">Добавить цель</string>
-    <string name="goal_added">Цель добавлена</string>
-    <string name="goal_deleted">Цель удалена</string>
-    <string name="goal_save_error">Ошибка сохранения цели</string>
-    <string name="goal_delete_error">Ошибка удаления цели</string>
     <string name="goals_empty_title">Нет целей</string>
     <string name="goals_empty_description">Добавьте первую финансовую цель</string>
     <string name="goal_edit_title">Редактировать цель</string>
-    <string name="goal_updated">Цель обновлена</string>
     <string name="of_target">из %s</string>
     <string name="percent_completed">%d%% выполнено</string>
 
@@ -183,14 +165,6 @@
     <string name="cashback_tab_current">Текущий</string>
     <string name="cashback_tab_next">Будущий</string>
     <string name="cashback_add">Добавить кешбэк</string>
-    <string name="cashback_saved">Кешбэк сохранён</string>
-    <string name="cashback_save_error">Не удалось сохранить кешбэк</string>
-    <string name="cashback_bank_added">Банк добавлен</string>
-    <string name="cashback_bank_exists">Банк с таким названием уже есть. Измените название</string>
-    <string name="cashback_bank_deleted">Банк удалён</string>
-    <string name="cashback_category_added">Категория добавлена</string>
-    <string name="cashback_category_exists">Категория с таким названием уже есть. Измените название</string>
-    <string name="cashback_category_deleted">Категория удалена</string>
     <string name="cashback_empty_title">Пока пусто</string>
     <string name="cashback_empty_description">Добавьте банки и категории кешбэка — подскажем, какой картой платить</string>
     <string name="cashback_add_button">Добавить кешбэк</string>

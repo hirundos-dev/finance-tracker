@@ -1,4 +1,4 @@
-package com.example.marle.viewmodels
+package com.example.marle.core.presentation
 
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
@@ -12,7 +12,7 @@ import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionRepository
 import com.example.marle.data.TransactionType
 import android.content.Context
-import com.example.marle.R
+import com.example.marle.core.presentation.R
 import com.example.marle.core.common.EventHelper
 import com.example.marle.core.common.SnackbarType
 import com.example.marle.core.common.UiEvent

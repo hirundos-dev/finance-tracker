@@ -1,4 +1,4 @@
-package com.example.marle.viewmodels
+package com.example.marle.core.presentation
 
 import android.content.Context
 import androidx.paging.PagingData

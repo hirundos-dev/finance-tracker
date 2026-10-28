@@ -25,7 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.marle.R
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
-import com.example.marle.viewmodels.FinanceViewModel
+import com.example.marle.core.presentation.FinanceViewModel
 import kotlinx.coroutines.delay
 import com.example.marle.core.ui.components.LoaderDots
 

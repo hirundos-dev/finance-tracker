@@ -40,13 +40,13 @@ import com.example.marle.core.ui.components.ModalHero
 import com.example.marle.core.ui.haptics.LocalHaptics
 import com.example.marle.data.Category
 import com.example.marle.data.TransactionType
-import com.example.marle.data.availableColors
+import com.example.marle.core.ui.availableColors
 import com.example.marle.data.availableIcons
 import com.example.marle.data.iconLabelRes
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
-import com.example.marle.viewmodels.CategoriesViewModel
+import com.example.marle.core.presentation.CategoriesViewModel
 import com.example.marle.core.ui.haptics.Haptics
 import com.example.marle.core.ui.R as CoreUiR
 

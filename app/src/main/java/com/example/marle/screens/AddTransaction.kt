@@ -49,10 +49,10 @@ import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.ui.haptics.LocalHaptics
 import com.example.marle.utils.parseKeywords
-import com.example.marle.viewmodels.CategoriesViewModel
+import com.example.marle.core.presentation.CategoriesViewModel
 import androidx.compose.ui.res.stringResource
 import com.example.marle.R
-import com.example.marle.viewmodels.FinanceViewModel
+import com.example.marle.core.presentation.FinanceViewModel
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 import com.example.marle.core.ui.haptics.Haptics

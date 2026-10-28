@@ -17,10 +17,10 @@ import com.example.marle.screens.*
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.feature.backup.BackupViewModel
 import com.example.marle.feature.backup.BackupScreen
-import com.example.marle.viewmodels.CashbackViewModel
-import com.example.marle.viewmodels.CategoriesViewModel
-import com.example.marle.viewmodels.FinanceViewModel
-import com.example.marle.viewmodels.GoalsViewModel
+import com.example.marle.core.presentation.CashbackViewModel
+import com.example.marle.core.presentation.CategoriesViewModel
+import com.example.marle.core.presentation.FinanceViewModel
+import com.example.marle.core.presentation.GoalsViewModel
 import com.example.marle.feature.settings.LanguageViewModel
 import com.example.marle.feature.settings.LanguageScreen
 import com.example.marle.feature.settings.ThemeScreen

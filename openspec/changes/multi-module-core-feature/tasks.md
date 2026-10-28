@@ -113,8 +113,26 @@
 - [x] 6c.3 Явные импорты в `NavGraph` (wildcard `screens.*` сохранён для остальных)
 - [x] 6c.4 `./gradlew assembleDebug` + `testDebugUnitTest` + `:app:assembleDebugAndroidTest` — успешно
 
+## 6d. `:core:presentation`
+- [x] 6d.1 Создать `core/presentation`, перенести 4 activity-scoped ViewModel (`Finance`, `Categories`, `Goals`, `Cashback`) + 4 теста
+- [x] 6d.2 Перенести `DashboardDecorator`, `DashboardMonthAggregator` (+2 теста) и presentation-хелперы `DateUtils`, `MonthNames`, `CashbackCalc` (+3 теста)
+- [x] 6d.3 Перенести 26 строк ViewModel'ей и `values{,-en}/date_strings.xml` (месячные массивы, `date_today`/`date_yesterday`)
+- [x] 6d.4 Вынести `availableColors`/`availableColorLongs` из `:app/data/CategoryIcons.kt` в `:core:ui`
+- [x] 6d.5 `./gradlew assembleDebug` + `testDebugUnitTest` + `:app:assembleDebugAndroidTest` — успешно
+
+> Kotlin-пакет хелперов (`DateUtils`, `MonthNames`, `CashbackCalc`) намеренно оставлен
+> `com.example.marle.utils`: иначе пришлось бы переписать импорты в ~16 экранах `:app`.
+> Это временный split-пакет с `:app/utils` (там остались `HistoryGroups`, `NoteBuckets`);
+> после выноса `transactions`/`history` он исчезнет.
+> `MonthNamesFixtures` (тестовая фикстура) существует в двух копиях — в `:app` (для
+> `HistoryGroupsTest`) и в `:core:presentation` (для `DateUtilsTest`); убирается вместе
+> с выносом `HistoryGroups`.
+> Палитра `availableColors`/`availableColorLongs` лежит в `:core:ui`
+> (`com.example.marle.core.ui`): её используют и UI-пикеры, и `:core:presentation`.
+> Порядок цветов = сохранённый `colorIndex` в БД, менять только с миграцией.
+
 ## 7. Cleanup & verify
 - [x] 7.1 Убрать пустые пакеты в `:app`
-- [ ] 7.2 `:app` оставить только точку входа + NavGraph — осталось 15 файлов в `screens/`, 4 ViewModel (`Finance`, `Categories`, `Goals`, `Cashback`) и 2 вспомогательных класса дашборда
+- [ ] 7.2 `:app` оставить только точку входа + NavGraph — осталось 15 файлов в `screens/`; `viewmodels/` удалён полностью
 - [x] 7.3 `./gradlew testDebugUnitTest` — успешно
 - [x] 7.4 Зафиксировать в `docs/history.md`

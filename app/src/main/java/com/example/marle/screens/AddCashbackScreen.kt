@@ -44,7 +44,7 @@ import androidx.navigation.NavController
 import com.example.marle.R
 import com.example.marle.data.Bank
 import com.example.marle.data.CashbackCategory
-import com.example.marle.data.availableColors
+import com.example.marle.core.ui.availableColors
 import com.example.marle.data.availableIcons
 import com.example.marle.data.iconLabelRes
 import com.example.marle.ui.cashbackCategoryColorIndex
@@ -73,8 +73,8 @@ import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.ui.haptics.LocalHaptics
 import com.example.marle.core.common.formatAmountEdit
 import com.example.marle.utils.parsePercentInput
-import com.example.marle.viewmodels.CashbackViewModel
-import com.example.marle.viewmodels.CategoryPercent
+import com.example.marle.core.presentation.CashbackViewModel
+import com.example.marle.core.presentation.CategoryPercent
 import com.example.marle.core.ui.haptics.Haptics
 
 private const val NoBank = 0L

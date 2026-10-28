@@ -32,15 +32,15 @@ import com.example.marle.core.ui.components.GoalProgressCell
 import com.example.marle.core.ui.components.SwipeButtonLayoutBase
 import com.example.marle.core.ui.components.rememberSwipeState
 import com.example.marle.data.Goal
-import com.example.marle.data.availableColors
+import com.example.marle.core.ui.availableColors
 import com.example.marle.data.availableIconsByName
 import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.core.designsystem.theme.ElevationLevel
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.elevationShadow
-import com.example.marle.viewmodels.GoalWithProgress
-import com.example.marle.viewmodels.GoalsViewModel
+import com.example.marle.core.presentation.GoalWithProgress
+import com.example.marle.core.presentation.GoalsViewModel
 import com.example.marle.core.ui.R as CoreUiR
 import com.example.marle.core.ui.components.SwipeState
 

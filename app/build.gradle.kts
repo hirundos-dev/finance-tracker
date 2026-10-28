@@ -111,6 +111,7 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:ui"))
     implementation(project(":core:data"))
+    implementation(project(":core:presentation"))
     implementation(project(":feature:settings"))
     implementation(project(":feature:backup"))
     implementation(project(":feature:reminders"))

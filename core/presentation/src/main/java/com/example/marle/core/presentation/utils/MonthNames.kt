@@ -1,7 +1,7 @@
 package com.example.marle.utils
 
 import android.content.res.Resources
-import com.example.marle.R
+import com.example.marle.core.presentation.R
 import com.example.marle.data.AppLocaleManager
 
 /**
