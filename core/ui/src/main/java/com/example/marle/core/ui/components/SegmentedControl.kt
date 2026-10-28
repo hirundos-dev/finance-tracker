@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
 
-package com.example.marle.ui.components
+package com.example.marle.core.ui.components
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
@@ -46,7 +46,7 @@ import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
-import com.example.marle.utils.LocalHaptics
+import com.example.marle.core.ui.haptics.LocalHaptics
 
 data class Segment(
     val label: String? = null,

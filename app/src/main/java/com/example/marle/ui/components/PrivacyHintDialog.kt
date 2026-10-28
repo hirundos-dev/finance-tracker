@@ -7,7 +7,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.marle.R
 import com.example.marle.core.designsystem.theme.MarleTheme
-import com.example.marle.utils.LocalHaptics
+import com.example.marle.core.ui.haptics.LocalHaptics
+import com.example.marle.core.ui.components.Button
+import com.example.marle.core.ui.haptics.Haptics
+import com.example.marle.core.ui.components.ModalHero
 
 /**
  * Подсказка о скрытии сумм.

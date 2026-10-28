@@ -1,4 +1,4 @@
-package com.example.marle.ui.components
+package com.example.marle.core.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box

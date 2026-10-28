@@ -12,11 +12,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import com.example.marle.ui.components.BarBackground
-import com.example.marle.ui.components.Button
-import com.example.marle.ui.components.ButtonBar
-import com.example.marle.ui.components.ButtonSize
-import com.example.marle.ui.components.ButtonVariant
+import com.example.marle.core.ui.components.BarBackground
+import com.example.marle.core.ui.components.Button
+import com.example.marle.core.ui.components.ButtonBar
+import com.example.marle.core.ui.components.ButtonSize
+import com.example.marle.core.ui.components.ButtonVariant
 import com.example.marle.ui.components.ChipFlow
 import com.example.marle.ui.components.AppTextField
 import androidx.compose.material3.Scaffold
@@ -47,7 +47,7 @@ import com.example.marle.data.TransactionType
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
-import com.example.marle.utils.LocalHaptics
+import com.example.marle.core.ui.haptics.LocalHaptics
 import com.example.marle.utils.parseKeywords
 import com.example.marle.viewmodels.CategoriesViewModel
 import androidx.compose.ui.res.stringResource
@@ -55,6 +55,7 @@ import com.example.marle.R
 import com.example.marle.viewmodels.FinanceViewModel
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
+import com.example.marle.core.ui.haptics.Haptics
 
 private val tokenPattern = Regex("(\\d+\\.?\\d*|[+\\-*/])")
 private val mathPattern = Regex("^[\\d\\s+\\-*/.,]+")

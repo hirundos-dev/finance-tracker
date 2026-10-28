@@ -26,6 +26,8 @@ import com.example.marle.core.designsystem.theme.compositeOver
 import com.example.marle.core.designsystem.theme.ensureTextContrast
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
+import com.example.marle.core.ui.components.AppIcon24
+import com.example.marle.core.ui.components.CellTag
 
 @Composable
 fun UniversalCell(

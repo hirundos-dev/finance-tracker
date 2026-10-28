@@ -18,8 +18,8 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.unit.dp
 import com.example.marle.core.designsystem.theme.MarleTheme
-import com.example.marle.utils.Haptics
-import com.example.marle.utils.LocalHaptics
+import com.example.marle.core.ui.haptics.Haptics
+import com.example.marle.core.ui.haptics.LocalHaptics
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule

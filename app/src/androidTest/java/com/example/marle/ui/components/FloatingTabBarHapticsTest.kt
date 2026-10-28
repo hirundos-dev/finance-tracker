@@ -10,8 +10,8 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.example.marle.core.designsystem.theme.MarleTheme
-import com.example.marle.utils.Haptics
-import com.example.marle.utils.LocalHaptics
+import com.example.marle.core.ui.haptics.Haptics
+import com.example.marle.core.ui.haptics.LocalHaptics
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

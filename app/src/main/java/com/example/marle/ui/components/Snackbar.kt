@@ -20,11 +20,13 @@ import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.utils.EventHelper
-import com.example.marle.utils.LocalHaptics
+import com.example.marle.core.ui.haptics.LocalHaptics
 import com.example.marle.core.common.SnackbarType
 import com.example.marle.core.common.UiEvent
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
+import com.example.marle.core.ui.components.AppIcon24
+import com.example.marle.core.ui.haptics.Haptics
 
 @Composable
 fun AppSnackbarHost(

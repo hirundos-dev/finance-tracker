@@ -48,7 +48,9 @@ import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.theme.elevationShadow
 import com.example.marle.core.designsystem.tokens.Spacing
-import com.example.marle.utils.LocalHaptics
+import com.example.marle.core.ui.haptics.LocalHaptics
+import com.example.marle.core.ui.components.AppIcon24
+import com.example.marle.core.ui.haptics.Haptics
 
 data class TabItem(
     val label: String,

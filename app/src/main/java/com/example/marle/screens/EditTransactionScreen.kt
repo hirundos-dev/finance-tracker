@@ -17,12 +17,12 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.marle.R
 import com.example.marle.ui.components.BackIcon
-import com.example.marle.ui.components.BarBackground
-import com.example.marle.ui.components.BarOrientation
-import com.example.marle.ui.components.Button
-import com.example.marle.ui.components.ButtonBar
-import com.example.marle.ui.components.ButtonSize
-import com.example.marle.ui.components.ButtonVariant
+import com.example.marle.core.ui.components.BarBackground
+import com.example.marle.core.ui.components.BarOrientation
+import com.example.marle.core.ui.components.Button
+import com.example.marle.core.ui.components.ButtonBar
+import com.example.marle.core.ui.components.ButtonSize
+import com.example.marle.core.ui.components.ButtonVariant
 import com.example.marle.ui.components.ChipFlow
 import com.example.marle.ui.components.CustomNavigationBar
 import com.example.marle.ui.components.UniversalBottomSheet
@@ -31,7 +31,7 @@ import com.example.marle.data.TransactionType
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
-import com.example.marle.utils.LocalHaptics
+import com.example.marle.core.ui.haptics.LocalHaptics
 import com.example.marle.core.common.formatAmountEdit
 import com.example.marle.core.common.parseAmountEdit
 import com.example.marle.core.common.DateMask
@@ -40,6 +40,7 @@ import com.example.marle.ui.components.AppTextField
 import com.example.marle.viewmodels.CategoriesViewModel
 import com.example.marle.viewmodels.FinanceViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.marle.core.ui.haptics.Haptics
 
 private val amountInputRegex = Regex("^[\\d\\s.,]*$")
 

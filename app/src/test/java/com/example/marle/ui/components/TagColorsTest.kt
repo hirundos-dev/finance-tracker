@@ -3,6 +3,9 @@ package com.example.marle.ui.components
 import androidx.compose.ui.graphics.Color
 import io.kotest.matchers.shouldBe
 import org.junit.Test
+import com.example.marle.core.ui.components.resolveTagColors
+import com.example.marle.core.ui.components.TagStyle
+import com.example.marle.core.ui.components.TagThemeColors
 
 class TagColorsTest {
 

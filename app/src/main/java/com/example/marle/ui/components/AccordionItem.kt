@@ -32,6 +32,7 @@ import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.tokens.Radius
+import com.example.marle.core.ui.components.AppIcon24
 
 @Composable
 fun AccordionItem(

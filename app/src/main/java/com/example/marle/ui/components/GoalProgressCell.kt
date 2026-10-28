@@ -21,8 +21,11 @@ import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
-import com.example.marle.utils.LocalCurrency
+import com.example.marle.core.ui.LocalCurrency
 import com.example.marle.core.common.formatMoney
+import com.example.marle.core.ui.components.AppIcon16
+import com.example.marle.core.ui.components.AppIcon24
+import com.example.marle.core.ui.components.ProgressBar
 
 @Composable
 fun GoalProgressCell(

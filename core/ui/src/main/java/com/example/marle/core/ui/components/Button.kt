@@ -1,4 +1,4 @@
-package com.example.marle.ui.components
+package com.example.marle.core.ui.components
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,7 +18,7 @@ import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
-import com.example.marle.ui.components.shimmer
+import com.example.marle.core.ui.components.shimmer
 import androidx.compose.material3.Text
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.marle.core.designsystem.theme.MarleTheme

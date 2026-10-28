@@ -69,7 +69,7 @@ import com.example.marle.utils.BankPercent
 import com.example.marle.utils.CashbackGroup
 import com.example.marle.utils.CashbackSummary
 import com.example.marle.core.common.Currency
-import com.example.marle.utils.LocalCurrency
+import com.example.marle.core.ui.LocalCurrency
 import com.example.marle.utils.MonthNames
 import com.example.marle.utils.buildCashbackSummary
 import com.example.marle.core.common.computeAvailableCard

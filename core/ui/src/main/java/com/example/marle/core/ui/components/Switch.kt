@@ -1,4 +1,4 @@
-package com.example.marle.ui.components
+package com.example.marle.core.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -26,7 +26,7 @@ import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.marle.core.designsystem.theme.MarleTheme
-import com.example.marle.utils.LocalHaptics
+import com.example.marle.core.ui.haptics.LocalHaptics
 
 private val SwitchThumbSize = 20.dp
 private val SwitchTrackWidth = 40.dp

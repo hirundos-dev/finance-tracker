@@ -11,6 +11,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import com.example.marle.core.ui.components.Checkbox
+import com.example.marle.core.ui.components.RadioButton
+import com.example.marle.core.ui.components.Switch
 
 class ToggleSemanticsAccessibilityTest {
 

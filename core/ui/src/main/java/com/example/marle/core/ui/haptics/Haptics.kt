@@ -1,4 +1,4 @@
-package com.example.marle.utils
+package com.example.marle.core.ui.haptics
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.hapticfeedback.HapticFeedback

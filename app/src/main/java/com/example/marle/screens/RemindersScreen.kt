@@ -37,9 +37,9 @@ import androidx.navigation.compose.rememberNavController
 import com.example.marle.R
 import com.example.marle.ui.components.BackIcon
 import com.example.marle.ui.components.CustomNavigationBar
-import com.example.marle.ui.components.Segment
-import com.example.marle.ui.components.SegmentedControl
-import com.example.marle.ui.components.Switch
+import com.example.marle.core.ui.components.Segment
+import com.example.marle.core.ui.components.SegmentedControl
+import com.example.marle.core.ui.components.Switch
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography

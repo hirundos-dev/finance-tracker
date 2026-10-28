@@ -1,4 +1,4 @@
-package com.example.marle.utils
+package com.example.marle.core.ui
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.example.marle.core.common.Currency

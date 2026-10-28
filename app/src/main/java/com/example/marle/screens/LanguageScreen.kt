@@ -34,7 +34,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.marle.R
 import com.example.marle.ui.components.BackIcon
 import com.example.marle.ui.components.CustomNavigationBar
-import com.example.marle.ui.components.RadioButton
+import com.example.marle.core.ui.components.RadioButton
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography

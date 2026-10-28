@@ -29,9 +29,9 @@ import com.example.marle.ui.components.AppStartSplash
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.common.ThemeMode
 import com.example.marle.utils.EventHelper
-import com.example.marle.utils.Haptics
-import com.example.marle.utils.LocalCurrency
-import com.example.marle.utils.LocalHaptics
+import com.example.marle.core.ui.haptics.Haptics
+import com.example.marle.core.ui.LocalCurrency
+import com.example.marle.core.ui.haptics.LocalHaptics
 import com.example.marle.utils.endOfCurrentMonth
 import com.example.marle.utils.startOfCurrentMonth
 import com.example.marle.core.common.LauncherIconController

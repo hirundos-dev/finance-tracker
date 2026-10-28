@@ -26,6 +26,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import kotlin.math.abs
+import com.example.marle.core.ui.components.ModalHero
 
 /**
  * Hero-слот [ModalCard] — контейнер 120.dp **без** `contentAlignment`, то есть

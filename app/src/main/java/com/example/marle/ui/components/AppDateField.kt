@@ -19,6 +19,7 @@ import com.example.marle.R
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.common.DateMask
+import com.example.marle.core.ui.components.AppIcon24
 
 @Composable
 fun AppDateField(

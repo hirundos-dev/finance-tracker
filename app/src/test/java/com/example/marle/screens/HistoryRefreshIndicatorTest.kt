@@ -2,6 +2,7 @@ package com.example.marle.screens
 
 import io.kotest.matchers.shouldBe
 import org.junit.Test
+import com.example.marle.core.ui.components.LoadingBlock
 
 class HistoryRefreshIndicatorTest {
 

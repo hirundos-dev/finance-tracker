@@ -14,8 +14,9 @@ import com.example.marle.ui.CategoryVisuals
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
-import com.example.marle.utils.LocalCurrency
+import com.example.marle.core.ui.LocalCurrency
 import com.example.marle.core.common.formatMoney
+import com.example.marle.core.ui.components.AppIcon24
 
 @Composable
 fun SwipeTransactionRow(

@@ -28,10 +28,17 @@
 - [x] 3.4 `./gradlew assembleDebug` — успешно
 
 ## 4. core:ui
-- [ ] 4.1 Перенести переиспользуемые `ui/components/` по одному/группами
-- [ ] 4.2 Убрать зависимости от экранов/ViewModel где возможно
-- [ ] 4.3 Подключить `:core:designsystem`, `:core:common`
-- [ ] 4.4 `./gradlew assembleDebug` — успешно
+- [x] 4.1 Перенести переиспользуемые `ui/components/` по одному/группами
+- [x] 4.2 Убрать зависимости от экранов/ViewModel где возможно
+- [x] 4.3 Подключить `:core:designsystem`, `:core:common`
+- [x] 4.4 `./gradlew assembleDebug` — успешно
+
+> Перенесён 21 компонент без ресурсов `R.*` и без зависимостей от `data`/`viewmodels`.
+> Остались в `:app`: компоненты на `R.string`/`R.drawable` (CustomNavigationBar, ModalCard,
+> PrivacyHintDialog, Chip, EmptyState, ErrorBlock, UniversalCell, SwipeButtonLayoutBase,
+> AccordionItem, AppDateField, AppImage, AppSearchField, AppTextField, Avatar, MaskedAmountText,
+> PanelHeader, SplashScreen, FloatingTabBar) и завязанные на `data` (BankAvatar, CategoryAvatar,
+> SwipeTransactionRow, GoalProgressCell) — их вынос требует переноса ресурсов и `:core:data`.
 
 ## 5. core:data
 - [ ] 5.1 Перенести `data/` (Entity/DAO/Database/Migrations/Repository)

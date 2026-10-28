@@ -27,13 +27,13 @@ import com.example.marle.data.TransactionType
 import com.example.marle.data.availableColors
 import com.example.marle.data.availableIconsByName
 import com.example.marle.navigation.Screen
-import com.example.marle.ui.components.AppIcon24
+import com.example.marle.core.ui.components.AppIcon24
 import com.example.marle.ui.components.BackIcon
 import com.example.marle.ui.components.CustomNavigationBar
 import com.example.marle.ui.components.EmptyState
 import com.example.marle.ui.components.MaskedAmountText
 import com.example.marle.ui.components.SwipeTransactionRow
-import com.example.marle.ui.components.LoadingBlock
+import com.example.marle.core.ui.components.LoadingBlock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -45,7 +45,7 @@ import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.theme.elevationShadow
 import com.example.marle.utils.formatDateTime
-import com.example.marle.utils.LocalCurrency
+import com.example.marle.core.ui.LocalCurrency
 import com.example.marle.core.common.formatMoney
 import com.example.marle.viewmodels.FinanceViewModel
 import com.example.marle.viewmodels.GoalsViewModel

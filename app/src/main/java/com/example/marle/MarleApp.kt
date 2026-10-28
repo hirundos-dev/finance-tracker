@@ -13,7 +13,7 @@ import com.example.marle.ui.components.PrivacyHintDialog
 import com.example.marle.navigation.MarleNavGraph
 import com.example.marle.navigation.Screen
 import com.example.marle.utils.EventHelper
-import com.example.marle.utils.LocalHaptics
+import com.example.marle.core.ui.haptics.LocalHaptics
 
 import com.example.marle.viewmodels.BackupViewModel
 import com.example.marle.viewmodels.CashbackViewModel
@@ -21,6 +21,7 @@ import com.example.marle.viewmodels.CategoriesViewModel
 import com.example.marle.viewmodels.FinanceViewModel
 import com.example.marle.viewmodels.GoalsViewModel
 import com.example.marle.viewmodels.SettingsViewModel
+import com.example.marle.core.ui.haptics.Haptics
 
 @Composable
 fun MarleApp(

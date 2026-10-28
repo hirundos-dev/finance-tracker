@@ -23,6 +23,7 @@ import com.example.marle.ui.cashbackCategoryIcon
 import com.example.marle.utils.bankStackWidthPx
 import com.example.marle.utils.buildAvatarRowLayout
 import kotlin.math.roundToInt
+import com.example.marle.core.ui.components.AvatarOverflow
 
 /**
  * Кружок категории кешбэка: иконка на цветном фоне.

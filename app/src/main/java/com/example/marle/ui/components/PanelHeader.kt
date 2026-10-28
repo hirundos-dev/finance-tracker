@@ -26,6 +26,8 @@ import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.tokens.Spacing
+import com.example.marle.core.ui.components.AppIcon16
+import com.example.marle.core.ui.components.AppIcon24
 
 enum class PanelHeaderState { DEFAULT, DRAG, DOWN_POINT }
 

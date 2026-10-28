@@ -29,6 +29,7 @@ import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.ensureTextContrast
 import java.util.Locale
+import com.example.marle.core.ui.components.AppIcon24
 
 @Composable
 fun Avatar(

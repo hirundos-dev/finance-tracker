@@ -36,8 +36,8 @@ import com.example.marle.ui.components.MaskedAmountText
 import com.example.marle.ui.components.AccordionItem
 import com.example.marle.ui.components.SwipeTransactionRow
 import com.example.marle.ui.components.rememberSwipeState
-import com.example.marle.ui.components.CellTag
-import com.example.marle.ui.components.LoadingBlock
+import com.example.marle.core.ui.components.CellTag
+import com.example.marle.core.ui.components.LoadingBlock
 import com.example.marle.ui.components.UniversalCell
 import com.example.marle.ui.components.SwipeState
 import com.example.marle.ui.CategoryVisuals
@@ -51,7 +51,7 @@ import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.theme.elevationShadow
-import com.example.marle.utils.LocalCurrency
+import com.example.marle.core.ui.LocalCurrency
 import com.example.marle.core.common.formatMoney
 import com.example.marle.utils.NoteBucket
 import com.example.marle.utils.aggregateNoteBuckets

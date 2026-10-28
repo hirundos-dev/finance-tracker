@@ -43,9 +43,12 @@ import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
-import com.example.marle.utils.LocalHaptics
+import com.example.marle.core.ui.haptics.LocalHaptics
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import com.example.marle.core.ui.components.AppIcon24
+import com.example.marle.core.ui.components.ButtonSize
+import com.example.marle.core.ui.haptics.Haptics
 
 @Stable
 class SwipeState(private val _activeKey: MutableState<Any?>) {
