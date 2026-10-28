@@ -1,8 +1,10 @@
-package com.example.marle.utils
+package com.example.marle.feature.transactions
+
+import com.example.marle.utils.MonthNames
+import com.example.marle.utils.toHistoryDateLabel
 
 import com.example.marle.data.Transaction
 import java.time.LocalDate
-import com.example.marle.utils.toHistoryDateLabel
 
 data class DayGroup(
     val firstIndex: Int,

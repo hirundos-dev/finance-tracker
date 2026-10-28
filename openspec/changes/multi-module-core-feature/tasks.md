@@ -146,8 +146,24 @@
 > В `app/src/main/java/com/example/marle/ui/` остался только `components/SplashScreen.kt`
 > (`AppStartSplash`), он удалится вместе с выносом `:app`-навигации.
 
+## 6f. `:feature:transactions`
+- [x] 6f.1 Перенести `History`, `AddTransaction`, `EditTransactionScreen` в `:feature:transactions` (пакет `com.example.marle.feature.transactions`)
+- [x] 6f.2 `HistoryGroups.kt` (`DayGroup`, `buildDayGroups`, `appendDayGroups`) → фича; `NoteBuckets.kt` (`NoteBucket`, `parseKeywords`, `aggregateNoteBuckets`) → `:core:data`
+- [x] 6f.3 Перенести 5 тестов (`AddTransactionTest`, `HistoryFocusDismissTest`, `HistoryRefreshIndicatorTest`, `HistorySearchScopeTest`, `HistoryGroupsTest`) + `MonthNamesFixtures` в фичу, `NoteBucketsTest` в `:core:data`
+- [x] 6f.4 Перенести 27 строк в `feature/transactions/src/main/res/values{,-en}`; `cancel`/`save` → `:core:ui`
+- [x] 6f.5 Разорвать зависимость `History` от `SettingsViewModel`: флаги приватности приходят параметрами из `NavGraph`
+- [x] 6f.6 `./gradlew :feature:transactions:assembleDebug` + `:app:assembleDebug` + `testDebugUnitTest` (479/0) + `:app:assembleDebugAndroidTest` — успешно
+
+> `:feature:transactions` не использует Hilt: ViewModel'и приходят параметрами из `:app`,
+> `@HiltViewModel` в модуле нет. Поэтому в build-файле только compose/navigation/paging.
+> `cashbackCategoryColorIndex`-подобных общих хелперов фича не тянет: всё нужное уже в `:core:ui`.
+> `MonthNamesFixtures` после переноса живёт в `:core:presentation` (для `DateUtilsTest`) и в
+> тестах `:feature:transactions` (для `HistoryGroupsTest`); копии независимы.
+> `cancel`/`save` переехали в `:core:ui`, поэтому `EditCategoryScreen`/`EditGoalScreen`
+> (пока в `:app`) используют `CoreUiR.string.cancel/save`.
+
 ## 7. Cleanup & verify
 - [x] 7.1 Убрать пустые пакеты в `:app`
-- [ ] 7.2 `:app` оставить только точку входа + NavGraph — осталось 15 файлов в `screens/`; `viewmodels/` удалён полностью
+- [ ] 7.2 `:app` оставить только точку входа + NavGraph — осталось 12 файлов в `screens/` (categories, goals, cashback, dashboard/overview); `viewmodels/`, `utils/` (`HistoryGroups`, `NoteBuckets`) удалены полностью
 - [x] 7.3 `./gradlew testDebugUnitTest` — успешно
 - [x] 7.4 Зафиксировать в `docs/history.md`

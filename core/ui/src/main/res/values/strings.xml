@@ -80,4 +80,6 @@
     <string name="icon_account_balance_wallet">Кошелёк</string>
     <string name="icon_sports_esports">Игры</string>
     <string name="icon_receipt_long">Чек</string>
+    <string name="save">Сохранить</string>
+    <string name="cancel">Отмена</string>
 </resources>

@@ -80,4 +80,6 @@
     <string name="icon_account_balance_wallet">Wallet</string>
     <string name="icon_sports_esports">Games</string>
     <string name="icon_receipt_long">Receipt</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
 </resources>

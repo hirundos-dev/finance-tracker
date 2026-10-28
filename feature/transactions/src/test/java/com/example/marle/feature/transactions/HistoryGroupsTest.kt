@@ -1,4 +1,4 @@
-package com.example.marle.utils
+package com.example.marle.feature.transactions
 
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType

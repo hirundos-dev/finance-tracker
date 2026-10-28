@@ -1,4 +1,13 @@
-package com.example.marle.screens
+package com.example.marle.feature.transactions
+
+import com.example.marle.utils.MonthNames
+import com.example.marle.utils.PeriodLabelMode
+import com.example.marle.utils.periodLabel
+import com.example.marle.utils.startOfCurrentMonth
+import com.example.marle.utils.endOfCurrentMonth
+import com.example.marle.utils.startOfToday
+import com.example.marle.utils.endOfToday
+import com.example.marle.utils.startOfDaysAgo
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -21,7 +30,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.marle.R
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.Saver
 import androidx.navigation.NavController
@@ -42,10 +50,8 @@ import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.theme.elevationShadow
-import com.example.marle.utils.*
 import com.example.marle.core.presentation.CategoriesViewModel
 import com.example.marle.core.presentation.FinanceViewModel
-import com.example.marle.feature.settings.SettingsViewModel
 import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -180,10 +186,9 @@ fun HistoryScreen(
     viewModel: FinanceViewModel,
     navController: NavController,
     categoriesViewModel: CategoriesViewModel,
-    settingsViewModel: SettingsViewModel
+    privacyHideEnabled: Boolean,
+    privacyHidden: Boolean
 ) {
-    val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
-    val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
     val masked = privacyHideEnabled && privacyHidden
 
     val dbExpenseCategories by categoriesViewModel.expenseCategories.collectAsStateWithLifecycle()
@@ -647,7 +652,7 @@ private fun HistoryScreenContent(
                     onClick = { showPeriodPicker = false },
                     size = ButtonSize.M,
                     variant = ButtonVariant.SECONDARY
-                ) { Text(stringResource(R.string.cancel)) }
+                ) { Text(stringResource(CoreUiR.string.cancel)) }
             }
         )
     }

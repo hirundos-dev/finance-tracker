@@ -1,4 +1,6 @@
-package com.example.marle.screens
+package com.example.marle.feature.transactions
+
+import com.example.marle.core.ui.R as CoreUiR
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -48,10 +50,9 @@ import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.ui.haptics.LocalHaptics
-import com.example.marle.utils.parseKeywords
+import com.example.marle.data.parseKeywords
 import com.example.marle.core.presentation.CategoriesViewModel
 import androidx.compose.ui.res.stringResource
-import com.example.marle.R
 import com.example.marle.core.presentation.FinanceViewModel
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
@@ -278,7 +279,7 @@ private fun AddTransactionContent(
                         },
                         size = ButtonSize.L,
                         variant = ButtonVariant.PRIMARY
-                    ) { Text(stringResource(R.string.save)) }
+                    ) { Text(stringResource(CoreUiR.string.save)) }
                 }
             )
         }

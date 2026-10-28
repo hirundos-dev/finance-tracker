@@ -1,5 +1,7 @@
 package com.example.marle.screens
 
+import com.example.marle.core.ui.R as CoreUiR
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -129,14 +131,14 @@ private fun EditGoalScreenContent(
                         variant = ButtonVariant.PRIMARY,
                         enabled = name.isNotBlank() && keyword.isNotBlank() && targetAmount.toDoubleOrNull() != null &&
                                 (initialAmount.isBlank() || initialAmount.toDoubleOrNull() != null)
-                    ) { Text(stringResource(R.string.save)) }
+                    ) { Text(stringResource(CoreUiR.string.save)) }
                 },
                 secondaryButton = {
                     Button(
                         onClick = { navController.popBackStack() },
                         size = ButtonSize.L,
                         variant = ButtonVariant.SECONDARY
-                    ) { Text(stringResource(R.string.cancel)) }
+                    ) { Text(stringResource(CoreUiR.string.cancel)) }
                 }
             )
         }

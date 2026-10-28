@@ -162,14 +162,14 @@ private fun EditCategoryScreenContent(
                         size = ButtonSize.L,
                         variant = ButtonVariant.PRIMARY,
                         enabled = name.isNotBlank()
-                    ) { Text(stringResource(R.string.save)) }
+                    ) { Text(stringResource(CoreUiR.string.save)) }
                 },
                 secondaryButton = {
                     Button(
                         onClick = { navController.popBackStack() },
                         size = ButtonSize.L,
                         variant = ButtonVariant.SECONDARY
-                    ) { Text(stringResource(R.string.cancel)) }
+                    ) { Text(stringResource(CoreUiR.string.cancel)) }
                 }
             )
         }
@@ -306,7 +306,7 @@ private fun EditCategoryScreenContent(
                 }
             ),
             secondaryAction = ModalCardAction(
-                text = stringResource(R.string.cancel),
+                text = stringResource(CoreUiR.string.cancel),
                 // Отмена ничего не фиксирует — тактильного отклика не получает.
                 onClick = { showDeleteDialog = false }
             )

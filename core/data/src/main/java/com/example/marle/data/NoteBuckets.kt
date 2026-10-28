@@ -1,4 +1,4 @@
-package com.example.marle.utils
+package com.example.marle.data
 
 import com.example.marle.data.Transaction
 import java.util.Locale

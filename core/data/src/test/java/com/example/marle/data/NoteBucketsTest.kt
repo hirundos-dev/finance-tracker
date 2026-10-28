@@ -1,7 +1,5 @@
-package com.example.marle.utils
+package com.example.marle.data
 
-import com.example.marle.data.Transaction
-import com.example.marle.data.TransactionType
 import io.kotest.matchers.shouldBe
 import org.junit.Test
 

@@ -1,4 +1,6 @@
-package com.example.marle.utils
+package com.example.marle.feature.transactions
+
+import com.example.marle.utils.MonthNames
 
 /**
  * Фикстуры вместо строковых ресурсов: Robolectric в проекте нет, поэтому в

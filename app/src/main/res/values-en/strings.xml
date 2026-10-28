@@ -2,32 +2,11 @@
 <resources>
     <string name="app_name">marle</string>
 
-    <!-- Навигация / Заголовки -->
-    <string name="nav_history">Transaction History</string>
-
     <!-- Дашборд -->
     <string name="income_title">Income</string>
     <string name="expense_title">Expenses</string>
     <string name="add_first_transaction">Add your first transaction</string>
     <string name="no_transactions_short">No transactions</string>
-
-    <!-- Формы -->
-    <string name="save">Save</string>
-    <string name="cancel">Cancel</string>
-    <string name="apply">Apply</string>
-
-    <!-- История / Фильтры -->
-    <string name="select_period">Select period</string>
-    <string name="select_type">Select type</string>
-    <string name="filter_type_all">Transaction type</string>
-    <!-- Название чипа периода, когда поиск идёт без границ: период выдачу не ограничивает -->
-    <string name="period_all">Period</string>
-    <string name="filter_income">Income</string>
-    <string name="filter_expense">Expenses</string>
-    <string name="period_today">Today</string>
-    <string name="period_week">Week</string>
-    <string name="period_month">Month</string>
-    <string name="period_half_year">Half a year</string>
 
     <!-- Категории -->
     <string name="category_new">New category</string>
@@ -42,20 +21,8 @@
     <string name="category_keywords_placeholder">comma separated: taxi, metro</string>
 
     <!-- Транзакции -->
-    <string name="transaction_new">New entry</string>
-    <string name="transaction_amount_label">Amount and description</string>
-    <string name="transaction_amount_placeholder">E.g. 1250 groceries or 500</string>
-    <string name="transaction_category_label">Category</string>
-    <string name="transaction_note_label">Note</string>
-    <string name="transaction_edit_title">Edit transaction</string>
-    <string name="transaction_date_label">Transaction date</string>
-    <string name="transaction_validation_error">Enter an amount and a category</string>
 
     <!-- Пустые состояния -->
-    <string name="empty_no_transactions_period">No transactions for this period</string>
-    <string name="empty_advise">Change the filter or query</string>
-    <string name="empty_no_results">Nothing found</string>
-    <string name="empty_no_results_hint">Try another query</string>
     <string name="empty_no_category_transactions">No transactions in this category</string>
 
     <!-- Настройки -->
@@ -68,7 +35,6 @@
     <string name="overview_beta_toggle_mode">Toggle amount mode</string>
 
     <!-- Поиск -->
-    <string name="search_placeholder">Search by categories, notes…</string>
 
     <!-- Ошибки -->
 
@@ -102,8 +68,6 @@
     <string name="percent_completed">%d%% completed</string>
 
     <!-- Поля ввода -->
-    <string name="transaction_date_invalid">Enter a date in dd.MM.yyyy format</string>
-    <string name="transaction_amount_invalid">Enter an amount greater than zero</string>
 
     <!-- Загрузка -->
     <!-- Notifications (reminders) -->

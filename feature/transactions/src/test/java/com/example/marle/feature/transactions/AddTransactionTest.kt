@@ -1,4 +1,4 @@
-package com.example.marle.screens
+package com.example.marle.feature.transactions
 
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe

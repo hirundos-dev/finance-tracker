@@ -1,10 +1,15 @@
 package com.example.marle.navigation
 
+import com.example.marle.feature.transactions.AddTransaction
+import com.example.marle.feature.transactions.EditTransactionScreen
+import com.example.marle.feature.transactions.HistoryScreen
+
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import java.time.LocalDate
 import androidx.navigation.NavHostController
@@ -32,6 +37,7 @@ import com.example.marle.feature.settings.CurrencyScreen
 import com.example.marle.feature.settings.AboutScreen
 import com.example.marle.feature.settings.ThemeViewModel
 import com.example.marle.core.ui.navigation.Screen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 private val forwardTransition: AnimatedContentTransitionScope<*>.() -> androidx.compose.animation.EnterTransition = {
     slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(300)) + fadeIn(tween(300))
@@ -74,11 +80,14 @@ fun MarleNavGraph(
         }
 
         composable(Screen.History.route) {
+            val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
+            val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
             HistoryScreen(
                 viewModel = viewModel,
                 navController = navController,
                 categoriesViewModel = categoriesViewModel,
-                settingsViewModel = settingsViewModel
+                privacyHideEnabled = privacyHideEnabled,
+                privacyHidden = privacyHidden
             )
         }
 

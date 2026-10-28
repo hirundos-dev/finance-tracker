@@ -1,4 +1,4 @@
-package com.example.marle.screens
+package com.example.marle.feature.transactions
 
 import com.example.marle.data.TransactionType
 import com.example.marle.utils.PeriodLabelMode

@@ -2,32 +2,11 @@
 <resources>
     <string name="app_name">marle</string>
 
-    <!-- Навигация / Заголовки -->
-    <string name="nav_history">История операций</string>
-
     <!-- Дашборд -->
     <string name="income_title">Доходы</string>
     <string name="expense_title">Расходы</string>
     <string name="add_first_transaction">Добавьте первую транзакцию</string>
     <string name="no_transactions_short">Нет транзакций</string>
-
-    <!-- Формы -->
-    <string name="save">Сохранить</string>
-    <string name="cancel">Отмена</string>
-    <string name="apply">Применить</string>
-
-    <!-- История / Фильтры -->
-    <string name="select_period">Выберите период</string>
-    <string name="select_type">Выберите тип</string>
-    <string name="filter_type_all">Тип операции</string>
-    <!-- Название чипа периода, когда поиск идёт без границ: период выдачу не ограничивает -->
-    <string name="period_all">Период</string>
-    <string name="filter_income">Доходы</string>
-    <string name="filter_expense">Расходы</string>
-    <string name="period_today">Сегодня</string>
-    <string name="period_week">Неделя</string>
-    <string name="period_month">Месяц</string>
-    <string name="period_half_year">Полгода</string>
 
     <!-- Категории -->
     <string name="category_new">Новая категория</string>
@@ -42,20 +21,8 @@
     <string name="category_keywords_placeholder">через запятую: такси, метро</string>
 
     <!-- Транзакции -->
-    <string name="transaction_new">Новая запись</string>
-    <string name="transaction_amount_label">Сумма и описание</string>
-    <string name="transaction_amount_placeholder">Например: 1250 продукты или 500</string>
-    <string name="transaction_category_label">Категория</string>
-    <string name="transaction_note_label">Примечание</string>
-    <string name="transaction_edit_title">Редактировать транзакцию</string>
-    <string name="transaction_date_label">Дата транзакции</string>
-    <string name="transaction_validation_error">Заполните сумму и категорию</string>
 
     <!-- Пустые состояния -->
-    <string name="empty_no_transactions_period">За данный период нет операций</string>
-    <string name="empty_advise">Измените фильтр или запрос</string>
-    <string name="empty_no_results">Ничего не найдено</string>
-    <string name="empty_no_results_hint">Попробуйте другой запрос</string>
     <string name="empty_no_category_transactions">Нет транзакций в этой категории</string>
 
     <!-- Настройки -->
@@ -68,7 +35,6 @@
     <string name="overview_beta_toggle_mode">Переключить режим суммы</string>
 
     <!-- Поиск -->
-    <string name="search_placeholder">Поиск по категориям, заметкам…</string>
 
     <!-- Ошибки -->
 
@@ -103,8 +69,6 @@
     <string name="percent_completed">%d%% выполнено</string>
 
     <!-- Поля ввода -->
-    <string name="transaction_date_invalid">Введите дату в формате дд.ММ.гггг</string>
-    <string name="transaction_amount_invalid">Введите сумму больше нуля</string>
 
     <!-- Загрузка -->
     <!-- Уведомления (напоминания) -->

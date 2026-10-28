@@ -1,4 +1,6 @@
-package com.example.marle.screens
+package com.example.marle.feature.transactions
+
+import com.example.marle.core.ui.R as CoreUiR
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -15,7 +17,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.example.marle.R
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.BarBackground
 import com.example.marle.core.ui.components.BarOrientation
@@ -159,14 +160,14 @@ private fun EditTransactionScreenContent(
                             },
                             size = ButtonSize.L,
                             variant = ButtonVariant.PRIMARY
-                        ) { Text(stringResource(R.string.save)) }
+                        ) { Text(stringResource(CoreUiR.string.save)) }
                     },
                     secondaryButton = {
                         Button(
                             onClick = { navController.popBackStack() },
                             size = ButtonSize.L,
                             variant = ButtonVariant.SECONDARY
-                        ) { Text(stringResource(R.string.cancel)) }
+                        ) { Text(stringResource(CoreUiR.string.cancel)) }
                     }
                 )
             }
@@ -278,7 +279,7 @@ private fun EditTransactionScreenContent(
                         onClick = { showDatePicker = false },
                         size = ButtonSize.M,
                         variant = ButtonVariant.SECONDARY
-                    ) { Text(stringResource(R.string.cancel)) }
+                    ) { Text(stringResource(CoreUiR.string.cancel)) }
                 }
             )
         }

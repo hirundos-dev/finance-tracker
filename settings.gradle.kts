@@ -33,5 +33,6 @@ include(
     ":feature:settings",
     ":feature:backup",
     ":feature:reminders",
+    ":feature:transactions",
 )
  

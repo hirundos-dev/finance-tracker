@@ -1,4 +1,4 @@
-package com.example.marle.screens
+package com.example.marle.feature.transactions
 
 import com.example.marle.core.ui.components.SearchBounds
 import io.kotest.matchers.shouldBe
