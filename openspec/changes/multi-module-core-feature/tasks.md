@@ -41,11 +41,18 @@
 > SwipeTransactionRow, GoalProgressCell) — их вынос требует переноса ресурсов и `:core:data`.
 
 ## 5. core:data
-- [ ] 5.1 Перенести `data/` (Entity/DAO/Database/Migrations/Repository)
-- [ ] 5.2 Перенести связанные Hilt-модули данных
-- [ ] 5.3 Настроить Room/namespace
-- [ ] 5.4 Подключить `:core:common`
-- [ ] 5.5 `./gradlew assembleDebug` — успешно
+- [x] 5.1 Перенести `data/` (Entity/DAO/Database/Migrations/Repository)
+- [x] 5.2 Перенести связанные Hilt-модули данных
+- [x] 5.3 Настроить Room/namespace
+- [x] 5.4 Подключить `:core:common`
+- [x] 5.5 `./gradlew assembleDebug` — успешно
+
+> Kotlin-пакет `com.example.marle.data` намеренно не менялся: каталог схем Room назван
+> по FQN базы (`com.example.marle.data.FinanceDatabase`), на него опирается androidTest
+> `MigrationTest`. Схемы переехали в `core/data/schemas`, `:app` подключает их как
+> androidTest-assets. `CategoryIcons.kt` (Compose-иконки + `R.drawable`) и
+> `CashbackPresetsTest` (сверяет `categoryPalette.size` из designsystem) остались в `:app`.
+> `:core:data` зависит только от `:core:common` + compose-runtime (`@Stable`), без ui/designsystem.
 
 ## 6. First feature
 - [ ] 6.1 Выбрать самую изолированную фичу (например `:feature:settings`)

@@ -52,7 +52,8 @@ android {
 
     sourceSets {
         getByName("androidTest") {
-            assets.directories.add("$projectDir/schemas")
+            // Схемы Room теперь принадлежат :core:data (там живёт FinanceDatabase).
+            assets.directories.add("$projectDir/../core/data/schemas")
         }
         getByName("main") {
             kotlin.srcDir("${layout.buildDirectory.get().asFile}/generated/banklogos")
@@ -105,14 +106,11 @@ val generateBankLogoMap = tasks.register("generateBankLogoMap") {
 
 tasks.named("preBuild") { dependsOn(generateBankLogoMap) }
 
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
-}
-
 dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:ui"))
+    implementation(project(":core:data"))
 
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.core.ktx)
@@ -125,16 +123,7 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.navigation.compose)
 
-    // DataStore
-    implementation(libs.androidx.datastore.preferences)
-    testImplementation(libs.androidx.datastore.preferences.core)
-
-    // Room
-    implementation(libs.androidx.room.runtime)
-    implementation(libs.androidx.room.ktx)
     implementation(libs.kotlinx.coroutines.android)
-    ksp(libs.androidx.room.compiler)
-    implementation(libs.androidx.room.paging)
     // Версия-пин, НЕ мёртвая зависимость: код её не импортирует, но она нужна
     // транзитивно. androidx.room:room-migration (приходит через room-testing в androidTest)
     // читает bundle-схемы через kotlinx-serialization-json 1.8.x, а navigation и
@@ -175,6 +164,7 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.org.json)
     androidTestImplementation(libs.androidx.room.testing)
+    androidTestImplementation(libs.androidx.room.runtime)
     androidTestImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.kotest.assertions.core.jvm)
     androidTestImplementation(libs.turbine)
