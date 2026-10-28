@@ -3,7 +3,7 @@
 ## Purpose
 Зафиксировать правила зависимостей и порядок переноса при переходе на мультимодульность.
 
-## Requirements
+## ADDED Requirements
 
 ### Requirement: Core modules
 Проект должен содержать базовые core-модули.
@@ -35,8 +35,9 @@
 
 #### Scenario: App scope
 - **WHEN** переход завершён
-- **THEN** `:app` содержит только `Application`, `MainActivity`, `MarleApp`, `NavGraph`, `di/AppModule` для склейки модулей
+- **THEN** `:app` содержит только `MarleApplication`, `MainActivity`, `MarleApp`, `navigation/NavGraph`, `ui/components/SplashScreen`, `ComponentPreview`
 - **THEN** экраны и большая часть UI вынесены в `:feature:*`
+- **THEN** DI-склейка (`di/AppModule.kt`) живёт в `:core:data` и подключается к `:app` транзитивно
 
 ### Requirement: Incremental migration
 Переход должен быть поэтапным.
