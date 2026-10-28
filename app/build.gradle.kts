@@ -71,6 +71,7 @@ dependencies {
     implementation(project(":feature:categories"))
     implementation(project(":feature:goals"))
     implementation(project(":feature:cashback"))
+    implementation(project(":feature:overview"))
 
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.core.ktx)

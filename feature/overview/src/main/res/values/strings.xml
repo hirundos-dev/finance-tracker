@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Строки обзора: дашборд по месяцам/годам и бета-обзор с виджетом кешбэка. -->
+    <string name="income_title">Доходы</string>
+    <string name="expense_title">Расходы</string>
+    <string name="add_first_transaction">Добавьте первую транзакцию</string>
+    <string name="no_transactions_short">Нет транзакций</string>
+    <string name="overview_beta_available_in">Доступно в %1$s</string>
+    <string name="overview_beta_available_per_day">Доступно на день</string>
+    <string name="overview_beta_toggle_mode">Переключить режим суммы</string>
+    <string name="expenses_title">Расходы</string>
+    <string name="recent_operations_title">Недавние операции</string>
+    <string name="show_all">Все</string>
+    <string name="tab_months">Месяцы</string>
+    <string name="tab_years">Годы</string>
+    <string name="cashback_widget_empty">Настройте кешбэк</string>
+    <string name="cashback_widget_title">Категории кешбэка</string>
+    <string name="cashback_widget_range">%1$s – %2$s</string>
+    <string name="cashback_widget_summary">%1$s · %2$s · %3$s</string>
+    <plurals name="transactions_count_percent">
+        <item quantity="one">%d операция • %d%%</item>
+        <item quantity="few">%d операции • %d%%</item>
+        <item quantity="other">%d операций • %d%%</item>
+    </plurals>
+    <plurals name="cashback_widget_categories">
+        <item quantity="one">%d вариант</item>
+        <item quantity="few">%d варианта</item>
+        <item quantity="other">%d вариантов</item>
+    </plurals>
+    <plurals name="cashback_widget_banks">
+        <item quantity="one">%d банк</item>
+        <item quantity="few">%d банка</item>
+        <item quantity="other">%d банков</item>
+    </plurals>
+</resources>

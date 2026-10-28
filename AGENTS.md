@@ -18,7 +18,8 @@
 | Скилы проекта (подгружаются агентом) | `.opencode/skills/<id>/SKILL.md` |
 | Кастомные команды | `.opencode/commands/<name>.md` → `/имя` |
 | Версии зависимостей | `gradle/libs.versions.toml` |
-| Исходники приложения | `app/src/main/java/com/example/marle/` |
+| Исходники приложения | `app/src/main/java/com/example/marle/` (Application, MainActivity, MarleApp, NavGraph, SplashScreen) |
+| Модули | `core/` (`common`, `designsystem`, `ui`, `data`, `presentation`) и `feature/` (`settings`, `backup`, `reminders`, `transactions`, `categories`, `goals`, `cashback`, `overview`) — список в `settings.gradle.kts` |
 
 Доступные скилы: `code-review-checklist`, `delivery-planning`, `git-diff-analysis`,
 `kotlin-patterns`, `kotlin-testing`, `ponytail`, `requirements-spec`, `sasha`

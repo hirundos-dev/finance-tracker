@@ -23,13 +23,20 @@
 MVVM + unidirectional data flow, Repository + Room, Hilt DI. Обоснование и
 границы решения — в `adr/0001-architecture-mvvm-udf.md`. Прикладные детали:
 
-- **ViewModel:** 8 классов (`viewmodels/`) на 20 экранов; мульти-`StateFlow`,
-  класса `UiState` нет. Плюс 3 вспомогательных файла без ViewModel:
-  `DashboardDecorator.kt`, `DashboardMonthAggregator.kt`, `SafeLaunch.kt`
-  (всего 11 файлов в папке).
+- **Модули:** `:app` — тонкая точка входа (Application/MainActivity/MarleApp/NavGraph);
+  `:core:*` — общая инфраструктура снизу вверх; `:feature:*` — экраны по доменам.
+  Зависимости: `feature → core`, `core` не зависит от `feature`, `feature` не зависит
+  от `feature`. Список модулей — `settings.gradle.kts`.
+- **ViewModel:** 4 activity-scoped ViewModel (`Finance`, `Categories`, `Goals`, `Cashback`)
+  в `:core:presentation`; экранные ViewModel фич (`Settings`, `Theme`, `Language`,
+  `Backup`, `Reminders`) — в своих `:feature:*`. Мульти-`StateFlow`, класса `UiState` нет.
+  Плюс вспомогательные файлы без ViewModel: `DashboardDecorator.kt`,
+  `DashboardMonthAggregator.kt` (в `:core:presentation`), `SafeLaunch.kt` (в `:core:common`).
 - **События UI:** `UiEvent` (sealed interface) → `EventHelper`
-  (`utils/EventHelper.kt`, `Channel`) → `AppSnackbarHost` (`ui/components/Snackbar.kt`).
-- **Навигация:** Compose Navigation, маршруты в sealed class `Screen`.
+  (`:core:common/.../EventHelper.kt`, `Channel`) → `AppSnackbarHost`
+  (`:core:ui/.../components/Snackbar.kt`).
+- **Навигация:** Compose Navigation, маршруты в sealed class `Screen`
+  (`:core:ui/.../navigation/Screen.kt`), граф — в `:app`.
 - **Бизнес-логика** — прямо в ViewModel, слоя use-cases нет.
 
 ```
@@ -38,9 +45,28 @@ Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
      +---- UiEvent -> EventHelper -> AppSnackbarHost ---+
 ```
 
+### Module map
+
+| Модуль | Содержимое |
+|--------|-----------|
+| `:app` | `MarleApplication`, `MainActivity`, `MarleApp`, `NavGraph`, `ComponentPreview`, `SplashScreen`, строки `app_name`/`loading` |
+| `:core:common` | `EventHelper`, `UiEvent`, `SafeLaunch`, `FormatUtils`, `Currency`, `DateMask`, `AvailableCardCalc`, `FaceDownSensor`, `LauncherIcon*`, `ThemeMode`/`LanguageMode`, `AndroidLogger` |
+| `:core:designsystem` | `FinanceTheme`, палитры, типографика, токены `Spacing` |
+| `:core:ui` | 42 общих компонента, общие строки/дроуаблы (в т.ч. `logo_*.png`), `Screen`, визуалы категорий/кешбэка, `LocalCurrency`, `Haptics` |
+| `:core:data` | Room (БД, DAO, миграции, схемы в `core/data/schemas`), репозитории, `UserPreferencesRepository`, `NoteBuckets`, Hilt `AppModule` |
+| `:core:presentation` | 4 activity-scoped ViewModel, `DashboardDecorator`/`DashboardMonthAggregator`, `DateUtils`/`MonthNames`/`CashbackCalc` (пакет `com.example.marle.utils`) |
+| `:feature:settings` | `SettingsScreen`, `ThemeScreen`, `LanguageScreen`, `CurrencyScreen`, `AboutScreen` + ViewModel'и |
+| `:feature:backup` | `BackupScreen`, `BackupViewModel`, CSV/XLSX-хелперы, `BackupManager` |
+| `:feature:reminders` | `RemindersScreen`, `RemindersViewModel`, `NotificationController`, `ReminderPolicy`, `ReminderScheduler`, `ReminderWorker` |
+| `:feature:transactions` | `History`, `AddTransaction`, `EditTransactionScreen`, `HistoryGroups` |
+| `:feature:categories` | `CategoriesScreen`, `AddCategoryScreen`, `EditCategoryScreen`, `CategoryTransactionsScreen` |
+| `:feature:goals` | `GoalsScreen`, `AddGoalScreen`, `EditGoalScreen`, `GoalTransactionsScreen` |
+| `:feature:cashback` | `CashbackScreen`, `AddCashbackScreen` |
+| `:feature:overview` | `Dashboard` (route `overview`), `OverviewBetaScreen` |
+
 ### Data Layer
 
-- **Repository pattern** — на каждый домен интерфейс + реализация
+- **Repository pattern** — на каждый домен интерфейс + реализация в `:core:data`
   (`TransactionRepository`, `CategoryRepository`, `GoalRepository`, backup/restore).
 - **Room** — единый источник истины; DAO возвращают `Flow<List<Entity>>` или `suspend`.
 - **Сети нет** — полностью офлайн, без Retrofit/OkHttp.
@@ -51,22 +77,25 @@ Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
 ### DI (Hilt)
 
 - ViewModel: `@HiltViewModel`; репозитории: `@Inject constructor`; модули:
-  `@Module @InstallIn`. Кодогенерация через KSP (не kapt). Модуль — `di/AppModule.kt`.
+  `@Module @InstallIn`. Кодогенерация через KSP (не kapt). Модуль —
+  `core/data/src/main/java/com/example/marle/di/AppModule.kt`.
+
 
 ### Неочевидные детали реализации
 
 - **Сбор состояния:** в экранах — `collectAsStateWithLifecycle()` (lifecycle-aware),
-  не `collectAsState()`.
+  не `collectAsState()`. Экраны фич не знают про `SettingsViewModel`: флаги приватности
+  (`privacyHideEnabled`/`privacyHidden`) собираются в `NavGraph` и приходят параметрами.
 - **Ошибки БД:** репозитории отдают `SharedFlow<Unit>`-сигнал `onError`; ViewModel
-  показывает generic `R.string.error_load` через Flow-расширение `catchDbErrors`.
+  показывает generic `CoreUiR.string.error_load` через Flow-расширение `catchDbErrors`.
 - **Мутации:** `CoroutineScope.safeLaunch(eventHelper, errorMsg, onFinally?)`
-  (`viewmodels/SafeLaunch.kt`) — try/catch + автоматический error-snackbar.
-- **Снэкбары:** `SnackbarType` определён рядом с `ShowSnackbar` в `utils/UiEvent.kt`;
+  (`:core:common/.../SafeLaunch.kt`) — try/catch + автоматический error-snackbar.
+- **Снэкбары:** `SnackbarType` определён рядом с `ShowSnackbar` в `:core:common/.../UiEvent.kt`;
   `AppSnackbarHost` собирает `UiEvent` напрямую, без `SnackbarManager`.
 - **Обзор:** агрегация на стороне SQL (без фильтрации в памяти); карусель —
   `HorizontalPager` (peek + scale + alpha) + `Column`.
 - **Месяцы:** родительный падеж через `DateUtils.getMonthNameGenitive`
-  (`java.time.DateTimeFormatter`); `SimpleDateFormat`/`Date` не используются — только `java.time`.
+  (`:core:presentation/.../utils/DateUtils.kt`); `SimpleDateFormat`/`Date` не используются — только `java.time`.
 - **Категории:** дефолтная «Доход» сеется в БД (`isDefault = true`, миграция 7→8);
   визуал (иконка/цвет) — lookup в `CategoriesViewModel` по `availableIconsByName`/`availableColors`.
 - **AddTransaction:** чип авто-подсвечивает распознанную категорию после паузы ~500 мс;
@@ -81,39 +110,41 @@ Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
 
 ## Navigation
 
-20 маршрутов в sealed class `Screen` (`navigation/Screen.kt`), граф —
-`navigation/NavGraph.kt`.
+20 маршрутов в sealed class `Screen` (`core/ui/src/main/java/com/example/marle/core/ui/navigation/Screen.kt`),
+граф — `app/src/main/java/com/example/marle/navigation/NavGraph.kt`. Экраны живут
+в `:feature:*`; `NavGraph` только склеивает маршруты, ViewModel'и и флаги приватности.
 
-| Screen (файл) | ViewModel | Route |
-|---------------|-----------|-------|
-| Dashboard.kt | FinanceViewModel | `overview` |
-| History.kt | FinanceViewModel | `history` |
-| GoalsScreen.kt | GoalsViewModel | `goals` |
-| AddTransaction.kt | FinanceViewModel | `add_transaction` |
-| CategoriesScreen.kt | CategoriesViewModel | `categories` |
-| SettingsScreen.kt | SettingsViewModel | `settings` |
-| BackupScreen.kt | BackupViewModel | `backup` |
-| AboutScreen.kt | — (статичный) | `about` |
-| ThemeScreen.kt | ThemeViewModel | `theme` |
-| LanguageScreen.kt | LanguageViewModel | `language` |
-| CurrencyScreen.kt | SettingsViewModel | `currency` |
-| RemindersScreen.kt | RemindersViewModel | `reminders` |
-| OverviewBetaScreen.kt | FinanceViewModel + SettingsViewModel | `overview_beta` |
-| CategoryTransactionsScreen.kt | FinanceViewModel | `category_transactions/{name}/{year}/{month}` |
-| EditTransactionScreen.kt | FinanceViewModel | `edit_transaction/{id}` |
-| EditCategoryScreen.kt | CategoriesViewModel | `edit_category/{id}` |
-| AddCategoryScreen.kt | CategoriesViewModel | `add_category` |
-| AddGoalScreen.kt | GoalsViewModel | `add_goal` |
-| EditGoalScreen.kt | GoalsViewModel | `edit_goal/{id}` |
-| GoalTransactionsScreen.kt | GoalsViewModel + FinanceViewModel | `goal_transactions/{goalId}` |
+| Screen (файл) | Модуль | ViewModel | Route |
+|---------------|--------|-----------|-------|
+| Dashboard.kt | `:feature:overview` | FinanceViewModel | `overview` |
+| History.kt | `:feature:transactions` | FinanceViewModel | `history` |
+| GoalsScreen.kt | `:feature:goals` | GoalsViewModel | `goals` |
+| AddTransaction.kt | `:feature:transactions` | FinanceViewModel | `add_transaction` |
+| CategoriesScreen.kt | `:feature:categories` | CategoriesViewModel | `categories` |
+| SettingsScreen.kt | `:feature:settings` | SettingsViewModel | `settings` |
+| BackupScreen.kt | `:feature:backup` | BackupViewModel | `backup` |
+| AboutScreen.kt | `:feature:settings` | — (статичный) | `about` |
+| ThemeScreen.kt | `:feature:settings` | ThemeViewModel | `theme` |
+| LanguageScreen.kt | `:feature:settings` | LanguageViewModel | `language` |
+| CurrencyScreen.kt | `:feature:settings` | SettingsViewModel | `currency` |
+| RemindersScreen.kt | `:feature:reminders` | RemindersViewModel | `reminders` |
+| OverviewBetaScreen.kt | `:feature:overview` | FinanceViewModel + CashbackViewModel | `overview_beta` |
+| CategoryTransactionsScreen.kt | `:feature:categories` | FinanceViewModel | `category_transactions/{name}/{year}/{month}` |
+| EditTransactionScreen.kt | `:feature:transactions` | FinanceViewModel | `edit_transaction/{id}` |
+| EditCategoryScreen.kt | `:feature:categories` | CategoriesViewModel | `edit_category/{id}` |
+| AddCategoryScreen.kt | `:feature:categories` | CategoriesViewModel | `add_category` |
+| AddGoalScreen.kt | `:feature:goals` | GoalsViewModel | `add_goal` |
+| EditGoalScreen.kt | `:feature:goals` | GoalsViewModel | `edit_goal/{id}` |
+| GoalTransactionsScreen.kt | `:feature:goals` | GoalsViewModel + FinanceViewModel | `goal_transactions/{goalId}` |
 
 Bottom bar: Overview / History / Goals / Settings + FAB (AddTransaction).
 Backup / About / Theme / Language / Currency / Reminders / OverviewBeta — под-экраны Настроек
-(bottom bar скрыт). Утилита вкладок — `ui/components/TabIndexForRouteTest`-логика.
+(bottom bar скрыт). Утилита вкладок — `TabIndexForRoute`-логика (`core/ui`).
 
 ## UI Components
 
-42 переиспользуемых компонента в `ui/components/`. Slot-based API, stateless.
+42 переиспользуемых компонента в `:core:ui` (`com.example.marle.core.ui.components`).
+Slot-based API, stateless.
 
 ### Layout
 `Bar` (horizontal scrollable row) · `BarCloud` (flow/wrap) · `PanelHeader`
@@ -200,9 +231,11 @@ Current version: **12**. 11 миграций (v1 → v12).
 - Официальные Kotlin Coding Conventions.
 - `data class` для состояния, `sealed interface` для событий.
 - Идентификаторы — автоинкрементный `Long` из Room.
-- Расширения — в отдельных файлах (например `Modifier.elevationShadow` в `ui/theme/Theme.kt`).
-- Все пользовательские строки — в `res/values/strings.xml`, без хардкода.
-- Дата/время — `java.time.*` или обёртки в `DateUtils`.
+- Расширения — в отдельных файлах (например `Modifier.elevationShadow` в `:core:designsystem/.../theme/Theme.kt`).
+- Все пользовательские строки — в `res/values/strings.xml` **своего модуля**, без хардкода.
+  Строка, нужная более чем одному модулю, живёт в `:core:ui` и подключается как
+  `import com.example.marle.core.ui.R as CoreUiR` (из-за `android.nonTransitiveRClass=true`).
+- Дата/время — `java.time.*` или обёртки в `DateUtils` (`:core:presentation`).
 
 ### Jetpack Compose
 - Экранные composable — stateless; состояние поднято в ViewModel.
@@ -225,9 +258,13 @@ Current version: **12**. 11 миграций (v1 → v12).
 - Модули: `@Module @InstallIn`. Кодогенерация — KSP (не kapt).
 
 ### Testing
-- **Unit:** 383 теста, 42 файла в `app/src/test/` (`ExampleUnitTest.kt` — заглушка,
-  `XlsxTestFixtures.kt` — фикстуры). Покрытие: FormatUtils, DateUtils, DateMask,
-  CSVHelper, ExcelDate, XlsxWriter/Reader, BackupManager, EventHelper, Haptics,
+- **Unit:** 479 тестов в 12 модулях (`testDebugUnitTest`): app 76, `:core:common` 15,
+  `:core:designsystem` 9, `:core:ui` 9, `:core:data` 75, `:core:presentation` 111,
+  `:feature:settings` 17, `:feature:backup` 86, `:feature:reminders` 40,
+  `:feature:transactions` 41; `:feature:categories`, `:feature:goals`,
+  `:feature:cashback`, `:feature:overview` пока без собственных тестов (экраны
+  покрыты androidTest и тестами ViewModel'ей в core). Покрытие: FormatUtils, DateUtils,
+  DateMask, CSVHelper, ExcelDate, XlsxWriter/Reader, BackupManager, EventHelper, Haptics,
   история, тема, launcher, note-buckets, напоминания, `*ViewModel`,
   DashboardDecorator/MonthAggregator, UserPreferencesRepository и др.
 - **Instrumented:** 64 теста, 9 классов в 10 файлах (`TestDatabase.kt` — хелпер,
@@ -235,6 +272,7 @@ Current version: **12**. 11 миграций (v1 → v12).
   `CategoryDaoTest` (8), `PrivacyHintDialogTest` (7), `ToggleSemanticsAccessibilityTest` (6),
   `MigrationTest` (5), `ModalHeroTest` (4), `SwipeButtonLayoutAccessibilityTest` (3),
   `ExampleInstrumentedTest` (1). Запуск: `./gradlew connectedDebugAndroidTest`.
+  Компиляция без эмулятора: `./gradlew :app:assembleDebugAndroidTest`.
 - Стек: JUnit4 + Kotest assertions, Turbine для Flow, MockK для ViewModel.
 - Новый код покрывать unit-тестами и (где выполнимо) instrumented-тестами DAO.
 - Перед коммитом: `./gradlew testDebugUnitTest`.
@@ -250,24 +288,38 @@ Current version: **12**. 11 миграций (v1 → v12).
 ## File Structure
 
 ```
-app/src/main/java/com/example/marle/
-+-- data/            # Room DAOs, entities, Repository, Converters, UserPreferencesRepository
-+-- di/              # Hilt DI (AppModule.kt)
-+-- navigation/      # Screen.kt (routes), NavGraph.kt
-+-- notifications/   # NotificationController, ReminderPolicy, ReminderScheduler, ReminderWorker
-+-- screens/         # 20 Compose-экранов
-+-- ui/
-|   +-- components/  # 42 переиспользуемых компонента
-|   +-- theme/       # Theme, Primitives, Typography, ColorContrast
-|   +-- tokens/      # Spacing, Radius
-+-- utils/           # DateUtils, DateMask, FormatUtils, CSVHelper, Xlsx*, BackupManager,
-|                    # EventHelper, UiEvent, Currency, Haptics, HistoryGroups, NoteBuckets, ...
-+-- viewmodels/      # 8 ViewModel + 3 вспомогательных файла
+:app/  (com.example.marle)
++-- MarleApplication.kt   # Application + Hilt
++-- MainActivity.kt       # activity-scope ViewModel'и, Backup/Notification
++-- MarleApp.kt           # каркас: bottom bar, FAB, навигация
++-- navigation/NavGraph.kt
++-- ui/components/SplashScreen.kt
 +-- ComponentPreview.kt
-+-- MainActivity.kt
-+-- MarleApp.kt
-+-- MarleApplication.kt
+
+:core/common/       # EventHelper, UiEvent, SafeLaunch, FormatUtils, Currency,
+                    # DateMask, AvailableCardCalc, FaceDownSensor, LauncherIcon*, ...
+:core/designsystem/ # Theme, Primitives, Typography, Spacing, палитры
+:core/ui/           # components/ (42), navigation/Screen.kt, визуалы категорий/кешбэка,
+                    # LocalCurrency, Haptics, общие строки и logo_*.png
+:core/data/         # Room (БД, DAO, миграции, schemas/), репозитории, DataStore,
+                    # NoteBuckets, di/AppModule.kt
+:core/presentation/ # 4 activity-scoped ViewModel, DashboardDecorator/MonthAggregator,
+                    # utils/ (DateUtils, MonthNames, CashbackCalc)
+
+:feature/settings/     # Settings, Theme, Language, Currency, About
+:feature/backup/       # BackupScreen + CSV/XLSX + BackupManager
+:feature/reminders/    # RemindersScreen + Notification/WorkManager
+:feature/transactions/ # History, AddTransaction, EditTransactionScreen
+:feature/categories/   # Categories + форма + транзакции категории
+:feature/goals/        # Goals + форма + транзакции цели
+:feature/cashback/     # CashbackScreen, AddCashbackScreen
+:feature/overview/     # Dashboard, OverviewBetaScreen
 ```
+
+Каждый `:core:*`/`:feature:*` — отдельный Gradle-модуль (`build.gradle.kts`),
+исходники в `com.example.marle.core.*` / `com.example.marle.feature.*`
+(кроме `:core:data` — пакет `com.example.marle.data` сохранён ради схемы Room и
+`com.example.marle.di`).
 
 ## Known Issues
 

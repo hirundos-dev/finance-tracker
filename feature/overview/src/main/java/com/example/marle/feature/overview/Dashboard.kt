@@ -1,4 +1,4 @@
-package com.example.marle.screens
+package com.example.marle.feature.overview
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -20,7 +20,6 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.ui.res.painterResource
-import com.example.marle.R
 import com.example.marle.core.ui.components.AppIcon24
 import com.example.marle.core.ui.components.EmptyState
 import com.example.marle.core.ui.components.LoadingBlock
@@ -56,7 +55,6 @@ import com.example.marle.core.common.formatMoney
 import com.example.marle.utils.monthOrYearLabel
 import com.example.marle.core.presentation.FinanceViewModel
 import com.example.marle.core.presentation.MonthData
-import com.example.marle.feature.settings.SettingsViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.Stable
 import com.example.marle.core.ui.navigation.Screen
@@ -80,14 +78,13 @@ private fun resolveCategoryColor(cat: CategoryExpense, expenseColorLong: Long, i
 @Composable
 fun Dashboard(
     viewModel: FinanceViewModel,
-    settingsViewModel: SettingsViewModel,
+    privacyHideEnabled: Boolean,
+    privacyHidden: Boolean,
     navController: NavController
 ) {
     val monthSummaryList by viewModel.allMonthsDisplayData.collectAsStateWithLifecycle()
     val yearSummaryList by viewModel.allYearsDisplayData.collectAsStateWithLifecycle()
 
-    val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
-    val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
     val masked = privacyHideEnabled && privacyHidden
 
     val recentTransactions by viewModel.recentTransactions.collectAsStateWithLifecycle()

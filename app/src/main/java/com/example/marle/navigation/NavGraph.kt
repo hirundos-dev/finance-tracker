@@ -17,6 +17,9 @@ import com.example.marle.feature.goals.GoalsScreen
 import com.example.marle.feature.cashback.AddCashbackScreen
 import com.example.marle.feature.cashback.CashbackScreen
 
+import com.example.marle.feature.overview.Dashboard
+import com.example.marle.feature.overview.OverviewBetaScreen
+
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -31,7 +34,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import com.example.marle.screens.*
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.feature.backup.BackupViewModel
 import com.example.marle.feature.backup.BackupScreen
@@ -85,10 +87,13 @@ fun MarleNavGraph(
         modifier = modifier
     ) {
         composable(Screen.Overview.route) {
+            val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
+            val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
             Dashboard(
                 viewModel = viewModel,
-                settingsViewModel = settingsViewModel,
-                navController = navController
+                navController = navController,
+                privacyHideEnabled = privacyHideEnabled,
+                privacyHidden = privacyHidden
             )
         }
 
@@ -224,11 +229,12 @@ fun MarleNavGraph(
             popEnterTransition = { popBackwardTransition() },
             popExitTransition = { popForwardTransition() }
         ) {
+            val masked by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
             OverviewBetaScreen(
                 navController = navController,
                 viewModel = viewModel,
-                settingsViewModel = settingsViewModel,
-                cashbackViewModel = cashbackViewModel
+                cashbackViewModel = cashbackViewModel,
+                masked = masked
             )
         }
 

@@ -1,4 +1,4 @@
-package com.example.marle.screens
+package com.example.marle.feature.overview
 
 import com.example.marle.core.ui.cashbackCategoryLabel
 
@@ -52,7 +52,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import com.example.marle.R
 import com.example.marle.data.Bank
 import com.example.marle.data.CashbackCategory
 import com.example.marle.core.ui.navigation.Screen
@@ -81,7 +80,6 @@ import com.example.marle.utils.getMonthNamePrepositional
 import com.example.marle.utils.sortGroupsByBestPercent
 import com.example.marle.core.presentation.CashbackViewModel
 import com.example.marle.core.presentation.FinanceViewModel
-import com.example.marle.feature.settings.SettingsViewModel
 import java.time.LocalDate
 import com.example.marle.core.ui.R as CoreUiR
 
@@ -127,11 +125,10 @@ private val CashbackWidgetMinHeight = 176.dp
 fun OverviewBetaScreen(
     navController: NavController,
     viewModel: FinanceViewModel,
-    settingsViewModel: SettingsViewModel,
-    cashbackViewModel: CashbackViewModel
+    cashbackViewModel: CashbackViewModel,
+    masked: Boolean
 ) {
     val months by viewModel.allMonthsData.collectAsStateWithLifecycle()
-    val masked by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
     val currency = LocalCurrency.current
     val today = remember { LocalDate.now() }
     // Название месяца берём из ресурсов языка приложения, а не из локали системы.

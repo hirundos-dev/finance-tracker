@@ -184,8 +184,15 @@
 - [x] 6i.3 Вынести общее в `:core:ui`: `cashbackCategoryLabel()` (нужен и `OverviewBetaScreen`) + 12 строк (`cashback_title`, `cashback_category_*`)
 - [x] 6i.4 `./gradlew :feature:cashback:assembleDebug` + `:app:assembleDebug` + `testDebugUnitTest` (479/0) + `:app:assembleDebugAndroidTest` — успешно
 
+## 6j. `:feature:overview`
+- [x] 6j.1 Перенести `Dashboard` (route `overview`) и `OverviewBetaScreen` в `:feature:overview`, удалить пакет `:app/screens/`
+- [x] 6j.2 Перенести 16 строк + 3 plurals (`expenses_*`, `recent_operations_*`, `tab_*`, `cashback_widget_*`, `overview_beta_*`, `transactions_count_percent`) в ресурсы фичи
+- [x] 6j.3 `Dashboard` принимает `privacyHideEnabled`/`privacyHidden` из `NavGraph` (маска — `enabled && hidden`, как раньше); `OverviewBetaScreen` принимает готовый `masked` (историческое поведение — только `privacyHideEnabled`)
+- [x] 6j.4 Финальная чистка `app/src/main/res/values{,-en}/strings.xml`: остались `app_name` и `loading`; удалён неиспользуемый `cashback_add` и все осиротевшие комментарии-секции
+- [x] 6j.5 `./gradlew :feature:overview:assembleDebug` + `:app:assembleDebug` + `testDebugUnitTest` (479/0) + `:app:assembleDebugAndroidTest` — успешно
+
 ## 7. Cleanup & verify
 - [x] 7.1 Убрать пустые пакеты в `:app`
-- [ ] 7.2 `:app` оставить только точку входа + NavGraph — осталось 2 файла в `screens/` (`Dashboard`, `OverviewBetaScreen`); `viewmodels/`, `utils/` удалены полностью
+- [x] 7.2 `:app` оставить только точку входа + NavGraph — в `:app` остались `MarleApplication`, `MainActivity`, `MarleApp`, `navigation/NavGraph`, `ui/components/SplashScreen`, `ComponentPreview`; `screens/`, `viewmodels/`, `utils/`, `data/`, `di/`, `notifications/`, `ui/{theme,tokens}` удалены
 - [x] 7.3 `./gradlew testDebugUnitTest` — успешно
 - [x] 7.4 Зафиксировать в `docs/history.md`
