@@ -1,3 +1,13 @@
+### 2026-10-29 — fix: lint после миграции отвечает — разрешение уведомлений и мёртвые проверки SDK
+
+| | |
+|---|---|
+| 🔍 Root Cause | Первый полный `./gradlew check` по мультимодульному дереву прогнал lint библиотеки `:feature:reminders`, и он нашёл то, чего lint-вычисление `:app` раньше не показывал как ошибку: `notify()` со `POST_NOTIFICATIONS` без явной проверки разрешения, плюс две мёртвые ветки `SDK_INT < O` (minSdk 26). Уведомления и так не срывались — `runCatching` и `areNotificationsEnabled()` (false при отозванном разрешении) ловили кейс, — но lint правильно требовал явности. |
+| 🔧 Fix | В `show()` добавлена явная проверка `ContextCompat.checkSelfPermission(..., POST_NOTIFICATIONS)` на SDK 33+ с честным `return false` (дубль защиты поверх `runCatching` и `areNotificationsEnabled`). Для lint-аудита библиотеки создан `feature/reminders/src/main/AndroidManifest.xml` с объявлением `POST_NOTIFICATIONS` (разрешение feature-модулю и так нужно; при слиянии манифестов дубль от `:app` схлопывается). Мёртвые `SDK_INT < O`-проверки в `ensureChannel()` и `areNotificationsAvailable()` удалены. |
+| 📡 Blast Zone | Только `:feature:reminders`: `NotificationController.kt` (2 мёртвые ветки, 1 новая проверка, импорты `Manifest`/`PackageManager`/`ContextCompat`), новый модульный манифест. Тесты модуля не менялись и проходят. Проверки: `:feature:reminders:lintDebug` + `:feature:reminders:testDebugUnitTest` (42/0) — успешно; полный `./gradlew check` по всем 14 модулям (lint + unit-тесты + `checkModuleBoundaries`) — **BUILD SUCCESSFUL**. |
+| ⚠️ Risks | Добавленная проверка — guard перед `notify()`; гонку «проверил → отозвали» продолжает ловить прежний `runCatching`, поведение не хуже прежнего. Тесты модуля не мокают `ContextCompat`, но путь до `notify()` в них перекрыт моками/заглушками (`NotificationControllerTest`, `ReminderDeliveryTest` — проходят 42/0). Комментарий в манифесте поясняет, что разрешение объявлено ради lint-аудита библиотеки. |
+| ✅ How to Verify | `./gradlew :feature:reminders:lintDebug :feature:reminders:testDebugUnitTest` — зелёное. Финальная верфикация миграции: `./gradlew check` — зелёное по всем 14 модулям. |
+
 ### 2026-10-29 — fix: маска сумм в бета-обзоре выровнена с остальными экранами
 
 | | |

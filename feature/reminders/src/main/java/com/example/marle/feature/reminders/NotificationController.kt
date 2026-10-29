@@ -1,12 +1,15 @@
 package com.example.marle.feature.reminders
 
+import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import com.example.marle.feature.reminders.R
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -20,7 +23,6 @@ class NotificationController @Inject constructor(
     private val REMINDERS_CHANNEL_ID = "reminders"
 
     private fun ensureChannel() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         runCatching {
             val manager = context.getSystemService(NotificationManager::class.java)
             val channel = NotificationChannel(
@@ -46,7 +48,6 @@ class NotificationController @Inject constructor(
      */
     fun areNotificationsAvailable(): Boolean {
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return true
         val manager = context.getSystemService(NotificationManager::class.java) ?: return false
         val channel = manager.getNotificationChannel(REMINDERS_CHANNEL_ID) ?: return true
         return channel.importance != NotificationManager.IMPORTANCE_NONE
@@ -84,6 +85,16 @@ class NotificationController @Inject constructor(
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .build()
+
+        // `POST_NOTIFICATIONS` можно отозвать в настройках системы: тогда
+        // `areNotificationsEnabled()` вернёт false и сюда попасть нельзя. Явная проверка
+        // остаётся как защита от гонки между проверкой и публикацией.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return false
+        }
 
         return runCatching {
             NotificationManagerCompat.from(context).notify(type.notificationId, notification)
