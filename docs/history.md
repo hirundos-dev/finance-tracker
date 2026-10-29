@@ -1,3 +1,13 @@
+### 2026-10-29 — fix: маска сумм в бета-обзоре выровнена с остальными экранами
+
+| | |
+|---|---|
+| 🔍 Root Cause | При выносе экранов в `:feature:overview` (2026-10-28) расхождение в маскировке было сохранено намеренно: `OverviewBetaScreen` получал `masked` из одного флага `privacyHideEnabled` и прятал суммы всегда при включённой настройке, а остальные экраны требуют ещё и срабатывания face-down (`privacyHideEnabled && privacyHidden`). Продуктово это решено не было. |
+| 🔧 Fix | По выбору пользователя маска приведена к общему правилу: `NavGraph` для `Screen.OverviewBeta` собирает оба флага и передаёт `masked = privacyHideEnabled && privacyHidden`. Сигнатура `OverviewBetaScreen(masked: Boolean)` и сама фича не менялись — правка целиком в `:app`. |
+| 📡 Blast Zone | Только `app/src/main/java/com/example/marle/navigation/NavGraph.kt` (один composable-блок). `OverviewBetaScreen` — сигнатура та же; остальные экраны, `MarleApp`, фича overview не тронуты. Проверки: `:app:assembleDebug` — успешно; `testDebugUnitTest` — 481 тест, 0 падений; `:app:assembleDebugAndroidTest` — APK собирается; `checkModuleBoundaries` — зелёное. |
+| ⚠️ Risks | Поведенческое изменение: в бета-обзоре суммы теперь видны при включённой настройке, пока телефон не перевернётся, и снимаются после переворота обратно. Если пользователь привык к постоянному скрытию в бета-обзоре — откат один: вернуть `masked = privacyHideEnabled` в `NavGraph` (решение хранит backlog 2.6). На устройстве не проверялось: сенсор и маска в бета-обзоре требуют ручной прогоны. |
+| ✅ How to Verify | `./gradlew :app:assembleDebug testDebugUnitTest :app:assembleDebugAndroidTest checkModuleBoundaries` — зелёное. На устройстве: включить «Скрытие толщиной поворота» (privacyHideEnabled), не переворачивая телефон, открыть бета-обзор — суммы видны; перевернуть — спрятаны; вернуть — снова видны. Так же, как на «Обзоре» и «Истории». |
+
 ### 2026-10-29 — feat: автоматическая проверка границ модулей
 
 | | |

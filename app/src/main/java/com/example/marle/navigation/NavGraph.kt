@@ -229,12 +229,13 @@ fun MarleNavGraph(
             popEnterTransition = { popBackwardTransition() },
             popExitTransition = { popForwardTransition() }
         ) {
-            val masked by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
+            val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
+            val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
             OverviewBetaScreen(
                 navController = navController,
                 viewModel = viewModel,
                 cashbackViewModel = cashbackViewModel,
-                masked = masked
+                masked = privacyHideEnabled && privacyHidden
             )
         }
 
