@@ -1,3 +1,13 @@
+### 2026-10-29 — fix: `ReminderWorker` не уходит в retry после отмены
+
+| | |
+|---|---|
+| 🔍 Root Cause | `ReminderWorker` (backlog 13.2) оборачивает всё тело `deliverReminders` в `catch (e: Exception) { Result.retry() }`; `CancellationException` при отмене воркера (переустановка периода, лимиты WorkManager) трактовался как обычный сбой → `retry()` перезапускал то, что уже отменили. |
+| 🔧 Fix | Перед общим catch добавлен `catch (e: CancellationException) { throw e }` — тот же паттерн, что уже в `SafeLaunch`, `BackupViewModel`, `RepositoryFlow`, `BackupRestoreRepositoryImpl`. Комментарий в коде объясняет «почему». |
+| 📡 Blast Zone | Только `feature/reminders/ReminderWorker.kt` (импорт + 1 catch-блок). Сигнатуры внутренние `deliverReminders` и `ReminderWorker.doWork()` не менялись; тест модуля не ставится (отмену JVM-тест не отличает — фактический смысл только в релизной семантике WorkManager). Проверки: `:feature:reminders:testDebugUnitTest` (42/0), полный `testDebugUnitTest` (481/0), `:app:assembleDebug` — зелёные. |
+| ⚠️ Risks | Изменение — только на отменённом пути; happy-path и реальные сбои ведут себя как раньше. Пока из 10 тестов `ReminderDeliveryTest` там `CancellationException` не подымают — поведение тестов не изменилось. |
+| ✅ How to Verify | `./gradlew :feature:reminders:testDebugUnitTest` — зелёный. Ручная проверка отмены: включить периодические напоминания в настройках, затем поменять период (Action отмена + перезапуск графа); файл `adb shell dumpsys jobscheduler | grep marle` — воркер не застревает в RETRY после пересоздания. Поведение затрагивает только отменённый путь. |
+
 ### 2026-10-29 — fix: маска сумм работала только на Android 12+ (fallback «•»)
 
 | | |

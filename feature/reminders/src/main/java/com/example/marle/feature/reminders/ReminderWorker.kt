@@ -12,6 +12,7 @@ import com.example.marle.data.AppLocaleManager
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.time.LocalDate
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 
 @HiltWorker
@@ -103,6 +104,10 @@ internal suspend fun deliverReminders(
         )
     }
     ListenableWorker.Result.success()
+} catch (e: CancellationException) {
+    // Отмена воркера (переустановка периода, лимиты) — не сбой: retry() перезапустил бы
+    // того, кого уже отменили. Пробрасываем, как в safeLaunch/BackupViewModel.
+    throw e
 } catch (e: Exception) {
     ListenableWorker.Result.retry()
 }

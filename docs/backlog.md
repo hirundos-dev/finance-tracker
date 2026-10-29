@@ -1226,14 +1226,16 @@ All items follow the template from `docs/improvement.md`.
 ### HIGH
 
 **13.1 `MaskedAmountText`: `Modifier.blur` не работает на API 26–30 — суммы видны без маски**
-**Status:** open
+**Status:** done (2026-10-29)
 **Проблема:** маскировка реализована через `modifier.blur(blurRadius)` (`core/ui/components/MaskedAmountText.kt:36`), а по KDoc этот эффект поддерживается только на Android 12 (API 31+). На API 26–30 (а minSdk = 26) `blur` — no-op: при `masked = true` сумма показывается **как есть** с contentDescription «скрыто». Приватность-дефект на всех 5 экранах с маской.
-**Fix:** фолбэк для API < 31 — заменять текст на `••••••` (или пустой + серый блок) вместо blur; семантику contentDescription сохранить. Оценка S. Локальный контроль: `Build.VERSION.SDK_INT >= 31`.
+**Сделано:** на API < 31 текст посимвольно заменяется на «•» (ширина сохраняется), на API ≥ 31 — blur; сигнатура и contentDescription не менялись. Коммит `e278408`.
+**Осталось:** ручная проверка на устройстве/эмуляторе с API < 31 (автотест рендеринга в JVM не пишется).
 
 **13.2 `ReminderWorker`: `catch (e: Exception)` глотает `CancellationException`**
-**Status:** open
-**Проблема:** `feature/reminders/ReminderWorker.kt:106-108` ловит все исключения и делает `Result.retry()`. При отмене воркера (переустановка периода, лимиты WorkManager) `CancellationException` обрабатывается как обычный сбой → `retry()`, воркер перезапускается после того, как его отменили.
-**Fix:** перед `catch (e: Exception)` добавить `catch (e: CancellationException) { throw e }`. Оценка S.
+**Status:** done (2026-10-29)
+**Проблема:** `feature/reminders/ReminderWorker.kt:106-108` ловил все исключения и делал `Result.retry()`. При отмене воркера (переустановка периода, лимиты WorkManager) `CancellationException` обрабатывался как обычный сбой → `retry()` перезапускал то, что уже отменили.
+**Сделано:** `catch (e: CancellationException) { throw e }` перед общим catch — паттерн `SafeLaunch`/`BackupViewModel`/`RepositoryFlow`. Коммит в `docs/history.md` за 2026-10-29.
+**Осталось:** поведение в отмене проверяется вручную (JVM-тест работу WorkManager не эмулирует).
 
 ### P1
 
