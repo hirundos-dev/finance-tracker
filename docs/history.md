@@ -1,3 +1,13 @@
+### 2026-10-29 — chore: первый post-миграционный release-прогон, чистка proguard
+
+| | |
+|---|---|
+| 🔍 Root Cause | Миграция на модули оставила не проверенным единственную сборку — release: R8 объединяет классы всех 14 модулей, и модульный перенос традиционно ломает именно её. Заодно в `app/proguard-rules.pro` остался мёртвый `-keep class com.example.marle.viewmodels.**` — пакет исчез ещё при переезде ViewModel'ей в `:core:presentation` и `:feature:*` (правило стало невалидным миграцией, а не исходной ошибкой 12.17). |
+| 🔧 Fix | Прогнан первый настоящий `:app:assembleRelease` (minify + shrinkResources) — зелёный; мёртвое `viewmodels.**`-правило удалено, в комментарии оставлен якорь для сужения `-keep com.example.marle.data.**`. |
+| 📡 Blast Zone | Только `app/proguard-rules.pro` (правила release, debug не касается) и `docs/backlog.md` 12.17. Проверки: `:app:assembleRelease` дважды — `BUILD SUCCESSFUL` (3m 26s и 1m 31s повторно); артефак `app-release-unsigned.apk` + `mapping.txt` создаются; unit-тесты не прогонялись повторно — не изменяются этим diff'ом (release-only правила). |
+| ⚠️ Risks | Release APK без подписи (`app-release-unsigned.apk`) — ставится только со signing-конфигом; на устройстве не проверялся, так что работа бэкапа/экспорта на shrunk-сборке остаётся теоретически непроверенной точкой отражения. Сужение `data.**` не делалось: CSV/JSON-восстановление не зависит от рефлексии, но доказывать это стоило бы отдельного захода. |
+| ✅ How to Verify | `./gradlew :app:assembleRelease` — зелёное; в `app/proguard-rules.pro` нет `com.example.marle.viewmodels`. |
+
 ### 2026-10-29 — fix: lint после миграции отвечает — разрешение уведомлений и мёртвые проверки SDK
 
 | | |
