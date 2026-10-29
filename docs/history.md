@@ -1,3 +1,13 @@
+### 2026-10-29 — fix: маска сумм работала только на Android 12+ (fallback «•»)
+
+| | |
+|---|---|
+| 🔍 Root Cause | `MaskedAmountText` (backlog 13.1) маскирует через `Modifier.blur`, а этот эффект поддерживается только с API 31 (Android 12). На API 26–30 (minSdk 26) blur — no-op: при `masked = true` сумма оставалась читаемой, хотя contentDescription говорил «скрыто». Найдено пост-миграционным аудитом (7 записей — backlog раздел 13). |
+| 🔧 Fix | На API < 31 текст замены маскируется посимвольно «•» (ширина сохраняется, читаемость исчезает); на API ≥ 31 — blur, как раньше. Сигнатура компонента и contentDescription не менялись. |
+| 📡 Blast Zone | Только `core/ui/src/main/java/com/example/marle/core/ui/components/MaskedAmountText.kt`; все 8 call-sites (Dashboard×3, AccordionItem, SwipeTransactionRow, CategoryTransactions, GoalTransactions×2) идут через этот компонент, сигнатура та же. Проверки: `:core:ui:testDebugUnitTest`, полный `testDebugUnitTest` (481/0), `:app:assembleDebug` — зелёные. |
+| ⚠️ Risks | На API < 31 вместо смаза — точки «•••» (ширина та же, символ другой); на API ≥ 31 ничего не менялось. Автотест не добавлен — рендеринг Compose в JVM не проверяется; что проверить — рендер при `masked=true` для текста «12 500,00 ₽» должен быть «•»-строкой той же длины (instrumented). |
+| ✅ How to Verify | Эмулятор/устройство API 26–30: включить приватность, перевернуть телефон — вместо суммы «••••••», читаемость исчезла. На API ≥ 31 — прежний смаз. |
+
 ### 2026-10-29 — chore: первый post-миграционный release-прогон, чистка proguard
 
 | | |

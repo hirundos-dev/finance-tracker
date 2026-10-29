@@ -1,5 +1,6 @@
 package com.example.marle.core.ui.components
 
+import android.os.Build
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -28,8 +29,16 @@ fun MaskedAmountText(
 ) {
     if (masked) {
         val description = stringResource(R.string.privacy_sum_hidden)
+        // Modifier.blur поддерживается только с Android 12 (API 31): ниже — no-op,
+        // и «замаскированная» сумма была бы видна как есть. На API < 31 длина рендерится
+        // посимвольной заменой на «•» — ширина сохраняется, читаемость исчезает.
+        val displayText = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            text
+        } else {
+            text.map { '\u2022' }.joinToString("")
+        }
         Text(
-            text = text,
+            text = displayText,
             style = style,
             color = color,
             modifier = modifier
