@@ -1,3 +1,13 @@
+### 2026-10-29 — feat: автоматическая проверка границ модулей
+
+| | |
+|---|---|
+| 🔍 Root Cause | После перехода на мультимодульность правила зависимостей (`:core` не зависит от `:feature`, фичи не зависят друг от друга, `:core:data` не зависит от UI-модулей) жили только в `openspec/specs/module-boundaries/spec.md`. Нарушение ловилось лишь на code review: сборка его не замечала, а транзитивная зависимость могла протащить UI в data незаметно. |
+| 🔧 Fix | В корневой `build.gradle.kts` добавлена задача `checkModuleBoundaries`: разбирает `project(":...")` в `build.gradle.kts` каждого модуля и падает со списком нарушений. Проверяются: `:core:*` → `:feature:*`, `:feature:*` → другая `:feature:*`, `:core:data` → `:core:ui`/`:core:designsystem`, `:core:presentation` → `:core:designsystem`, любой модуль → `:app`. В `app/build.gradle.kts` задача подключена к `:app:check`, поэтому `./gradlew check` её выполняет. |
+| 📡 Blast Zone | Только build-скрипты: корневой `build.gradle.kts`, `app/build.gradle.kts`; рантайм-код не менялся. Проверено: текущие 14 модулей проходят (`Границы модулей соблюдены: 14 модулей`); негативный тест — временная `implementation(project(":feature:backup"))` в `:feature:settings` даёт `:feature:settings -> :feature:backup (:feature не зависит от другой :feature)` и `BUILD FAILED`, после отката снова зелено; `:app:check --dry-run` показывает `:checkModuleBoundaries` перед `:app:check`; `:app:assembleDebug` — успешно; `testDebugUnitTest` — 481 тест, 0 падений. |
+| ⚠️ Risks | Задача читает объявления в build-файлах, а не разрешённый граф зависимостей, поэтому не видит зависимость, пришедшую транзитивно (например, через стороннюю библиотеку). Модуль без `build.gradle.kts` пропускается. Формулировки правил придётся синхронно менять в двух местах — в задаче и в спеке. |
+| ✅ How to Verify | `./gradlew checkModuleBoundaries` — зелёное на текущем дереве. Добавить в любой `:feature:*` зависимость на другую фичу и повторить — сборка должна упасть с перечислением нарушения. `./gradlew :app:check --dry-run` — в списке есть `:checkModuleBoundaries`. |
+
 ### 2026-10-28 — fix: периодическое напоминание не умирает после переезда воркера
 
 | | |

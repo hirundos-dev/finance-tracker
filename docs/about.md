@@ -283,7 +283,14 @@ Current version: **12**. 11 миграций (v1 → v12).
 ./gradlew assembleDebug          # Build APK
 ./gradlew testDebugUnitTest      # Unit tests
 ./gradlew connectedDebugAndroidTest   # Instrumented tests (эмулятор)
+./gradlew checkModuleBoundaries  # Границы модулей (входит в `:app:check`)
 ```
+
+Задача `checkModuleBoundaries` (корневой `build.gradle.kts`) разбирает `project(":...")`
+в build-файлах и валит сборку при нарушении правил из
+`openspec/specs/module-boundaries/spec.md`: `:core:*` не зависит от `:feature:*`,
+`:feature:*` не зависит от другой `:feature:*`, `:core:data` — от `:core:ui`/`:core:designsystem`,
+`:core:presentation` — от `:core:designsystem`.
 
 ## File Structure
 

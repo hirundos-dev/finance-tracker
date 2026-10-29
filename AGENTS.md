@@ -61,10 +61,12 @@
 ./gradlew assembleDebug          # сборка APK
 ./gradlew testDebugUnitTest      # unit-тесты (JUnit4 + Kotest, Turbine, MockK)
 ./gradlew connectedDebugAndroidTest   # instrumented-тесты (нужен эмулятор)
+./gradlew checkModuleBoundaries  # границы модулей (входит в `:app:check`)
 ```
 
 Перед коммитом прогонять `./gradlew testDebugUnitTest` (и, где уместно,
-`compileDebugKotlin`).
+`compileDebugKotlin`). Правила границ модулей — `openspec/specs/module-boundaries/spec.md`;
+их нарушение валит `checkModuleBoundaries`.
 
 ## Git & Commits
 

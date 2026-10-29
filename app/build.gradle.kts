@@ -130,3 +130,8 @@ dependencies {
     androidTestImplementation(libs.kotest.assertions.core.jvm)
     androidTestImplementation(libs.turbine)
 }
+
+// Границы модулей проверяются вместе с `:app:check` (а значит и `./gradlew check`).
+tasks.named("check") {
+    dependsOn(rootProject.tasks.named("checkModuleBoundaries"))
+}
