@@ -20,10 +20,6 @@ import com.example.marle.feature.cashback.CashbackScreen
 import com.example.marle.feature.overview.Dashboard
 import com.example.marle.feature.overview.OverviewBetaScreen
 
-import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -34,9 +30,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import com.example.marle.core.designsystem.theme.FinanceTheme
-import com.example.marle.feature.backup.BackupViewModel
-import com.example.marle.feature.backup.BackupScreen
 import com.example.marle.core.presentation.CashbackViewModel
 import com.example.marle.core.presentation.CategoriesViewModel
 import com.example.marle.core.presentation.FinanceViewModel
@@ -52,23 +45,10 @@ import com.example.marle.feature.settings.CurrencyScreen
 import com.example.marle.feature.settings.AboutScreen
 import com.example.marle.feature.settings.ThemeViewModel
 import com.example.marle.core.ui.navigation.Screen
+import com.example.marle.core.ui.navigation.screen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-
-private val forwardTransition: AnimatedContentTransitionScope<*>.() -> androidx.compose.animation.EnterTransition = {
-    slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(300)) + fadeIn(tween(300))
-}
-
-private val backwardTransition: AnimatedContentTransitionScope<*>.() -> androidx.compose.animation.ExitTransition = {
-    slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Right, tween(300)) + fadeOut(tween(300))
-}
-
-private val popForwardTransition: AnimatedContentTransitionScope<*>.() -> androidx.compose.animation.ExitTransition = {
-    slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(300)) + fadeOut(tween(300))
-}
-
-private val popBackwardTransition: AnimatedContentTransitionScope<*>.() -> androidx.compose.animation.EnterTransition = {
-    slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Right, tween(300)) + fadeIn(tween(300))
-}
+import com.example.marle.feature.backup.BackupViewModel
+import com.example.marle.feature.backup.BackupScreen
 
 @Composable
 fun MarleNavGraph(
@@ -86,6 +66,7 @@ fun MarleNavGraph(
         startDestination = Screen.Overview.route,
         modifier = modifier
     ) {
+        // Табы нижней панели — дефолтные переходы NavHost, без slide-анимаций.
         composable(Screen.Overview.route) {
             val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
             val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
@@ -116,20 +97,6 @@ fun MarleNavGraph(
             )
         }
 
-        composable(
-            route = Screen.AddTransaction.route,
-            enterTransition = { forwardTransition() },
-            exitTransition = { backwardTransition() },
-            popEnterTransition = { popBackwardTransition() },
-            popExitTransition = { popForwardTransition() }
-        ) {
-            AddTransaction(
-                financeViewModel = viewModel,
-                categoriesViewModel = categoriesViewModel,
-                onSaved = { navController.popBackStack() }
-            )
-        }
-
         composable(Screen.Categories.route) {
             CategoriesScreen(
                 navController = navController,
@@ -144,36 +111,28 @@ fun MarleNavGraph(
             )
         }
 
-        composable(
-            route = Screen.Backup.route,
-            enterTransition = { forwardTransition() },
-            exitTransition = { backwardTransition() },
-            popEnterTransition = { popBackwardTransition() },
-            popExitTransition = { popForwardTransition() }
-        ) {
+        // Остальные маршруты — стандартный slide-переход через хелпер `screen`
+        // (core/ui/navigation/ScreenTransitions.kt): повторов transition-блока больше нет.
+        screen(Screen.AddTransaction.route) {
+            AddTransaction(
+                financeViewModel = viewModel,
+                categoriesViewModel = categoriesViewModel,
+                onSaved = { navController.popBackStack() }
+            )
+        }
+
+        screen(Screen.Backup.route) {
             BackupScreen(
                 navController = navController,
                 backupViewModel = backupViewModel
             )
         }
 
-        composable(
-            route = Screen.About.route,
-            enterTransition = { forwardTransition() },
-            exitTransition = { backwardTransition() },
-            popEnterTransition = { popBackwardTransition() },
-            popExitTransition = { popForwardTransition() }
-        ) {
+        screen(Screen.About.route) {
             AboutScreen(navController = navController)
         }
 
-        composable(
-            route = Screen.Theme.route,
-            enterTransition = { forwardTransition() },
-            exitTransition = { backwardTransition() },
-            popEnterTransition = { popBackwardTransition() },
-            popExitTransition = { popForwardTransition() }
-        ) {
+        screen(Screen.Theme.route) {
             val themeViewModel: ThemeViewModel = hiltViewModel()
             ThemeScreen(
                 themeViewModel = themeViewModel,
@@ -181,13 +140,7 @@ fun MarleNavGraph(
             )
         }
 
-        composable(
-            route = Screen.Language.route,
-            enterTransition = { forwardTransition() },
-            exitTransition = { backwardTransition() },
-            popEnterTransition = { popBackwardTransition() },
-            popExitTransition = { popForwardTransition() }
-        ) {
+        screen(Screen.Language.route) {
             val languageViewModel: LanguageViewModel = hiltViewModel()
             LanguageScreen(
                 languageViewModel = languageViewModel,
@@ -195,26 +148,14 @@ fun MarleNavGraph(
             )
         }
 
-        composable(
-            route = Screen.Currency.route,
-            enterTransition = { forwardTransition() },
-            exitTransition = { backwardTransition() },
-            popEnterTransition = { popBackwardTransition() },
-            popExitTransition = { popForwardTransition() }
-        ) {
+        screen(Screen.Currency.route) {
             CurrencyScreen(
                 settingsViewModel = settingsViewModel,
                 navController = navController
             )
         }
 
-        composable(
-            route = Screen.Reminders.route,
-            enterTransition = { forwardTransition() },
-            exitTransition = { backwardTransition() },
-            popEnterTransition = { popBackwardTransition() },
-            popExitTransition = { popForwardTransition() }
-        ) {
+        screen(Screen.Reminders.route) {
             val remindersViewModel: RemindersViewModel = hiltViewModel()
             RemindersScreen(
                 remindersViewModel = remindersViewModel,
@@ -222,13 +163,7 @@ fun MarleNavGraph(
             )
         }
 
-        composable(
-            route = Screen.OverviewBeta.route,
-            enterTransition = { forwardTransition() },
-            exitTransition = { backwardTransition() },
-            popEnterTransition = { popBackwardTransition() },
-            popExitTransition = { popForwardTransition() }
-        ) {
+        screen(Screen.OverviewBeta.route) {
             val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
             val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
             OverviewBetaScreen(
@@ -239,43 +174,27 @@ fun MarleNavGraph(
             )
         }
 
-        composable(
-            route = Screen.Cashback.route,
-            enterTransition = { forwardTransition() },
-            exitTransition = { backwardTransition() },
-            popEnterTransition = { popBackwardTransition() },
-            popExitTransition = { popForwardTransition() }
-        ) {
+        screen(Screen.Cashback.route) {
             CashbackScreen(
                 navController = navController,
                 viewModel = cashbackViewModel
             )
         }
 
-        composable(
-            route = Screen.AddCashback.route,
-            enterTransition = { forwardTransition() },
-            exitTransition = { backwardTransition() },
-            popEnterTransition = { popBackwardTransition() },
-            popExitTransition = { popForwardTransition() }
-        ) {
+        screen(Screen.AddCashback.route) {
             AddCashbackScreen(
                 navController = navController,
                 viewModel = cashbackViewModel
             )
         }
 
-        composable(
+        screen(
             route = Screen.CategoryTransactions.routePattern,
             arguments = listOf(
                 navArgument("name") { type = NavType.StringType },
                 navArgument("year") { type = NavType.IntType },
                 navArgument("month") { type = NavType.IntType }
-            ),
-            enterTransition = { forwardTransition() },
-            exitTransition = { backwardTransition() },
-            popEnterTransition = { popBackwardTransition() },
-            popExitTransition = { popForwardTransition() }
+            )
         ) { backStackEntry ->
             val name = backStackEntry.arguments?.getString("name") ?: ""
             val year = backStackEntry.arguments?.getInt("year") ?: LocalDate.now().year
@@ -294,15 +213,11 @@ fun MarleNavGraph(
             )
         }
 
-        composable(
+        screen(
             route = Screen.EditTransaction.routePattern,
-            arguments = listOf(navArgument("id") { type = NavType.LongType }),
-            enterTransition = { forwardTransition() },
-            exitTransition = { backwardTransition() },
-            popEnterTransition = { popBackwardTransition() },
-            popExitTransition = { popForwardTransition() }
+            arguments = listOf(navArgument("id") { type = NavType.LongType })
         ) { backStackEntry ->
-            val id = backStackEntry.arguments?.getLong("id") ?: return@composable
+            val id = backStackEntry.arguments?.getLong("id") ?: return@screen
             EditTransactionScreen(
                 transactionId = id,
                 viewModel = viewModel,
@@ -311,15 +226,11 @@ fun MarleNavGraph(
             )
         }
 
-        composable(
+        screen(
             route = Screen.EditCategory.routePattern,
-            arguments = listOf(navArgument("id") { type = NavType.LongType }),
-            enterTransition = { forwardTransition() },
-            exitTransition = { backwardTransition() },
-            popEnterTransition = { popBackwardTransition() },
-            popExitTransition = { popForwardTransition() }
+            arguments = listOf(navArgument("id") { type = NavType.LongType })
         ) { backStackEntry ->
-            val id = backStackEntry.arguments?.getLong("id") ?: return@composable
+            val id = backStackEntry.arguments?.getLong("id") ?: return@screen
             EditCategoryScreen(
                 categoryId = id,
                 categoriesViewModel = categoriesViewModel,
@@ -327,41 +238,25 @@ fun MarleNavGraph(
             )
         }
 
-        composable(
-            route = Screen.AddCategory.route,
-            enterTransition = { forwardTransition() },
-            exitTransition = { backwardTransition() },
-            popEnterTransition = { popBackwardTransition() },
-            popExitTransition = { popForwardTransition() }
-        ) {
+        screen(Screen.AddCategory.route) {
             AddCategoryScreen(
                 categoriesViewModel = categoriesViewModel,
                 navController = navController
             )
         }
 
-        composable(
-            route = Screen.AddGoal.route,
-            enterTransition = { forwardTransition() },
-            exitTransition = { backwardTransition() },
-            popEnterTransition = { popBackwardTransition() },
-            popExitTransition = { popForwardTransition() }
-        ) {
+        screen(Screen.AddGoal.route) {
             AddGoalScreen(
                 goalsViewModel = goalsViewModel,
                 navController = navController
             )
         }
 
-        composable(
+        screen(
             route = Screen.EditGoal.routePattern,
-            arguments = listOf(navArgument("id") { type = NavType.LongType }),
-            enterTransition = { forwardTransition() },
-            exitTransition = { backwardTransition() },
-            popEnterTransition = { popBackwardTransition() },
-            popExitTransition = { popForwardTransition() }
+            arguments = listOf(navArgument("id") { type = NavType.LongType })
         ) { backStackEntry ->
-            val id = backStackEntry.arguments?.getLong("id") ?: return@composable
+            val id = backStackEntry.arguments?.getLong("id") ?: return@screen
             EditGoalScreen(
                 goalId = id,
                 goalsViewModel = goalsViewModel,
@@ -369,15 +264,11 @@ fun MarleNavGraph(
             )
         }
 
-        composable(
+        screen(
             route = Screen.GoalTransactions.routePattern,
-            arguments = listOf(navArgument("goalId") { type = NavType.LongType }),
-            enterTransition = { forwardTransition() },
-            exitTransition = { backwardTransition() },
-            popEnterTransition = { popBackwardTransition() },
-            popExitTransition = { popForwardTransition() }
+            arguments = listOf(navArgument("goalId") { type = NavType.LongType })
         ) { backStackEntry ->
-            val goalId = backStackEntry.arguments?.getLong("goalId") ?: return@composable
+            val goalId = backStackEntry.arguments?.getLong("goalId") ?: return@screen
             val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
             val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
             GoalTransactionsScreen(

@@ -1,3 +1,13 @@
+### 2026-10-30 — refactor: хелпер `screen()` вместо 17 дублей transition-блока в NavGraph
+
+| | |
+|---|---|
+| 🔍 Root Cause | `NavGraph` задавал переходы маршрутов по месту: в 17 из 22 композабл-блоков повторялся один и тот же набор из 4 строк (`forwardTransition/backwardTransition/popForwardTransition/popBackwardTransition`), приватные к `:app` (backlog 13.6, находка аудита). Любой новый экран = копипаст 4 строк. |
+| 🔧 Fix | Стандартный набор переходов и хелпер `NavGraphBuilder.screen(route, arguments, content)` перенесены в `core/ui/navigation/ScreenTransitions.kt` — единственный source of truth; 17 второстепенных маршрутов в `NavGraph` используют `screen(...)`. 5 табов (Overview, History, Goals, Categories, Settings) оставлены на дефолтах `NavHost` — их поведение не менялось. Локальный возврат в содержимом: `return@composable` → `return@screen`. По пути исправлен тип параметра: `composable()` принимает `List<NamedNavArgument>` (результат `navArgument(...)`), а не `List<NavArgument>`. |
+| 📡 Blast Zone | `core/ui/navigation/ScreenTransitions.kt` (новый, 4 приватных transition-значения + хелпер) и `app/navigation/NavGraph.kt` (−4 приватных значения, −68 строк повторов, 17 блоков переведены на `screen`). Сигнатуры всех приёмных экранов не тронуты. Проверки: `:app:assembleDebug`, `:app:assembleDebugAndroidTest`, полный `testDebugUnitTest` (481/0), `checkModuleBoundaries` — зелёные. |
+| ⚠️ Risks | Поведение переходов не изменилось (те же tween(300), те же направления): визуально не проверялось на устройстве — теоретический риск ограничен анимацией, не навигацией. Хелпер в `core:ui` становится публичным API модуля — если появится экран с индивидуальными переходами, он может просто остаться на прямом `composable`. |
+| ✅ How to Verify | `./gradlew :app:assembleDebug testDebugUnitTest checkModuleBoundaries` — зелёное. На устройстве: открыть любой второстепенный экран (Бэкап, Тема, Кешбэк) — переход «вперёд-влево/назад-вправо» должен выглядеть как раньше; таб-переключение (Обзор↔История) — без slide. |
+
 ### 2026-10-29 — fix: `ReminderWorker` не уходит в retry после отмены
 
 | | |

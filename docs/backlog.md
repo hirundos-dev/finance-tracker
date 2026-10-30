@@ -1257,9 +1257,10 @@ All items follow the template from `docs/improvement.md`.
 **Fix:** точечная правка чисел/путей. Оценка S. После правки написать «актуально на 2026-10-29».
 
 **13.6 `NavGraph`: 17 дублей transition-блока**
-**Status:** open
-**Проблема:** в каждом `composable(...)` повторяются 4 одинаковых transition-строки (`forwardTransition/backwardTransition/popForward/popBackward`). 22 маршрута × 4 строки — шум при чтении и источник ошибок при добавлении нового экрана.
-**Fix:** хелпер `screen(route, content)` (`composable` с дефолтными transition-ами в `core/ui/navigation`). Оценка S, но трогает `:app` — все 22 маршрута.
+**Status:** done (2026-10-30)
+**Проблема:** в каждом `composable(...)` повторялись 4 одинаковых transition-строки (`forwardTransition/backwardTransition/popForward/popBackward`). 22 маршрута × 4 строки — шум при чтении и источник ошибок при добавлении нового экрана.
+**Сделано:** хелпер `NavGraphBuilder.screen(route, arguments, content)` в `core/ui/navigation/ScreenTransitions.kt` с 4 стандартными переходами; 17 маршрутов в `NavGraph` переведены на `screen(...)`, 5 табов (`Overview/History/Goals/Categories/Settings`) оставлены на дефолтах `NavHost` (поведение не менялось). `return@composable` → `return@screen`. Сигнатур приёмных экранов не трогали.
+**Осталось:** ручной прогон переходов на устройстве не делался (автотестов навигации нет).
 
 **13.7 `MonthNamesFixtures` — 4 копии months в 3 модулях**
 **Status:** wontfix (осознанно изолированные копии) — консолидация в общий test-fixture-модуль избыточна. Переоткрыть, если месяцы изменятся.
