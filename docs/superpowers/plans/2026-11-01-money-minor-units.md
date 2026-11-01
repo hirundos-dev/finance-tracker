@@ -268,6 +268,18 @@ DTO-алиасы обязаны совпадать с именами полей:
 
 `FinanceDatabase`: `version = 16`; добавить `MIGRATION_15_16` и в конец `allMigrations()`.
 
+> **Отклонение от исходного наброска (реализовано так):** конвертация
+> `Double → Long` идёт **в Kotlin** через `Double.toMinorUnits()`, а не SQL
+> `CAST(ROUND(amount * 100) AS INTEGER)`. Причина: `ROUND(2.675 * 100)` в SQLite
+> даёт `267` (двоичный дрейф), а `toMinorUnits()` идёт по десятичному
+> представлению с HALF_UP и даёт `268` — то же число, что приложение показывает
+> и записывает при обычном вводе. Строки читаются курсором в память и
+> вставляются bind-параметрами.
+>
+> Имя уникального индекса тоже пришло из сгенерированной схемы:
+> `index_transactions_date_amountMinor_category_note` (Room выводит имя из имён
+> колонок; `index_transactions_unique` уходит вместе с `DROP TABLE`).
+
 ```kotlin
 val MIGRATION_15_16 = object : Migration(15, 16) {
     override fun migrate(db: SupportSQLiteDatabase) {
@@ -280,6 +292,20 @@ val MIGRATION_15_16 = object : Migration(15, 16) {
         ).forEach { db.execSQL("DROP TRIGGER IF EXISTS `$it`") }
         db.execSQL("DROP TABLE IF EXISTS `transactions_fts`")
 
+        // Читаем в память: конвертация должна идти тем же правилом, что и в приложении.
+        val transactions = mutableListOf<Array<Any>>()
+        db.query("SELECT id, amount, category, type, date, note FROM transactions").use { c ->
+            while (c.moveToNext()) {
+                transactions += arrayOf(
+                    c.getLong(0),
+                    c.getDouble(1).toMinorUnits(),
+                    c.getString(2),
+                    c.getString(3),
+                    c.getLong(4),
+                    c.getString(5)
+                )
+            }
+        }
         db.execSQL("""
             CREATE TABLE `transactions_new` (
                 `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -290,11 +316,13 @@ val MIGRATION_15_16 = object : Migration(15, 16) {
                 `note` TEXT NOT NULL
             )
         """.trimIndent())
-        db.execSQL("""
-            INSERT INTO `transactions_new` (`id`, `amountMinor`, `category`, `type`, `date`, `note`)
-            SELECT `id`, CAST(ROUND(`amount` * 100) AS INTEGER), `category`, `type`, `date`, `note`
-            FROM `transactions`
-        """.trimIndent())
+        transactions.forEach { row ->
+            db.execSQL(
+                "INSERT INTO `transactions_new` (`id`, `amountMinor`, `category`, `type`, `date`, `note`) " +
+                    "VALUES (?, ?, ?, ?, ?, ?)",
+                row
+            )
+        }
         // Округление может сделать записи идентичными по ключу индекса — оставляем самую раннюю.
         db.execSQL("""
             DELETE FROM `transactions_new` WHERE rowid NOT IN (
@@ -308,7 +336,7 @@ val MIGRATION_15_16 = object : Migration(15, 16) {
         db.execSQL("CREATE INDEX `index_transactions_date` ON `transactions` (`date`)")
         db.execSQL("CREATE INDEX `index_transactions_type` ON `transactions` (`type`)")
         db.execSQL("CREATE INDEX `index_transactions_category` ON `transactions` (`category`)")
-        db.execSQL("CREATE UNIQUE INDEX `index_transactions_date_amount_category_note` ON `transactions` (`date`, `amountMinor`, `category`, `note`)")
+        db.execSQL("CREATE UNIQUE INDEX `index_transactions_date_amountMinor_category_note` ON `transactions` (`date`, `amountMinor`, `category`, `note`)")
 
         db.execSQL("""
             CREATE VIRTUAL TABLE `transactions_fts` USING fts4(
@@ -321,6 +349,22 @@ val MIGRATION_15_16 = object : Migration(15, 16) {
         db.execSQL("CREATE TRIGGER `room_fts_content_sync_transactions_fts_AFTER_INSERT` AFTER INSERT ON `transactions` BEGIN INSERT INTO `transactions_fts`(`docid`, `category`, `note`) VALUES (NEW.`rowid`, NEW.`category`, NEW.`note`); END")
         db.execSQL("INSERT INTO `transactions_fts`(`transactions_fts`) VALUES('rebuild')")
 
+        val goals = mutableListOf<Array<Any>>()
+        db.query(
+            "SELECT id, name, keyword, targetAmount, initialAmount, iconName, colorIndex FROM goals"
+        ).use { c ->
+            while (c.moveToNext()) {
+                goals += arrayOf(
+                    c.getLong(0),
+                    c.getString(1),
+                    c.getString(2),
+                    c.getDouble(3).toMinorUnits(),
+                    c.getDouble(4).toMinorUnits(),
+                    c.getString(5),
+                    c.getInt(6)
+                )
+            }
+        }
         db.execSQL("""
             CREATE TABLE `goals_new` (
                 `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -332,14 +376,13 @@ val MIGRATION_15_16 = object : Migration(15, 16) {
                 `colorIndex` INTEGER NOT NULL
             )
         """.trimIndent())
-        db.execSQL("""
-            INSERT INTO `goals_new` (`id`, `name`, `keyword`, `targetAmountMinor`, `initialAmountMinor`, `iconName`, `colorIndex`)
-            SELECT `id`, `name`, `keyword`,
-                   CAST(ROUND(`targetAmount` * 100) AS INTEGER),
-                   CAST(ROUND(`initialAmount` * 100) AS INTEGER),
-                   `iconName`, `colorIndex`
-            FROM `goals`
-        """.trimIndent())
+        goals.forEach { row ->
+            db.execSQL(
+                "INSERT INTO `goals_new` (`id`, `name`, `keyword`, `targetAmountMinor`, " +
+                    "`initialAmountMinor`, `iconName`, `colorIndex`) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                row
+            )
+        }
         db.execSQL("DROP TABLE `goals`")
         db.execSQL("ALTER TABLE `goals_new` RENAME TO `goals`")
     }
