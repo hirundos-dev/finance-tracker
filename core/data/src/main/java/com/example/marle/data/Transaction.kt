@@ -13,7 +13,7 @@ import androidx.room.PrimaryKey
         Index(value = ["type"]),
         Index(value = ["category"]),
         Index(
-            value = ["date", "amount", "category", "note"],
+            value = ["date", "amountMinor", "category", "note"],
             unique = true
         )
     ]
@@ -21,7 +21,8 @@ import androidx.room.PrimaryKey
 data class Transaction(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
-    val amount: Double,
+    /** Сумма в минорных единицах (копейках): 1 ₽ = 100. */
+    val amountMinor: Long,
     val category: String,
     val type: TransactionType,
     val date: Long,

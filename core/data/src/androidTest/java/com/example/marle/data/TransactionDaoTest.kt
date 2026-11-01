@@ -31,28 +31,28 @@ class TransactionDaoTest {
     }
 
     private fun tx(
-        amount: Double = 100.0,
+        amountMinor: Long = 10_000L,
         category: String = "Еда",
         type: TransactionType = TransactionType.EXPENSE,
         date: Long = 1721200000000L,
         note: String = ""
-    ) = Transaction(amount = amount, category = category, type = type, date = date, note = note)
+    ) = Transaction(amountMinor = amountMinor, category = category, type = type, date = date, note = note)
 
     @Test
     fun insert_and_getById() = runTest {
-        val transaction = tx(amount = 500.0, category = "Транспорт")
+        val transaction = tx(amountMinor = 50_000L, category = "Транспорт")
         dao.insert(transaction)
 
         val all = dao.getAllTransactionsOnce()
         all shouldHaveSize 1
-        all[0].amount shouldBe 500.0
+        all[0].amountMinor shouldBe 50_000L
         all[0].category shouldBe "Транспорт"
     }
 
     @Test
     fun insertOrIgnore_deduplicates() = runTest {
-        val t1 = tx(amount = 100.0, note = "a")
-        val t2 = tx(amount = 100.0, note = "a")
+        val t1 = tx(amountMinor = 10_000L, note = "a")
+        val t2 = tx(amountMinor = 10_000L, note = "a")
 
         dao.insertOrIgnore(t1)
         dao.insertOrIgnore(t2)
@@ -101,16 +101,37 @@ class TransactionDaoTest {
 
     @Test
     fun getTotalByType_sums_correctly() = runTest {
-        dao.insert(tx(amount = 100.0, type = TransactionType.EXPENSE))
-        dao.insert(tx(amount = 200.0, type = TransactionType.EXPENSE))
-        dao.insert(tx(amount = 500.0, type = TransactionType.INCOME))
+        dao.insert(tx(amountMinor = 10_000L, type = TransactionType.EXPENSE))
+        dao.insert(tx(amountMinor = 20_000L, type = TransactionType.EXPENSE))
+        dao.insert(tx(amountMinor = 50_000L, type = TransactionType.INCOME))
 
         dao.getPeriodSummary(0L, Long.MAX_VALUE, TransactionType.INCOME, TransactionType.EXPENSE).test {
             val summary = awaitItem()
-            summary.income shouldBe 500.0
-            summary.expense shouldBe 300.0
+            summary.incomeMinor shouldBe 50_000L
+            summary.expenseMinor shouldBe 30_000L
             cancelAndIgnoreRemainingEvents()
         }
+    }
+
+    @Test
+    fun getAverageMonthlyAmount_divides_minor_units_by_three() = runTest {
+        // три расхода по 10 000 ₽ в периоде -> среднее 10 000 ₽
+        dao.insert(tx(amountMinor = 1_000_000L, date = 1000L))
+        dao.insert(tx(amountMinor = 1_000_000L, date = 2000L))
+        dao.insert(tx(amountMinor = 1_000_000L, date = 3000L))
+
+        dao.getAverageMonthlyAmount("Еда", TransactionType.EXPENSE, 0L, Long.MAX_VALUE) shouldBe 1_000_000L
+    }
+
+    @Test
+    fun getCategorySumByTypeAndPeriod_sums_minor_units() = runTest {
+        dao.insert(tx(amountMinor = 5_000_000L, date = 2000L))
+        dao.insert(tx(amountMinor = 2_500_000L, date = 3000L))
+        // вне периода и другой тип — не входят
+        dao.insert(tx(amountMinor = 7_000_000L, date = 9000L))
+        dao.insert(tx(amountMinor = 9_000_000L, date = 2500L, type = TransactionType.INCOME, note = "прочее"))
+
+        dao.getCategorySumByTypeAndPeriod("Еда", TransactionType.EXPENSE, 0L, 5000L) shouldBe 7_500_000L
     }
 
     @Test
@@ -154,12 +175,12 @@ class TransactionDaoTest {
     @Test
     fun countByUnique_detects_duplicates() = runTest {
         val date = 1000L
-        dao.insert(tx(date = date, amount = 100.0, category = "Еда", note = "обед"))
+        dao.insert(tx(date = date, amountMinor = 10_000L, category = "Еда", note = "обед"))
 
-        val count = dao.countByUnique(date, 100.0, "Еда", "обед")
+        val count = dao.countByUnique(date, 10_000L, "Еда", "обед")
         count shouldBe 1
 
-        val countZero = dao.countByUnique(date, 100.0, "Еда", "другое")
+        val countZero = dao.countByUnique(date, 10_000L, "Еда", "другое")
         countZero shouldBe 0
     }
 
@@ -201,8 +222,8 @@ class TransactionDaoTest {
     @Test
     fun getMonthTotals_groups_by_month_and_type() = runTest {
         val janStart = 1735689600000L
-        dao.insert(tx(amount = 1000.0, type = TransactionType.EXPENSE, date = janStart))
-        dao.insert(tx(amount = 5000.0, type = TransactionType.INCOME, date = janStart))
+        dao.insert(tx(amountMinor = 100_000L, type = TransactionType.EXPENSE, date = janStart))
+        dao.insert(tx(amountMinor = 500_000L, type = TransactionType.INCOME, date = janStart))
 
         dao.getMonthTotals().test {
             val totals = awaitItem()
@@ -251,28 +272,28 @@ class TransactionDaoTest {
 
     @Test
     fun searchAmountPaged_matches_exact_amount_only() = runTest {
-        dao.insert(tx(amount = 500.0, date = 2000L))
-        dao.insert(tx(amount = 500.5, date = 2000L))
+        dao.insert(tx(amountMinor = 50_000L, date = 2000L))
+        dao.insert(tx(amountMinor = 50_050L, date = 2000L))
 
-        val page = loadAll(dao.getTransactionsSearchAmountPaged(0L, Long.MAX_VALUE, null, 500.0))
+        val page = loadAll(dao.getTransactionsSearchAmountPaged(0L, Long.MAX_VALUE, null, 50_000L))
 
         page shouldHaveSize 1
-        page[0].amount shouldBe 500.0
+        page[0].amountMinor shouldBe 50_000L
     }
 
     @Test
     fun searchAmountPaged_applies_period_and_type() = runTest {
         // примечания различаются, т.к. уникальный индекс transactions
-        // (date, amount, category, note) не включает type
+        // (date, amountMinor, category, note) не включает type
         // подходит по сумме, но вне периода
-        dao.insert(tx(amount = 500.0, type = TransactionType.EXPENSE, date = 1000L, note = "а"))
+        dao.insert(tx(amountMinor = 50_000L, type = TransactionType.EXPENSE, date = 1000L, note = "а"))
         // подходит по периоду, но не по типу
-        dao.insert(tx(amount = 500.0, type = TransactionType.INCOME, date = 2000L, note = "б"))
+        dao.insert(tx(amountMinor = 50_000L, type = TransactionType.INCOME, date = 2000L, note = "б"))
         // подходит по всем фильтрам
-        dao.insert(tx(amount = 500.0, type = TransactionType.EXPENSE, date = 2000L, note = "в"))
+        dao.insert(tx(amountMinor = 50_000L, type = TransactionType.EXPENSE, date = 2000L, note = "в"))
 
         val page = loadAll(
-            dao.getTransactionsSearchAmountPaged(2000L, 3000L, TransactionType.EXPENSE, 500.0)
+            dao.getTransactionsSearchAmountPaged(2000L, 3000L, TransactionType.EXPENSE, 50_000L)
         )
 
         page shouldHaveSize 1

@@ -8,6 +8,7 @@ data class MonthCategoryDto(
     val month: Int,
     val type: TransactionType,
     val category: String,
-    val totalAmount: Double,
+    /** Сумма в минорных единицах (копейках). */
+    val totalAmountMinor: Long,
     val count: Int
 )

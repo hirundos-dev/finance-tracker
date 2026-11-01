@@ -100,7 +100,7 @@ class TransactionRepositoryImplTest {
 
     @Test
     fun getRecentTransactions_passes_limit_to_dao() = runTest {
-        val expected = listOf(Transaction(id = 3, amount = 10.0, category = "Продукты", type = TransactionType.EXPENSE, date = 3))
+        val expected = listOf(Transaction(id = 3, amountMinor = 1_000L, category = "Продукты", type = TransactionType.EXPENSE, date = 3))
         every { dao.getRecentTransactions(any()) } returns flowOf(expected)
 
         repository.getRecentTransactions(3).first() shouldBe expected
@@ -120,7 +120,7 @@ class TransactionRepositoryImplTest {
         // Раньше `catch` завершал поток на первой ошибке, и экран оставался пустым
         // до перезапуска процесса.
         val expected = listOf(
-            Transaction(id = 7, amount = 10.0, category = "Продукты", type = TransactionType.EXPENSE, date = 7)
+            Transaction(id = 7, amountMinor = 1_000L, category = "Продукты", type = TransactionType.EXPENSE, date = 7)
         )
         var failed = false
         every { dao.getRecentTransactions(any()) } answers {
@@ -184,7 +184,7 @@ class TransactionRepositoryImplTest {
     @Test
     fun insertAllOrIgnore_propagates_db_error() = runTest {
         val transactions = listOf(
-            Transaction(id = 0, amount = 10.0, category = "Продукты", type = TransactionType.EXPENSE, date = 1)
+            Transaction(id = 0, amountMinor = 1_000L, category = "Продукты", type = TransactionType.EXPENSE, date = 1)
         )
         coEvery { dao.insertAllOrIgnore(any()) } throws SQLiteException("disk full")
 

@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import com.example.marle.core.common.AndroidLogger
 import com.example.marle.core.common.Level
+import com.example.marle.core.common.parseMoneyEdit
 
 // Служебные символы FTS4, которые выбрасываются из запроса: кавычки, звёздочка,
 // скобки, каретка, фигурные скобки, !, ~, обратный слэш. Двоеточия здесь нет
@@ -95,8 +96,8 @@ class TransactionRepositoryImpl(
         if (normalized.isBlank()) {
             return getTransactionsFilteredPaged(startDate, endDate, type)
         }
-        val numeric = normalized.toDoubleOrNull()
-        if (numeric != null) {
+        val amountMinor = parseMoneyEdit(normalized)
+        if (amountMinor != null) {
             return Pager(
                 config = pagingConfig,
                 pagingSourceFactory = {
@@ -104,7 +105,7 @@ class TransactionRepositoryImpl(
                         startDate = startDate,
                         endDate = endDate,
                         type = type,
-                        amount = numeric
+                        amountMinor = amountMinor
                     )
                 }
             ).flow
@@ -135,7 +136,7 @@ class TransactionRepositoryImpl(
 
     override fun getPeriodSummary(startDate: Long, endDate: Long, incomeType: TransactionType, expenseType: TransactionType): Flow<PeriodSummaryDto> =
         transactionDao.getPeriodSummary(startDate, endDate, incomeType, expenseType)
-            .catchDbErrors(logger, "getPeriodSummary", PeriodSummaryDto(0.0, 0.0), _onError)
+            .catchDbErrors(logger, "getPeriodSummary", PeriodSummaryDto(0L, 0L), _onError)
 
     override fun getMonthTotals(): Flow<List<MonthTotalDto>> =
         transactionDao.getMonthTotals()
@@ -168,7 +169,7 @@ class TransactionRepositoryImpl(
         throw e
     }
 
-    override suspend fun getAverageMonthlyAmount(category: String, type: TransactionType, startDate: Long, endDate: Long): Double = try {
+    override suspend fun getAverageMonthlyAmount(category: String, type: TransactionType, startDate: Long, endDate: Long): Long = try {
         transactionDao.getAverageMonthlyAmount(category, type, startDate, endDate)
     } catch (e: Exception) {
         logger.log(Level.WARNING, "getAverageMonthlyAmount failed", e)
@@ -176,7 +177,7 @@ class TransactionRepositoryImpl(
         throw e
     }
 
-    override suspend fun getCategorySumByTypeAndPeriod(category: String, type: TransactionType, startDate: Long, endDate: Long): Double = try {
+    override suspend fun getCategorySumByTypeAndPeriod(category: String, type: TransactionType, startDate: Long, endDate: Long): Long = try {
         transactionDao.getCategorySumByTypeAndPeriod(category, type, startDate, endDate)
     } catch (e: Exception) {
         logger.log(Level.WARNING, "getCategorySumByTypeAndPeriod failed", e)

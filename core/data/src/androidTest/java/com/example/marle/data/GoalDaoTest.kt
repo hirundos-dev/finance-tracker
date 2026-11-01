@@ -34,11 +34,11 @@ class GoalDaoTest {
     private fun goal(
         name: String = "На отпуск",
         keyword: String = "отпуск",
-        targetAmount: Double = 100000.0,
-        initialAmount: Double = 0.0,
+        targetAmountMinor: Long = 10_000_000L,
+        initialAmountMinor: Long = 0L,
         iconName: String = "Flight",
         colorIndex: Int = 0
-    ) = Goal(name = name, keyword = keyword, targetAmount = targetAmount, initialAmount = initialAmount, iconName = iconName, colorIndex = colorIndex)
+    ) = Goal(name = name, keyword = keyword, targetAmountMinor = targetAmountMinor, initialAmountMinor = initialAmountMinor, iconName = iconName, colorIndex = colorIndex)
 
     @Test
     fun insertGoal_and_getAllGoals() = runTest {
@@ -81,14 +81,14 @@ class GoalDaoTest {
     fun updateGoal_changes_fields() = runTest {
         val id = goalDao.insertGoal(goal(name = "Старое"))
 
-        goalDao.updateGoal(id, name = "Новое", keyword = "новое", targetAmount = 50000.0, initialAmount = 15000.0, iconName = "Star", colorIndex = 1)
+        goalDao.updateGoal(id, name = "Новое", keyword = "новое", targetAmountMinor = 5_000_000L, initialAmountMinor = 1_500_000L, iconName = "Star", colorIndex = 1)
 
         val result = goalDao.getGoalById(id)
         result.shouldNotBeNull()
         result.name shouldBe "Новое"
         result.keyword shouldBe "новое"
-        result.targetAmount shouldBe 50000.0
-        result.initialAmount shouldBe 15000.0
+        result.targetAmountMinor shouldBe 5_000_000L
+        result.initialAmountMinor shouldBe 1_500_000L
     }
 
     @Test
@@ -97,7 +97,7 @@ class GoalDaoTest {
 
         transactionDao.insert(
             Transaction(
-                amount = 50000.0,
+                amountMinor = 5_000_000L,
                 category = "Накопления",
                 type = TransactionType.EXPENSE,
                 date = System.currentTimeMillis(),
@@ -109,7 +109,7 @@ class GoalDaoTest {
             val progress = awaitItem()
             progress shouldHaveSize 1
             progress[0].id shouldBe goalId
-            progress[0].progress shouldBe 50000.0
+            progress[0].progressMinor shouldBe 5_000_000L
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -121,7 +121,7 @@ class GoalDaoTest {
         goalDao.getAllGoalsProgress(TransactionType.EXPENSE).test {
             val progress = awaitItem()
             progress shouldHaveSize 1
-            progress[0].progress shouldBe 0.0
+            progress[0].progressMinor shouldBe 0L
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -132,7 +132,7 @@ class GoalDaoTest {
 
         transactionDao.insert(
             Transaction(
-                amount = 100000.0,
+                amountMinor = 10_000_000L,
                 category = "Зарплата",
                 type = TransactionType.INCOME,
                 date = System.currentTimeMillis(),
@@ -142,7 +142,7 @@ class GoalDaoTest {
 
         goalDao.getAllGoalsProgress(TransactionType.EXPENSE).test {
             val progress = awaitItem()
-            progress[0].progress shouldBe 0.0
+            progress[0].progressMinor shouldBe 0L
             cancelAndIgnoreRemainingEvents()
         }
     }

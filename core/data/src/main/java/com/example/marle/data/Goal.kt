@@ -11,9 +11,10 @@ data class Goal(
     val id: Long = 0,
     val name: String,
     val keyword: String,
-    val targetAmount: Double,
+    /** Целевая сумма в минорных единицах (копейках). */
+    val targetAmountMinor: Long,
     /** Уже накопленная сумма до первой транзакции по цели. Отображение = это + расходы по ключу. */
-    val initialAmount: Double = 0.0,
+    val initialAmountMinor: Long = 0L,
     val iconName: String = "",
     val colorIndex: Int = 0
 )

@@ -5,6 +5,7 @@ import androidx.room.migration.Migration
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.example.marle.core.common.toMinorUnits
 
 @Database(
     entities = [
@@ -16,7 +17,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         CashbackCategory::class,
         CashbackEntry::class
     ],
-    version = 15,
+    version = 16,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -280,6 +281,133 @@ abstract class FinanceDatabase : RoomDatabase() {
         }
 
         /**
+         * 15 -> 16: деньги переехали с `Double` (рубли) на `Long` (копейки),
+         * backlog 12.8. `ALTER TABLE ... RENAME COLUMN`/`DROP COLUMN` на minSdk 26
+         * недоступны, поэтому `transactions` и `goals` пересоздаются целиком.
+         *
+         * Конвертация идёт в Kotlin через `BigDecimal` по **десятичному**
+         * представлению с округлением HALF_UP — тем же правилом, что и
+         * `Money.toMinorUnits()`. SQL-выражение `ROUND(amount * 100)` дало бы
+         * 267 копеек для 2.675 (двоичный дрейф), а приложение везде показывает
+         * и считает 268; расхождение миграции с остальным кодом недопустимо.
+         *
+         * После округления две записи могут стать неразличимыми по уникальному
+         * ключу `(date, amountMinor, category, note)` — например 10.001 и 10.002.
+         * Оставляем самую раннюю (`MIN(rowid)`), как в [MIGRATION_8_9]: иначе
+         * уникальный индекс не создастся.
+         *
+         * FTS (`content=transactions`) и её 4 триггера пересоздаются и
+         * пересобираются (`'rebuild'`), потому что старый индекс указывал бы на
+         * удалённые rowid.
+         */
+        val MIGRATION_15_16 = object : Migration(15, 16) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                listOf(
+                    "room_fts_content_sync_transactions_fts_BEFORE_UPDATE",
+                    "room_fts_content_sync_transactions_fts_BEFORE_DELETE",
+                    "room_fts_content_sync_transactions_fts_AFTER_UPDATE",
+                    "room_fts_content_sync_transactions_fts_AFTER_INSERT"
+                ).forEach { db.execSQL("DROP TRIGGER IF EXISTS `$it`") }
+                db.execSQL("DROP TABLE IF EXISTS `transactions_fts`")
+
+                val transactions = mutableListOf<Array<Any>>()
+                db.query("SELECT id, amount, category, type, date, note FROM transactions").use { c ->
+                    while (c.moveToNext()) {
+                        transactions += arrayOf(
+                            c.getLong(0),
+                            c.getDouble(1).toMinorUnits(),
+                            c.getString(2),
+                            c.getString(3),
+                            c.getLong(4),
+                            c.getString(5)
+                        )
+                    }
+                }
+                db.execSQL("""
+                    CREATE TABLE `transactions_new` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `amountMinor` INTEGER NOT NULL,
+                        `category` TEXT NOT NULL,
+                        `type` TEXT NOT NULL,
+                        `date` INTEGER NOT NULL,
+                        `note` TEXT NOT NULL
+                    )
+                """.trimIndent())
+                transactions.forEach { row ->
+                    db.execSQL(
+                        "INSERT INTO `transactions_new` (`id`, `amountMinor`, `category`, `type`, `date`, `note`) " +
+                            "VALUES (?, ?, ?, ?, ?, ?)",
+                        row
+                    )
+                }
+                db.execSQL("""
+                    DELETE FROM `transactions_new` WHERE rowid NOT IN (
+                        SELECT MIN(rowid) FROM `transactions_new`
+                        GROUP BY `date`, `amountMinor`, `category`, `note`
+                    )
+                """.trimIndent())
+                db.execSQL("DROP TABLE `transactions`")
+                db.execSQL("ALTER TABLE `transactions_new` RENAME TO `transactions`")
+
+                db.execSQL("CREATE INDEX `index_transactions_date` ON `transactions` (`date`)")
+                db.execSQL("CREATE INDEX `index_transactions_type` ON `transactions` (`type`)")
+                db.execSQL("CREATE INDEX `index_transactions_category` ON `transactions` (`category`)")
+                db.execSQL(
+                    "CREATE UNIQUE INDEX `index_transactions_date_amountMinor_category_note` " +
+                        "ON `transactions` (`date`, `amountMinor`, `category`, `note`)"
+                )
+
+                db.execSQL("""
+                    CREATE VIRTUAL TABLE `transactions_fts` USING fts4(
+                        content=`transactions`, `category`, `note`, tokenize=unicode61
+                    )
+                """.trimIndent())
+                db.execSQL("CREATE TRIGGER `room_fts_content_sync_transactions_fts_BEFORE_UPDATE` BEFORE UPDATE ON `transactions` BEGIN DELETE FROM `transactions_fts` WHERE `docid`=OLD.`rowid`; END")
+                db.execSQL("CREATE TRIGGER `room_fts_content_sync_transactions_fts_BEFORE_DELETE` BEFORE DELETE ON `transactions` BEGIN DELETE FROM `transactions_fts` WHERE `docid`=OLD.`rowid`; END")
+                db.execSQL("CREATE TRIGGER `room_fts_content_sync_transactions_fts_AFTER_UPDATE` AFTER UPDATE ON `transactions` BEGIN INSERT INTO `transactions_fts`(`docid`, `category`, `note`) VALUES (NEW.`rowid`, NEW.`category`, NEW.`note`); END")
+                db.execSQL("CREATE TRIGGER `room_fts_content_sync_transactions_fts_AFTER_INSERT` AFTER INSERT ON `transactions` BEGIN INSERT INTO `transactions_fts`(`docid`, `category`, `note`) VALUES (NEW.`rowid`, NEW.`category`, NEW.`note`); END")
+                db.execSQL("INSERT INTO `transactions_fts`(`transactions_fts`) VALUES('rebuild')")
+
+                val goals = mutableListOf<Array<Any>>()
+                db.query(
+                    "SELECT id, name, keyword, targetAmount, initialAmount, iconName, colorIndex FROM goals"
+                ).use { c ->
+                    while (c.moveToNext()) {
+                        goals += arrayOf(
+                            c.getLong(0),
+                            c.getString(1),
+                            c.getString(2),
+                            c.getDouble(3).toMinorUnits(),
+                            c.getDouble(4).toMinorUnits(),
+                            c.getString(5),
+                            c.getInt(6)
+                        )
+                    }
+                }
+                db.execSQL("""
+                    CREATE TABLE `goals_new` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `keyword` TEXT NOT NULL,
+                        `targetAmountMinor` INTEGER NOT NULL,
+                        `initialAmountMinor` INTEGER NOT NULL,
+                        `iconName` TEXT NOT NULL,
+                        `colorIndex` INTEGER NOT NULL
+                    )
+                """.trimIndent())
+                goals.forEach { row ->
+                    db.execSQL(
+                        "INSERT INTO `goals_new` (`id`, `name`, `keyword`, `targetAmountMinor`, " +
+                            "`initialAmountMinor`, `iconName`, `colorIndex`) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                        row
+                    )
+                }
+                db.execSQL("DROP TABLE `goals`")
+                db.execSQL("ALTER TABLE `goals_new` RENAME TO `goals`")
+            }
+        }
+
+        /**
          * Все миграции в порядке применения — единственный список, чтобы
          * `AppModule` и тесты не расходились (раньше список жил только в DI,
          * и тест «свежая установка = обновление» не мог открыть боевую БД).
@@ -287,7 +415,7 @@ abstract class FinanceDatabase : RoomDatabase() {
         fun allMigrations(): Array<Migration> = arrayOf(
             MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6,
             MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11,
-            MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15
+            MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16
         )
 
         val seedDefaultCategory = object : RoomDatabase.Callback() {

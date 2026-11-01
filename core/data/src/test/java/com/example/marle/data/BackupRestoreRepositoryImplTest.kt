@@ -29,12 +29,12 @@ class BackupRestoreRepositoryImplTest {
     private val category = Category(name = "Еда", type = TransactionType.EXPENSE)
     private val duplicateCategory = Category(name = "Дубликат", type = TransactionType.EXPENSE)
     private val transaction = Transaction(
-        amount = 500.0,
+        amountMinor = 50_000L,
         category = "Еда",
         type = TransactionType.EXPENSE,
         date = 1000L
     )
-    private val goal = Goal(name = "Отпуск", keyword = "отпуск", targetAmount = 100000.0)
+    private val goal = Goal(name = "Отпуск", keyword = "отпуск", targetAmountMinor = 10_000_000L)
 
     private fun record(name: String) {
         callsInsideTransaction += name to runner.inTransaction
