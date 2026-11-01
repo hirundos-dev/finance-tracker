@@ -6,7 +6,6 @@ import com.example.marle.data.MonthTotalDto
 import com.example.marle.data.TransactionType
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
-import io.kotest.matchers.doubles.shouldBeExactly
 import io.kotest.matchers.shouldBe
 import org.junit.Test
 
@@ -20,13 +19,13 @@ class DashboardMonthAggregatorTest {
     @Test
     fun `single month with income and expense`() {
         val totals = listOf(
-            MonthTotalDto(year = 2026, month = 3, type = TransactionType.INCOME, total = 100_000.0),
-            MonthTotalDto(year = 2026, month = 3, type = TransactionType.EXPENSE, total = 45_000.0)
+            MonthTotalDto(year = 2026, month = 3, type = TransactionType.INCOME, totalMinor = 10_000_000L),
+            MonthTotalDto(year = 2026, month = 3, type = TransactionType.EXPENSE, totalMinor = 4_500_000L)
         )
         val categories = listOf(
-            MonthCategoryDto(year = 2026, month = 3, type = TransactionType.EXPENSE, category = "Еда", totalAmount = 30_000.0, count = 10),
-            MonthCategoryDto(year = 2026, month = 3, type = TransactionType.EXPENSE, category = "Транспорт", totalAmount = 15_000.0, count = 5),
-            MonthCategoryDto(year = 2026, month = 3, type = TransactionType.INCOME, category = "Зарплата", totalAmount = 100_000.0, count = 1)
+            MonthCategoryDto(year = 2026, month = 3, type = TransactionType.EXPENSE, category = "Еда", totalAmountMinor = 3_000_000L, count = 10),
+            MonthCategoryDto(year = 2026, month = 3, type = TransactionType.EXPENSE, category = "Транспорт", totalAmountMinor = 1_500_000L, count = 5),
+            MonthCategoryDto(year = 2026, month = 3, type = TransactionType.INCOME, category = "Зарплата", totalAmountMinor = 10_000_000L, count = 1)
         )
 
         val result = buildMonthSummaries(totals, categories)
@@ -35,19 +34,19 @@ class DashboardMonthAggregatorTest {
         val ms = result.first()
         ms.year shouldBe 2026
         ms.month shouldBe 2
-        ms.income shouldBeExactly 100_000.0
-        ms.expense shouldBeExactly 45_000.0
+        ms.incomeMinor shouldBe 10_000_000L
+        ms.expenseMinor shouldBe 4_500_000L
         ms.expenseCategories shouldHaveSize 2
-        ms.expenseCategories[0] shouldBe CategoryTotalWithCount("Еда", 30_000.0, 10)
+        ms.expenseCategories[0] shouldBe CategoryTotalWithCount("Еда", 3_000_000L, 10)
         ms.incomeCategories shouldHaveSize 1
-        ms.incomeCategories[0] shouldBe CategoryTotalWithCount("Зарплата", 100_000.0, 1)
+        ms.incomeCategories[0] shouldBe CategoryTotalWithCount("Зарплата", 10_000_000L, 1)
     }
 
     @Test
     fun `multiple months sorted chronologically`() {
         val totals = listOf(
-            MonthTotalDto(year = 2025, month = 12, type = TransactionType.EXPENSE, total = 20_000.0),
-            MonthTotalDto(year = 2026, month = 1, type = TransactionType.EXPENSE, total = 10_000.0)
+            MonthTotalDto(year = 2025, month = 12, type = TransactionType.EXPENSE, totalMinor = 2_000_000L),
+            MonthTotalDto(year = 2026, month = 1, type = TransactionType.EXPENSE, totalMinor = 1_000_000L)
         )
 
         val result = buildMonthSummaries(totals, emptyList())

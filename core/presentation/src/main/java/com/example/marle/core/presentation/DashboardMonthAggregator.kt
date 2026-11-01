@@ -12,18 +12,18 @@ fun buildMonthSummaries(
     if (totals.isEmpty() && categoryTotals.isEmpty()) return emptyList()
 
     val totalMap = totals.groupBy { it.year to it.month }.mapValues { entry ->
-        val income = entry.value.firstOrNull { it.type == TransactionType.INCOME }?.total ?: 0.0
-        val expense = entry.value.firstOrNull { it.type == TransactionType.EXPENSE }?.total ?: 0.0
+        val income = entry.value.firstOrNull { it.type == TransactionType.INCOME }?.totalMinor ?: 0L
+        val expense = entry.value.firstOrNull { it.type == TransactionType.EXPENSE }?.totalMinor ?: 0L
         income to expense
     }
 
     val catMap = categoryTotals.groupBy { it.year to it.month }.mapValues { entry ->
         val expenseCats = entry.value
             .filter { it.type == TransactionType.EXPENSE }
-            .map { CategoryTotalWithCount(it.category, it.totalAmount, it.count) }
+            .map { CategoryTotalWithCount(it.category, it.totalAmountMinor, it.count) }
         val incomeCats = entry.value
             .filter { it.type == TransactionType.INCOME }
-            .map { CategoryTotalWithCount(it.category, it.totalAmount, it.count) }
+            .map { CategoryTotalWithCount(it.category, it.totalAmountMinor, it.count) }
         expenseCats to incomeCats
     }
 
@@ -33,13 +33,13 @@ fun buildMonthSummaries(
 
     return keys.map { (year, month) ->
         val m0 = month - 1
-        val (income, expense) = totalMap[year to month] ?: (0.0 to 0.0)
+        val (income, expense) = totalMap[year to month] ?: (0L to 0L)
         val (expenseCats, incomeCats) = catMap[year to month] ?: (emptyList<CategoryTotalWithCount>() to emptyList<CategoryTotalWithCount>())
         FinanceViewModel.MonthSummary(
             year = year,
             month = m0,
-            income = income,
-            expense = expense,
+            incomeMinor = income,
+            expenseMinor = expense,
             expenseCategories = expenseCats,
             incomeCategories = incomeCats
         )

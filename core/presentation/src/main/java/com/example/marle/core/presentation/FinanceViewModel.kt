@@ -86,8 +86,10 @@ class FinanceViewModel @Inject constructor(
     data class MonthSummary(
         val year: Int,
         val month: Int,
-        val income: Double,
-        val expense: Double,
+        /** Доходы в минорных единицах (копейках). */
+        val incomeMinor: Long,
+        /** Расходы в минорных единицах (копейках). */
+        val expenseMinor: Long,
         val expenseCategories: List<CategoryTotalWithCount>,
         val incomeCategories: List<CategoryTotalWithCount>
     )
@@ -95,35 +97,37 @@ class FinanceViewModel @Inject constructor(
     @Stable
     data class YearSummary(
         val year: Int,
-        val income: Double,
-        val expense: Double,
+        /** Доходы в минорных единицах (копейках). */
+        val incomeMinor: Long,
+        /** Расходы в минорных единицах (копейках). */
+        val expenseMinor: Long,
         val expenseCategories: List<CategoryTotalWithCount>,
         val incomeCategories: List<CategoryTotalWithCount>
     )
 
     val allYearsData: StateFlow<List<YearSummary>?> = allMonthsData.map { months ->
         months?.groupBy { it.year }?.map { (year, yearMonths) ->
-            val income = yearMonths.sumOf { it.income }
-            val expense = yearMonths.sumOf { it.expense }
+            val income = yearMonths.sumOf { it.incomeMinor }
+            val expense = yearMonths.sumOf { it.expenseMinor }
 
             val expenseCats = yearMonths.flatMap { it.expenseCategories }
                 .groupBy { it.category }
                 .map { (cat, items) ->
-                    CategoryTotalWithCount(cat, items.sumOf { it.totalAmount }, items.sumOf { it.count })
+                    CategoryTotalWithCount(cat, items.sumOf { it.totalAmountMinor }, items.sumOf { it.count })
                 }
-                .sortedByDescending { it.totalAmount }
+                .sortedByDescending { it.totalAmountMinor }
 
             val incomeCats = yearMonths.flatMap { it.incomeCategories }
                 .groupBy { it.category }
                 .map { (cat, items) ->
-                    CategoryTotalWithCount(cat, items.sumOf { it.totalAmount }, items.sumOf { it.count })
+                    CategoryTotalWithCount(cat, items.sumOf { it.totalAmountMinor }, items.sumOf { it.count })
                 }
-                .sortedByDescending { it.totalAmount }
+                .sortedByDescending { it.totalAmountMinor }
 
             YearSummary(
                 year = year,
-                income = income,
-                expense = expense,
+                incomeMinor = income,
+                expenseMinor = expense,
                 expenseCategories = expenseCats,
                 incomeCategories = incomeCats
             )
@@ -163,10 +167,10 @@ class FinanceViewModel @Inject constructor(
     fun getPeriodSummary(startDate: Long, endDate: Long): Flow<PeriodSummaryDto> =
         repository.getPeriodSummary(startDate, endDate, TransactionType.INCOME, TransactionType.EXPENSE)
 
-    suspend fun getAverageMonthlyAmount(category: String, type: TransactionType, startDate: Long, endDate: Long): Double =
+    suspend fun getAverageMonthlyAmount(category: String, type: TransactionType, startDate: Long, endDate: Long): Long =
         repository.getAverageMonthlyAmount(category, type, startDate, endDate)
 
-    suspend fun getCategorySumByTypeAndPeriod(category: String, type: TransactionType, startDate: Long, endDate: Long): Double =
+    suspend fun getCategorySumByTypeAndPeriod(category: String, type: TransactionType, startDate: Long, endDate: Long): Long =
         repository.getCategorySumByTypeAndPeriod(category, type, startDate, endDate)
 
     fun getTransactionsForPeriodPaged(
