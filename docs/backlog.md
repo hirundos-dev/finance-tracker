@@ -1253,9 +1253,9 @@ All items follow the template from `docs/improvement.md`.
 ### P2
 
 **13.5 `docs/about.md` устарел по цифрам миграции**
-**Status:** open (quick-fix)
-**Проблема:** известные неточности: схема v12 → фактически v15; instrumented 64 → 91; маршрутов 20 → 22 (cashback); пути `data/…` → `core/data/…`; `ui/tokens/` → `core/designsystem/tokens`; «42» компонента → 43 + SplashScreen в `:app`.
-**Fix:** точечная правка чисел/путей. Оценка S. После правки написать «актуально на 2026-10-29».
+**Status:** done (2026-11-01)
+**Проблема:** известные неточности: схема v12 → фактически v15; instrumented 64 → 91; маршрутов 20 → 22 (cashback); пути `data/…` → `core/data/…`; `ui/tokens/` → `core/designsystem/.../tokens`; «42» компонента → 43 + SplashScreen в `:app`.
+**Сделано:** сверено с кодом и исправлено: схема v15 и 14 миграций (v1→v15), 22 маршрута, 43 компонента, путь токенов, раскладка тестов по модулям и счётчики (unit 481 в 10 модулях, instrumented 91 в 5 модулях), добавлена отметка «Актуально на 2026-11-01».
 
 **13.6 `NavGraph`: 17 дублей transition-блока**
 **Status:** done (2026-10-30)

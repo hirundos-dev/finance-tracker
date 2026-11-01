@@ -6,6 +6,8 @@
 > См. также: `adr/` (архитектурные решения), `docs/safe-fix.md` (протокол правок),
 > `docs/history.md` (лог изменений), `docs/backlog.md` (открытые пункты),
 > `docs/figma-mcp.md` (макеты/спеки из Figma через MCP).
+>
+> Актуально на 2026-11-01.
 
 ## App Overview
 
@@ -15,7 +17,7 @@
 | Platform | Android |
 | compileSdk / targetSdk | 37 / 37 |
 | minSdk | 26 (Android 8.0) |
-| Database | Room, схема **v12** |
+| Database | Room, схема **v15** |
 | Версии библиотек | см. `gradle/libs.versions.toml` (AGP, Kotlin, Compose BOM, Room, Hilt, DataStore, WorkManager, тестовые) |
 
 ## Architecture
@@ -52,7 +54,7 @@ Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
 | `:app` | `MarleApplication`, `MainActivity`, `MarleApp`, `NavGraph`, `ComponentPreview`, `SplashScreen`, строки `app_name`/`loading` |
 | `:core:common` | `EventHelper`, `UiEvent`, `SafeLaunch`, `FormatUtils`, `Currency`, `DateMask`, `AvailableCardCalc`, `FaceDownSensor`, `LauncherIcon*`, `ThemeMode`/`LanguageMode`, `AndroidLogger` |
 | `:core:designsystem` | `FinanceTheme`, палитры, типографика, токены `Spacing` |
-| `:core:ui` | 42 общих компонента, общие строки/дроуаблы (в т.ч. `logo_*.png`), `Screen`, визуалы категорий/кешбэка, `LocalCurrency`, `Haptics` |
+| `:core:ui` | 43 общих компонента, общие строки/дроуаблы (в т.ч. `logo_*.png`), `Screen`, визуалы категорий/кешбэка, `LocalCurrency`, `Haptics` |
 | `:core:data` | Room (БД, DAO, миграции, схемы в `core/data/schemas`), репозитории, `UserPreferencesRepository`, `NoteBuckets`, Hilt `AppModule` |
 | `:core:presentation` | 4 activity-scoped ViewModel, `DashboardDecorator`/`DashboardMonthAggregator`, `DateUtils`/`MonthNames`/`CashbackCalc` (пакет `com.example.marle.utils`) |
 | `:feature:settings` | `SettingsScreen`, `ThemeScreen`, `LanguageScreen`, `CurrencyScreen`, `AboutScreen` + ViewModel'и |
@@ -110,7 +112,7 @@ Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
 
 ## Navigation
 
-20 маршрутов в sealed class `Screen` (`core/ui/src/main/java/com/example/marle/core/ui/navigation/Screen.kt`),
+22 маршрута в sealed class `Screen` (`core/ui/src/main/java/com/example/marle/core/ui/navigation/Screen.kt`),
 граф — `app/src/main/java/com/example/marle/navigation/NavGraph.kt`. Экраны живут
 в `:feature:*`; `NavGraph` только склеивает маршруты, ViewModel'и и флаги приватности.
 
@@ -143,7 +145,7 @@ Backup / About / Theme / Language / Currency / Reminders / OverviewBeta — по
 
 ## UI Components
 
-42 переиспользуемых компонента в `:core:ui` (`com.example.marle.core.ui.components`).
+43 переиспользуемых компонента в `:core:ui` (`com.example.marle.core.ui.components`).
 Slot-based API, stateless.
 
 ### Layout
@@ -184,7 +186,7 @@ Slot-based API, stateless.
 - `FinanceTypography` — Title/Body/Subtitle/Caption; шрифт Onest.
 
 ### Tokens
-- Spacing и Radius — `ui/tokens/`. Shadow — через системные токены темы.
+- Spacing и Radius — `core/designsystem/.../tokens/`. Shadow — через системные токены темы.
 
 ### Currency
 - Символ валюты отображения (`Currency` enum, `utils/Currency.kt`): RUB/USD/EUR/KZT/BYN/GBP/JPY.
@@ -198,7 +200,7 @@ Slot-based API, stateless.
 
 ## Database (Room)
 
-Current version: **12**. 11 миграций (v1 → v12).
+Current version: **15**. 14 миграций (v1 → v15).
 
 ### Entities
 | Entity | Table | Description |
@@ -311,7 +313,7 @@ Current version: **12**. 11 миграций (v1 → v12).
 :core/common/       # EventHelper, UiEvent, SafeLaunch, FormatUtils, Currency,
                     # DateMask, AvailableCardCalc, FaceDownSensor, LauncherIcon*, ...
 :core/designsystem/ # Theme, Primitives, Typography, Spacing, палитры
-:core/ui/           # components/ (42), navigation/Screen.kt, визуалы категорий/кешбэка,
+:core/ui/           # components/ (43), navigation/Screen.kt, визуалы категорий/кешбэка,
                     # LocalCurrency, Haptics, общие строки и logo_*.png
 :core/data/         # Room (БД, DAO, миграции, schemas/), репозитории, DataStore,
                     # NoteBuckets, di/AppModule.kt

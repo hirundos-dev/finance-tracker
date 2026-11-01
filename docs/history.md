@@ -1,3 +1,13 @@
+### 2026-11-01 — docs: `about.md` приведён к фактическому состоянию (backlog 13.5)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Справочник отставал от кода после миграции на мультимодульность и серии фич: схема v15 против «v12», 22 маршрута против «20», 43 компонента против «42», тестовая раскладка и счётчики описывали состояние до переноса тестов (backlog 13.5). |
+| 🔧 Fix | Сверено с кодом и исправлено: `@Database(version = 15)` и 14 миграций (v1→v15); 22 маршрута в `Screen`; 43 файла в `:core:ui/components`; путь токенов `core/designsystem/.../tokens/`; Testing — unit 481 в 10 модулях, instrumented 91 в 5 модулях с разбивкой по классам; добавлена отметка «Актуально на 2026-11-01». |
+| 📡 Blast Zone | Только `docs/about.md` (7 абзацев) и `docs/backlog.md` (13.5 → done). Код не менялся. |
+| ⚠️ Risks | Нет: правка документации. Риск — цифры снова разойдутся; счётчики тестов теперь зафиксированы в двух местах (`about.md` и `history.md`), при следующем переносе тестов обновлять оба. |
+| ✅ How to Verify | Сверить: `Select-String version core/data/.../FinanceDatabase.kt`, число `object/data class` в `Screen.kt`, число файлов в `core/ui/.../components`; `./gradlew testDebugUnitTest` — 481/0. |
+
 ### 2026-11-01 — refactor: тесты переехали в модули-владельцы (`:core:data`, `:core:ui`, `:core:common`, `:core:presentation`, `:core:designsystem`)
 
 | | |
