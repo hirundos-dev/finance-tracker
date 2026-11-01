@@ -14,6 +14,13 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+
+    testOptions {
+        // LauncherIconControllerTest мокает Context/PackageManager (mockk);
+        // returnDefaultValues отвечает дефолтами на незатронутые вызовы android.jar —
+        // так же, как в :app, где эти тесты жили раньше.
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 dependencies {
@@ -26,4 +33,6 @@ dependencies {
     testImplementation(libs.kotest.assertions.core.jvm)
     testImplementation(libs.turbine)
     testImplementation(libs.kotlinx.coroutines.test)
+    // Тесты переехали сюда из :app (utils: DateMask, FormatUtils, LauncherIcon*).
+    testImplementation(libs.mockk)
 }

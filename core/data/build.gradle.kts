@@ -10,6 +10,7 @@ android {
 
     defaultConfig {
         minSdk = 26
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     compileOptions {
@@ -21,6 +22,14 @@ android {
         // AppLocaleManagerTest дёргает Configuration.setLocale — заглушки android.jar
         // должны возвращать дефолты, иначе JVM-тест падает на «not mocked».
         unitTests.isReturnDefaultValues = true
+    }
+
+    sourceSets {
+        getByName("androidTest") {
+            // Схемы Room для MigrationTestHelper: instrumented-тесты этого модуля валидируют
+            // миграции v10..v15 по живым JSON-схемам (раньше для этого был хак в :app).
+            assets.directories.add("$projectDir/schemas")
+        }
     }
 }
 
@@ -52,4 +61,13 @@ dependencies {
     testImplementation(libs.mockk)
     testImplementation(libs.turbine)
     testImplementation(libs.kotlinx.coroutines.test)
+
+    // androidTest — переехал из :app (DAO- и migration-тесты этого модуля).
+    androidTestImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.room.testing)
+    androidTestImplementation(libs.kotlinx.coroutines.test)
+    androidTestImplementation(libs.kotest.assertions.core.jvm)
+    androidTestImplementation(libs.turbine)
 }

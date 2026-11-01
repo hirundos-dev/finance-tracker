@@ -19,6 +19,7 @@ turbine = "1.2.1"
 mockk = "1.14.11"
 espressoCore = "3.7.0"
 androidxJunit = "1.3.0"
+androidxTestRunner = "1.7.0"
 roomTesting = "2.8.5"
 orgJson = "20260814"
 datastore = "1.2.1"
@@ -89,6 +90,8 @@ kotest-assertions-core-jvm = { group = "io.kotest", name = "kotest-assertions-co
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
 androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxJunit" }
+# В :app раннер приходил транзитивно из espresso-core; library-модулям он нужен явно.
+androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidxTestRunner" }
 androidx-test-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
 org-json = { group = "org.json", name = "json", version.ref = "orgJson" }
 

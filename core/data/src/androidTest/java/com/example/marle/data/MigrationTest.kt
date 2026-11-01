@@ -6,7 +6,6 @@ import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.example.marle.core.ui.availableIconsByName
 import io.kotest.matchers.shouldBe
 import org.junit.Rule
 import org.junit.Test
@@ -341,14 +340,11 @@ class MigrationTest {
             cursor.close()
         }
 
-        // "Электроника" — сторож имени иконки: в БД хранится имя из availableIcons,
-        // и значение обязано там существовать, иначе UI молча уйдёт в фолбэк.
-        val electronicsCursor = db.query(
-            "SELECT iconName FROM cashback_categories WHERE presetKey = 'electronics'"
-        )
-        electronicsCursor.moveToFirst() shouldBe true
-        availableIconsByName.containsKey(electronicsCursor.getString(0)) shouldBe true
-        electronicsCursor.close()
+        // Имена иконок стабильно выводятся из cashbackPresetIconName (проверено выше
+        // по трём presetKey). Кросс-модульный «сторож» имени в каталоге иконок (:core:ui)
+        // проверен unit-тестом в :app (CashbackPresetsTest,
+        // `every preset icon name exists in the icon catalog`): :core:data
+        // не может зависеть от UI-модулей (openspec/specs/module-boundaries/spec.md).
 
         // Своя категория осталась без иконки — UI покажет фолбэк, как и раньше.
         val customCursor = db.query("SELECT iconName, colorIndex FROM cashback_categories WHERE isCustom = 1")

@@ -9,6 +9,7 @@ android {
 
     defaultConfig {
         minSdk = 26
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     compileOptions {
@@ -93,4 +94,13 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotest.assertions.core.jvm)
+
+    // androidTest — переехал из :app (вёрстка/haptics/доступность компонентов).
+    androidTestImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    // ui-test-manifest регистрирует тестовую Activity для createComposeRule.
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

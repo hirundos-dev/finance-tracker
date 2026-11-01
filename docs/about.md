@@ -258,8 +258,8 @@ Current version: **12**. 11 миграций (v1 → v12).
 - Модули: `@Module @InstallIn`. Кодогенерация — KSP (не kapt).
 
 ### Testing
-- **Unit:** 481 тест в 12 модулях (`testDebugUnitTest`): app 76, `:core:common` 15,
-  `:core:designsystem` 9, `:core:ui` 9, `:core:data` 75, `:core:presentation` 111,
+- **Unit:** 481 тест в 10 модулях (`testDebugUnitTest`): app 12, `:core:common` 71,
+  `:core:designsystem` 9, `:core:ui` 17, `:core:data` 75, `:core:presentation` 111,
   `:feature:settings` 17, `:feature:backup` 86, `:feature:reminders` 42,
   `:feature:transactions` 41; `:feature:categories`, `:feature:goals`,
   `:feature:cashback`, `:feature:overview` пока без собственных тестов (экраны
@@ -267,14 +267,19 @@ Current version: **12**. 11 миграций (v1 → v12).
   DateMask, CSVHelper, ExcelDate, XlsxWriter/Reader, BackupManager, EventHelper, Haptics,
   история, тема, launcher, note-buckets, напоминания, `*ViewModel`,
   DashboardDecorator/MonthAggregator, UserPreferencesRepository и др.
-- **Instrumented:** 64 теста, 9 классов в 10 файлах (`TestDatabase.kt` — хелпер,
-  тестов не содержит): `TransactionDaoTest` (20), `GoalDaoTest` (10),
-  `CategoryDaoTest` (8), `PrivacyHintDialogTest` (7), `ToggleSemanticsAccessibilityTest` (6),
-  `MigrationTest` (5), `ModalHeroTest` (4), `SwipeButtonLayoutAccessibilityTest` (3),
-  `ExampleInstrumentedTest` (1). Запуск: `./gradlew connectedDebugAndroidTest`.
-  Компиляция без эмулятора: `./gradlew :app:assembleDebugAndroidTest`.
-- Стек: JUnit4 + Kotest assertions, Turbine для Flow, MockK для ViewModel.
-- Новый код покрывать unit-тестами и (где выполнимо) instrumented-тестами DAO.
+- **Instrumented:** 91 тест, 15 классов — тесты живут в модуле, который они проверяют
+  (`connectedDebugAndroidTest`): `:core:data` 59 (`TransactionDaoTest` 20, `CashbackDaoTest` 12,
+  `GoalDaoTest` 10, `MigrationTest` 9, `CategoryDaoTest` 8; `TestDatabase.kt` — хелпер без тестов),
+  `:core:ui` 24 (`PrivacyHintDialogTest` 7, `ToggleSemanticsAccessibilityTest` 6, `ModalHeroTest` 4,
+  `SwipeButtonLayoutAccessibilityTest` 3, `FloatingTabBarHapticsTest` 2, `SwipeButtonLayoutHapticsTest` 2),
+  `:app` 3 (`MarleNavGraphTest` 2 — контракт маршрутов, `ExampleInstrumentedTest` 1),
+  `:core:presentation` 3 (`MonthNamesResourcesTest`), `:core:designsystem` 2
+  (`CashbackWidgetTextOverflowTest`). Схемы Room для `MigrationTest` —
+  androidTest-assets `:core:data` (`core/data/schemas`), раннер `androidx.test:runner`
+  подключён в каждом модуле с instrumented-тестами. Запуск: `./gradlew connectedDebugAndroidTest`.
+  Компиляция без эмулятора: `./gradlew assembleDebugAndroidTest`.
+- Стек: JUnit4 + Kotest assertions, Turbine для Flow, MockK для ViewModel, Compose UI test на устройстве.
+- Новый код покрывать unit-тестами и (где выполнимо) instrumented-тестами DAO — в модуле-владельце.
 - Перед коммитом: `./gradlew testDebugUnitTest`.
 
 ## Build

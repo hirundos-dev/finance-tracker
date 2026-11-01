@@ -49,13 +49,6 @@ android {
     testOptions {
         unitTests.isReturnDefaultValues = true
     }
-
-    sourceSets {
-        getByName("androidTest") {
-            // Схемы Room теперь принадлежат :core:data (там живёт FinanceDatabase).
-            assets.directories.add("$projectDir/../core/data/schemas")
-        }
-    }
 }
 
 dependencies {

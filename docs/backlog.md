@@ -1245,9 +1245,10 @@ All items follow the template from `docs/improvement.md`.
 **Fix:** try/catch внутри launch (или `internal fun` с логом) — по образцу `safeLaunch`. Оценка S.
 
 **13.4 БД-инструментед-тесты и 24 теста чужого кода живут в `:app`**
-**Status:** open (требует решения)
-**Проблема:** 1059 строк БД-тестов (`app/src/androidTest`) и ~24 unit-теста в `app/src/test` тестируют код `:core:data`/`:core:common`. Плюс хак `assets.directories.add("$projectDir/../core/data/schemas")` в `app/build.gradle.kts` (Room-схемы для instrumented), который нарушает изоляцию модулей (тест-код и build-хак по смыслу принадлежат `:core:data`).
-**Fix:** перенос тестов в `core/data/src/androidTest`/`core/common/src/test`; тогда проверка этого — то же место, что и код. Оценка M (перенос пакетов, манифесты, build.gradle).
+**Status:** done (2026-11-01)
+**Проблема:** 1059 строк БД-тестов (`app/src/androidTest`) и ~24 unit-теста в `app/src/test` тестировали код `:core:data`/`:core:common`. Плюс хак `assets.directories.add("$projectDir/../core/data/schemas")` в `app/build.gradle.kts` (Room-схемы для instrumented), который нарушал изоляцию модулей.
+**Сделано:** тесты разъехались по модулям-владельцам (`git mv`, история сохранена): 6 DAO/migration-файлов → `:core:data`; 6 компонентных → `:core:ui`; `CashbackWidgetTextOverflowTest` → `:core:designsystem`; `MonthNamesResourcesTest` → `:core:presentation`; 5 unit-файлов utils → `:core:common`; 2 unit-файла компонент → `:core:ui`. Хак со схемами удалён: `core:data` сам подключает `schemas` как androidTest-assets. В `:app` остались только интеграционные `MarleNavGraphTest`, `ExampleInstrumentedTest`, `CashbackPresetsTest`. Попутно выявлено и исправлено: library-модулям не хватало `androidx.test:runner` в тестовом APK (в `:app` он приходил транзитивно из espresso) — добавлен явный алиас. `MigrationTest` больше не тянет `:core:ui` (сторож иконок переехал в комментарий со ссылкой на `CashbackPresetsTest` — границы модулей).
+**Проверено:** unit 481/0 (app 76→12, core:common 15→71, core:ui 9→17 — суммы сохранены); instrumented на эмуляторе 91/0 в 5 модулях; `checkModuleBoundaries` зелёный.
 
 ### P2
 
