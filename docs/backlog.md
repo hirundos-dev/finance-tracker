@@ -1240,9 +1240,9 @@ All items follow the template from `docs/improvement.md`.
 ### P1
 
 **13.3 `MarleApplication`: голый `applicationScope.launch` без защиты**
-**Status:** open
+**Status:** done (2026-11-01)
 **Проблема:** `MarleApplication.kt:53-55` — `applicationScope.launch { getOrInitFirstInstallAt() }` без try/catch и без handler у scope: отказ DataStore (IO-ошибка при чтении/первой записи) = необработанное исключение в корутине = креш процесса в фоне. 12.11 закрыл блокирующий вызов переносом в scope, но защиту запуска не добавил.
-**Fix:** try/catch внутри launch (или `internal fun` с логом) — по образцу `safeLaunch`. Оценка S.
+**Сделано:** внутри `launch` — `catch (CancellationException) { throw }` и `catch (Exception)` с `AndroidLogger.log(Level.WARNING, ...)`, по образцу `safeLaunch`. Блокирующий `runBlocking` для локали не менялся.
 
 **13.4 БД-инструментед-тесты и 24 теста чужого кода живут в `:app`**
 **Status:** done (2026-11-01)

@@ -1,3 +1,13 @@
+### 2026-11-01 — fix: фоновая инициализация даты установки больше не валит процесс (backlog 13.3)
+
+| | |
+|---|---|
+| 🔍 Root Cause | `MarleApplication.onCreate` запускал `applicationScope.launch { userPreferencesRepository.getOrInitFirstInstallAt() }` без обработки ошибок, а `SupervisorJob` не имеет `CoroutineExceptionHandler`. `getOrInitFirstInstallAt()` читает и пишет DataStore (`firstInstallAtEpochDay.first()` + `dataStore.edit`): IO-отказ давал необработанное исключение в фоновой корутине → падение процесса при старте (backlog 13.3). |
+| 🔧 Fix | Внутри `launch` добавлен `try/catch` по образцу `safeLaunch`: `CancellationException` перебрасывается (отмена — не ошибка), остальные исключения логируются через `AndroidLogger` (`Level.WARNING`) и не всплывают. Логгер — тот же, что в репозиториях, отдельного канала не заводили. `runBlocking` для локали не трогали — он осознанно блокирующий и уже покрыт своим комментарием. |
+| 📡 Blast Zone | Только `app/.../MarleApplication.kt` (импорты, поле `logger`, 8 строк в `onCreate`). Публичные контракты не менялись; `ReminderWorker`, `ReminderScheduler` и `UserPreferencesRepository` не тронуты. Проверки: `:app:compileDebugKotlin`, полный `testDebugUnitTest` (481/0), `checkModuleBoundaries` — зелёные. |
+| ⚠️ Risks | Отказ DataStore теперь «тихий» для пользователя: дата первой установки не создастся при старте, но её пересоздаст следующий вызов (напоминания/планировщик) — поведение деградирует мягко. Теста на `Application` нет (нужен Hilt-граф и Android runtime); сам репозиторный метод покрыт `UserPreferencesRepositoryTest`. |
+| ✅ How to Verify | `./gradlew :app:compileDebugKotlin testDebugUnitTest checkModuleBoundaries` — зелёное. Сценарий отказа вручную не воспроизводился (нет простого способа сломать DataStore на устройстве); логика проверена чтением: исключение из suspend-вызова попадает в `catch`, лог не бросает (`AndroidLogger` внутри `runCatching`). |
+
 ### 2026-11-01 — docs: `about.md` приведён к фактическому состоянию (backlog 13.5)
 
 | | |
