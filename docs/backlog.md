@@ -1085,9 +1085,10 @@ All items follow the template from `docs/improvement.md`.
 **Осталось:** окно между действием и уходом приложения (уведомление видно в шторке до сворачивания); `show(): Boolean` не покрыт на уровне контроллера — сборка уведомления в JVM требует настоящего `Context`.
 
 **12.8 Деньги как `Double`**
-**Status:** deferred
+**Status:** done (2026-11-02)
 **Проблема:** `amount: Double` + `REAL` в схеме, `SUM(amount)` по REAL, точное сравнение `amount = :amount` в `countByUnique`/поиске по сумме и в уникальном индексе, нигде нет нормализации (`BigDecimal`/копейки в main-коде отсутствуют).
-**Fix:** отдельный заход с миграцией (Long-копейки или `BigDecimal`-строка) — трогает схему, DAO, парсеры, форматтеры.
+**Сделано:** деньги переведены на `Long` в копейках с единой шкалой `MINOR_UNITS_PER_UNIT = 100`; конвертация только на границах через `core/common/Money.kt` (`minorToDecimal`, `BigDecimal/Double.toMinorUnits()` с HALF_UP, `divideRounding`, `formatMoney(Long)`, `formatMoneyEdit`/`parseMoneyEdit`). Поля переименованы явно (`amountMinor`, `targetAmountMinor`, `initialAmountMinor`, `progressMinor`, `*Minor` в сводках/дашборде/виджетах), DAO/агрегаты/репозитории/VM/экраны переведены на `Long`; `Double` остался только для выражений ввода и процентов кешбэка. Схема v16: `MIGRATION_15_16` пересоздаёт `transactions`/`goals`, конвертирует значения в Kotlin через `BigDecimal` HALF_UP, схлопывает ставшие идентичными строки (`MIN(rowid)`), пересобирает FTS и 4 триггера, ставит индекс `(date, amountMinor, category, note)`. JSON-бэкапы остаются `formatVersion = 2`, пишут `amount` + `amountMinor` (истина — `amountMinor`), старые файлы читаются через `Double.toMinorUnits()`; CSV/XLSX остаются в рублях с конвертацией на границе. См. `docs/history.md` за 2026-11-02.
+**Осталось:** ручная проверка обновления устройства со старой (v15) сборкой не проводилась — путь миграции покрыт `MigrationTest`; откат на старый APK после обновления невозможен (принято осознанно).
 
 **12.9 Импорт/экспорт CSV не тождествен и портит текст**
 **Status:** closed (закрыто 2026-10-06)
@@ -1265,6 +1266,11 @@ All items follow the template from `docs/improvement.md`.
 
 **13.7 `MonthNamesFixtures` — 4 копии months в 3 модулях**
 **Status:** wontfix (осознанно изолированные копии) — консолидация в общий test-fixture-модуль избыточна. Переоткрыть, если месяцы изменятся.
+
+**13.8 Полный `connectedDebugAndroidTest` падает на модулях без instrumented-тестов**
+**Status:** open (обнаружено 2026-11-02 при 12.8)
+**Проблема:** `./gradlew connectedDebugAndroidTest` запускает задачу во всех модулях, включая `:feature:*`, где нет `src/androidTest` и не подключён `androidx.test:runner`. AGP собирает пустой test APK с дефолтным раннером, класса `androidx.test.runner.AndroidJUnitRunner` в APK нет → `ClassNotFoundException` и FAILED (наблюдалось на `:feature:backup`: «Starting 0 tests … Process crashed»). Дефект существовал и до 12.8, просто полный прогон делался по модулям с тестами.
+**Fix (варианты):** отключить androidTest-вариант для модулей без тестов; либо добавить раннер + `androidTestImplementation` во все feature-модули (лишняя зависимость в тестовых APK); либо зафиксировать в документации запуск по списку модулей. До решения рабочий запуск: `./gradlew :app:connectedDebugAndroidTest :core:data:connectedDebugAndroidTest :core:designsystem:connectedDebugAndroidTest :core:presentation:connectedDebugAndroidTest :core:ui:connectedDebugAndroidTest`.
 
 ### Заметки аудита — решения, не требующие действий сейчас
 

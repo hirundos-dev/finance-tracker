@@ -7,7 +7,7 @@
 > `docs/history.md` (лог изменений), `docs/backlog.md` (открытые пункты),
 > `docs/figma-mcp.md` (макеты/спеки из Figma через MCP).
 >
-> Актуально на 2026-11-01.
+> Актуально на 2026-11-02.
 
 ## App Overview
 
@@ -17,7 +17,7 @@
 | Platform | Android |
 | compileSdk / targetSdk | 37 / 37 |
 | minSdk | 26 (Android 8.0) |
-| Database | Room, схема **v15** |
+| Database | Room, схема **v16** |
 | Версии библиотек | см. `gradle/libs.versions.toml` (AGP, Kotlin, Compose BOM, Room, Hilt, DataStore, WorkManager, тестовые) |
 
 ## Architecture
@@ -200,7 +200,7 @@ Slot-based API, stateless.
 
 ## Database (Room)
 
-Current version: **15**. 14 миграций (v1 → v15).
+Current version: **16**. 15 миграций (v1 → v16).
 
 ### Entities
 | Entity | Table | Description |
@@ -224,8 +224,22 @@ Current version: **15**. 14 миграций (v1 → v15).
 | 9 → 10 | Goals table |
 | 10 → 11 | Дедуп категорий + unique index `categories(name)` |
 | 11 → 12 | `goals.initialAmount` column |
+| 12 → 13 | Кешбэк: `banks`, `cashback_categories`, `cashback_entries` + засев |
+| 13 → 14 | Набор банков 10 → 46 (только засев, схема не меняется) |
+| 14 → 15 | `cashback_categories.iconName` (преднастройки) + `colorIndex` |
+| 15 → 16 | Деньги в копейках: `transactions.amountMinor`, `goals.targetAmountMinor`/`initialAmountMinor`; таблицы пересозданы, FTS и триггеры пересобраны, дедуп после округления, индекс `(date, amountMinor, category, note)` |
 
 Схема и миграции — `data/FinanceDatabase.kt`. FTS — `data/TransactionFts.kt`.
+
+### Money
+
+Деньги везде — `Long` в **копейках** (`amountMinor`, `targetAmountMinor`,
+`initialAmountMinor`, `progressMinor`, `incomeMinor`/`expenseMinor`). Шкала
+`MINOR_UNITS_PER_UNIT = 100` общая для всех валют (валюта — только символ).
+Конвертация — только на границах (`core/common/Money.kt`):
+`formatMoney(Long)`, `formatMoneyEdit`/`parseMoneyEdit`, `minorToDecimal`,
+`BigDecimal.toMinorUnits()`/`Double.toMinorUnits()` (HALF_UP), `divideRounding`.
+`Double` допустим лишь для не-денежных величин: выражений в поле ввода и процентов кешбэка.
 
 ## Coding Conventions
 
@@ -260,25 +274,27 @@ Current version: **15**. 14 миграций (v1 → v15).
 - Модули: `@Module @InstallIn`. Кодогенерация — KSP (не kapt).
 
 ### Testing
-- **Unit:** 481 тест в 10 модулях (`testDebugUnitTest`): app 12, `:core:common` 71,
+- **Unit:** 513 тестов в 10 модулях (`testDebugUnitTest`): app 12, `:core:common` 95,
   `:core:designsystem` 9, `:core:ui` 17, `:core:data` 75, `:core:presentation` 111,
-  `:feature:settings` 17, `:feature:backup` 86, `:feature:reminders` 42,
-  `:feature:transactions` 41; `:feature:categories`, `:feature:goals`,
+  `:feature:settings` 17, `:feature:backup` 93, `:feature:reminders` 42,
+  `:feature:transactions` 42; `:feature:categories`, `:feature:goals`,
   `:feature:cashback`, `:feature:overview` пока без собственных тестов (экраны
   покрыты androidTest и тестами ViewModel'ей в core). Покрытие: FormatUtils, DateUtils,
-  DateMask, CSVHelper, ExcelDate, XlsxWriter/Reader, BackupManager, EventHelper, Haptics,
+  DateMask, Money, CSVHelper, ExcelDate, XlsxWriter/Reader, BackupManager, EventHelper, Haptics,
   история, тема, launcher, note-buckets, напоминания, `*ViewModel`,
   DashboardDecorator/MonthAggregator, UserPreferencesRepository и др.
-- **Instrumented:** 91 тест, 15 классов — тесты живут в модуле, который они проверяют
-  (`connectedDebugAndroidTest`): `:core:data` 59 (`TransactionDaoTest` 20, `CashbackDaoTest` 12,
-  `GoalDaoTest` 10, `MigrationTest` 9, `CategoryDaoTest` 8; `TestDatabase.kt` — хелпер без тестов),
+- **Instrumented:** 96 тестов, 15 классов — тесты живут в модуле, который они проверяют
+  (`connectedDebugAndroidTest`): `:core:data` 64 (`TransactionDaoTest` 22, `CashbackDaoTest` 12,
+  `MigrationTest` 12 — включая v15→v16, `GoalDaoTest` 10, `CategoryDaoTest` 8; `TestDatabase.kt` — хелпер без тестов),
   `:core:ui` 24 (`PrivacyHintDialogTest` 7, `ToggleSemanticsAccessibilityTest` 6, `ModalHeroTest` 4,
   `SwipeButtonLayoutAccessibilityTest` 3, `FloatingTabBarHapticsTest` 2, `SwipeButtonLayoutHapticsTest` 2),
   `:app` 3 (`MarleNavGraphTest` 2 — контракт маршрутов, `ExampleInstrumentedTest` 1),
   `:core:presentation` 3 (`MonthNamesResourcesTest`), `:core:designsystem` 2
   (`CashbackWidgetTextOverflowTest`). Схемы Room для `MigrationTest` —
   androidTest-assets `:core:data` (`core/data/schemas`), раннер `androidx.test:runner`
-  подключён в каждом модуле с instrumented-тестами. Запуск: `./gradlew connectedDebugAndroidTest`.
+  подключён в каждом модуле с instrumented-тестами. Полный `connectedDebugAndroidTest`
+  сейчас падает на модулях без androidTest (пустой test APK без раннера) — запускать
+  по списку: `:app` + `:core:{data,ui,designsystem,presentation}` (backlog 13.8).
   Компиляция без эмулятора: `./gradlew assembleDebugAndroidTest`.
 - Стек: JUnit4 + Kotest assertions, Turbine для Flow, MockK для ViewModel, Compose UI test на устройстве.
 - Новый код покрывать unit-тестами и (где выполнимо) instrumented-тестами DAO — в модуле-владельце.

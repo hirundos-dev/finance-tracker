@@ -57,7 +57,7 @@
   - `fun computeAvailableCard(incomeMinor: Long, expenseMinor: Long, today: LocalDate = LocalDate.now()): AvailableCardData`
   - `LauncherIconState.fromSummary(incomeMinor: Long, expenseMinor: Long)`
 
-- [ ] **Step 1: Написать падающий `MoneyTest`**
+- [x] **Step 1: Написать падающий `MoneyTest`**
 
 ```kotlin
 package com.example.marle.utils
@@ -83,12 +83,12 @@ class MoneyTest {
 }
 ```
 
-- [ ] **Step 2: Прогнать — тест не компилируется (функций нет)**
+- [x] **Step 2: Прогнать — тест не компилируется (функций нет)**
 
 Run: `.\gradlew.bat :core:common:testDebugUnitTest --tests "*MoneyTest*" --console=plain`
 Expected: FAIL — unresolved reference.
 
-- [ ] **Step 3: Реализовать `Money.kt`**
+- [x] **Step 3: Реализовать `Money.kt`**
 
 ```kotlin
 package com.example.marle.core.common
@@ -112,12 +112,12 @@ fun Long.divideRounding(divisor: Int): Long =
         .longValueExact()
 ```
 
-- [ ] **Step 4: Прогнать `MoneyTest` — зелёный**
+- [x] **Step 4: Прогнать `MoneyTest` — зелёный**
 
 Run: `.\gradlew.bat :core:common:testDebugUnitTest --tests "*MoneyTest*" --console=plain`
 Expected: PASS, 7 tests.
 
-- [ ] **Step 5: Переписать `formatMoney` на `Long` и добавить денежные функции ввода**
+- [x] **Step 5: Переписать `formatMoney` на `Long` и добавить денежные функции ввода**
 
 В `FormatUtils.kt`:
 - `formatMoney(minor: Long, ...)`: число — `moneyFormatter(locale).format(minorToDecimal(minor).abs())`; знак — из `minor`.
@@ -141,16 +141,16 @@ parseMoneyEdit(".") shouldBe null
 parseMoneyEdit("999999999999999999") shouldBe null
 ```
 
-- [ ] **Step 6: Прогнать `:core:common` unit-тесты**
+- [x] **Step 6: Прогнать `:core:common` unit-тесты**
 
 Run: `.\gradlew.bat :core:common:testDebugUnitTest --console=plain`
 Expected: PASS (проценты через `formatAmountEdit`/`parseAmountEdit` не сломались).
 
-- [ ] **Step 7: Перевести `AvailableCardCalc` и `LauncherIconState` на копейки**
+- [x] **Step 7: Перевести `AvailableCardCalc` и `LauncherIconState` на копейки**
 
 `computeAvailableCard`: `availableMinor = incomeMinor - expenseMinor`, `perDayMinor = availableMinor.divideRounding(daysLeft)`, доли — `incomeMinor.toDouble() / total` (доли — не деньги, `Double` допустим). `LauncherIconState.fromSummary` принимает `Long` и сравнивает их напрямую. Обновить оба теста: `computeAvailableCard(100_000L, 40_000L, ...)`, ожидания в копейках.
 
-- [ ] **Step 8: Прогнать `:core:common` и закоммитить**
+- [x] **Step 8: Прогнать `:core:common` и закоммитить**
 
 Run: `.\gradlew.bat :core:common:testDebugUnitTest --console=plain`
 Expected: PASS.
@@ -192,7 +192,7 @@ git commit -m "refactor: add minor-unit money primitives and Long formatting"
   - `CategoryExpense.amountMinor`, `CategoryTotalWithCount.totalAmountMinor`, `NoteBucket.amountMinor`
   - `FinanceDatabase.MIGRATION_15_16`, `version = 16`
 
-- [ ] **Step 1: Написать падающий `MigrationTest` v15 → v16**
+- [x] **Step 1: Написать падающий `MigrationTest` v15 → v16**
 
 ```kotlin
 @Test
@@ -249,12 +249,12 @@ fun migration_15_to_16_rebuilds_fts() {
 }
 ```
 
-- [ ] **Step 2: Прогнать — падает (нет `MIGRATION_15_16`, нет колонок)**
+- [x] **Step 2: Прогнать — падает (нет `MIGRATION_15_16`, нет колонок)**
 
 Run (нужен эмулятор): `.\gradlew.bat :core:data:connectedDebugAndroidTest --tests "*MigrationTest*" --console=plain`
 Expected: FAIL — unresolved `MIGRATION_15_16`.
 
-- [ ] **Step 3: Переименовать поля и типы в entity/DTO/DAO**
+- [x] **Step 3: Переименовать поля и типы в entity/DTO/DAO**
 
 `Transaction`: `amount: Double` → `amountMinor: Long`; в `Index` — `"amountMinor"`.
 `Goal`: `targetAmountMinor`, `initialAmountMinor: Long = 0`.
@@ -264,7 +264,7 @@ Expected: FAIL — unresolved `MIGRATION_15_16`.
 DTO-алиасы обязаны совпадать с именами полей: `AS totalMinor`, `AS totalAmountMinor`, `AS incomeMinor`, `AS expenseMinor`, `AS amountMinor`.
 `NoteBuckets`: `sumOf { it.amountMinor }`.
 
-- [ ] **Step 4: Написать `MIGRATION_15_16` и поднять версию**
+- [x] **Step 4: Написать `MIGRATION_15_16` и поднять версию**
 
 `FinanceDatabase`: `version = 16`; добавить `MIGRATION_15_16` и в конец `allMigrations()`.
 
@@ -389,16 +389,16 @@ val MIGRATION_15_16 = object : Migration(15, 16) {
 }
 ```
 
-- [ ] **Step 5: Сгенерировать схему и проверить `16.json`**
+- [x] **Step 5: Сгенерировать схему и проверить `16.json`**
 
 Run: `.\gradlew.bat :core:data:assembleDebug --console=plain`
 Expected: BUILD SUCCESSFUL; файл `core/data/schemas/com.example.marle.data.FinanceDatabase/16.json` существует и содержит `amountMinor INTEGER NOT NULL`, индекс по `amountMinor`, `goals` без `targetAmount`.
 
-- [ ] **Step 6: Обновить DAO-тесты и unit-тесты `:core:data`**
+- [x] **Step 6: Обновить DAO-тесты и unit-тесты `:core:data`**
 
 `TransactionDaoTest`/`GoalDaoTest`: суммы в копейках (`100.0` → `10000L`), проверки `getAverageMonthlyAmount` (например `30000L` за 3 месяца → `10000L`), `countByUnique(..., 10000L, ...)`, поиск по точной сумме. `NoteBucketsTest`: `tx("рынок", 100_000L)` → `amountMinor shouldBe 100_000L`. `TransactionRepositoryImplTest`, `BackupRestoreRepositoryImplTest` — суммы в копейках.
 
-- [ ] **Step 7: Прогнать unit и instrumented тесты `:core:data`, закоммитить**
+- [x] **Step 7: Прогнать unit и instrumented тесты `:core:data`, закоммитить**
 
 Run: `.\gradlew.bat :core:data:testDebugUnitTest :core:data:connectedDebugAndroidTest --console=plain`
 Expected: PASS (unit + DAO/Migration; эмулятор `marle_test` запущен).
@@ -423,19 +423,19 @@ git commit -m "refactor: store money as minor units in Room with v16 migration"
 - Consumes: Task 2 (`*Minor`, DAO-типы) и Task 1 (`formatMoney(Long)`, `parseMoneyEdit`, `toMinorUnits`).
 - Produces: те же публичные API ViewModel'ей, но денежные параметры/поля — `Long` в копейках; денежный ввод — только через `parseMoneyEdit`.
 
-- [ ] **Step 1: Обновить `GoalsViewModel` и тесты**
+- [x] **Step 1: Обновить `GoalsViewModel` и тесты**
 
 `GoalWithProgress.currentAmountMinor: Long`; `updateGoal(..., targetAmountMinor: Long, initialAmountMinor: Long, ...)`; `addGoal(...)` аналогично; `currentAmountMinor = (progressMap[goal.id] ?: 0L) + goal.initialAmountMinor`. Тесты: `targetAmountMinor = 10_000_000L`, `progressMinor = 2_500_000L`, ожидания в копейках.
 
-- [ ] **Step 2: Обновить `FinanceViewModel`**
+- [x] **Step 2: Обновить `FinanceViewModel`**
 
 Все суммы — `Long`; любые `formatMoney(...)` получают `*Minor`; денежный ввод (`searchByAmount` и т.п.) — `parseMoneyEdit`, не `parseAmountEdit`. Если ViewModel отдаёт `perDay` — берёт `AvailableCardData.perDayMinor`.
 
-- [ ] **Step 3: Обновить `DashboardDecorator` / `DashboardMonthAggregator`**
+- [x] **Step 3: Обновить `DashboardDecorator` / `DashboardMonthAggregator`**
 
 `amountMinor`, инверсия знака `-ct.totalAmountMinor`, суммы в `Long`. Тесты — ожидания в копейках.
 
-- [ ] **Step 4: Прогнать и закоммитить**
+- [x] **Step 4: Прогнать и закоммитить**
 
 Run: `.\gradlew.bat :core:presentation:testDebugUnitTest --console=plain`
 Expected: PASS.
@@ -463,7 +463,7 @@ git commit -m "refactor: presentation layer works with minor units"
 - Consumes: Task 1–3.
 - Produces: `GoalProgressCell(currentAmountMinor: Long, targetAmountMinor: Long)`; `AddTransaction` сохраняет `calculatedAmount?.toMinorUnits()` (переполнение/`null` → ввод невалиден).
 
-- [ ] **Step 1: Граница «выражение → копейки» в `AddTransaction`**
+- [x] **Step 1: Граница «выражение → копейки» в `AddTransaction`**
 
 `evaluateExpression`/`parseInputWithMath` остаются на `Double`. В месте сохранения:
 
@@ -479,21 +479,21 @@ val amountMinor = runCatching { calculatedAmount?.toMinorUnits() }.getOrNull()
 }
 ```
 
-- [ ] **Step 2: Прогнать тесты `:feature:transactions`**
+- [x] **Step 2: Прогнать тесты `:feature:transactions`**
 
 Run: `.\gradlew.bat :feature:transactions:testDebugUnitTest --console=plain`
 Expected: PASS.
 
-- [ ] **Step 3: Обновить экраны и компоненты**
+- [x] **Step 3: Обновить экраны и компоненты**
 
 `formatMoney(tx.amountMinor, ...)`, `formatMoneyEdit(goal.targetAmountMinor)`, `parseMoneyEdit(input)` для полей сумм. `GoalProgressCell`: доля = `if (targetAmountMinor > 0) currentAmountMinor.toFloat() / targetAmountMinor else 0f`. `MainActivity`: `LauncherIconState.fromSummary(incomeMinor, expenseMinor)`.
 
-- [ ] **Step 4: Собрать затронутые модули и приложение**
+- [x] **Step 4: Собрать затронутые модули и приложение**
 
 Run: `.\gradlew.bat :app:assembleDebug --console=plain`
 Expected: BUILD SUCCESSFUL — компилятор подтверждает, что все денежные места переведены.
 
-- [ ] **Step 5: Закоммитить**
+- [x] **Step 5: Закоммитить**
 
 ```bash
 git add core/ui feature/transactions feature/goals feature/categories feature/overview app/src/main
@@ -515,7 +515,7 @@ git commit -m "refactor: UI and forms operate on minor units"
 - Consumes: Task 1 (`minorToDecimal`, `toMinorUnits`), Task 2 (`*Minor`).
 - Produces: JSON `formatVersion` остаётся `2`; экспорт пишет `amount` (рубли) + `amountMinor`; импорт предпочитает `amountMinor`, иначе конвертирует `amount`. CSV/XLSX — рубли, как раньше.
 
-- [ ] **Step 1: Написать падающие тесты совместимости**
+- [x] **Step 1: Написать падающие тесты совместимости**
 
 ```kotlin
 private fun String.toInputStream(): ByteArrayInputStream = ByteArrayInputStream(toByteArray())
@@ -567,12 +567,12 @@ private fun String.toInputStream(): ByteArrayInputStream = ByteArrayInputStream(
 
 `CSVHelper.formatTransactionRow` сейчас `private` — сделать `internal` (прецедент: `XlsxReader.unzip` уже `internal` ради тестов). Формат CSV-секций — как в `CSVHelperImportTest` (`#FINANCETRACKER BACKUP v1`, `#TRANSACTIONS`, `date;type;category;amount;note`).
 
-- [ ] **Step 2: Прогнать — падает**
+- [x] **Step 2: Прогнать — падает**
 
 Run: `.\gradlew.bat :feature:backup:testDebugUnitTest --console=plain`
 Expected: FAIL — нет `amountMinor`.
 
-- [ ] **Step 3: JSON — писать оба поля, читать с фолбэком**
+- [x] **Step 3: JSON — писать оба поля, читать с фолбэком**
 
 ```kotlin
 obj.put("amount", tx.amountMinor / 100.0)
@@ -592,13 +592,13 @@ private fun JSONObject.moneyMinor(primary: String, legacy: String): Long =
     else getDouble(legacy).toMinorUnits()
 ```
 
-- [ ] **Step 4: CSV и XLSX — конвертация на границе**
+- [x] **Step 4: CSV и XLSX — конвертация на границе**
 
 CSV экспорт: `BigDecimal.valueOf(minor, 2).toPlainString().replace('.', ',')` (даёт `33,33` и `100,00`).
 CSV импорт: `text.replace(',', '.').toBigDecimalOrNull()?.toMinorUnits()`; `null` → строка в `errors` (не исключение).
 XLSX запись: числовая ячейка `minor / 100.0`; чтение: `cell.toMinorUnits()`.
 
-- [ ] **Step 5: Прогнать тесты `:feature:backup` и закоммитить**
+- [x] **Step 5: Прогнать тесты `:feature:backup` и закоммитить**
 
 Run: `.\gradlew.bat :feature:backup:testDebugUnitTest --console=plain`
 Expected: PASS.
@@ -617,12 +617,12 @@ git commit -m "refactor: backup formats convert minor units at the boundary"
 - Modify: `docs/backlog.md` (12.8 → done)
 - Modify: `docs/about.md` (схема v16, 15 миграций, счётчики тестов)
 
-- [ ] **Step 1: Unit-тесты, границы модулей, сборка**
+- [x] **Step 1: Unit-тесты, границы модулей, сборка**
 
 Run: `.\gradlew.bat testDebugUnitTest checkModuleBoundaries assembleDebug assembleDebugAndroidTest --console=plain`
 Expected: BUILD SUCCESSFUL; unit ≥ 481, 0 падений.
 
-- [ ] **Step 2: Instrumented-тесты на эмуляторе**
+- [x] **Step 2: Instrumented-тесты на эмуляторе**
 
 ```bash
 emulator -avd marle_test -no-window -no-audio -no-snapshot -gpu swiftshader_indirect
@@ -631,16 +631,16 @@ emulator -avd marle_test -no-window -no-audio -no-snapshot -gpu swiftshader_indi
 
 Expected: PASS, 0 падений; `MigrationTest` включает новые тесты v15 → v16.
 
-- [ ] **Step 3: Ручной сценарий совместимости**
+- [ ] **Step 3: Ручной сценарий совместимости** — автоматизированные аналоги покрыты unit-тестами (`imports old json without amountMinor`, `import prefers amountMinor over legacy amount`, `csv round trip of expression amount`); ручной прогон на устройстве не делался.
 
 1. Экспорт CSV → импорт того же файла: число операций не выросло.
 2. Экспорт JSON → правка `amountMinor` на 1 копейку → импорт: сумма изменилась ровно на копейку (доказывает приоритет `amountMinor`).
 
-- [ ] **Step 4: Записать `docs/history.md`, закрыть backlog 12.8, обновить `about.md`**
+- [x] **Step 4: Записать `docs/history.md`, закрыть backlog 12.8, обновить `about.md`**
 
 Запись по формату `docs/history.md`: Root Cause / Fix / Blast Zone / Risks / How to Verify; упомянуть: удаление копеечных дубликатов при миграции, невозможность отката на старый APK, `formatVersion` остаётся 2. `about.md`: «Current version: 16. 15 миграций», счётчики тестов, упоминание `Money.kt`.
 
-- [ ] **Step 5: Финальный коммит**
+- [x] **Step 5: Финальный коммит**
 
 ```bash
 git add docs
