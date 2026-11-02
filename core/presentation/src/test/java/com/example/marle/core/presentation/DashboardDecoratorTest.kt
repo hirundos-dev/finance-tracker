@@ -8,7 +8,6 @@ import com.example.marle.core.ui.availableColorLongs
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.collections.shouldHaveSize
-import io.kotest.matchers.doubles.shouldBeExactly
 import io.kotest.matchers.shouldBe
 import org.junit.Test
 
@@ -31,10 +30,10 @@ class DashboardDecoratorTest {
         val ms = FinanceViewModel.MonthSummary(
             year = 2026,
             month = 2,
-            income = 100_000.0,
-            expense = 45_000.0,
-            expenseCategories = listOf(CategoryTotalWithCount("Еда", 30_000.0, 10)),
-            incomeCategories = listOf(CategoryTotalWithCount("Зарплата", 100_000.0, 1))
+            incomeMinor = 10_000_000L,
+            expenseMinor = 4_500_000L,
+            expenseCategories = listOf(CategoryTotalWithCount("Еда", 3_000_000L, 10)),
+            incomeCategories = listOf(CategoryTotalWithCount("Зарплата", 10_000_000L, 1))
         )
         val cats = listOf(
             category("Еда", colorIndex = 2, iconName = "Restaurant"),
@@ -47,18 +46,18 @@ class DashboardDecoratorTest {
         val month = result.first()
         month.year shouldBe 2026
         month.month shouldBe 2
-        month.income shouldBeExactly 100_000.0
-        month.expense shouldBeExactly 45_000.0
+        month.incomeMinor shouldBe 10_000_000L
+        month.expenseMinor shouldBe 4_500_000L
         month.categories shouldHaveSize 2
 
         val food = month.categories.first { it.name == "Еда" }
-        food.amount shouldBeExactly -30_000.0
+        food.amountMinor shouldBe -3_000_000L
         food.color shouldBe availableColorLongs[2]
         food.iconName shouldBe "Restaurant"
         food.count shouldBe 10
 
         val salary = month.categories.first { it.name == "Зарплата" }
-        salary.amount shouldBeExactly 100_000.0
+        salary.amountMinor shouldBe 10_000_000L
         salary.color shouldBe availableColorLongs[5]
         salary.iconName shouldBe "Work"
         salary.count shouldBe 1
@@ -69,12 +68,12 @@ class DashboardDecoratorTest {
         val ms = FinanceViewModel.MonthSummary(
             year = 2026,
             month = 2,
-            income = 0.0,
-            expense = 100.0,
+            incomeMinor = 0L,
+            expenseMinor = 10_000L,
             expenseCategories = listOf(
-                CategoryTotalWithCount("Малый", 10.0, 1),
-                CategoryTotalWithCount("Большой", 100.0, 1),
-                CategoryTotalWithCount("Средний", 50.0, 1)
+                CategoryTotalWithCount("Малый", 1_000L, 1),
+                CategoryTotalWithCount("Большой", 10_000L, 1),
+                CategoryTotalWithCount("Средний", 5_000L, 1)
             ),
             incomeCategories = emptyList()
         )
@@ -89,9 +88,9 @@ class DashboardDecoratorTest {
         val ms = FinanceViewModel.MonthSummary(
             year = 2026,
             month = 2,
-            income = 0.0,
-            expense = 100.0,
-            expenseCategories = listOf(CategoryTotalWithCount("Удалена", 100.0, 2)),
+            incomeMinor = 0L,
+            expenseMinor = 10_000L,
+            expenseCategories = listOf(CategoryTotalWithCount("Удалена", 10_000L, 2)),
             incomeCategories = emptyList()
         )
 
@@ -107,9 +106,9 @@ class DashboardDecoratorTest {
         val ms = FinanceViewModel.MonthSummary(
             year = 2026,
             month = 2,
-            income = 0.0,
-            expense = 100.0,
-            expenseCategories = listOf(CategoryTotalWithCount("Сломанный", 100.0, 1)),
+            incomeMinor = 0L,
+            expenseMinor = 10_000L,
+            expenseCategories = listOf(CategoryTotalWithCount("Сломанный", 10_000L, 1)),
             incomeCategories = emptyList()
         )
 
@@ -125,10 +124,10 @@ class DashboardDecoratorTest {
     fun `year summary maps to month -1`() {
         val ys = FinanceViewModel.YearSummary(
             year = 2026,
-            income = 100_000.0,
-            expense = 45_000.0,
-            expenseCategories = listOf(CategoryTotalWithCount("Еда", 45_000.0, 20)),
-            incomeCategories = listOf(CategoryTotalWithCount("Зарплата", 100_000.0, 12))
+            incomeMinor = 10_000_000L,
+            expenseMinor = 4_500_000L,
+            expenseCategories = listOf(CategoryTotalWithCount("Еда", 4_500_000L, 20)),
+            incomeCategories = listOf(CategoryTotalWithCount("Зарплата", 10_000_000L, 12))
         )
 
         val result = buildYearData(listOf(ys), emptyList())
@@ -137,11 +136,11 @@ class DashboardDecoratorTest {
         val year = result.first()
         year.year shouldBe 2026
         year.month shouldBe -1
-        year.income shouldBeExactly 100_000.0
-        year.expense shouldBeExactly 45_000.0
+        year.incomeMinor shouldBe 10_000_000L
+        year.expenseMinor shouldBe 4_500_000L
         year.categories.map { it.name } shouldContainExactlyInAnyOrder setOf("Еда", "Зарплата")
-        year.categories.first { it.name == "Еда" }.amount shouldBeExactly -45_000.0
-        year.categories.first { it.name == "Зарплата" }.amount shouldBeExactly 100_000.0
+        year.categories.first { it.name == "Еда" }.amountMinor shouldBe -4_500_000L
+        year.categories.first { it.name == "Зарплата" }.amountMinor shouldBe 10_000_000L
     }
 
     @Test

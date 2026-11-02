@@ -453,4 +453,82 @@ class MigrationTest {
 
         db.close()
     }
+
+    @Test
+    fun migration_15_to_16_converts_amounts_to_minor_units() {
+        helper.createDatabase(TEST_DB, 15).apply {
+            execSQL("INSERT INTO transactions (amount, category, type, date, note) VALUES (0.1, 'Еда', 'EXPENSE', 1000, 'a')")
+            execSQL("INSERT INTO transactions (amount, category, type, date, note) VALUES (33.333333333333336, 'Еда', 'EXPENSE', 1001, 'b')")
+            execSQL("INSERT INTO transactions (amount, category, type, date, note) VALUES (2.675, 'Еда', 'EXPENSE', 1002, 'c')")
+            execSQL("INSERT INTO transactions (amount, category, type, date, note) VALUES (1234567.89, 'Дом', 'INCOME', 1003, 'd')")
+            execSQL("INSERT INTO goals (name, keyword, targetAmount, initialAmount, iconName, colorIndex) VALUES ('Отпуск', 'отпуск', 200000.0, 1500.5, 'Flight', 1)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 16, true, FinanceDatabase.MIGRATION_15_16)
+
+        val actual = mutableListOf<Long>()
+        db.query("SELECT amountMinor FROM transactions ORDER BY date").use { c ->
+            while (c.moveToNext()) actual += c.getLong(0)
+        }
+        // 2.675 -> 268, а не 267: конвертация идёт по десятичному представлению
+        // (HALF_UP), как и в остальном приложении.
+        actual shouldBe listOf(10L, 3333L, 268L, 123456789L)
+
+        db.query("SELECT targetAmountMinor, initialAmountMinor FROM goals").use { c ->
+            c.moveToFirst() shouldBe true
+            c.getLong(0) shouldBe 20_000_000L
+            c.getLong(1) shouldBe 150_050L
+        }
+
+        db.close()
+    }
+
+    @Test
+    fun migration_15_to_16_deduplicates_after_rounding() {
+        helper.createDatabase(TEST_DB, 15).apply {
+            execSQL("INSERT INTO transactions (amount, category, type, date, note) VALUES (10.001, 'Еда', 'EXPENSE', 1000, 'обед')")
+            execSQL("INSERT INTO transactions (amount, category, type, date, note) VALUES (10.002, 'Еда', 'EXPENSE', 1000, 'обед')")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 16, true, FinanceDatabase.MIGRATION_15_16)
+
+        db.query("SELECT COUNT(*) FROM transactions").use { c ->
+            c.moveToFirst()
+            c.getLong(0) shouldBe 1L
+        }
+        db.query("SELECT amountMinor FROM transactions").use { c ->
+            c.moveToFirst()
+            c.getLong(0) shouldBe 1000L
+        }
+
+        db.close()
+    }
+
+    @Test
+    fun migration_15_to_16_rebuilds_fts_and_keeps_uniqueness() {
+        helper.createDatabase(TEST_DB, 15).apply {
+            execSQL("INSERT INTO transactions (amount, category, type, date, note) VALUES (100.0, 'Еда', 'EXPENSE', 1000, 'обед в кафе')")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 16, true, FinanceDatabase.MIGRATION_15_16)
+
+        db.query("SELECT COUNT(*) FROM transactions_fts WHERE transactions_fts MATCH 'обед*'").use { c ->
+            c.moveToFirst()
+            c.getLong(0) shouldBe 1L
+        }
+        // новый уникальный индекс отвергает дубликат по копейкам
+        db.execSQL(
+            "INSERT OR IGNORE INTO transactions (amountMinor, category, type, date, note) " +
+                "VALUES (10000, 'Еда', 'EXPENSE', 1000, 'обед в кафе')"
+        )
+        db.query("SELECT COUNT(*) FROM transactions").use { c ->
+            c.moveToFirst()
+            c.getLong(0) shouldBe 1L
+        }
+
+        db.close()
+    }
 }

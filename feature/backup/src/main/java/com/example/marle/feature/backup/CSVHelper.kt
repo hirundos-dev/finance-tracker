@@ -16,6 +16,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import com.example.marle.core.common.AndroidLogger
 import com.example.marle.core.common.Level
+import com.example.marle.core.common.toMinorUnits
 
 data class BackupData(
     val categories: List<Category> = emptyList(),
@@ -252,16 +253,15 @@ object CSVHelper {
         return localDateTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
     }
 
-    private fun formatAmount(amount: Double): String {
-        return String.format(java.util.Locale.forLanguageTag("ru"), "%.2f", amount)
-    }
+    private fun formatAmount(minor: Long): String =
+        java.math.BigDecimal.valueOf(minor, 2).toPlainString().replace('.', ',')
 
-    private fun parseAmount(amountStr: String): Double {
-        val value = amountStr.replace(',', '.').toDouble()
-        // NaN/Infinity из правленого файла испортили бы суммы и ключ уникального
-        // индекса. Строка с таким значением уходит в errors как нераспознанная.
-        require(value.isFinite()) { "Non-finite amount" }
-        return value
+    private fun parseAmount(amountStr: String): Long {
+        val value = amountStr.replace(',', '.').toBigDecimalOrNull()
+            ?: throw NumberFormatException("Unparseable amount")
+        // NaN/Infinity из правленого файла не разбираются в BigDecimal и уходят
+        // в errors как нераспознанные; переполнение Long ловится тем же catch.
+        return value.toMinorUnits()
     }
 
     private fun formatCategoryRow(category: Category): String {
@@ -291,10 +291,10 @@ object CSVHelper {
         }
     }
 
-    private fun formatTransactionRow(transaction: Transaction): String {
+    internal fun formatTransactionRow(transaction: Transaction): String {
         val dateStr = formatDate(transaction.date)
         val typeStr = if (transaction.type == TransactionType.INCOME) "INCOME" else "EXPENSE"
-        val amountStr = formatAmount(transaction.amount)
+        val amountStr = formatAmount(transaction.amountMinor)
 
         return "$dateStr;" +
                 "$typeStr;" +
@@ -310,7 +310,7 @@ object CSVHelper {
 
             Transaction(
                 id = 0,
-                amount = parseAmount(parts[3]),
+                amountMinor = parseAmount(parts[3]),
                 category = parts[2],
                 type = if (parts[1] == "INCOME") TransactionType.INCOME else TransactionType.EXPENSE,
                 date = parseDate(parts[0]),
@@ -329,10 +329,10 @@ object CSVHelper {
     private fun formatGoalRow(goal: Goal): String {
         return "${csvEscape(goal.name)};" +
                 "${csvEscape(goal.keyword)};" +
-                "${goal.targetAmount};" +
+                "${formatAmount(goal.targetAmountMinor)};" +
                 "${csvEscape(goal.iconName)};" +
                 "${goal.colorIndex};" +
-                "${goal.initialAmount}\n"
+                "${formatAmount(goal.initialAmountMinor)}\n"
     }
 
     private fun parseGoalRow(row: String): Goal? {
@@ -344,10 +344,10 @@ object CSVHelper {
                 id = 0,
                 name = parts[0],
                 keyword = parts[1],
-                targetAmount = parts.getOrElse(2) { "0" }.toDoubleOrNull()?.takeIf { it.isFinite() } ?: 0.0,
+                targetAmountMinor = parts.getOrElse(2) { "0" }.let { runCatching { parseAmount(it) }.getOrDefault(0L) },
                 iconName = parts[3],
                 colorIndex = parts[4].toIntOrNull() ?: 0,
-                initialAmount = parts.getOrNull(5)?.toDoubleOrNull()?.takeIf { it.isFinite() } ?: 0.0
+                initialAmountMinor = parts.getOrNull(5)?.let { runCatching { parseAmount(it) }.getOrDefault(0L) } ?: 0L
             )
         } catch (e: Exception) {
             logger.log(Level.WARNING, "Failed to parse goal row (${row.length} chars)", e)

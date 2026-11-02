@@ -98,10 +98,10 @@ private fun GoalTransactionsScreenContent(
     val transactions = transactionsOrNull.orEmpty()
     val loaded = transactionsOrNull != null
 
-    val total = remember(transactions, g.initialAmount) {
-        val expenseSum = transactions.filter { it.type == TransactionType.EXPENSE }.sumOf { it.amount }
-        val incomeSum = transactions.filter { it.type == TransactionType.INCOME }.sumOf { it.amount }
-        incomeSum - expenseSum + g.initialAmount
+    val totalMinor = remember(transactions, g.initialAmountMinor) {
+        val expenseSum = transactions.filter { it.type == TransactionType.EXPENSE }.sumOf { it.amountMinor }
+        val incomeSum = transactions.filter { it.type == TransactionType.INCOME }.sumOf { it.amountMinor }
+        incomeSum - expenseSum + g.initialAmountMinor
     }
 
     val goalColor = availableColors.getOrNull(g.colorIndex) ?: FinanceTheme.colors.brandDefault
@@ -114,7 +114,7 @@ private fun GoalTransactionsScreenContent(
         )
     }
 
-    val progressPercent = if (g.targetAmount > 0) (total / g.targetAmount * 100).toInt().coerceIn(0, 100) else 0
+    val progressPercent = if (g.targetAmountMinor > 0) (totalMinor * 100 / g.targetAmountMinor).toInt().coerceIn(0, 100) else 0
 
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
@@ -159,13 +159,13 @@ private fun GoalTransactionsScreenContent(
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         MaskedAmountText(
-                            text = formatMoney(total, currency = LocalCurrency.current),
+                            text = formatMoney(totalMinor, currency = LocalCurrency.current),
                             masked = masked,
                             style = FinanceTypography.label1_strong,
-                            color = if (total >= 0) FinanceTheme.colors.successDefault else FinanceTheme.colors.errorDefault
+                            color = if (totalMinor >= 0) FinanceTheme.colors.successDefault else FinanceTheme.colors.errorDefault
                         )
                         MaskedAmountText(
-                            text = stringResource(R.string.of_target, formatMoney(g.targetAmount, currency = LocalCurrency.current)),
+                            text = stringResource(R.string.of_target, formatMoney(g.targetAmountMinor, currency = LocalCurrency.current)),
                             masked = masked,
                             style = FinanceTypography.label1,
                             color = FinanceTheme.colors.textSoft
@@ -231,7 +231,7 @@ private fun GoalTransactionsScreenPreview() {
     MarleTheme {
         val navController = rememberNavController()
         GoalTransactionsScreenContent(
-            goal = Goal(id = 1, name = "Отпуск", keyword = "отпуск", targetAmount = 200_000.0, colorIndex = 0),
+            goal = Goal(id = 1, name = "Отпуск", keyword = "отпуск", targetAmountMinor = 20_000_000L, colorIndex = 0),
             masked = false,
             txFlowFactory = { _ -> MutableStateFlow(emptyList<Transaction>()).asStateFlow() },
             onDeleteTransaction = {},

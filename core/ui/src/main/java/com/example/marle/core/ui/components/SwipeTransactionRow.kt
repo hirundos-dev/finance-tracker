@@ -38,9 +38,9 @@ fun SwipeTransactionRow(
 
     val currency = LocalCurrency.current
     val formattedValue = if (transaction.type == TransactionType.INCOME)
-        formatMoney(transaction.amount, showSign = true, currency = currency)
+        formatMoney(transaction.amountMinor, showSign = true, currency = currency)
     else
-        formatMoney(-transaction.amount, showSign = true, currency = currency)
+        formatMoney(-transaction.amountMinor, showSign = true, currency = currency)
 
     val cellSubtitle = subtitle ?: transaction.category
     val cellContentDescription = contentDescription ?: transaction.category
@@ -93,7 +93,7 @@ private fun SwipeTransactionRowPreview() {
         SwipeTransactionRow(
             transaction = Transaction(
                 id = 1,
-                amount = 1250.0,
+                amountMinor = 125_000L,
                 category = "Продукты",
                 type = TransactionType.EXPENSE,
                 date = 1_752_000_000_000L,

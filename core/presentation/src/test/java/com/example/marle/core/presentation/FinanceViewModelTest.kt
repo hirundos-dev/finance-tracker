@@ -61,7 +61,7 @@ class FinanceViewModelTest {
         keywords = "зп", iconName = "TrendingUp", colorIndex = 0
     )
     private val testTransaction = Transaction(
-        id = 1, amount = 500.0, category = "Еда",
+        id = 1, amountMinor = 50_000L, category = "Еда",
         type = TransactionType.EXPENSE, date = 1_721_200_000_000L, note = "обед"
     )
 
@@ -123,12 +123,12 @@ class FinanceViewModelTest {
         // поэтому VM создаём после стабов
         every { repository.getMonthTotals() } returns flowOf(
             listOf(
-                MonthTotalDto(2026, 1, TransactionType.INCOME, 100.0),
-                MonthTotalDto(2026, 1, TransactionType.EXPENSE, 40.0)
+                MonthTotalDto(2026, 1, TransactionType.INCOME, 10_000L),
+                MonthTotalDto(2026, 1, TransactionType.EXPENSE, 4_000L)
             )
         )
         every { repository.getMonthCategoryTotals() } returns flowOf(
-            listOf(MonthCategoryDto(2026, 1, TransactionType.EXPENSE, "Еда", 40.0, 2))
+            listOf(MonthCategoryDto(2026, 1, TransactionType.EXPENSE, "Еда", 4_000L, 2))
         )
         val vm = FinanceViewModel(repository, categoryRepository, context, eventHelper, testDispatcher)
 
@@ -140,9 +140,9 @@ class FinanceViewModelTest {
                 FinanceViewModel.MonthSummary(
                     year = 2026,
                     month = 0,
-                    income = 100.0,
-                    expense = 40.0,
-                    expenseCategories = listOf(CategoryTotalWithCount("Еда", 40.0, 2)),
+                    incomeMinor = 10_000L,
+                    expenseMinor = 4_000L,
+                    expenseCategories = listOf(CategoryTotalWithCount("Еда", 4_000L, 2)),
                     incomeCategories = emptyList()
                 )
             )
@@ -154,14 +154,14 @@ class FinanceViewModelTest {
     fun `allYearsData groups months by year and merges categories`() = runTest {
         every { repository.getMonthTotals() } returns flowOf(
             listOf(
-                MonthTotalDto(2025, 12, TransactionType.INCOME, 10.0),
-                MonthTotalDto(2025, 12, TransactionType.EXPENSE, 5.0),
-                MonthTotalDto(2026, 1, TransactionType.INCOME, 100.0),
-                MonthTotalDto(2026, 1, TransactionType.EXPENSE, 40.0)
+                MonthTotalDto(2025, 12, TransactionType.INCOME, 1_000L),
+                MonthTotalDto(2025, 12, TransactionType.EXPENSE, 500L),
+                MonthTotalDto(2026, 1, TransactionType.INCOME, 10_000L),
+                MonthTotalDto(2026, 1, TransactionType.EXPENSE, 4_000L)
             )
         )
         every { repository.getMonthCategoryTotals() } returns flowOf(
-            listOf(MonthCategoryDto(2026, 1, TransactionType.EXPENSE, "Еда", 40.0, 2))
+            listOf(MonthCategoryDto(2026, 1, TransactionType.EXPENSE, "Еда", 4_000L, 2))
         )
         val vm = FinanceViewModel(repository, categoryRepository, context, eventHelper, testDispatcher)
 
@@ -172,16 +172,16 @@ class FinanceViewModelTest {
             years shouldBe listOf(
                 FinanceViewModel.YearSummary(
                     year = 2025,
-                    income = 10.0,
-                    expense = 5.0,
+                    incomeMinor = 1_000L,
+                    expenseMinor = 500L,
                     expenseCategories = emptyList(),
                     incomeCategories = emptyList()
                 ),
                 FinanceViewModel.YearSummary(
                     year = 2026,
-                    income = 100.0,
-                    expense = 40.0,
-                    expenseCategories = listOf(CategoryTotalWithCount("Еда", 40.0, 2)),
+                    incomeMinor = 10_000L,
+                    expenseMinor = 4_000L,
+                    expenseCategories = listOf(CategoryTotalWithCount("Еда", 4_000L, 2)),
                     incomeCategories = emptyList()
                 )
             )
@@ -207,7 +207,7 @@ class FinanceViewModelTest {
 
     @Test
     fun `getPeriodSummary delegates income and expense types`() = runTest {
-        val summary = PeriodSummaryDto(income = 100.0, expense = 40.0)
+        val summary = PeriodSummaryDto(incomeMinor = 10_000L, expenseMinor = 4_000L)
         every {
             repository.getPeriodSummary(10L, 20L, TransactionType.INCOME, TransactionType.EXPENSE)
         } returns flowOf(summary)
@@ -219,18 +219,18 @@ class FinanceViewModelTest {
     fun `getAverageMonthlyAmount delegates to repository`() = runTest {
         coEvery {
             repository.getAverageMonthlyAmount("Еда", TransactionType.EXPENSE, 1L, 2L)
-        } returns 12.5
+        } returns 1_250L
 
-        viewModel.getAverageMonthlyAmount("Еда", TransactionType.EXPENSE, 1L, 2L) shouldBe 12.5
+        viewModel.getAverageMonthlyAmount("Еда", TransactionType.EXPENSE, 1L, 2L) shouldBe 1_250L
     }
 
     @Test
     fun `getCategorySumByTypeAndPeriod delegates to repository`() = runTest {
         coEvery {
             repository.getCategorySumByTypeAndPeriod("Еда", TransactionType.EXPENSE, 1L, 2L)
-        } returns 99.0
+        } returns 9_900L
 
-        viewModel.getCategorySumByTypeAndPeriod("Еда", TransactionType.EXPENSE, 1L, 2L) shouldBe 99.0
+        viewModel.getCategorySumByTypeAndPeriod("Еда", TransactionType.EXPENSE, 1L, 2L) shouldBe 9_900L
     }
 
     @Test

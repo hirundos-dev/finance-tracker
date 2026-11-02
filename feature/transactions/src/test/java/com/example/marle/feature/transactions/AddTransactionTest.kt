@@ -1,5 +1,6 @@
 package com.example.marle.feature.transactions
 
+import com.example.marle.core.common.toMinorUnits
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import org.junit.Test
@@ -61,6 +62,11 @@ class AddTransactionTest {
     @Test
     fun `trailing operator returns null`() {
         evaluateExpression("5*").shouldBeNull()
+    }
+
+    @Test
+    fun `expression result converts to minor units`() {
+        evaluateExpression("100/3")!!.toMinorUnits() shouldBe 3333L
     }
 
     // ---- parseInputWithMath ----

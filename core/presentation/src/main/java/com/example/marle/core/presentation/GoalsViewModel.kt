@@ -23,7 +23,8 @@ import com.example.marle.core.ui.R as CoreUiR
 @Stable
 data class GoalWithProgress(
     val goal: Goal,
-    val currentAmount: Double
+    /** Текущая сумма в минорных единицах (копейках). */
+    val currentAmountMinor: Long
 )
 
 @HiltViewModel
@@ -48,9 +49,9 @@ class GoalsViewModel @Inject constructor(
         goalRepository.getAllGoals(),
         goalRepository.getAllGoalsProgress(TransactionType.EXPENSE)
     ) { goals, progressList ->
-        val progressMap = progressList.associate { it.id to it.progress }
+        val progressMap = progressList.associate { it.id to it.progressMinor }
         goals.map { goal ->
-            GoalWithProgress(goal = goal, currentAmount = (progressMap[goal.id] ?: 0.0) + goal.initialAmount)
+            GoalWithProgress(goal = goal, currentAmountMinor = (progressMap[goal.id] ?: 0L) + goal.initialAmountMinor)
         }
     }
         .distinctUntilChanged()
@@ -65,14 +66,14 @@ class GoalsViewModel @Inject constructor(
     fun getTransactionsForGoal(keyword: String): Flow<List<Transaction>> =
         transactionRepository.getTransactionsByKeyword(keyword)
 
-    fun updateGoal(name: String, keyword: String, targetAmount: Double, initialAmount: Double, iconName: String, colorIndex: Int, goalId: Long) {
+    fun updateGoal(name: String, keyword: String, targetAmountMinor: Long, initialAmountMinor: Long, iconName: String, colorIndex: Int, goalId: Long) {
         viewModelScope.safeLaunch(eventHelper, context.getString(R.string.goal_save_error)) {
             val goal = Goal(
                 id = goalId,
                 name = name.trim(),
                 keyword = keyword.trim().lowercase(),
-                targetAmount = targetAmount,
-                initialAmount = initialAmount,
+                targetAmountMinor = targetAmountMinor,
+                initialAmountMinor = initialAmountMinor,
                 iconName = iconName,
                 colorIndex = colorIndex
             )
@@ -81,13 +82,13 @@ class GoalsViewModel @Inject constructor(
         }
     }
 
-    fun addGoal(name: String, keyword: String, targetAmount: Double, initialAmount: Double, iconName: String, colorIndex: Int) {
+    fun addGoal(name: String, keyword: String, targetAmountMinor: Long, initialAmountMinor: Long, iconName: String, colorIndex: Int) {
         viewModelScope.safeLaunch(eventHelper, context.getString(R.string.goal_save_error)) {
             val goal = Goal(
                 name = name.trim(),
                 keyword = keyword.trim().lowercase(),
-                targetAmount = targetAmount,
-                initialAmount = initialAmount,
+                targetAmountMinor = targetAmountMinor,
+                initialAmountMinor = initialAmountMinor,
                 iconName = iconName,
                 colorIndex = colorIndex
             )

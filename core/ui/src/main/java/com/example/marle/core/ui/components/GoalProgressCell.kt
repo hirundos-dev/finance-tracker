@@ -31,13 +31,17 @@ import com.example.marle.core.ui.components.ProgressBar
 fun GoalProgressCell(
     name: String,
     keyword: String,
-    currentAmount: Double,
-    targetAmount: Double,
+    /** Текущая сумма в минорных единицах (копейках). */
+    currentAmountMinor: Long,
+    /** Целевая сумма в минорных единицах (копейках). */
+    targetAmountMinor: Long,
     icon: ImageVector,
     iconBackgroundColor: Color,
     modifier: Modifier = Modifier
 ) {
-    val progress = if (targetAmount > 0) (currentAmount / targetAmount).coerceIn(0.0, 1.0).toFloat() else 0f
+    val progress = if (targetAmountMinor > 0) {
+        (currentAmountMinor.toDouble() / targetAmountMinor).coerceIn(0.0, 1.0).toFloat()
+    } else 0f
     val isCompleted = progress >= 1f
 
     Card(
@@ -106,13 +110,13 @@ fun GoalProgressCell(
                         )
                     } else {
                         Text(
-                            text = formatMoney(currentAmount, currency = LocalCurrency.current),
+                            text = formatMoney(currentAmountMinor, currency = LocalCurrency.current),
                             style = FinanceTypography.caption,
                             color = FinanceTheme.colors.textSoft
                         )
                     }
                     Text(
-                        text = formatMoney(targetAmount, currency = LocalCurrency.current),
+                        text = formatMoney(targetAmountMinor, currency = LocalCurrency.current),
                         style = FinanceTypography.caption,
                         color = FinanceTheme.colors.textSoft
                     )
@@ -140,8 +144,8 @@ private fun GoalProgressCellPreview() {
         GoalProgressCell(
             name = "Накопления",
             keyword = "Отпуск",
-            currentAmount = 45000.0,
-            targetAmount = 100000.0,
+            currentAmountMinor = 4_500_000L,
+            targetAmountMinor = 10_000_000L,
             icon = Icons.Rounded.CheckCircle,
             iconBackgroundColor = FinanceTheme.colors.successDefault
         )
@@ -155,8 +159,8 @@ private fun GoalProgressCellPreview_Completed() {
         GoalProgressCell(
             name = "Новая машина",
             keyword = "Авто",
-            currentAmount = 2000000.0,
-            targetAmount = 2000000.0,
+            currentAmountMinor = 200_000_000L,
+            targetAmountMinor = 200_000_000L,
             icon = Icons.Rounded.CheckCircle,
             iconBackgroundColor = FinanceTheme.colors.brandDefault
         )

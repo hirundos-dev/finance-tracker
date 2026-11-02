@@ -6,7 +6,8 @@ import kotlin.math.abs
 
 data class NoteBucket(
     val label: String,
-    val amount: Double,
+    /** Сумма в минорных единицах (копейках). */
+    val amountMinor: Long,
     val isOther: Boolean = false,
     val transactions: List<Transaction> = emptyList()
 )
@@ -24,7 +25,7 @@ fun aggregateNoteBuckets(
 
     val keywordPairs = parseKeywords(keywords).map { raw -> raw to raw.lowercase(Locale.ROOT) }
 
-    val amounts = linkedMapOf<String, Double>()
+    val amounts = linkedMapOf<String, Long>()
     val labels = linkedMapOf<String, String>()
     val groupedTx = linkedMapOf<String, MutableList<Transaction>>()
     val otherTx = mutableListOf<Transaction>()
@@ -34,12 +35,12 @@ fun aggregateNoteBuckets(
         val match = keywordPairs.firstOrNull { noteLower.contains(it.second) }
         when {
             match != null -> {
-                amounts[match.second] = (amounts[match.second] ?: 0.0) + tx.amount
+                amounts[match.second] = (amounts[match.second] ?: 0L) + tx.amountMinor
                 labels.putIfAbsent(match.second, match.first)
                 groupedTx.getOrPut(match.second) { mutableListOf() }.add(tx)
             }
             noteLower.isNotEmpty() -> {
-                amounts[noteLower] = (amounts[noteLower] ?: 0.0) + tx.amount
+                amounts[noteLower] = (amounts[noteLower] ?: 0L) + tx.amountMinor
                 labels.putIfAbsent(noteLower, tx.note.trim())
                 groupedTx.getOrPut(noteLower) { mutableListOf() }.add(tx)
             }
@@ -56,8 +57,8 @@ fun aggregateNoteBuckets(
     val tailEntries = ordered.drop(top)
     val tailTx = tailEntries.flatMap { (key, _) -> groupedTx.getValue(key) }
     val tailAmount = tailEntries.sumOf { it.value }
-    val otherTotal = otherTx.sumOf { it.amount } + tailAmount
-    if (otherTotal != 0.0) {
+    val otherTotal = otherTx.sumOf { it.amountMinor } + tailAmount
+    if (otherTotal != 0L) {
         buckets += NoteBucket(otherLabel, otherTotal, isOther = true, transactions = otherTx + tailTx)
     }
     return buckets

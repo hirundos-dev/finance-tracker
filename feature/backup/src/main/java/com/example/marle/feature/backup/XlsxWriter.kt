@@ -72,7 +72,7 @@ object XlsxWriter {
         rows = transactions.map { t ->
             listOf(
                 Cell.Date(t.date), Cell.Text(t.type.name), Cell.Text(t.category),
-                Cell.Number(t.amount), Cell.Text(t.note)
+                Cell.Number(t.amountMinor / 100.0), Cell.Text(t.note)
             )
         }
     )
@@ -81,8 +81,8 @@ object XlsxWriter {
         header = listOf("name", "keyword", "targetAmount", "iconName", "colorIndex", "initialAmount"),
         rows = goals.map { g ->
             listOf(
-                Cell.Text(g.name), Cell.Text(g.keyword), Cell.Number(g.targetAmount),
-                Cell.Text(g.iconName), Cell.Number(g.colorIndex.toDouble()), Cell.Number(g.initialAmount)
+                Cell.Text(g.name), Cell.Text(g.keyword), Cell.Number(g.targetAmountMinor / 100.0),
+                Cell.Text(g.iconName), Cell.Number(g.colorIndex.toDouble()), Cell.Number(g.initialAmountMinor / 100.0)
             )
         }
     )

@@ -137,8 +137,8 @@ fun OverviewBetaScreen(
     val currentMonth = months?.firstOrNull { it.year == today.year && it.month == today.monthValue - 1 }
     val data = remember(currentMonth) {
         computeAvailableCard(
-            income = currentMonth?.income ?: 0.0,
-            expense = currentMonth?.expense ?: 0.0,
+            incomeMinor = currentMonth?.incomeMinor ?: 0L,
+            expenseMinor = currentMonth?.expenseMinor ?: 0L,
             today = today
         )
     }
@@ -199,7 +199,7 @@ private fun OverviewAvailableCard(
     modifier: Modifier = Modifier
 ) {
     val shape = RoundedCornerShape(20.dp)
-    val shown = if (perDayMode) data.perDay else data.available
+    val shown = if (perDayMode) data.perDayMinor else data.availableMinor
     val label = if (perDayMode) {
         stringResource(R.string.overview_beta_available_per_day)
     } else {
@@ -298,7 +298,7 @@ private fun OverviewAvailableCard(
             CardLegendItem(
                 color = CardIncome,
                 label = stringResource(R.string.income_title),
-                amount = data.income,
+                amount = data.incomeMinor,
                 masked = masked,
                 currency = currency,
                 modifier = Modifier.weight(1f)
@@ -306,7 +306,7 @@ private fun OverviewAvailableCard(
             CardLegendItem(
                 color = CardExpense,
                 label = stringResource(R.string.expense_title),
-                amount = data.expense,
+                amount = data.expenseMinor,
                 masked = masked,
                 currency = currency,
                 modifier = Modifier.weight(1f)
@@ -440,7 +440,7 @@ private fun cashbackSummaryText(summary: CashbackSummary): String {
 private fun CardLegendItem(
     color: Color,
     label: String,
-    amount: Double,
+    amount: Long,
     masked: Boolean,
     currency: Currency,
     modifier: Modifier = Modifier
@@ -472,11 +472,11 @@ private fun OverviewAvailableCardPreview() {
     MarleTheme {
         OverviewAvailableCard(
             data = AvailableCardData(
-                income = 120301.8,
-                expense = 70000.0,
-                available = 50301.8,
+                incomeMinor = 12_030_180L,
+                expenseMinor = 7_000_000L,
+                availableMinor = 5_030_180L,
                 daysLeft = 14,
-                perDay = 3593.0,
+                perDayMinor = 359_300L,
                 incomeShare = 0.63f,
                 expenseShare = 0.37f
             ),

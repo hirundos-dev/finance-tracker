@@ -7,13 +7,14 @@ enum class LauncherIconState(val componentName: String) {
     SAD("LauncherAliasSad");
 
     companion object {
-        const val HAPPY_THRESHOLD = 15000.0
+        /** 15 000 ₽ в копейках. */
+        const val HAPPY_THRESHOLD = 1_500_000L
 
-        fun fromSummary(income: Double, expense: Double): LauncherIconState {
-            val delta = income - expense
+        fun fromSummary(incomeMinor: Long, expenseMinor: Long): LauncherIconState {
+            val delta = incomeMinor - expenseMinor
             return when {
-                income == 0.0 && expense == 0.0 -> DEFAULT
-                delta < 0.0 -> SAD
+                incomeMinor == 0L && expenseMinor == 0L -> DEFAULT
+                delta < 0L -> SAD
                 delta > HAPPY_THRESHOLD -> HAPPY
                 else -> NORM
             }

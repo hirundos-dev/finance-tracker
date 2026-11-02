@@ -152,7 +152,7 @@ private fun CategoryTransactionsScreenContent(
     catIcon: ImageVector,
     catVisuals: CategoryVisuals,
     txFlowFactory: (name: String, year: Int, month: Int) -> Flow<List<Transaction>>,
-    computeComparisonBase: suspend (name: String, type: TransactionType, year: Int, month: Int) -> Double,
+    computeComparisonBase: suspend (name: String, type: TransactionType, year: Int, month: Int) -> Long,
     onDeleteTransaction: (Transaction) -> Unit,
     navController: NavController
 ) {
@@ -167,16 +167,16 @@ private fun CategoryTransactionsScreenContent(
     val transactions = transactionsOrNull.orEmpty()
     val loaded = transactionsOrNull != null
 
-    val total = remember(transactions) {
-        val expenseSum = transactions.filter { it.type == TransactionType.EXPENSE }.sumOf { it.amount }
-        val incomeSum = transactions.filter { it.type == TransactionType.INCOME }.sumOf { it.amount }
+    val totalMinor = remember(transactions) {
+        val expenseSum = transactions.filter { it.type == TransactionType.EXPENSE }.sumOf { it.amountMinor }
+        val incomeSum = transactions.filter { it.type == TransactionType.INCOME }.sumOf { it.amountMinor }
         incomeSum - expenseSum
     }
 
     val categoryType = category?.type ?: TransactionType.EXPENSE
 
-    val currentAmount = remember(transactions, categoryType) {
-        transactions.filter { it.type == categoryType }.sumOf { it.amount }
+    val currentAmountMinor = remember(transactions, categoryType) {
+        transactions.filter { it.type == categoryType }.sumOf { it.amountMinor }
     }
 
     val otherLabel = stringResource(R.string.donut_other)
@@ -185,7 +185,7 @@ private fun CategoryTransactionsScreenContent(
         aggregateNoteBuckets(transactions, keywords = category?.keywords.orEmpty(), otherLabel = otherLabel)
     }
 
-    var comparisonBase by remember { mutableDoubleStateOf(0.0) }
+    var comparisonBase by remember { mutableLongStateOf(0L) }
     LaunchedEffect(decodedName, year, month, categoryType) {
         // Скалярные чтения (среднее/сумма за период) бросают при ошибке БД, иначе
         // подмена нулём выдавала бы неверное «сравнение». На ошибке тег сравнения
@@ -195,7 +195,7 @@ private fun CategoryTransactionsScreenContent(
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            0.0
+            0L
         }
     }
 
@@ -221,15 +221,15 @@ private fun CategoryTransactionsScreenContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 MaskedAmountText(
-                    text = formatMoney(total, currency = LocalCurrency.current),
+                    text = formatMoney(totalMinor, currency = LocalCurrency.current),
                     masked = masked,
                     style = FinanceTypography.h1,
                     color = FinanceTheme.colors.textDefault,
                     blurRadius = 12.dp
                 )
 
-                val diff = currentAmount - comparisonBase
-                if (comparisonBase > 0 && diff != 0.0) {
+                val diff = currentAmountMinor - comparisonBase
+                if (comparisonBase > 0 && diff != 0L) {
                     val arrow = if (diff > 0) "↑" else "↓"
                     val absDiff = if (diff > 0) diff else -diff
                     val isBad = if (categoryType == TransactionType.EXPENSE) diff > 0 else diff < 0
@@ -336,7 +336,7 @@ private fun LeaderboardCard(
         ) {
             AccordionItem(
                 title = bucket.label,
-                value = formatMoney(bucket.amount, currency = LocalCurrency.current),
+                value = formatMoney(bucket.amountMinor, currency = LocalCurrency.current),
                 masked = masked,
                 expanded = expanded,
                 onToggle = { expanded = !expanded },
@@ -402,7 +402,7 @@ private fun CategoryTransactionsScreenPreview() {
             catIcon = Icons.Rounded.Category,
             catVisuals = CategoryVisuals(iconMap = emptyMap(), colorMap = emptyMap()),
             txFlowFactory = { _, _, _ -> MutableStateFlow(emptyList<Transaction>()).asStateFlow() },
-            computeComparisonBase = { _, _, _, _ -> 0.0 },
+            computeComparisonBase = { _, _, _, _ -> 0L },
             onDeleteTransaction = {},
             navController = navController
         )

@@ -15,28 +15,29 @@ private fun moneyFormatter(locale: Locale): NumberFormat =
     }
 
 /**
- * Форматирует сумму: само число — по правилам [locale] (до двух знаков после
- * разделителя), символ валюты — по правилам [Currency] (сторона и пробел задаёт
- * сама валюта, а не локаль).
+ * Форматирует сумму в копейках: само число — по правилам [locale] (до двух знаков
+ * после разделителя), символ валюты — по правилам [Currency] (сторона и пробел
+ * задаёт сама валюта, а не локаль).
  *
  * При [showSign] знак `+`/`-` печатается перед символом валюты: `-92 000 ₽`.
  *
- * @param amount сумма; её модуль попадает в число, знак — по [showSign]
+ * @param minor сумма в минорных единицах (копейках); её модуль попадает в число,
+ *   знак — по [showSign]
  * @param showSign добавлять `+`/`-` перед числом
  * @param currency валюта: символ, сторона и пробел
  * @param locale локаль форматирования; по умолчанию — выбранная в приложении
  */
 fun formatMoney(
-    amount: Double,
+    minor: Long,
     showSign: Boolean = false,
     currency: Currency = Currency.DEFAULT,
     locale: Locale = Locale.getDefault()
 ): String {
-    val formatted = moneyFormatter(locale).format(kotlin.math.abs(amount))
+    val formatted = moneyFormatter(locale).format(minorToDecimal(minor).abs())
     val sign = when {
         !showSign -> ""
-        amount > 0 -> "+"
-        amount < 0 -> "-"
+        minor > 0 -> "+"
+        minor < 0 -> "-"
         else -> ""
     }
     val separator = if (currency.spaced) " " else ""
@@ -51,26 +52,48 @@ fun formatMoney(
 fun formatAmountEdit(amount: Double, locale: Locale = Locale.getDefault()): String =
     moneyFormatter(locale).format(amount)
 
+/** Формат суммы в копейках для поля ввода (без валюты), по правилам локали. */
+fun formatMoneyEdit(minor: Long, locale: Locale = Locale.getDefault()): String =
+    moneyFormatter(locale).format(minorToDecimal(minor))
+
 private val whitespaceRegex = Regex("[\\s\\u00A0\\u202F]")
 
 /**
- * Разбирает введённую сумму независимо от локали. Поддерживает `1234.5`,
- * `1234,5`, `1 234,5`, `1,234.56`, `1.234,56`: при наличии обоих разделителей
- * десятичным считается последний, остальные — группировка; при одном — он и
- * есть десятичный. Возвращает `null`, если число не разобрано.
+ * Нормализует разделители введённой суммы независимо от локали. Поддерживает
+ * `1234.5`, `1234,5`, `1 234,5`, `1,234.56`, `1.234,56`: при наличии обоих
+ * разделителей десятичным считается последний, остальные — группировка; при
+ * одном — он и есть десятичный. Возвращает `null`, если строка пустая.
  */
-fun parseAmountEdit(text: String): Double? {
+private fun normalizeAmountSeparators(text: String): String? {
     val cleaned = text.trim().replace(whitespaceRegex, "")
     if (cleaned.isEmpty()) return null
 
     val lastComma = cleaned.lastIndexOf(',')
     val lastDot = cleaned.lastIndexOf('.')
-    val normalized = when {
+    return when {
         lastComma >= 0 && lastDot >= 0 ->
             if (lastComma > lastDot) cleaned.replace(".", "").replace(',', '.')
             else cleaned.replace(",", "")
         lastComma >= 0 -> cleaned.replace(',', '.')
         else -> cleaned
     }
-    return normalized.toDoubleOrNull()
 }
+
+/**
+ * Разбирает введённую сумму независимо от локали (см. [normalizeAmountSeparators])
+ * и возвращает её в копейках с округлением HALF_UP: `2,675` → `268`.
+ * Возвращает `null`, если число не разобрано или не помещается в `Long`.
+ */
+fun parseMoneyEdit(text: String): Long? {
+    val normalized = normalizeAmountSeparators(text) ?: return null
+    val decimal = normalized.toBigDecimalOrNull() ?: return null
+    return runCatching { decimal.toMinorUnits() }.getOrNull()
+}
+
+/**
+ * Разбирает введённую сумму независимо от локали (см. [normalizeAmountSeparators]).
+ * Возвращает `null`, если число не разобрано. Для денег используйте
+ * [parseMoneyEdit] — эта функция осталась для процентов кешбэка.
+ */
+fun parseAmountEdit(text: String): Double? =
+    normalizeAmountSeparators(text)?.toDoubleOrNull()

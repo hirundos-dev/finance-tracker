@@ -17,12 +17,12 @@ class XlsxWriterTest {
         keywords = "кафе,ресторан", iconName = "Restaurant", colorIndex = 2
     )
     private val transaction = Transaction(
-        id = 0, amount = 500.0, category = "Еда", type = TransactionType.EXPENSE,
+        id = 0, amountMinor = 50_000L, category = "Еда", type = TransactionType.EXPENSE,
         date = Instant.parse("2026-07-17T11:30:45.123Z").toEpochMilli(), note = "обед"
     )
     private val goal = Goal(
-        id = 0, name = "Отпуск", keyword = "отпуск", targetAmount = 200000.0,
-        iconName = "Flight", colorIndex = 1, initialAmount = 85000.0
+        id = 0, name = "Отпуск", keyword = "отпуск", targetAmountMinor = 20_000_000L,
+        iconName = "Flight", colorIndex = 1, initialAmountMinor = 8_500_000L
     )
 
     @Test
@@ -70,6 +70,17 @@ class XlsxWriterTest {
         )
 
         sheet shouldContain "<t xml:space=\"preserve\">=1+1</t>"
+    }
+
+    @Test
+    fun `amount is written in rubles from minor units`() {
+        val odd = transaction.copy(amountMinor = 3333L)
+        val sheet = XlsxTestFixtures.text(
+            XlsxWriter.write(emptyList(), listOf(odd), emptyList()),
+            "xl/worksheets/sheet2.xml"
+        )
+
+        sheet shouldContain "<v>33.33</v>"
     }
 
     @Test

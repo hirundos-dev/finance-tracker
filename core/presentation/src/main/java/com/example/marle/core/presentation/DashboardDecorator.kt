@@ -11,8 +11,10 @@ private const val DEFAULT_FALLBACK_COLOR = 0xFF9E9E9E
 data class MonthData(
     val year: Int,
     val month: Int,
-    val income: Double,
-    val expense: Double,
+    /** Доходы в минорных единицах (копейках). */
+    val incomeMinor: Long,
+    /** Расходы в минорных единицах (копейках). */
+    val expenseMinor: Long,
     val categories: List<CategoryExpense>
 )
 
@@ -27,7 +29,7 @@ fun buildMonthData(
             val cat = catMap[ct.category]
             CategoryExpense(
                 name = ct.category,
-                amount = -ct.totalAmount,
+                amountMinor = -ct.totalAmountMinor,
                 color = cat?.let { colorMap[ct.category] } ?: CategoryExpense.UNRESOLVED_COLOR,
                 iconName = cat?.iconName ?: "",
                 count = ct.count
@@ -37,18 +39,18 @@ fun buildMonthData(
             val cat = catMap[ct.category]
             CategoryExpense(
                 name = ct.category,
-                amount = ct.totalAmount,
+                amountMinor = ct.totalAmountMinor,
                 color = cat?.let { colorMap[ct.category] } ?: CategoryExpense.UNRESOLVED_COLOR,
                 iconName = cat?.iconName ?: "",
                 count = ct.count
             )
         }
-        val allCats = (expenseCats + incomeCats).sortedByDescending { kotlin.math.abs(it.amount) }
+        val allCats = (expenseCats + incomeCats).sortedByDescending { kotlin.math.abs(it.amountMinor) }
         MonthData(
             year = ms.year,
             month = ms.month,
-            income = ms.income,
-            expense = ms.expense,
+            incomeMinor = ms.incomeMinor,
+            expenseMinor = ms.expenseMinor,
             categories = allCats
         )
     }
@@ -65,7 +67,7 @@ fun buildYearData(
             val cat = catMap[ct.category]
             CategoryExpense(
                 name = ct.category,
-                amount = -ct.totalAmount,
+                amountMinor = -ct.totalAmountMinor,
                 color = cat?.let { colorMap[ct.category] } ?: CategoryExpense.UNRESOLVED_COLOR,
                 iconName = cat?.iconName ?: "",
                 count = ct.count
@@ -75,18 +77,18 @@ fun buildYearData(
             val cat = catMap[ct.category]
             CategoryExpense(
                 name = ct.category,
-                amount = ct.totalAmount,
+                amountMinor = ct.totalAmountMinor,
                 color = cat?.let { colorMap[ct.category] } ?: CategoryExpense.UNRESOLVED_COLOR,
                 iconName = cat?.iconName ?: "",
                 count = ct.count
             )
         }
-        val allCats = (expenseCats + incomeCats).sortedByDescending { kotlin.math.abs(it.amount) }
+        val allCats = (expenseCats + incomeCats).sortedByDescending { kotlin.math.abs(it.amountMinor) }
         MonthData(
             year = ys.year,
             month = -1,
-            income = ys.income,
-            expense = ys.expense,
+            incomeMinor = ys.incomeMinor,
+            expenseMinor = ys.expenseMinor,
             categories = allCats
         )
     }

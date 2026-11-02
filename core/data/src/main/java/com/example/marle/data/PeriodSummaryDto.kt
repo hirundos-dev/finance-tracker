@@ -1,6 +1,8 @@
 package com.example.marle.data
 
 data class PeriodSummaryDto(
-    val income: Double,
-    val expense: Double
+    /** Доходы в минорных единицах (копейках). */
+    val incomeMinor: Long,
+    /** Расходы в минорных единицах (копейках). */
+    val expenseMinor: Long
 )

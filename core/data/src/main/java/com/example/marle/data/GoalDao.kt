@@ -10,7 +10,8 @@ import kotlinx.coroutines.flow.Flow
 @Stable
 data class GoalProgress(
     val id: Long,
-    val progress: Double
+    /** Прогресс в минорных единицах (копейках). */
+    val progressMinor: Long
 )
 
 @Dao
@@ -24,8 +25,8 @@ interface GoalDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertGoal(goal: Goal): Long
 
-    @Query("UPDATE goals SET name = :name, keyword = :keyword, targetAmount = :targetAmount, initialAmount = :initialAmount, iconName = :iconName, colorIndex = :colorIndex WHERE id = :id")
-    suspend fun updateGoal(id: Long, name: String, keyword: String, targetAmount: Double, initialAmount: Double, iconName: String, colorIndex: Int)
+    @Query("UPDATE goals SET name = :name, keyword = :keyword, targetAmountMinor = :targetAmountMinor, initialAmountMinor = :initialAmountMinor, iconName = :iconName, colorIndex = :colorIndex WHERE id = :id")
+    suspend fun updateGoal(id: Long, name: String, keyword: String, targetAmountMinor: Long, initialAmountMinor: Long, iconName: String, colorIndex: Int)
 
     @Query("DELETE FROM goals WHERE id = :id")
     suspend fun deleteGoalById(id: Long)
@@ -41,7 +42,7 @@ interface GoalDao {
     // он вычитался и накопленная сумма уходила в минус.
     @Query("""
         SELECT g.id AS id,
-               COALESCE(SUM(CASE WHEN t.type = :expenseType THEN t.amount ELSE 0 END), 0) AS progress
+               COALESCE(SUM(CASE WHEN t.type = :expenseType THEN t.amountMinor ELSE 0 END), 0) AS progressMinor
         FROM goals g
         LEFT JOIN transactions t ON LOWER(t.note) = g.keyword
         GROUP BY g.id

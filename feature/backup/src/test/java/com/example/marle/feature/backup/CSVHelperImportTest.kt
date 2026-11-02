@@ -4,6 +4,7 @@ import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.io.StringWriter
@@ -41,11 +42,11 @@ class CSVHelperImportTest {
 
         result.transactions shouldHaveSize 2
         result.transactions[0].category shouldBe "Еда"
-        result.transactions[0].amount shouldBe 500.00
+        result.transactions[0].amountMinor shouldBe 50_000L
         result.transactions[0].type shouldBe TransactionType.EXPENSE
         result.transactions[0].note shouldBe "обед"
 
-        result.transactions[1].amount shouldBe 150000.00
+        result.transactions[1].amountMinor shouldBe 15_000_000L
         result.transactions[1].type shouldBe TransactionType.INCOME
     }
 
@@ -180,7 +181,7 @@ class CSVHelperImportTest {
 
         val result = CSVHelper.importFromCSV(csv)
 
-        result.transactions[0].amount shouldBe 1234.56
+        result.transactions[0].amountMinor shouldBe 123_456L
     }
 
     @Test
@@ -198,7 +199,7 @@ class CSVHelperImportTest {
         val result = CSVHelper.importFromCSV(csv)
 
         result.transactions shouldHaveSize 1
-        result.transactions[0].amount shouldBe 200.00
+        result.transactions[0].amountMinor shouldBe 20_000L
         result.errors shouldHaveSize 1
     }
 
@@ -217,7 +218,7 @@ class CSVHelperImportTest {
         val result = CSVHelper.importFromCSV(csv)
 
         result.transactions shouldHaveSize 1
-        result.transactions[0].amount shouldBe 300.00
+        result.transactions[0].amountMinor shouldBe 30_000L
         result.errors shouldHaveSize 1
     }
 
@@ -323,8 +324,8 @@ class CSVHelperImportTest {
         val result = CSVHelper.importFromCSV(csv)
 
         result.goals shouldHaveSize 1
-        result.goals[0].targetAmount shouldBe 200000.0
-        result.goals[0].initialAmount shouldBe 85000.0
+        result.goals[0].targetAmountMinor shouldBe 20_000_000L
+        result.goals[0].initialAmountMinor shouldBe 8_500_000L
     }
 
     @Test
@@ -339,7 +340,7 @@ class CSVHelperImportTest {
         val result = CSVHelper.importFromCSV(csv)
 
         result.goals shouldHaveSize 1
-        result.goals[0].initialAmount shouldBe 0.0
+        result.goals[0].initialAmountMinor shouldBe 0L
     }
 
     @Test
@@ -367,7 +368,7 @@ class CSVHelperImportTest {
     @Test
     fun `csv round-trips formula-like note`() {
         val transaction = Transaction(
-            id = 0, amount = 100.0, category = "Еда", type = TransactionType.EXPENSE,
+            id = 0, amountMinor = 10_000L, category = "Еда", type = TransactionType.EXPENSE,
             date = 1_700_000_000_000L, note = "=SUM(A1)"
         )
         val writer = StringWriter()
@@ -418,7 +419,7 @@ class CSVHelperImportTest {
     @Test
     fun `csv round-trips formula note containing delimiter`() {
         val transaction = Transaction(
-            id = 0, amount = 100.0, category = "Еда", type = TransactionType.EXPENSE,
+            id = 0, amountMinor = 10_000L, category = "Еда", type = TransactionType.EXPENSE,
             date = 1_700_000_000_000L, note = "=SUM(A1);x"
         )
         val writer = StringWriter()
@@ -459,5 +460,45 @@ class CSVHelperImportTest {
 
         result.transactions shouldHaveSize 0
         result.errors shouldHaveSize 1
+    }
+
+    @Test
+    fun `csv export writes two decimals from minor units`() {
+        val row = CSVHelper.formatTransactionRow(
+            Transaction(
+                id = 0,
+                amountMinor = 3333L,
+                category = "Еда",
+                type = TransactionType.EXPENSE,
+                date = 0L,
+                note = "обед"
+            )
+        )
+
+        row shouldContain ";33,33;"
+    }
+
+    @Test
+    fun `csv import of three decimals rounds half up`() {
+        val csv = """
+            #FINANCETRACKER BACKUP v1
+            #TRANSACTIONS
+            date;type;category;amount;note
+            17.07.2026 12:00;EXPENSE;Еда;2,675;обед
+        """.trimIndent().toInputStream()
+
+        CSVHelper.importFromCSV(csv).transactions.single().amountMinor shouldBe 268L
+    }
+
+    @Test
+    fun `csv round trip of expression amount keeps one minor value`() {
+        val csv = """
+            #FINANCETRACKER BACKUP v1
+            #TRANSACTIONS
+            date;type;category;amount;note
+            17.07.2026 12:00;EXPENSE;Еда;33,33;обед
+        """.trimIndent().toInputStream()
+
+        CSVHelper.importFromCSV(csv).transactions.single().amountMinor shouldBe 3333L
     }
 }

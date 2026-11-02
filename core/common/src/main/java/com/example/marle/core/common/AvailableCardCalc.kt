@@ -3,31 +3,34 @@ package com.example.marle.core.common
 import java.time.LocalDate
 
 data class AvailableCardData(
-    val income: Double,
-    val expense: Double,
-    val available: Double,
+    val incomeMinor: Long,
+    val expenseMinor: Long,
+    val availableMinor: Long,
     val daysLeft: Int,
-    val perDay: Double,
+    val perDayMinor: Long,
     val incomeShare: Float,
     val expenseShare: Float
 )
 
-// Чистый расчёт карточки «Доступно»: сумма месяца, остаток дней и доли полос.
+/**
+ * Чистый расчёт карточки «Доступно»: сумма месяца, остаток дней и доли полос.
+ * Деньги — в копейках; доли — безразмерные, поэтому остаются `Float`.
+ */
 fun computeAvailableCard(
-    income: Double,
-    expense: Double,
+    incomeMinor: Long,
+    expenseMinor: Long,
     today: LocalDate = LocalDate.now()
 ): AvailableCardData {
-    val available = income - expense
+    val availableMinor = incomeMinor - expenseMinor
     val daysLeft = (today.lengthOfMonth() - today.dayOfMonth + 1).coerceAtLeast(1)
-    val total = income + expense
+    val total = incomeMinor + expenseMinor
     return AvailableCardData(
-        income = income,
-        expense = expense,
-        available = available,
+        incomeMinor = incomeMinor,
+        expenseMinor = expenseMinor,
+        availableMinor = availableMinor,
         daysLeft = daysLeft,
-        perDay = available / daysLeft,
-        incomeShare = if (total > 0) (income / total).toFloat() else 0f,
-        expenseShare = if (total > 0) (expense / total).toFloat() else 0f
+        perDayMinor = availableMinor.divideRounding(daysLeft),
+        incomeShare = if (total > 0) (incomeMinor.toDouble() / total).toFloat() else 0f,
+        expenseShare = if (total > 0) (expenseMinor.toDouble() / total).toFloat() else 0f
     )
 }

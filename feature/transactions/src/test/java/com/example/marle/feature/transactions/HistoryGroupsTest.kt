@@ -13,7 +13,7 @@ class HistoryGroupsTest {
 
     private fun tx(date: LocalDate, id: Long) = Transaction(
         id = id,
-        amount = 100.0,
+        amountMinor = 10_000L,
         category = "Cat",
         type = TransactionType.EXPENSE,
         date = atStartOfDay(date),

@@ -54,6 +54,7 @@ import com.example.marle.data.parseKeywords
 import com.example.marle.core.presentation.CategoriesViewModel
 import androidx.compose.ui.res.stringResource
 import com.example.marle.core.presentation.FinanceViewModel
+import com.example.marle.core.common.toMinorUnits
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 import com.example.marle.core.ui.haptics.Haptics
@@ -224,8 +225,9 @@ private fun AddTransactionContent(
 
                             if (inputText.isNotEmpty() && effectiveCategory.isNotEmpty()) {
                                 val (calculatedAmount, description) = parseInputWithMath(inputText)
+                                val calculatedMinor = runCatching { calculatedAmount?.toMinorUnits() }.getOrNull()
 
-                                if (calculatedAmount != null && calculatedAmount > 0) {
+                                if (calculatedMinor != null && calculatedMinor > 0) {
                                     val transactionType = if (effectiveCategory in incomeCategoryNames) {
                                         TransactionType.INCOME
                                     } else {
@@ -233,7 +235,7 @@ private fun AddTransactionContent(
                                     }
 
                                     val transaction = Transaction(
-                                        amount = calculatedAmount,
+                                        amountMinor = calculatedMinor,
                                         category = effectiveCategory,
                                         type = transactionType,
                                         date = System.currentTimeMillis(),
@@ -246,8 +248,9 @@ private fun AddTransactionContent(
                                 } else {
                                     val parts = inputText.trim().split(whitespaceSplitRegex, limit = 2)
                                     val amountValue = parts[0].replace(",", ".").toDoubleOrNull()
+                                    val amountMinor = runCatching { amountValue?.toMinorUnits() }.getOrNull()
 
-                                    if (amountValue != null && amountValue > 0) {
+                                    if (amountMinor != null && amountMinor > 0) {
                                         val description = if (parts.size > 1) parts[1] else ""
 
                                         val transactionType = if (effectiveCategory in incomeCategoryNames) {
@@ -257,7 +260,7 @@ private fun AddTransactionContent(
                                         }
 
                                         val transaction = Transaction(
-                                            amount = amountValue,
+                                            amountMinor = amountMinor,
                                             category = effectiveCategory,
                                             type = transactionType,
                                             date = System.currentTimeMillis(),
