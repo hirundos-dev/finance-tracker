@@ -33,8 +33,8 @@ import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.ui.haptics.LocalHaptics
-import com.example.marle.core.common.formatAmountEdit
-import com.example.marle.core.common.parseAmountEdit
+import com.example.marle.core.common.formatMoneyEdit
+import com.example.marle.core.common.parseMoneyEdit
 import com.example.marle.core.common.DateMask
 import com.example.marle.core.ui.components.AppDateField
 import com.example.marle.core.ui.components.AppTextField
@@ -110,7 +110,7 @@ private fun EditTransactionScreenContent(
     LaunchedEffect(transaction?.id) {
         val t = transaction ?: return@LaunchedEffect
         if (filledForTransactionId == t.id) return@LaunchedEffect
-        amount = formatAmountEdit(t.amount)
+        amount = formatMoneyEdit(t.amountMinor)
         note = t.note
         category = t.category
         selectedDate = t.date
@@ -134,10 +134,10 @@ private fun EditTransactionScreenContent(
                     primaryButton = {
                         Button(
                             onClick = {
-                                val amountValue = parseAmountEdit(amount)
+                                val amountMinor = parseMoneyEdit(amount)
                                 dateError = !DateMask.isValid(dateText)
-                                amountError = amountValue == null || amountValue <= 0
-                                if (amountValue != null && amountValue > 0 && category.isNotEmpty() && DateMask.isValid(dateText)) {
+                                amountError = amountMinor == null || amountMinor <= 0
+                                if (amountMinor != null && amountMinor > 0 && category.isNotEmpty() && DateMask.isValid(dateText)) {
                                     val t = transaction
                                     if (t != null) {
                                         val transactionType = if (category in incomeCategoryNames)
@@ -145,7 +145,7 @@ private fun EditTransactionScreenContent(
                                         else TransactionType.EXPENSE
                                         onUpdate(
                                             t.copy(
-                                                amount = amountValue,
+                                                amountMinor = amountMinor,
                                                 category = category,
                                                 type = transactionType,
                                                 note = note,
@@ -294,7 +294,7 @@ private fun EditTransactionScreenPreview() {
         EditTransactionScreenContent(
             transaction = Transaction(
                 id = 1,
-                amount = 1_200.0,
+                amountMinor = 120_000L,
                 category = "Продукты",
                 type = TransactionType.EXPENSE,
                 date = System.currentTimeMillis(),

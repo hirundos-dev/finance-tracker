@@ -43,6 +43,8 @@ import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.presentation.GoalsViewModel
+import com.example.marle.core.common.minorToDecimal
+import com.example.marle.core.common.parseMoneyEdit
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -67,8 +69,8 @@ fun EditGoalScreen(
         goal = currentGoal,
         loaded = loaded,
         navController = navController,
-        onUpdateGoal = { name, keyword, amount, initialAmount, iconName, colorIndex ->
-            goalsViewModel.updateGoal(name, keyword, amount, initialAmount, iconName, colorIndex, goalId)
+        onUpdateGoal = { name, keyword, amountMinor, initialAmountMinor, iconName, colorIndex ->
+            goalsViewModel.updateGoal(name, keyword, amountMinor, initialAmountMinor, iconName, colorIndex, goalId)
         }
     )
 }
@@ -80,7 +82,7 @@ private fun EditGoalScreenContent(
     goal: Goal?,
     loaded: Boolean,
     navController: NavController,
-    onUpdateGoal: (name: String, keyword: String, amount: Double, initialAmount: Double, iconName: String, colorIndex: Int) -> Unit
+    onUpdateGoal: (name: String, keyword: String, amountMinor: Long, initialAmountMinor: Long, iconName: String, colorIndex: Int) -> Unit
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     var keyword by rememberSaveable { mutableStateOf("") }
@@ -98,8 +100,8 @@ private fun EditGoalScreenContent(
         if (filledForGoalId == g.id) return@LaunchedEffect
         name = g.name
         keyword = g.keyword
-        targetAmount = if (g.targetAmount % 1.0 == 0.0) g.targetAmount.toLong().toString() else g.targetAmount.toString()
-        initialAmount = if (g.initialAmount == 0.0) "" else if (g.initialAmount % 1.0 == 0.0) g.initialAmount.toLong().toString() else g.initialAmount.toString()
+        targetAmount = minorToDecimal(g.targetAmountMinor).stripTrailingZeros().toPlainString()
+        initialAmount = if (g.initialAmountMinor == 0L) "" else minorToDecimal(g.initialAmountMinor).stripTrailingZeros().toPlainString()
         selectedIconName = g.iconName
         selectedColorIndex = g.colorIndex
         filledForGoalId = g.id
@@ -120,16 +122,16 @@ private fun EditGoalScreenContent(
                 primaryButton = {
                     Button(
                         onClick = {
-                            val amount = targetAmount.toDoubleOrNull()
-                            if (name.isNotBlank() && keyword.isNotBlank() && amount != null && amount > 0) {
-                                onUpdateGoal(name, keyword, amount, initialAmount.toDoubleOrNull() ?: 0.0, selectedIconName, selectedColorIndex)
+                            val amountMinor = parseMoneyEdit(targetAmount)
+                            if (name.isNotBlank() && keyword.isNotBlank() && amountMinor != null && amountMinor > 0) {
+                                onUpdateGoal(name, keyword, amountMinor, parseMoneyEdit(initialAmount) ?: 0L, selectedIconName, selectedColorIndex)
                                 navController.popBackStack()
                             }
                         },
                         size = ButtonSize.L,
                         variant = ButtonVariant.PRIMARY,
-                        enabled = name.isNotBlank() && keyword.isNotBlank() && targetAmount.toDoubleOrNull() != null &&
-                                (initialAmount.isBlank() || initialAmount.toDoubleOrNull() != null)
+                        enabled = name.isNotBlank() && keyword.isNotBlank() && parseMoneyEdit(targetAmount) != null &&
+                                (initialAmount.isBlank() || parseMoneyEdit(initialAmount) != null)
                     ) { Text(stringResource(CoreUiR.string.save)) }
                 },
                 secondaryButton = {
@@ -279,8 +281,8 @@ private fun EditGoalScreenPreview() {
                 id = 1,
                 name = "Отпуск",
                 keyword = "отпуск",
-                targetAmount = 200_000.0,
-                initialAmount = 85_000.0,
+                targetAmountMinor = 20_000_000L,
+                initialAmountMinor = 8_500_000L,
                 iconName = "",
                 colorIndex = 1
             ),

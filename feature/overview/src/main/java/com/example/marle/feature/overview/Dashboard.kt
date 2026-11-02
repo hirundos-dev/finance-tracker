@@ -71,7 +71,7 @@ private data class CategoryItemDisplay(
 
 private fun resolveCategoryColor(cat: CategoryExpense, expenseColorLong: Long, incomeColorLong: Long): Long =
     if (cat.color == CategoryExpense.UNRESOLVED_COLOR) {
-        if (cat.amount < 0) expenseColorLong else incomeColorLong
+        if (cat.amountMinor < 0) expenseColorLong else incomeColorLong
     } else cat.color
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -177,7 +177,7 @@ private fun DashboardContent(
                 } else {
                     val currentData = activeData[pagerState.currentPage]
                     val currency = LocalCurrency.current
-                    val formattedExpense = remember(currentData.expense, currency) { formatMoney(currentData.expense, currency = currency) }
+                    val formattedExpense = remember(currentData.expenseMinor, currency) { formatMoney(currentData.expenseMinor, currency = currency) }
 
                     // Total expense for the month
                     MaskedAmountText(
@@ -210,16 +210,17 @@ private fun DashboardContent(
                         beyondViewportPageCount = 1
                     ) { page ->
                         val data = activeData[page]
-                        if (data.income > 0 || data.expense > 0) {
+                        if (data.incomeMinor > 0 || data.expenseMinor > 0) {
                             DonutChart(
                                 label = remember(data.month, data.year, monthNames) {
                                     monthOrYearLabel(data.month, data.year, monthNames)
                                 },
                                 slices = remember(data, expenseColorLong, incomeColorLong) {
                                     data.categories
-                                        .filter { it.amount != 0.0 }
+                                        .filter { it.amountMinor != 0L }
                                         .map {
-                                            Color(resolveCategoryColor(it, expenseColorLong, incomeColorLong)) to (kotlin.math.abs(it.amount) / (data.income + data.expense)).toFloat()
+                                            Color(resolveCategoryColor(it, expenseColorLong, incomeColorLong)) to
+                                                (kotlin.math.abs(it.amountMinor).toDouble() / (data.incomeMinor + data.expenseMinor)).toFloat()
                                         }
                                 },
                                 modifier = Modifier.fillMaxWidth()
@@ -309,9 +310,9 @@ private fun DashboardContent(
 
                                 recent.forEach { transaction ->
                                     val formattedValue = if (transaction.type == TransactionType.INCOME) {
-                                        formatMoney(transaction.amount, showSign = true, currency = LocalCurrency.current)
+                                        formatMoney(transaction.amountMinor, showSign = true, currency = LocalCurrency.current)
                                     } else {
-                                        formatMoney(-transaction.amount, showSign = true, currency = LocalCurrency.current)
+                                        formatMoney(-transaction.amountMinor, showSign = true, currency = LocalCurrency.current)
                                     }
                                     val valueColor = if (transaction.type == TransactionType.INCOME) {
                                         FinanceTheme.colors.successDefault
@@ -368,7 +369,7 @@ private fun MonthCategoriesList(
     navController: NavController
 ) {
     val categories = data.categories
-    val hasData = data.income > 0 || data.expense > 0
+    val hasData = data.incomeMinor > 0 || data.expenseMinor > 0
 
     if (!hasData) {
         EmptyState(
@@ -388,14 +389,14 @@ private fun MonthCategoriesList(
             ) {
                 Column(Modifier.padding(vertical = 4.dp)) {
                     val totalTransactions = data.categories.sumOf { it.count }
-                    val totalAmount = data.income + data.expense
+                    val totalAmountMinor = data.incomeMinor + data.expenseMinor
 
                     val currency = LocalCurrency.current
                     val categoryItems = remember(data, currency) {
                         data.categories.map { cat ->
                             val catIcon = availableIconsByName[cat.iconName]
-                            val percentage = if (totalAmount > 0) (kotlin.math.abs(cat.amount) / totalAmount * 100).toInt() else 0
-                            val formattedValue = formatMoney(cat.amount, currency = currency)
+                            val percentage = if (totalAmountMinor > 0) (kotlin.math.abs(cat.amountMinor) * 100 / totalAmountMinor).toInt() else 0
+                            val formattedValue = formatMoney(cat.amountMinor, currency = currency)
                             CategoryItemDisplay(cat, catIcon, percentage, formattedValue)
                         }
                     }
@@ -409,7 +410,7 @@ private fun MonthCategoriesList(
                                 text = item.formattedValue,
                                 masked = masked,
                                 style = FinanceTypography.label1_strong,
-                                color = if (item.cat.amount >= 0) FinanceTheme.colors.successDefault
+                                color = if (item.cat.amountMinor >= 0) FinanceTheme.colors.successDefault
                                     else FinanceTheme.colors.textDefault,
                                 blurRadius = 8.dp
                             )
@@ -426,7 +427,7 @@ private fun MonthCategoriesList(
                             title = item.cat.name,
                             subtitle = pluralStringResource(R.plurals.transactions_count_percent, item.cat.count, item.cat.count, item.percentage),
                             value = item.formattedValue,
-                            valueColor = if (item.cat.amount >= 0) FinanceTheme.colors.successDefault
+                            valueColor = if (item.cat.amountMinor >= 0) FinanceTheme.colors.successDefault
                                 else FinanceTheme.colors.textDefault,
                             valueContent = if (masked) maskedValue else null,
                             onClick = {
@@ -458,12 +459,12 @@ private fun DashboardPreview() {
                 MonthData(
                     year = 2026,
                     month = 8,
-                    income = 150_000.0,
-                    expense = 92_000.0,
+                    incomeMinor = 15_000_000L,
+                    expenseMinor = 9_200_000L,
                     categories = listOf(
                         CategoryExpense(
                             name = "Продукты",
-                            amount = -92_000.0,
+                            amountMinor = -9_200_000L,
                             color = 0xFFEF4444,
                             iconName = "ShoppingCart",
                             count = 5

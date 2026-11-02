@@ -42,6 +42,7 @@ import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.presentation.GoalsViewModel
+import com.example.marle.core.common.parseMoneyEdit
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -51,8 +52,8 @@ fun AddGoalScreen(
 ) {
     AddGoalScreenContent(
         navController = navController,
-        onAddGoal = { name, keyword, amount, initialAmount, iconName, colorIndex ->
-            goalsViewModel.addGoal(name, keyword, amount, initialAmount, iconName, colorIndex)
+        onAddGoal = { name, keyword, amountMinor, initialAmountMinor, iconName, colorIndex ->
+            goalsViewModel.addGoal(name, keyword, amountMinor, initialAmountMinor, iconName, colorIndex)
         }
     )
 }
@@ -61,7 +62,7 @@ fun AddGoalScreen(
 @Composable
 private fun AddGoalScreenContent(
     navController: NavController,
-    onAddGoal: (name: String, keyword: String, amount: Double, initialAmount: Double, iconName: String, colorIndex: Int) -> Unit
+    onAddGoal: (name: String, keyword: String, amountMinor: Long, initialAmountMinor: Long, iconName: String, colorIndex: Int) -> Unit
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     var keyword by rememberSaveable { mutableStateOf("") }
@@ -85,16 +86,16 @@ private fun AddGoalScreenContent(
                 primaryButton = {
                     Button(
                         onClick = {
-                            val amount = targetAmount.toDoubleOrNull()
-                            if (name.isNotBlank() && keyword.isNotBlank() && amount != null && amount > 0) {
-                                onAddGoal(name, keyword, amount, initialAmount.toDoubleOrNull() ?: 0.0, selectedIconName, selectedColorIndex)
+                            val amountMinor = parseMoneyEdit(targetAmount)
+                            if (name.isNotBlank() && keyword.isNotBlank() && amountMinor != null && amountMinor > 0) {
+                                onAddGoal(name, keyword, amountMinor, parseMoneyEdit(initialAmount) ?: 0L, selectedIconName, selectedColorIndex)
                                 navController.popBackStack()
                             }
                         },
                         size = ButtonSize.L,
                         variant = ButtonVariant.PRIMARY,
-                        enabled = name.isNotBlank() && keyword.isNotBlank() && targetAmount.toDoubleOrNull() != null &&
-                                (initialAmount.isBlank() || initialAmount.toDoubleOrNull() != null)
+                        enabled = name.isNotBlank() && keyword.isNotBlank() && parseMoneyEdit(targetAmount) != null &&
+                                (initialAmount.isBlank() || parseMoneyEdit(initialAmount) != null)
                     ) { Text(stringResource(R.string.goal_add_button)) }
                 }
             )

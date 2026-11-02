@@ -119,8 +119,8 @@ private fun GoalsScreenContent(
                                     GoalProgressCell(
                                         name = goalWithProgress.goal.name,
                                         keyword = goalWithProgress.goal.keyword,
-                                        currentAmount = goalWithProgress.currentAmount,
-                                        targetAmount = goalWithProgress.goal.targetAmount,
+                                        currentAmountMinor = goalWithProgress.currentAmountMinor,
+                                        targetAmountMinor = goalWithProgress.goal.targetAmountMinor,
                                         icon = goalIcon?.icon ?: Icons.Rounded.AccountBalance,
                                         iconBackgroundColor = availableColors.getOrNull(goalWithProgress.goal.colorIndex) ?: availableColors[0]
                                     )
@@ -159,20 +159,20 @@ private fun GoalsScreenPreview() {
                         id = 1,
                         name = "Отпуск",
                         keyword = "отпуск",
-                        targetAmount = 200_000.0,
+                        targetAmountMinor = 20_000_000L,
                         iconName = "",
                         colorIndex = 0
                     ),
-                    currentAmount = 85_000.0
+                    currentAmountMinor = 8_500_000L
                 ),
                 GoalWithProgress(
                     goal = Goal(
                         id = 2,
                         name = "Новый ноутбук",
                         keyword = "ноутбук",
-                        targetAmount = 120_000.0
+                        targetAmountMinor = 12_000_000L
                     ),
-                    currentAmount = 0.0
+                    currentAmountMinor = 0L
                 )
             ),
             onDeleteGoal = {}
