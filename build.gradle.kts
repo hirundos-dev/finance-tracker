@@ -10,6 +10,17 @@ tasks.register("clean", Delete::class) {
     delete(rootProject.layout.buildDirectory)
 }
 
+// --- Instrumented-тесты: модули без src/androidTest (backlog 13.8) ---
+// AGP и для них собирает пустой test APK без раннера в classpath, из-за чего
+// `./gradlew connectedDebugAndroidTest` падал с ClassNotFoundException.
+// Пустых прогонов не нужно: выключаем connected-задачу там, где тестов нет.
+subprojects {
+    if (!projectDir.resolve("src/androidTest").isDirectory) {
+        tasks.matching { it.name.startsWith("connected") && it.name.endsWith("AndroidTest") }
+            .configureEach { enabled = false }
+    }
+}
+
 // --- Границы модулей (правила: openspec/specs/module-boundaries/spec.md) ---
 
 private val projectDependencyPattern = Regex("""project\(\s*"(:[\w:]+)"\s*\)""")

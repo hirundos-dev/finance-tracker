@@ -1268,9 +1268,10 @@ All items follow the template from `docs/improvement.md`.
 **Status:** wontfix (осознанно изолированные копии) — консолидация в общий test-fixture-модуль избыточна. Переоткрыть, если месяцы изменятся.
 
 **13.8 Полный `connectedDebugAndroidTest` падает на модулях без instrumented-тестов**
-**Status:** open (обнаружено 2026-11-02 при 12.8)
+**Status:** done (2026-11-02)
 **Проблема:** `./gradlew connectedDebugAndroidTest` запускает задачу во всех модулях, включая `:feature:*`, где нет `src/androidTest` и не подключён `androidx.test:runner`. AGP собирает пустой test APK с дефолтным раннером, класса `androidx.test.runner.AndroidJUnitRunner` в APK нет → `ClassNotFoundException` и FAILED (наблюдалось на `:feature:backup`: «Starting 0 tests … Process crashed»). Дефект существовал и до 12.8, просто полный прогон делался по модулям с тестами.
-**Fix (варианты):** отключить androidTest-вариант для модулей без тестов; либо добавить раннер + `androidTestImplementation` во все feature-модули (лишняя зависимость в тестовых APK); либо зафиксировать в документации запуск по списку модулей. До решения рабочий запуск: `./gradlew :app:connectedDebugAndroidTest :core:data:connectedDebugAndroidTest :core:designsystem:connectedDebugAndroidTest :core:presentation:connectedDebugAndroidTest :core:ui:connectedDebugAndroidTest`.
+**Сделано:** в корневом `build.gradle.kts` подпроектам без каталога `src/androidTest` отключается задача `connected*AndroidTest` — пустые прогоны не нужны, новых зависимостей нет. Проверено: `:feature:backup:connectedDebugAndroidTest` → SKIPPED; полный `./gradlew connectedDebugAndroidTest` → BUILD SUCCESSFUL, 96/0 в 5 модулях с тестами. Альтернатива «добавить раннер во все модули» отвергнута: 9 пустых APK добавляли ~1,5 мин каждый к прогону.
+**Ограничение:** модуль с пустым каталогом `src/androidTest` вернёт падение; тесты должны лежать в этом source set.
 
 ### Заметки аудита — решения, не требующие действий сейчас
 

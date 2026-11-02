@@ -292,9 +292,9 @@ Current version: **16**. 15 миграций (v1 → v16).
   `:core:presentation` 3 (`MonthNamesResourcesTest`), `:core:designsystem` 2
   (`CashbackWidgetTextOverflowTest`). Схемы Room для `MigrationTest` —
   androidTest-assets `:core:data` (`core/data/schemas`), раннер `androidx.test:runner`
-  подключён в каждом модуле с instrumented-тестами. Полный `connectedDebugAndroidTest`
-  сейчас падает на модулях без androidTest (пустой test APK без раннера) — запускать
-  по списку: `:app` + `:core:{data,ui,designsystem,presentation}` (backlog 13.8).
+  подключён в каждом модуле с instrumented-тестами. Полный `connectedDebugAndroidTest` —
+  одна команда: модули без `src/androidTest` пропускают connected-задачу (корневой
+  `build.gradle.kts`, backlog 13.8).
   Компиляция без эмулятора: `./gradlew assembleDebugAndroidTest`.
 - Стек: JUnit4 + Kotest assertions, Turbine для Flow, MockK для ViewModel, Compose UI test на устройстве.
 - Новый код покрывать unit-тестами и (где выполнимо) instrumented-тестами DAO — в модуле-владельце.

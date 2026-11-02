@@ -1,3 +1,13 @@
+### 2026-11-02 — fix: полный `connectedDebugAndroidTest` снова проходит одной командой (backlog 13.8)
+
+| | |
+|---|---|
+| 🔍 Root Cause | AGP собирает androidTest-вариант и для модулей без `src/androidTest`; в пустом test APK нет `androidx.test.runner.AndroidJUnitRunner` (нет `androidTestImplementation`), но манифест инструментации на него ссылается → `ClassNotFoundException` при старте, `connectedDebugAndroidTest` падал на 9 модулях (`:feature:*`, `:core:common`). Дефект существовал всегда — полный прогон просто запускали по списку модулей с тестами. |
+| 🔧 Fix | В корневом `build.gradle.kts` подпроектам без каталога `src/androidTest` отключается задача `connected*AndroidTest`. Новых зависимостей нет, модули с тестами не тронуты (раннер там уже подключён). Альтернатива «добавить раннер во все 9 модулей» проверена и отвергнута: пустой прогон `:feature:backup` занял ~1,5 мин, на 9 модулях это ~10+ мин к полному запуску. |
+| 📡 Blast Zone | Только корневой `build.gradle.kts`. Проверено: `:feature:backup:connectedDebugAndroidTest` → SKIPPED без ClassNotFoundException; полный `./gradlew connectedDebugAndroidTest` → BUILD SUCCESSFUL, **96/0** в 5 модулях с тестами (`:app` 3, `:core:data` 64, `:core:designsystem` 2, `:core:presentation` 3, `:core:ui` 24); `testDebugUnitTest` **513/0**; `checkModuleBoundaries` зелёный. |
+| ⚠️ Risks | Условие — наличие каталога `src/androidTest`: пустой каталог вернёт падение, тесты в нестандартном source set останутся невидимыми. Ветка «раннер во все модули» не выбрана осознанно из-за времени прогона. |
+| ✅ How to Verify | `./gradlew connectedDebugAndroidTest` на подключённом устройстве/эмуляторе — BUILD SUCCESSFUL, 96 тестов; `./gradlew :feature:backup:connectedDebugAndroidTest` — SKIPPED. |
+
 ### 2026-11-02 — refactor: деньги переехали с `Double` на `Long` в копейках (backlog 12.8)
 
 | | |
