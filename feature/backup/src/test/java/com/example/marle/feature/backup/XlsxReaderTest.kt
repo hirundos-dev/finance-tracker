@@ -20,12 +20,12 @@ class XlsxReaderTest {
         keywords = "кафе,ресторан", iconName = "Restaurant", colorIndex = 2
     )
     private val transaction = Transaction(
-        id = 0, amount = 500.0, category = "Еда", type = TransactionType.EXPENSE,
+        id = 0, amountMinor = 50_000L, category = "Еда", type = TransactionType.EXPENSE,
         date = Instant.parse("2026-07-17T11:30:45.123Z").toEpochMilli(), note = "обед"
     )
     private val goal = Goal(
-        id = 0, name = "Отпуск", keyword = "отпуск", targetAmount = 200000.0,
-        iconName = "Flight", colorIndex = 1, initialAmount = 85000.0
+        id = 0, name = "Отпуск", keyword = "отпуск", targetAmountMinor = 20_000_000L,
+        iconName = "Flight", colorIndex = 1, initialAmountMinor = 8_500_000L
     )
 
     @Test
@@ -79,7 +79,7 @@ class XlsxReaderTest {
         data.transactions shouldHaveSize 1
         data.transactions[0].category shouldBe "Еда"
         data.transactions[0].note shouldBe "обед"
-        data.transactions[0].amount shouldBe 500.0
+        data.transactions[0].amountMinor shouldBe 50_000L
         data.transactions[0].type shouldBe TransactionType.EXPENSE
         data.transactions[0].date shouldBe ExcelDate.fromSerial(25569.0)
     }
@@ -100,7 +100,7 @@ class XlsxReaderTest {
         data.transactions shouldHaveSize 1
         data.transactions[0].note shouldBe "обед"
         data.transactions[0].category shouldBe "Еда"
-        data.transactions[0].amount shouldBe 500.0
+        data.transactions[0].amountMinor shouldBe 50_000L
     }
 
     @Test
@@ -116,7 +116,7 @@ class XlsxReaderTest {
 
         val data = XlsxReader.read(packageXml(sheet))
 
-        data.transactions[0].amount shouldBe 1234.56
+        data.transactions[0].amountMinor shouldBe 123_456L
     }
 
     @Test
@@ -136,7 +136,7 @@ class XlsxReaderTest {
         val data = XlsxReader.read(packageXml(sheet))
 
         data.transactions shouldHaveSize 1
-        data.transactions[0].amount shouldBe 200.0
+        data.transactions[0].amountMinor shouldBe 20_000L
         data.errors shouldHaveSize 1
     }
 

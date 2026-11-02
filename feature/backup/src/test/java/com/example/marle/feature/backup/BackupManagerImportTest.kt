@@ -46,7 +46,7 @@ class BackupManagerImportTest {
         result.categories[0].iconName shouldBe "Restaurant"
 
         result.transactions shouldHaveSize 1
-        result.transactions[0].amount shouldBe 500.0
+        result.transactions[0].amountMinor shouldBe 50_000L
         result.transactions[0].category shouldBe "Еда"
     }
 
@@ -155,7 +155,7 @@ class BackupManagerImportTest {
         val result = BackupManager.importFromJSON(json)
 
         result.goals shouldHaveSize 1
-        result.goals[0].initialAmount shouldBe 40000.0
+        result.goals[0].initialAmountMinor shouldBe 4_000_000L
     }
 
     @Test
@@ -165,11 +165,45 @@ class BackupManagerImportTest {
         val result = BackupManager.importFromJSON(json)
 
         result.goals shouldHaveSize 1
-        result.goals[0].initialAmount shouldBe 0.0
+        result.goals[0].initialAmountMinor shouldBe 0L
+    }
+
+    @Test
+    fun `imports old json without amountMinor`() {
+        val json = """{"formatVersion":2,"categories":[],"goals":[],"transactions":[
+            {"amount":33.33,"category":"Еда","type":"EXPENSE","date":1000,"note":"обед"}]}"""
+        val data = BackupManager.importFromJSON(json.toInputStream())
+
+        data.transactions.single().amountMinor shouldBe 3333L
+    }
+
+    @Test
+    fun `import prefers amountMinor over legacy amount`() {
+        val json = """{"formatVersion":2,"categories":[],"goals":[],"transactions":[
+            {"amount":1.0,"amountMinor":9999,"category":"Еда","type":"EXPENSE","date":1000,"note":"обед"}]}"""
+        val data = BackupManager.importFromJSON(json.toInputStream())
+
+        data.transactions.single().amountMinor shouldBe 9999L
+    }
+
+    @Test
+    fun `exports both amount and amountMinor`() {
+        val json = BackupManager.buildJSON(
+            emptyList(),
+            listOf(
+                Transaction(
+                    amountMinor = 3333L, category = "Еда",
+                    type = TransactionType.EXPENSE, date = 1000, note = "обед"
+                )
+            ),
+            emptyList()
+        )
+
+        json.contains("\"amountMinor\": 3333") shouldBe true
+        json.contains("\"formatVersion\": 2") shouldBe true
     }
 
     // ==== Round-trip: buildJSON (ядро экспорта) → importFromJSON ====
-
     @Test
     fun `export-import round-trip preserves categories transactions and goals`() {
         val categories = listOf(
@@ -184,18 +218,18 @@ class BackupManagerImportTest {
         )
         val transactions = listOf(
             Transaction(
-                id = 11, amount = 500.0, category = "Еда",
+                id = 11, amountMinor = 50_000L, category = "Еда",
                 type = TransactionType.EXPENSE, date = 1_721_200_000_000L, note = "обед"
             ),
             Transaction(
-                id = 12, amount = 150000.0, category = "Доход",
+                id = 12, amountMinor = 15_000_000L, category = "Доход",
                 type = TransactionType.INCOME, date = 1_721_300_000_000L, note = ""
             )
         )
         val goals = listOf(
             Goal(
                 id = 5, name = "Отпуск", keyword = "отпуск",
-                targetAmount = 100000.0, initialAmount = 40000.0,
+                targetAmountMinor = 10_000_000L, initialAmountMinor = 4_000_000L,
                 iconName = "Flight", colorIndex = 1
             )
         )
@@ -217,12 +251,12 @@ class BackupManagerImportTest {
 
         restored.transactions shouldHaveSize 2
         restored.transactions[0].id shouldBe 0
-        restored.transactions[0].amount shouldBe 500.0
+        restored.transactions[0].amountMinor shouldBe 50_000L
         restored.transactions[0].category shouldBe "Еда"
         restored.transactions[0].type shouldBe TransactionType.EXPENSE
         restored.transactions[0].date shouldBe 1_721_200_000_000L
         restored.transactions[0].note shouldBe "обед"
-        restored.transactions[1].amount shouldBe 150000.0
+        restored.transactions[1].amountMinor shouldBe 15_000_000L
         restored.transactions[1].type shouldBe TransactionType.INCOME
         restored.transactions[1].date shouldBe 1_721_300_000_000L
 
@@ -230,8 +264,8 @@ class BackupManagerImportTest {
         restored.goals[0].id shouldBe 0
         restored.goals[0].name shouldBe "Отпуск"
         restored.goals[0].keyword shouldBe "отпуск"
-        restored.goals[0].targetAmount shouldBe 100000.0
-        restored.goals[0].initialAmount shouldBe 40000.0
+        restored.goals[0].targetAmountMinor shouldBe 10_000_000L
+        restored.goals[0].initialAmountMinor shouldBe 4_000_000L
         restored.goals[0].iconName shouldBe "Flight"
         restored.goals[0].colorIndex shouldBe 1
     }

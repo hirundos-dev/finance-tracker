@@ -18,6 +18,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import com.example.marle.core.common.AndroidLogger
 import com.example.marle.core.common.Level
+import com.example.marle.core.common.toMinorUnits
 
 object BackupManager {
 
@@ -94,7 +95,8 @@ object BackupManager {
         val txsArray = JSONArray()
         for (tx in transactions) {
             val obj = JSONObject()
-            obj.put("amount", tx.amount)
+            obj.put("amount", tx.amountMinor / 100.0)
+            obj.put("amountMinor", tx.amountMinor)
             obj.put("category", tx.category)
             obj.put("type", tx.type.name)
             obj.put("date", tx.date)
@@ -109,8 +111,10 @@ object BackupManager {
             val obj = JSONObject()
             obj.put("name", goal.name)
             obj.put("keyword", goal.keyword)
-            obj.put("targetAmount", goal.targetAmount)
-            obj.put("initialAmount", goal.initialAmount)
+            obj.put("targetAmount", goal.targetAmountMinor / 100.0)
+            obj.put("targetAmountMinor", goal.targetAmountMinor)
+            obj.put("initialAmount", goal.initialAmountMinor / 100.0)
+            obj.put("initialAmountMinor", goal.initialAmountMinor)
             obj.put("iconName", goal.iconName)
             obj.put("colorIndex", goal.colorIndex)
             goalsArray.put(obj)
@@ -161,7 +165,7 @@ object BackupManager {
                 val obj = txsArray.getJSONObject(i)
                 val transaction = Transaction(
                     id = 0,
-                    amount = obj.getDouble("amount"),
+                    amountMinor = obj.moneyMinor("amountMinor", "amount"),
                     category = obj.getString("category"),
                     type = if (obj.getString("type") == "INCOME") TransactionType.INCOME else TransactionType.EXPENSE,
                     date = if (obj.has("date")) obj.getLong("date") else parseDate(obj.getString("dateFormatted")),
@@ -180,8 +184,8 @@ object BackupManager {
                     id = 0,
                     name = obj.getString("name"),
                     keyword = obj.getString("keyword"),
-                    targetAmount = obj.optDouble("targetAmount", 0.0),
-                    initialAmount = obj.optDouble("initialAmount", 0.0),
+                    targetAmountMinor = obj.moneyMinor("targetAmountMinor", "targetAmount"),
+                    initialAmountMinor = obj.moneyMinor("initialAmountMinor", "initialAmount"),
                     iconName = obj.optString("iconName", ""),
                     colorIndex = obj.optInt("colorIndex", 0)
                 )
@@ -191,6 +195,10 @@ object BackupManager {
 
         return BackupData(categories, transactions, goals)
     }
+
+    private fun JSONObject.moneyMinor(primary: String, legacy: String): Long =
+        if (has(primary)) getLong(primary)
+        else optDouble(legacy, 0.0).toMinorUnits()
 
     private fun saveToMediaStore(context: Context, json: String, fileName: String): Boolean {
         val resolver = context.contentResolver

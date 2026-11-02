@@ -55,13 +55,13 @@ class BackupViewModelTest {
         keywords = "кафе", iconName = "Restaurant", colorIndex = 2
     )
     private val testTransaction = Transaction(
-        id = 1, amount = 500.0, category = "Еда",
+        id = 1, amountMinor = 50_000L, category = "Еда",
         type = TransactionType.EXPENSE, date = 1000L,
         note = "обед"
     )
     private val testGoal = Goal(
         id = 1, name = "Отпуск", keyword = "путешествие",
-        targetAmount = 100000.0, iconName = "Flight", colorIndex = 0
+        targetAmountMinor = 10_000_000L, iconName = "Flight", colorIndex = 0
     )
 
     @Before

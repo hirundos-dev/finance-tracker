@@ -1,5 +1,6 @@
 package com.example.marle.feature.backup
 
+import com.example.marle.core.common.toMinorUnits
 import com.example.marle.data.Category
 import com.example.marle.data.Goal
 import com.example.marle.data.Transaction
@@ -170,14 +171,14 @@ object XlsxReader {
     private fun parseTransactions(doc: Document, shared: List<String>, errors: MutableList<String>): List<Transaction> =
         dataRows(doc, shared).mapNotNull { row ->
             val date = row["date"]?.let { toEpochMillis(it) }
-            val amount = row["amount"]?.let { toDouble(it) }
-            if (date == null || amount == null) {
+            val amountMinor = row["amount"]?.let { toMinor(it) }
+            if (date == null || amountMinor == null) {
                 errors += "transactions row skipped"
                 return@mapNotNull null
             }
             Transaction(
                 id = 0,
-                amount = amount,
+                amountMinor = amountMinor,
                 category = str(row["category"]),
                 type = typeOf(str(row["type"])),
                 date = date,
@@ -196,8 +197,8 @@ object XlsxReader {
                 id = 0,
                 name = name,
                 keyword = str(row["keyword"]),
-                targetAmount = row["targetamount"]?.let { toDouble(it) } ?: 0.0,
-                initialAmount = row["initialamount"]?.let { toDouble(it) } ?: 0.0,
+                targetAmountMinor = row["targetamount"]?.let { toMinor(it) } ?: 0L,
+                initialAmountMinor = row["initialamount"]?.let { toMinor(it) } ?: 0L,
                 iconName = str(row["iconname"]),
                 colorIndex = intOf(row["colorindex"])
             )
@@ -257,9 +258,11 @@ object XlsxReader {
         is CellValue.Str -> parseDateText(value.value)
     }
 
-    private fun toDouble(value: CellValue): Double? = when (value) {
-        is CellValue.Num -> value.value.takeIf { it.isFinite() }
-        is CellValue.Str -> value.value.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() }
+    /** Рубли из ячейки → копейки. Нераспознанное значение или переполнение — null. */
+    private fun toMinor(value: CellValue): Long? = when (value) {
+        is CellValue.Num -> runCatching { value.value.toMinorUnits() }.getOrNull()
+        is CellValue.Str -> value.value.trim().replace(',', '.').toBigDecimalOrNull()
+            ?.let { decimal -> runCatching { decimal.toMinorUnits() }.getOrNull() }
     }
 
     private fun parseDateText(text: String): Long? {
