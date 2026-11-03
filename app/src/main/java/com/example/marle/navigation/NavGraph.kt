@@ -25,10 +25,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import java.time.LocalDate
 import androidx.navigation.NavHostController
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.navArgument
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.marle.core.presentation.CashbackViewModel
 import com.example.marle.core.presentation.CategoriesViewModel
@@ -45,7 +43,6 @@ import com.example.marle.feature.settings.CurrencyScreen
 import com.example.marle.feature.settings.AboutScreen
 import com.example.marle.feature.settings.ThemeViewModel
 import com.example.marle.core.ui.navigation.Screen
-import com.example.marle.core.ui.navigation.screen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.marle.feature.backup.BackupViewModel
 import com.example.marle.feature.backup.BackupScreen
@@ -63,7 +60,7 @@ fun MarleNavGraph(
 ) {
     NavHost(
         navController = navController,
-        startDestination = Screen.Overview.route,
+        startDestination = MARLE_START_ROUTE,
         modifier = modifier
     ) {
         // Табы нижней панели — дефолтные переходы NavHost, без slide-анимаций.
@@ -111,174 +108,144 @@ fun MarleNavGraph(
             )
         }
 
-        // Остальные маршруты — стандартный slide-переход через хелпер `screen`
-        // (core/ui/navigation/ScreenTransitions.kt): повторов transition-блока больше нет.
-        screen(Screen.AddTransaction.route) {
-            AddTransaction(
-                financeViewModel = viewModel,
-                categoriesViewModel = categoriesViewModel,
-                onSaved = { navController.popBackStack() }
-            )
-        }
+        // Остальные маршруты — реестр `MarleDestination` + стандартный slide-переход
+        // через `screen` (core/ui/navigation/ScreenTransitions.kt). Регистрация
+        // обходит `entries`, поэтому новый маршрут нельзя забыть добавить в граф.
+        marleScreens { destination, backStackEntry ->
+            when (destination) {
+                MarleDestination.ADD_TRANSACTION -> AddTransaction(
+                    financeViewModel = viewModel,
+                    categoriesViewModel = categoriesViewModel,
+                    onSaved = { navController.popBackStack() }
+                )
 
-        screen(Screen.Backup.route) {
-            BackupScreen(
-                navController = navController,
-                backupViewModel = backupViewModel
-            )
-        }
+                MarleDestination.BACKUP -> BackupScreen(
+                    navController = navController,
+                    backupViewModel = backupViewModel
+                )
 
-        screen(Screen.About.route) {
-            AboutScreen(navController = navController)
-        }
+                MarleDestination.ABOUT -> AboutScreen(navController = navController)
 
-        screen(Screen.Theme.route) {
-            val themeViewModel: ThemeViewModel = hiltViewModel()
-            ThemeScreen(
-                themeViewModel = themeViewModel,
-                navController = navController
-            )
-        }
+                MarleDestination.THEME -> {
+                    val themeViewModel: ThemeViewModel = hiltViewModel()
+                    ThemeScreen(
+                        themeViewModel = themeViewModel,
+                        navController = navController
+                    )
+                }
 
-        screen(Screen.Language.route) {
-            val languageViewModel: LanguageViewModel = hiltViewModel()
-            LanguageScreen(
-                languageViewModel = languageViewModel,
-                navController = navController
-            )
-        }
+                MarleDestination.LANGUAGE -> {
+                    val languageViewModel: LanguageViewModel = hiltViewModel()
+                    LanguageScreen(
+                        languageViewModel = languageViewModel,
+                        navController = navController
+                    )
+                }
 
-        screen(Screen.Currency.route) {
-            CurrencyScreen(
-                settingsViewModel = settingsViewModel,
-                navController = navController
-            )
-        }
+                MarleDestination.CURRENCY -> CurrencyScreen(
+                    settingsViewModel = settingsViewModel,
+                    navController = navController
+                )
 
-        screen(Screen.Reminders.route) {
-            val remindersViewModel: RemindersViewModel = hiltViewModel()
-            RemindersScreen(
-                remindersViewModel = remindersViewModel,
-                navController = navController
-            )
-        }
+                MarleDestination.REMINDERS -> {
+                    val remindersViewModel: RemindersViewModel = hiltViewModel()
+                    RemindersScreen(
+                        remindersViewModel = remindersViewModel,
+                        navController = navController
+                    )
+                }
 
-        screen(Screen.OverviewBeta.route) {
-            val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
-            val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
-            OverviewBetaScreen(
-                navController = navController,
-                viewModel = viewModel,
-                cashbackViewModel = cashbackViewModel,
-                masked = privacyHideEnabled && privacyHidden
-            )
-        }
+                MarleDestination.OVERVIEW_BETA -> {
+                    val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
+                    val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
+                    OverviewBetaScreen(
+                        navController = navController,
+                        viewModel = viewModel,
+                        cashbackViewModel = cashbackViewModel,
+                        masked = privacyHideEnabled && privacyHidden
+                    )
+                }
 
-        screen(Screen.Cashback.route) {
-            CashbackScreen(
-                navController = navController,
-                viewModel = cashbackViewModel
-            )
-        }
+                MarleDestination.CASHBACK -> CashbackScreen(
+                    navController = navController,
+                    viewModel = cashbackViewModel
+                )
 
-        screen(Screen.AddCashback.route) {
-            AddCashbackScreen(
-                navController = navController,
-                viewModel = cashbackViewModel
-            )
-        }
+                MarleDestination.ADD_CASHBACK -> AddCashbackScreen(
+                    navController = navController,
+                    viewModel = cashbackViewModel
+                )
 
-        screen(
-            route = Screen.CategoryTransactions.routePattern,
-            arguments = listOf(
-                navArgument("name") { type = NavType.StringType },
-                navArgument("year") { type = NavType.IntType },
-                navArgument("month") { type = NavType.IntType }
-            )
-        ) { backStackEntry ->
-            val name = backStackEntry.arguments?.getString("name") ?: ""
-            val year = backStackEntry.arguments?.getInt("year") ?: LocalDate.now().year
-            val month = backStackEntry.arguments?.getInt("month") ?: 1
-            val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
-            val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
-            CategoryTransactionsScreen(
-                categoryName = name,
-                year = year,
-                month = month,
-                viewModel = viewModel,
-                categoriesViewModel = categoriesViewModel,
-                navController = navController,
-                privacyHideEnabled = privacyHideEnabled,
-                privacyHidden = privacyHidden
-            )
-        }
+                MarleDestination.CATEGORY_TRANSACTIONS -> {
+                    val name = backStackEntry.arguments?.getString("name") ?: ""
+                    val year = backStackEntry.arguments?.getInt("year") ?: LocalDate.now().year
+                    val month = backStackEntry.arguments?.getInt("month") ?: 1
+                    val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
+                    val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
+                    CategoryTransactionsScreen(
+                        categoryName = name,
+                        year = year,
+                        month = month,
+                        viewModel = viewModel,
+                        categoriesViewModel = categoriesViewModel,
+                        navController = navController,
+                        privacyHideEnabled = privacyHideEnabled,
+                        privacyHidden = privacyHidden
+                    )
+                }
 
-        screen(
-            route = Screen.EditTransaction.routePattern,
-            arguments = listOf(navArgument("id") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val id = backStackEntry.arguments?.getLong("id") ?: return@screen
-            EditTransactionScreen(
-                transactionId = id,
-                viewModel = viewModel,
-                categoriesViewModel = categoriesViewModel,
-                navController = navController
-            )
-        }
+                MarleDestination.EDIT_TRANSACTION -> {
+                    val id = backStackEntry.arguments?.getLong("id") ?: return@marleScreens
+                    EditTransactionScreen(
+                        transactionId = id,
+                        viewModel = viewModel,
+                        categoriesViewModel = categoriesViewModel,
+                        navController = navController
+                    )
+                }
 
-        screen(
-            route = Screen.EditCategory.routePattern,
-            arguments = listOf(navArgument("id") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val id = backStackEntry.arguments?.getLong("id") ?: return@screen
-            EditCategoryScreen(
-                categoryId = id,
-                categoriesViewModel = categoriesViewModel,
-                navController = navController
-            )
-        }
+                MarleDestination.EDIT_CATEGORY -> {
+                    val id = backStackEntry.arguments?.getLong("id") ?: return@marleScreens
+                    EditCategoryScreen(
+                        categoryId = id,
+                        categoriesViewModel = categoriesViewModel,
+                        navController = navController
+                    )
+                }
 
-        screen(Screen.AddCategory.route) {
-            AddCategoryScreen(
-                categoriesViewModel = categoriesViewModel,
-                navController = navController
-            )
-        }
+                MarleDestination.ADD_CATEGORY -> AddCategoryScreen(
+                    categoriesViewModel = categoriesViewModel,
+                    navController = navController
+                )
 
-        screen(Screen.AddGoal.route) {
-            AddGoalScreen(
-                goalsViewModel = goalsViewModel,
-                navController = navController
-            )
-        }
+                MarleDestination.ADD_GOAL -> AddGoalScreen(
+                    goalsViewModel = goalsViewModel,
+                    navController = navController
+                )
 
-        screen(
-            route = Screen.EditGoal.routePattern,
-            arguments = listOf(navArgument("id") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val id = backStackEntry.arguments?.getLong("id") ?: return@screen
-            EditGoalScreen(
-                goalId = id,
-                goalsViewModel = goalsViewModel,
-                navController = navController
-            )
-        }
+                MarleDestination.EDIT_GOAL -> {
+                    val id = backStackEntry.arguments?.getLong("id") ?: return@marleScreens
+                    EditGoalScreen(
+                        goalId = id,
+                        goalsViewModel = goalsViewModel,
+                        navController = navController
+                    )
+                }
 
-        screen(
-            route = Screen.GoalTransactions.routePattern,
-            arguments = listOf(navArgument("goalId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val goalId = backStackEntry.arguments?.getLong("goalId") ?: return@screen
-            val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
-            val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
-            GoalTransactionsScreen(
-                goalId = goalId,
-                goalsViewModel = goalsViewModel,
-                financeViewModel = viewModel,
-                navController = navController,
-                privacyHideEnabled = privacyHideEnabled,
-                privacyHidden = privacyHidden
-            )
+                MarleDestination.GOAL_TRANSACTIONS -> {
+                    val goalId = backStackEntry.arguments?.getLong("goalId") ?: return@marleScreens
+                    val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
+                    val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
+                    GoalTransactionsScreen(
+                        goalId = goalId,
+                        goalsViewModel = goalsViewModel,
+                        financeViewModel = viewModel,
+                        navController = navController,
+                        privacyHideEnabled = privacyHideEnabled,
+                        privacyHidden = privacyHidden
+                    )
+                }
+            }
         }
     }
 }
