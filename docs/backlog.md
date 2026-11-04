@@ -132,14 +132,16 @@ All items follow the template from `docs/improvement.md`.
 ---
 
 ### 2.6 `OverviewBetaScreen` маскирует суммы по одному флагу, остальные экраны — по двум
-**Status:** done (2026-10-29 — маска приведена к общему правилу)
+**Status:** done (2026-10-29 — маска приведена к общему правилу; 2026-11-04 — проверено на устройстве)
 **Источник:** вынос экранов в `:feature:overview` (2026-10-28)
 
 **Было:** на остальных экранах сумма скрывается при `privacyHideEnabled && privacyHidden` (настройка включена **и** сработал face-down-сенсор), а `OverviewBetaScreen` маскировал по одному `privacyHideEnabled` — всегда при включённой настройке, без переворота экрана.
 
 **Решение пользователя (2026-10-29):** маскировать только после face-down, как на остальных экранах.
 
-**Стало:** `NavGraph` для `OverviewBetaScreen` собирает оба флага через `collectAsStateWithLifecycle()` и передаёт `masked = privacyHideEnabled && privacyHidden`; сигнатура `OverviewBetaScreen(masked: Boolean)` не менялась. Проверка: `:app:assembleDebug` + `testDebugUnitTest` (481/0) + `:app:assembleDebugAndroidTest` + `checkModuleBoundaries` — зелёное. Поведение в бета-обзоре меняется: маска теперь снимается после переворота экрана обратно, а до первого переворота суммы видны при включённой настройке. На устройстве не проверялось.
+**Стало:** `NavGraph` для `OverviewBetaScreen` собирает оба флага через `collectAsStateWithLifecycle()` и передаёт `masked = privacyHideEnabled && privacyHidden`; сигнатура `OverviewBetaScreen(masked: Boolean)` не менялась. Проверка: `:app:assembleDebug` + `testDebugUnitTest` (481/0) + `:app:assembleDebugAndroidTest` + `checkModuleBoundaries` — зелёное. Поведение в бета-обзоре меняется: маска теперь снимается после переворота экрана обратно, а до первого переворота суммы видны при включённой настройке.
+
+**Проверено на устройстве (2026-11-04, эмулятор AVD `marle_test`, android-36):** настройка ON, переворота не было — суммы видны на обоих обзорах (Overview: `100 ₽`, `-100 ₽`; Beta: `-100 ₽`, `0 ₽`, `100 ₽`), то есть баг «маска по одному флагу» устранён. Переворот face-down (`adb emu sensor set acceleration 0:0:-9.8`) — суммы замаскированы на Overview и Beta; face-up (`0:9.8:0`) — маска **остаётся**; следующий face-down — снова показывает. На API 31+ `MaskedAmountText` использует blur, поэтому текст в семантике не меняется, а маска видна по `content-desc="Amount hidden"` — проверять нужно по нему, не по тексту. Подсказка при первой маске за процесс появляется, «Понятно» скрывает её только до конца процесса, «Больше не показывать» пишет `privacyHintNever`. Наблюдавшийся во время проверки ANR SystemUI — среда эмулятора, в crash-буфере приложения пусто.
 
 ---
 
@@ -491,6 +493,8 @@ All items follow the template from `docs/improvement.md`.
 **Открыто пользователем:** вибро-отклик на переворот — единственная точка внедрения: тоггл маски в `SettingsViewModel` (`gate.onGravity(z)` → `_privacyHidden.value = !_privacyHidden.value`), нужен permission `VIBRATE`.
 
 **Открыто по производительности:** `blur` на API < 31 — software fallback; при жабе на длинных списках — фолбэк «•••» в `MaskedAmountText` вместо blur.
+
+**Открыто (2026-11-04, найдено при проверке 2.6):** поведение и текст подсказки расходятся. Фактически переворот работает как **переключатель на каждый face-down** (`FaceDownToggleGate` реагирует только на фронт): face-up суммы не открывает, открывает только следующий face-down. А подсказка обещает «Переверни телефон ещё раз — суммы снова появятся», то есть подразумевает «лицом вверх → показать». Нужно решение владельца: (а) переписать текст подсказки под toggle-семантику, (б) изменить поведение на «face-up показывает, face-down скрывает» (правка `FaceDownToggleGate`/`SettingsViewModel`, влияет на все экраны), либо (в) оставить как есть. Без решения не менялось.
 
 ---
 
