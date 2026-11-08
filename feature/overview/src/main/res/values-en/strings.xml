@@ -4,14 +4,29 @@
     <string name="expense_title">Expenses</string>
     <string name="add_first_transaction">Add your first transaction</string>
     <string name="no_transactions_short">No transactions</string>
-    <string name="overview_beta_available_in">Available in %1$s</string>
-    <string name="overview_beta_available_per_day">Available per day</string>
-    <string name="overview_beta_toggle_mode">Toggle amount mode</string>
     <string name="expenses_title">Expenses</string>
     <string name="recent_operations_title">Recent transactions</string>
     <string name="show_all">All</string>
     <string name="tab_months">Months</string>
     <string name="tab_years">Years</string>
+
+    <string name="overview_profile">Profile</string>
+    <string name="overview_available_in">Available in %1$s</string>
+    <string name="overview_available_per_day">Available per day</string>
+    <string name="overview_toggle_mode">Toggle amount mode</string>
+    <string name="overview_tile_finance">Finance</string>
+    <string name="overview_goals_empty">No goals</string>
+    <plurals name="overview_goals_count">
+        <item quantity="one">%d goal</item>
+        <item quantity="other">%d goals</item>
+    </plurals>
+    <string name="overview_tile_smart_spending">Smart spending</string>
+    <string name="overview_tile_smart_spending_empty">No transactions yet</string>
+    <string name="overview_active_tasks">Active tasks</string>
+    <string name="overview_active_tasks_empty">No tasks yet</string>
+    <string name="overview_upcoming_events">Upcoming events</string>
+    <string name="overview_upcoming_events_subtitle">Plan for %1$s</string>
+
     <string name="cashback_widget_empty">Set up cashback</string>
     <string name="cashback_widget_title">Cashback categories</string>
     <string name="cashback_widget_range">%1$s – %2$s</string>

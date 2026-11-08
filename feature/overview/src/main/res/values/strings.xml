@@ -1,18 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Строки обзора: дашборд по месяцам/годам и бета-обзор с виджетом кешбэка. -->
+    <!-- Строки обзора: главный экран, дашборд по месяцам/годам (бета). -->
     <string name="income_title">Доходы</string>
     <string name="expense_title">Расходы</string>
     <string name="add_first_transaction">Добавьте первую транзакцию</string>
     <string name="no_transactions_short">Нет транзакций</string>
-    <string name="overview_beta_available_in">Доступно в %1$s</string>
-    <string name="overview_beta_available_per_day">Доступно на день</string>
-    <string name="overview_beta_toggle_mode">Переключить режим суммы</string>
     <string name="expenses_title">Расходы</string>
     <string name="recent_operations_title">Недавние операции</string>
     <string name="show_all">Все</string>
     <string name="tab_months">Месяцы</string>
     <string name="tab_years">Годы</string>
+
+    <!-- Главный экран -->
+    <string name="overview_profile">Профиль</string>
+    <string name="overview_available_in">Доступно в %1$s</string>
+    <string name="overview_available_per_day">Доступно на день</string>
+    <string name="overview_toggle_mode">Переключить режим суммы</string>
+    <string name="overview_tile_finance">Финансы</string>
+    <string name="overview_goals_empty">Нет целей</string>
+    <plurals name="overview_goals_count">
+        <item quantity="one">%d цель</item>
+        <item quantity="few">%d цели</item>
+        <item quantity="many">%d целей</item>
+        <item quantity="other">%d целей</item>
+    </plurals>
+    <string name="overview_tile_smart_spending">Умные траты</string>
+    <string name="overview_tile_smart_spending_empty">Пока нет операций</string>
+    <string name="overview_active_tasks">Активные задачи</string>
+    <string name="overview_active_tasks_empty">Пока нет задач</string>
+    <string name="overview_upcoming_events">Ближайшие события</string>
+    <string name="overview_upcoming_events_subtitle">План на %1$s</string>
+
+    <!-- Виджет кешбэка -->
     <string name="cashback_widget_empty">Настройте кешбэк</string>
     <string name="cashback_widget_title">Категории кешбэка</string>
     <string name="cashback_widget_range">%1$s – %2$s</string>

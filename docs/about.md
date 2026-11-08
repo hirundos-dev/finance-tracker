@@ -64,7 +64,7 @@ Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
 | `:feature:categories` | `CategoriesScreen`, `AddCategoryScreen`, `EditCategoryScreen`, `CategoryTransactionsScreen` |
 | `:feature:goals` | `GoalsScreen`, `AddGoalScreen`, `EditGoalScreen`, `GoalTransactionsScreen` |
 | `:feature:cashback` | `CashbackScreen`, `AddCashbackScreen` |
-| `:feature:overview` | `Dashboard` (route `overview`), `OverviewBetaScreen` |
+| `:feature:overview` | `OverviewScreen` (route `overview`), `Dashboard` (route `overview_beta`, бета) |
 
 ### Data Layer
 
@@ -94,8 +94,11 @@ Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
   (`:core:common/.../SafeLaunch.kt`) — try/catch + автоматический error-snackbar.
 - **Снэкбары:** `SnackbarType` определён рядом с `ShowSnackbar` в `:core:common/.../UiEvent.kt`;
   `AppSnackbarHost` собирает `UiEvent` напрямую, без `SnackbarManager`.
-- **Обзор:** агрегация на стороне SQL (без фильтрации в памяти); карусель —
-  `HorizontalPager` (peek + scale + alpha) + `Column`.
+- **Главный экран:** `OverviewScreen` собирается из компонентов `feature/overview/.../components/`;
+  сумма — `computeAvailableCard`, счётчик целей — `GoalsViewModel`, кешбэк — `CashbackViewModel`.
+  Блоки без данных остаются пустыми и не нажимаются.
+- **Обзор (бета):** `Dashboard` на маршруте `overview_beta`; агрегация на стороне SQL
+  (без фильтрации в памяти); карусель — `HorizontalPager` (peek + scale + alpha) + `Column`.
 - **Месяцы:** родительный падеж через `DateUtils.getMonthNameGenitive`
   (`:core:presentation/.../utils/DateUtils.kt`); `SimpleDateFormat`/`Date` не используются — только `java.time`.
 - **Категории:** дефолтная «Доход» сеется в БД (`isDefault = true`, миграция 7→8);
@@ -118,7 +121,7 @@ Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
 
 | Screen (файл) | Модуль | ViewModel | Route |
 |---------------|--------|-----------|-------|
-| Dashboard.kt | `:feature:overview` | FinanceViewModel | `overview` |
+| OverviewScreen.kt | `:feature:overview` | FinanceViewModel + GoalsViewModel + CashbackViewModel | `overview` |
 | History.kt | `:feature:transactions` | FinanceViewModel | `history` |
 | GoalsScreen.kt | `:feature:goals` | GoalsViewModel | `goals` |
 | AddTransaction.kt | `:feature:transactions` | FinanceViewModel | `add_transaction` |
@@ -130,7 +133,7 @@ Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
 | LanguageScreen.kt | `:feature:settings` | LanguageViewModel | `language` |
 | CurrencyScreen.kt | `:feature:settings` | SettingsViewModel | `currency` |
 | RemindersScreen.kt | `:feature:reminders` | RemindersViewModel | `reminders` |
-| OverviewBetaScreen.kt | `:feature:overview` | FinanceViewModel + CashbackViewModel | `overview_beta` |
+| Dashboard.kt | `:feature:overview` | FinanceViewModel | `overview_beta` |
 | CategoryTransactionsScreen.kt | `:feature:categories` | FinanceViewModel | `category_transactions/{name}/{year}/{month}` |
 | EditTransactionScreen.kt | `:feature:transactions` | FinanceViewModel | `edit_transaction/{id}` |
 | EditCategoryScreen.kt | `:feature:categories` | CategoriesViewModel | `edit_category/{id}` |
@@ -140,8 +143,8 @@ Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
 | GoalTransactionsScreen.kt | `:feature:goals` | GoalsViewModel + FinanceViewModel | `goal_transactions/{goalId}` |
 
 Bottom bar: Overview / History / Goals / Settings + FAB (AddTransaction).
-Backup / About / Theme / Language / Currency / Reminders / OverviewBeta — под-экраны Настроек
-(bottom bar скрыт). Утилита вкладок — `TabIndexForRoute`-логика (`core/ui`).
+Backup / About / Theme / Language / Currency / Reminders / Дашборд (бета, `overview_beta`) —
+под-экраны Настроек (bottom bar скрыт). Утилита вкладок — `TabIndexForRoute`-логика (`core/ui`).
 
 ## UI Components
 
@@ -343,7 +346,7 @@ Current version: **16**. 15 миграций (v1 → v16).
 :feature/categories/   # Categories + форма + транзакции категории
 :feature/goals/        # Goals + форма + транзакции цели
 :feature/cashback/     # CashbackScreen, AddCashbackScreen
-:feature/overview/     # Dashboard, OverviewBetaScreen
+:feature/overview/     # OverviewScreen, Dashboard (бета)
 ```
 
 Каждый `:core:*`/`:feature:*` — отдельный Gradle-модуль (`build.gradle.kts`),

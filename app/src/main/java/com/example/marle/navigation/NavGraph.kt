@@ -18,7 +18,7 @@ import com.example.marle.feature.cashback.AddCashbackScreen
 import com.example.marle.feature.cashback.CashbackScreen
 
 import com.example.marle.feature.overview.Dashboard
-import com.example.marle.feature.overview.OverviewBetaScreen
+import com.example.marle.feature.overview.OverviewScreen
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -67,11 +67,12 @@ fun MarleNavGraph(
         composable(Screen.Overview.route) {
             val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
             val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
-            Dashboard(
+            OverviewScreen(
                 viewModel = viewModel,
+                goalsViewModel = goalsViewModel,
+                cashbackViewModel = cashbackViewModel,
                 navController = navController,
-                privacyHideEnabled = privacyHideEnabled,
-                privacyHidden = privacyHidden
+                masked = privacyHideEnabled && privacyHidden
             )
         }
 
@@ -158,11 +159,11 @@ fun MarleNavGraph(
                 MarleDestination.OVERVIEW_BETA -> {
                     val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
                     val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
-                    OverviewBetaScreen(
-                        navController = navController,
+                    Dashboard(
                         viewModel = viewModel,
-                        cashbackViewModel = cashbackViewModel,
-                        masked = privacyHideEnabled && privacyHidden
+                        navController = navController,
+                        privacyHideEnabled = privacyHideEnabled,
+                        privacyHidden = privacyHidden
                     )
                 }
 

@@ -9,6 +9,32 @@
 (`core/designsystem/.../tokens/Spacing.kt`), плюс при необходимости `Dp` из палитры
 напрямую из `spacing`.
 
+## Что из этого есть в Kotlin
+
+`Spacing` и `Radius` — не полная копия шкал, а t-shirt-подмножество:
+
+```kotlin
+Spacing.xs = 4   // spacing/20
+Spacing.sm = 8   // spacing/40
+Spacing.ms = 12  // spacing/60
+Spacing.md = 16  // spacing/80
+Spacing.lg = 24  // spacing/120
+Spacing.xl = 32  // spacing/160
+
+Radius.xs = 4    // borderRadius/20
+Radius.sm = 8    // borderRadius/40
+Radius.md = 12   // borderRadius/60
+Radius.lg = 16   // borderRadius/80
+Radius.btn = 20  // borderRadius/100 (алиас buttons)
+Radius.xl = 24   // borderRadius/110
+Radius.full = 999 // borderRadius/round
+```
+
+Остальные значения (`28`, `40`, `48`, `56`, `64`, `80`, `96`, `128`…) в коде
+пишутся как `N.dp` на месте. Новые t-shirt-константы добавляются только когда
+значение повторяется минимум в трёх местах, иначе это преждевременная абстракция.
+
+
 ## spacing
 
 | Токен | dp | Токен | dp |

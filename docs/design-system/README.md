@@ -29,8 +29,8 @@ Figma: файл **Palka UI** (`list_files` → `fileKey`, он меняется 
 | [tooling.md](tooling.md) | как обновлять токены, соответствие Kotlin ↔ Figma |
 | [best-practices.md](best-practices.md) | что можно и что нельзя |
 
-Каталог компонентов — `components/`, по одному файлу на компонент: анатомия,
-токены, состояния.
+Каталог компонентов — [`components/README.md`](components/README.md), по одному файлу
+на компонент: анатомия, токены, состояния.
 
 ## Правила ведения
 
