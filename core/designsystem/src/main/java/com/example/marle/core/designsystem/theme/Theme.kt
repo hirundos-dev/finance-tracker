@@ -14,9 +14,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 // ==================== СЕМАНТИЧЕСКИЕ ЦВЕТА ====================
+// Значения — из Figma Palka UI, см. docs/design-system/foundations/colors.md
 data class SemanticColors(
     // brand
     val brandDefault: Color,
+    val brandHard: Color,
     val brandSoft: Color,
     val brandMuted: Color,
     val brandOnDefault: Color,
@@ -29,52 +31,45 @@ data class SemanticColors(
 
     // support error
     val errorDefault: Color,
+    val errorHard: Color,
     val errorSoft: Color,
     val errorMuted: Color,
     val errorOnDefault: Color,
 
     // support success
     val successDefault: Color,
+    val successHard: Color,
     val successSoft: Color,
     val successMuted: Color,
     val successOnDefault: Color,
 
     // support info
     val infoDefault: Color,
+    val infoHard: Color,
     val infoSoft: Color,
     val infoMuted: Color,
     val infoOnDefault: Color,
 
     // support warning
     val warningDefault: Color,
+    val warningHard: Color,
     val warningSoft: Color,
     val warningMuted: Color,
     val warningOnDefault: Color,
 
     // support extra
     val extraDefault: Color,
+    val extraHard: Color,
     val extraSoft: Color,
     val extraMuted: Color,
     val extraOnDefault: Color,
-
-    // special fightclub
-    val specialFightclubDefault: Color,
-    val specialFightclubSoft: Color,
-    val specialFightclubMuted: Color,
-    val specialFightclubOnDefault: Color,
-
-    // special snatch
-    val specialSnatchDefault: Color,
-    val specialSnatchSoft: Color,
-    val specialSnatchMuted: Color,
-    val specialSnatchOnDefault: Color,
 
     // outline
     val outlineDefault: Color,
     val outlineSoft: Color,
     val outlineMuted: Color,
 
-    // text
+    // text (Figma: elements/*)
     val textDefault: Color,
     val textSoft: Color,
     val textMuted: Color,
@@ -84,14 +79,10 @@ data class SemanticColors(
     val backgroundSurface01: Color,
     val backgroundSurface02: Color,
     val backgroundSurface03: Color,
-    val backgroundSurface04: Color,
-    val backgroundSurface05: Color,
 
     val backgroundElevated01: Color,
     val backgroundElevated02: Color,
     val backgroundElevated03: Color,
-    val backgroundElevated04: Color,
-    val backgroundElevated05: Color,
 
     // Тело нижней шторки (Figma bs.bottomSheet, platform iOS/android: #F7F7F7)
     val backgroundSheetBody: Color,
@@ -100,14 +91,16 @@ data class SemanticColors(
 
     val backgroundNone: Color,
 
+    // static — не меняются темой
+    val staticLight: Color,
+    val staticDark: Color,
+
     // state props
     val statePropsDisableBg: Color,
     val statePropsDisableText: Color,
 
     // alpha
     val alphaBrandDefault: Color,
-    val alphaBrandSoft: Color,
-    val alphaBrandMuted: Color,
     val alphaWhiteDefault: Color,
     val alphaWhiteSoft: Color,
     val alphaWhiteMuted: Color,
@@ -132,7 +125,7 @@ val LightElevations = ElevationTokens()
 // Тень элевации в светлой теме — тёмная (чёрная с alpha), Material-стандарт.
 // В тёмной теме тень полностью отключается: нейтральные цвета там светлые,
 // тень выглядела бы белёсой/светящейся.
-private val ShadowColor = ColorPrimitives.GrayBlack
+private val ShadowColor = ColorPrimitives.Shadow
 
 @Composable
 private fun isDarkTheme(): Boolean = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -191,206 +184,188 @@ fun Modifier.elevationShadow(
 
 enum class ElevationLevel { SMALL, MEDIUM, LARGE }
 
-// ==================== СВЕТЛАЯ ТЕМА (из color-semantic-light) ====================
+// ==================== СВЕТЛАЯ ТЕМА (из color-light) ====================
 val LightTheme = SemanticColors(
     // brand
-    brandDefault = ColorPrimitives.Brand40,
-    brandSoft = ColorPrimitives.Brand60,
-    brandMuted = ColorPrimitives.Brand80,
-    brandOnDefault = ColorPrimitives.GrayWhite,
+    brandDefault = ColorPrimitives.Brand500,
+    brandHard = ColorPrimitives.Brand800,
+    brandSoft = ColorPrimitives.Brand300,
+    brandMuted = ColorPrimitives.Brand100,
+    brandOnDefault = ColorPrimitives.Gray999,
 
     // neutral
-    neutralDefault = ColorPrimitives.Gray20,
-    neutralSoft = ColorPrimitives.Gray40,
-    neutralMuted = ColorPrimitives.Gray80,
-    neutralOnDefault = ColorPrimitives.GrayWhite,
+    neutralDefault = ColorPrimitives.Gray900,
+    neutralSoft = ColorPrimitives.Gray400,
+    neutralMuted = ColorPrimitives.Gray200,
+    neutralOnDefault = ColorPrimitives.Gray100,
 
     // error
-    errorDefault = ColorPrimitives.Error40,
-    errorSoft = ColorPrimitives.Error60,
-    errorMuted = ColorPrimitives.Error80,
-    errorOnDefault = ColorPrimitives.GrayWhite,
+    errorDefault = ColorPrimitives.Error500,
+    errorHard = ColorPrimitives.Error800,
+    errorSoft = ColorPrimitives.Error300,
+    errorMuted = ColorPrimitives.Error100,
+    errorOnDefault = ColorPrimitives.Gray900,
 
     // success
-    successDefault = ColorPrimitives.Success40,
-    successSoft = ColorPrimitives.Success60,
-    successMuted = ColorPrimitives.Success80,
-    successOnDefault = ColorPrimitives.GrayWhite,
+    successDefault = ColorPrimitives.Success500,
+    successHard = ColorPrimitives.Success800,
+    successSoft = ColorPrimitives.Success300,
+    successMuted = ColorPrimitives.Success100,
+    successOnDefault = ColorPrimitives.Gray900,
 
     // info
-    infoDefault = ColorPrimitives.Info40,
-    infoSoft = ColorPrimitives.Info60,
-    infoMuted = ColorPrimitives.Info80,
-    infoOnDefault = ColorPrimitives.GrayWhite,
+    infoDefault = ColorPrimitives.Info500,
+    infoHard = ColorPrimitives.Info800,
+    infoSoft = ColorPrimitives.Info300,
+    infoMuted = ColorPrimitives.Info100,
+    infoOnDefault = ColorPrimitives.Gray50,
 
     // warning
-    warningDefault = ColorPrimitives.Warning40,
-    warningSoft = ColorPrimitives.Warning60,
-    warningMuted = ColorPrimitives.Warning80,
-    warningOnDefault = ColorPrimitives.GrayWhite,
+    warningDefault = ColorPrimitives.Warning500,
+    warningHard = ColorPrimitives.Warning800,
+    warningSoft = ColorPrimitives.Warning300,
+    warningMuted = ColorPrimitives.Warning100,
+    warningOnDefault = ColorPrimitives.Gray900,
 
     // extra
-    extraDefault = ColorPrimitives.Extra40,
-    extraSoft = ColorPrimitives.Extra60,
-    extraMuted = ColorPrimitives.Extra80,
-    extraOnDefault = ColorPrimitives.GrayWhite,
-
-    // special fightclub
-    specialFightclubDefault = ColorPrimitives.Fightclub40,
-    specialFightclubSoft = ColorPrimitives.Fightclub60,
-    specialFightclubMuted = ColorPrimitives.Fightclub80,
-    specialFightclubOnDefault = ColorPrimitives.GrayWhite,
-
-    // special snatch
-    specialSnatchDefault = ColorPrimitives.Snatch40,
-    specialSnatchSoft = ColorPrimitives.Snatch60,
-    specialSnatchMuted = ColorPrimitives.Snatch80,
-    specialSnatchOnDefault = ColorPrimitives.GrayWhite,
+    extraDefault = ColorPrimitives.Extra500,
+    extraHard = ColorPrimitives.Extra800,
+    extraSoft = ColorPrimitives.Extra300,
+    extraMuted = ColorPrimitives.Extra100,
+    extraOnDefault = ColorPrimitives.Gray50,
 
     // outline
-    outlineDefault = ColorPrimitives.Gray70,
-    outlineSoft = ColorPrimitives.Gray80,
-    outlineMuted = ColorPrimitives.Gray90,
+    outlineDefault = ColorPrimitives.Gray200,
+    outlineSoft = ColorPrimitives.Gray100,
+    outlineMuted = ColorPrimitives.Gray50,
 
     // text
-    textDefault = ColorPrimitives.Gray10,
-    textSoft = ColorPrimitives.Gray40,
-    textMuted = ColorPrimitives.Gray60,
-    textInverted = ColorPrimitives.Gray98,
+    textDefault = ColorPrimitives.Gray900,
+    textSoft = ColorPrimitives.Gray600,
+    textMuted = ColorPrimitives.Gray400,
+    textInverted = ColorPrimitives.Gray50,
 
     // background
-    backgroundSurface01 = ColorPrimitives.GrayWhite,
-    backgroundSurface02 = ColorPrimitives.Gray98,
-    backgroundSurface03 = ColorPrimitives.Gray90,
-    backgroundSurface04 = ColorPrimitives.Gray80,
-    backgroundSurface05 = ColorPrimitives.Gray70,
+    backgroundSurface01 = ColorPrimitives.Gray50,
+    backgroundSurface02 = ColorPrimitives.Gray100,
+    backgroundSurface03 = ColorPrimitives.Gray200,
 
-    backgroundElevated01 = ColorPrimitives.GrayWhite,
-    backgroundElevated02 = ColorPrimitives.GrayWhite,
-    backgroundElevated03 = ColorPrimitives.GrayWhite,
-    backgroundElevated04 = ColorPrimitives.GrayWhite,
-    backgroundElevated05 = ColorPrimitives.GrayWhite,
+    backgroundElevated01 = ColorPrimitives.Gray0,
+    backgroundElevated02 = ColorPrimitives.Gray0,
+    backgroundElevated03 = ColorPrimitives.Gray0,
 
-    backgroundSheetBody = ColorPrimitives.Gray95,
-    backgroundSheetHandle = ColorPrimitives.Gray85,
+    backgroundSheetBody = ColorPrimitives.SheetBody,
+    backgroundSheetHandle = ColorPrimitives.SheetHandle,
 
-    backgroundNone = Color(0x00FFFFFF),
+    backgroundNone = ColorPrimitives.Gray0,
+
+    staticLight = ColorPrimitives.Gray0,
+    staticDark = ColorPrimitives.Gray900,
 
     // state props
-    statePropsDisableBg = ColorPrimitives.Gray90,
-    statePropsDisableText = ColorPrimitives.Gray70,
+    statePropsDisableBg = ColorPrimitives.Gray100,
+    statePropsDisableText = ColorPrimitives.Gray300,
 
     // alpha
-    alphaBrandDefault = ColorPrimitives.AlphaBrand50,
-    alphaBrandSoft = ColorPrimitives.AlphaBrand30,
-    alphaBrandMuted = ColorPrimitives.AlphaBrand10,
-    alphaWhiteDefault = ColorPrimitives.AlphaWhite50,
-    alphaWhiteSoft = ColorPrimitives.AlphaWhite30,
-    alphaWhiteMuted = ColorPrimitives.AlphaWhite10,
-    alphaBlackDefault = ColorPrimitives.AlphaBlack50,
-    alphaBlackSoft = ColorPrimitives.AlphaBlack30,
-    alphaBlackMuted = ColorPrimitives.AlphaBlack10,
+    alphaBrandDefault = ColorPrimitives.Brand500.copy(alpha = 0.16f),
+    alphaWhiteDefault = ColorPrimitives.Gray0.copy(alpha = 0.90f),
+    alphaWhiteSoft = ColorPrimitives.Gray0.copy(alpha = 0.50f),
+    alphaWhiteMuted = ColorPrimitives.Gray0.copy(alpha = 0.16f),
+    alphaBlackDefault = ColorPrimitives.Gray999.copy(alpha = 0.90f),
+    alphaBlackSoft = ColorPrimitives.Gray999.copy(alpha = 0.50f),
+    alphaBlackMuted = ColorPrimitives.Gray999.copy(alpha = 0.16f),
 )
 
-// ==================== ТЁМНАЯ ТЕМА (из color-semantic-dark) ====================
+// ==================== ТЁМНАЯ ТЕМА (из color-dark) ====================
 val DarkTheme = SemanticColors(
     // brand
-    brandDefault = ColorPrimitives.Brand40,
-    brandSoft = ColorPrimitives.Brand30,
-    brandMuted = ColorPrimitives.Brand15,
-    brandOnDefault = ColorPrimitives.Gray90,
+    brandDefault = ColorPrimitivesDark.Brand500,
+    brandHard = ColorPrimitivesDark.Brand200,
+    brandSoft = ColorPrimitivesDark.Brand800,
+    brandMuted = ColorPrimitivesDark.Brand900,
+    brandOnDefault = ColorPrimitives.Gray999,
 
     // neutral
-    neutralDefault = ColorPrimitives.Gray90,
-    neutralSoft = ColorPrimitives.Gray70,
-    neutralMuted = ColorPrimitives.Gray15,
-    neutralOnDefault = ColorPrimitives.Gray20,
+    neutralDefault = ColorPrimitives.Gray500,
+    neutralSoft = ColorPrimitives.Gray700,
+    neutralMuted = ColorPrimitives.Gray900,
+    neutralOnDefault = ColorPrimitives.Gray999,
 
     // error
-    errorDefault = ColorPrimitives.Error30,
-    errorSoft = ColorPrimitives.Error50,
-    errorMuted = ColorPrimitives.Error15,
-    errorOnDefault = ColorPrimitives.Gray90,
+    errorDefault = ColorPrimitivesDark.Error500,
+    errorHard = ColorPrimitivesDark.Error200,
+    errorSoft = ColorPrimitivesDark.Error800,
+    errorMuted = ColorPrimitivesDark.Error900,
+    errorOnDefault = ColorPrimitives.Gray900,
 
     // success
-    successDefault = ColorPrimitives.Success30,
-    successSoft = ColorPrimitives.Success50,
-    successMuted = ColorPrimitives.Success15,
-    successOnDefault = ColorPrimitives.Gray90,
+    successDefault = ColorPrimitivesDark.Success500,
+    successHard = ColorPrimitivesDark.Success200,
+    successSoft = ColorPrimitivesDark.Success800,
+    successMuted = ColorPrimitivesDark.Success900,
+    successOnDefault = ColorPrimitives.Gray900,
 
     // info
-    infoDefault = ColorPrimitives.Info30,
-    infoSoft = ColorPrimitives.Info50,
-    infoMuted = ColorPrimitives.Info15,
-    infoOnDefault = ColorPrimitives.Gray90,
+    infoDefault = ColorPrimitivesDark.Info500,
+    infoHard = ColorPrimitivesDark.Info200,
+    infoSoft = ColorPrimitivesDark.Info800,
+    infoMuted = ColorPrimitivesDark.Info900,
+    infoOnDefault = ColorPrimitives.Gray50,
 
     // warning
-    warningDefault = ColorPrimitives.Warning30,
-    warningSoft = ColorPrimitives.Warning50,
-    warningMuted = ColorPrimitives.Warning15,
-    warningOnDefault = ColorPrimitives.Gray90,
+    warningDefault = ColorPrimitivesDark.Warning500,
+    warningHard = ColorPrimitivesDark.Warning200,
+    warningSoft = ColorPrimitivesDark.Warning800,
+    warningMuted = ColorPrimitivesDark.Warning900,
+    warningOnDefault = ColorPrimitives.Gray900,
 
     // extra
-    extraDefault = ColorPrimitives.Extra30,
-    extraSoft = ColorPrimitives.Extra50,
-    extraMuted = ColorPrimitives.Extra15,
-    extraOnDefault = ColorPrimitives.Gray90,
-
-    // special fightclub
-    specialFightclubDefault = ColorPrimitives.Fightclub30,
-    specialFightclubSoft = ColorPrimitives.Fightclub40,
-    specialFightclubMuted = ColorPrimitives.Fightclub15,
-    specialFightclubOnDefault = ColorPrimitives.Gray90,
-
-    // special snatch
-    specialSnatchDefault = ColorPrimitives.Snatch40,
-    specialSnatchSoft = ColorPrimitives.Snatch60,
-    specialSnatchMuted = ColorPrimitives.Snatch80,
-    specialSnatchOnDefault = ColorPrimitives.Gray90,
+    extraDefault = ColorPrimitivesDark.Extra500,
+    extraHard = ColorPrimitivesDark.Extra200,
+    extraSoft = ColorPrimitivesDark.Extra800,
+    extraMuted = ColorPrimitivesDark.Extra900,
+    extraOnDefault = ColorPrimitives.Gray50,
 
     // outline
-    outlineDefault = ColorPrimitives.Gray30,
-    outlineSoft = ColorPrimitives.Gray20,
-    outlineMuted = ColorPrimitives.Gray10,
+    outlineDefault = ColorPrimitives.Gray700,
+    outlineSoft = ColorPrimitives.Gray800,
+    outlineMuted = ColorPrimitives.Gray900,
 
     // text
-    textDefault = ColorPrimitives.Gray90,
-    textSoft = ColorPrimitives.Gray80,
-    textMuted = ColorPrimitives.Gray60,
-    textInverted = ColorPrimitives.Gray20,
+    textDefault = ColorPrimitives.Gray50,
+    textSoft = ColorPrimitives.Gray400,
+    textMuted = ColorPrimitives.Gray700,
+    textInverted = ColorPrimitives.Gray900,
 
     // background
-    backgroundSurface01 = ColorPrimitives.Gray10,
-    backgroundSurface02 = ColorPrimitives.Gray15,
-    backgroundSurface03 = ColorPrimitives.Gray20,
-    backgroundSurface04 = ColorPrimitives.Gray30,
-    backgroundSurface05 = ColorPrimitives.Gray40,
+    backgroundSurface01 = ColorPrimitives.Gray999,
+    backgroundSurface02 = ColorPrimitives.Gray999,
+    backgroundSurface03 = ColorPrimitives.Gray999,
 
-    backgroundElevated01 = ColorPrimitives.Gray10,
-    backgroundElevated02 = ColorPrimitives.Gray15,
-    backgroundElevated03 = ColorPrimitives.Gray20,
-    backgroundElevated04 = ColorPrimitives.Gray30,
-    backgroundElevated05 = ColorPrimitives.Gray40,
+    backgroundElevated01 = ColorPrimitives.Gray900,
+    backgroundElevated02 = ColorPrimitives.Gray800,
+    backgroundElevated03 = ColorPrimitives.Gray700,
 
-    backgroundSheetBody = ColorPrimitives.Gray10,
-    backgroundSheetHandle = ColorPrimitives.Gray20,
+    backgroundSheetBody = ColorPrimitives.Gray999,
+    backgroundSheetHandle = ColorPrimitives.Gray900,
 
-    backgroundNone = Color(0x00FFFFFF),
+    backgroundNone = ColorPrimitives.Gray999,
+
+    staticLight = ColorPrimitives.Gray0,
+    staticDark = ColorPrimitives.Gray900,
 
     // state props
-    statePropsDisableBg = ColorPrimitives.Gray15,
-    statePropsDisableText = ColorPrimitives.Gray40,
+    statePropsDisableBg = ColorPrimitives.Gray900,
+    statePropsDisableText = ColorPrimitives.Gray800,
 
     // alpha
-    alphaBrandDefault = ColorPrimitives.AlphaBrand50,
-    alphaBrandSoft = ColorPrimitives.AlphaBrand30,
-    alphaBrandMuted = ColorPrimitives.AlphaBrand10,
-    alphaWhiteDefault = ColorPrimitives.AlphaWhite50,
-    alphaWhiteSoft = ColorPrimitives.AlphaWhite20,
-    alphaWhiteMuted = ColorPrimitives.AlphaWhite10,
-    alphaBlackDefault = ColorPrimitives.AlphaBlack50,
-    alphaBlackSoft = ColorPrimitives.AlphaBlack30,
-    alphaBlackMuted = ColorPrimitives.AlphaBlack10,
+    alphaBrandDefault = ColorPrimitivesDark.Brand500.copy(alpha = 0.16f),
+    alphaWhiteDefault = ColorPrimitives.Gray0.copy(alpha = 0.90f),
+    alphaWhiteSoft = ColorPrimitives.Gray0.copy(alpha = 0.50f),
+    alphaWhiteMuted = ColorPrimitives.Gray0.copy(alpha = 0.16f),
+    alphaBlackDefault = ColorPrimitives.Gray999.copy(alpha = 0.90f),
+    alphaBlackSoft = ColorPrimitives.Gray999.copy(alpha = 0.50f),
+    alphaBlackMuted = ColorPrimitives.Gray999.copy(alpha = 0.16f),
 )
 
 // ==================== MATERIAL3 COLOR SCHEME (из semantic токенов) ====================
@@ -398,10 +373,10 @@ val DarkTheme = SemanticColors(
 // RadioButton и default-цвет Text) с выбранной темой приложения.
 // Главное: onSurface = textDefault, чтобы Text без явного color наследовал корректный цвет.
 val LightColorScheme = lightColorScheme(
-    primary = ColorPrimitives.Brand40,
-    onPrimary = ColorPrimitives.GrayWhite,
-    primaryContainer = ColorPrimitives.Brand90,
-    onPrimaryContainer = ColorPrimitives.Brand10,
+    primary = LightTheme.brandDefault,
+    onPrimary = LightTheme.brandOnDefault,
+    primaryContainer = LightTheme.brandMuted,
+    onPrimaryContainer = LightTheme.brandHard,
 
     onSurface = LightTheme.textDefault,
     onSurfaceVariant = LightTheme.textSoft,
@@ -422,10 +397,10 @@ val LightColorScheme = lightColorScheme(
 
 // ==================== ТЁМНАЯ MATERIAL3 COLOR SCHEME ====================
 val DarkColorScheme = darkColorScheme(
-    primary = ColorPrimitives.Brand40,
-    onPrimary = ColorPrimitives.Gray90,
-    primaryContainer = ColorPrimitives.Brand90,
-    onPrimaryContainer = ColorPrimitives.Brand10,
+    primary = DarkTheme.brandDefault,
+    onPrimary = DarkTheme.brandOnDefault,
+    primaryContainer = DarkTheme.brandMuted,
+    onPrimaryContainer = DarkTheme.brandHard,
 
     onSurface = DarkTheme.textDefault,
     onSurfaceVariant = DarkTheme.textSoft,
