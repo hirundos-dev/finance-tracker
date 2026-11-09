@@ -9,6 +9,7 @@ import com.example.marle.data.Category
 import com.example.marle.data.Goal
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
+import com.example.marle.data.CashbackBackupData
 import java.io.File
 import java.io.InputStream
 import java.time.Instant
@@ -22,7 +23,11 @@ data class BackupData(
     val categories: List<Category> = emptyList(),
     val transactions: List<Transaction> = emptyList(),
     val goals: List<Goal> = emptyList(),
-    val errors: List<String> = emptyList()
+    val errors: List<String> = emptyList(),
+    /** `null` — в файле не было блока кешбэка (старый формат). */
+    val cashback: CashbackBackupData? = null,
+    /** `null` — в файле не было блока настроек (CSV/XLSX и старый JSON). */
+    val settings: BackupSettings? = null
 )
 
 object CSVHelper {

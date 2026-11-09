@@ -17,19 +17,33 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import com.example.marle.core.common.AndroidLogger
+import com.example.marle.core.common.Currency
+import com.example.marle.core.common.LanguageMode
 import com.example.marle.core.common.Level
+import com.example.marle.core.common.ThemeMode
 import com.example.marle.core.common.toMinorUnits
+import com.example.marle.data.Bank
+import com.example.marle.data.CashbackBackupData
+import com.example.marle.data.CashbackBackupEntry
+import com.example.marle.data.CashbackCategory
 
 object BackupManager {
 
     private val logger = AndroidLogger.getLogger(BackupManager::class.java.name)
-    private const val FORMAT_VERSION = 2
+    private const val FORMAT_VERSION = 3
 
-    fun exportToJSON(context: Context, categories: List<Category>, transactions: List<Transaction>, goals: List<Goal> = emptyList()): String? {
+    fun exportToJSON(
+        context: Context,
+        categories: List<Category>,
+        transactions: List<Transaction>,
+        goals: List<Goal> = emptyList(),
+        cashback: CashbackBackupData? = null,
+        settings: BackupSettings? = null
+    ): String? {
         return try {
             val fileName = "backup_${System.currentTimeMillis()}.json"
 
-            val json = buildJSON(categories, transactions, goals)
+            val json = buildJSON(categories, transactions, goals, cashback, settings)
 
             val saved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 saveToMediaStore(context, json, fileName)
@@ -73,7 +87,13 @@ object BackupManager {
      * `internal` — чтобы round-trip (buildJSON → importFromJSON) покрывался
      * JVM-тестами, как `CSVHelper.writeContent`.
      */
-    internal fun buildJSON(categories: List<Category>, transactions: List<Transaction>, goals: List<Goal>): String {
+    internal fun buildJSON(
+        categories: List<Category>,
+        transactions: List<Transaction>,
+        goals: List<Goal>,
+        cashback: CashbackBackupData? = null,
+        settings: BackupSettings? = null
+    ): String {
         val root = JSONObject()
 
         root.put("formatVersion", FORMAT_VERSION)
@@ -121,7 +141,70 @@ object BackupManager {
         }
         root.put("goals", goalsArray)
 
+        if (cashback != null) {
+            root.put("cashback", cashback.toJson())
+        }
+        if (settings != null) {
+            root.put("settings", settings.toJson())
+        }
+
         return root.toString(2)
+    }
+
+    private fun CashbackBackupData.toJson(): JSONObject {
+        val banksArray = JSONArray()
+        for (bank in banks) {
+            banksArray.put(
+                JSONObject()
+                    .put("name", bank.name)
+                    .put("presetKey", bank.presetKey)
+                    .put("colorIndex", bank.colorIndex)
+                    .put("logoKey", bank.logoKey)
+                    .put("isCustom", bank.isCustom)
+            )
+        }
+
+        val categoriesArray = JSONArray()
+        for (category in categories) {
+            categoriesArray.put(
+                JSONObject()
+                    .put("name", category.name)
+                    .put("presetKey", category.presetKey)
+                    .put("isCustom", category.isCustom)
+                    .put("iconName", category.iconName)
+                    .put("colorIndex", category.colorIndex)
+            )
+        }
+
+        val entriesArray = JSONArray()
+        for (entry in entries) {
+            entriesArray.put(
+                JSONObject()
+                    .put("bank", entry.bankName)
+                    .put("category", entry.categoryName)
+                    .put("percent", entry.percent)
+                    .put("year", entry.year)
+                    .put("month", entry.month)
+            )
+        }
+
+        return JSONObject()
+            .put("banks", banksArray)
+            .put("categories", categoriesArray)
+            .put("entries", entriesArray)
+    }
+
+    private fun BackupSettings.toJson(): JSONObject {
+        val obj = JSONObject()
+        themeMode?.let { obj.put("themeMode", it.name) }
+        languageMode?.let { obj.put("languageMode", it.name) }
+        currency?.let { obj.put("currency", it.name) }
+        privacyHideEnabled?.let { obj.put("privacyHideEnabled", it) }
+        idleRemindersEnabled?.let { obj.put("idleRemindersEnabled", it) }
+        backupRemindersEnabled?.let { obj.put("backupRemindersEnabled", it) }
+        idleThresholdDays?.let { obj.put("idleThresholdDays", it) }
+        backupThresholdDays?.let { obj.put("backupThresholdDays", it) }
+        return obj
     }
 
     private fun parseJSON(jsonString: String): BackupData {
@@ -136,7 +219,8 @@ object BackupManager {
         // конфиг) раньше молча превращался в пустой BackupData, а в режиме
         // RESTORE пустой разбор стирал базу. Настоящий бэкап всегда содержит
         // хотя бы один из этих ключей — buildJSON пишет все три.
-        if (!root.has("categories") && !root.has("transactions") && !root.has("goals")) {
+        val knownKeys = listOf("categories", "transactions", "goals", "cashback", "settings")
+        if (knownKeys.none { root.has(it) }) {
             throw IllegalArgumentException("Not a marle backup file")
         }
 
@@ -193,8 +277,111 @@ object BackupManager {
             }
         }
 
-        return BackupData(categories, transactions, goals)
+        return BackupData(
+            categories = categories,
+            transactions = transactions,
+            goals = goals,
+            cashback = parseCashback(root),
+            settings = parseSettings(root)
+        )
     }
+
+    private fun parseCashback(root: JSONObject): CashbackBackupData? {
+        val obj = root.optJSONObject("cashback") ?: return null
+
+        val banks = mutableListOf<Bank>()
+        val banksArray = obj.optJSONArray("banks")
+        if (banksArray != null) {
+            for (i in 0 until banksArray.length()) {
+                val bank = banksArray.optJSONObject(i) ?: continue
+                val name = bank.optString("name", "").trim()
+                if (name.isEmpty()) continue
+                banks.add(
+                    Bank(
+                        id = 0,
+                        name = name,
+                        presetKey = bank.optString("presetKey", ""),
+                        colorIndex = bank.optInt("colorIndex", 0),
+                        logoKey = bank.optString("logoKey", ""),
+                        isCustom = bank.optBoolean("isCustom", true)
+                    )
+                )
+            }
+        }
+
+        val categories = mutableListOf<CashbackCategory>()
+        val categoriesArray = obj.optJSONArray("categories")
+        if (categoriesArray != null) {
+            for (i in 0 until categoriesArray.length()) {
+                val category = categoriesArray.optJSONObject(i) ?: continue
+                val name = category.optString("name", "").trim()
+                if (name.isEmpty()) continue
+                categories.add(
+                    CashbackCategory(
+                        id = 0,
+                        name = name,
+                        presetKey = category.optString("presetKey", ""),
+                        isCustom = category.optBoolean("isCustom", true),
+                        iconName = category.optString("iconName", ""),
+                        colorIndex = category.optInt("colorIndex", -1)
+                    )
+                )
+            }
+        }
+
+        val entries = mutableListOf<CashbackBackupEntry>()
+        val entriesArray = obj.optJSONArray("entries")
+        if (entriesArray != null) {
+            for (i in 0 until entriesArray.length()) {
+                val entry = entriesArray.optJSONObject(i) ?: continue
+                val bankName = entry.optString("bank", "").trim()
+                val categoryName = entry.optString("category", "").trim()
+                val percent = entry.optDouble("percent", Double.NaN)
+                val year = entry.optInt("year", 0)
+                val month = entry.optInt("month", 0)
+                if (bankName.isEmpty() || categoryName.isEmpty()) continue
+                if (percent.isNaN() || percent !in 0.0..100.0) continue
+                if (year <= 0 || month !in 1..12) continue
+                entries.add(
+                    CashbackBackupEntry(
+                        bankName = bankName,
+                        categoryName = categoryName,
+                        percent = percent,
+                        year = year,
+                        month = month
+                    )
+                )
+            }
+        }
+
+        return CashbackBackupData(banks = banks, categories = categories, entries = entries)
+    }
+
+    private fun parseSettings(root: JSONObject): BackupSettings? {
+        val obj = root.optJSONObject("settings") ?: return null
+        return BackupSettings(
+            themeMode = obj.optEnum("themeMode"),
+            languageMode = obj.optEnum("languageMode"),
+            currency = obj.optEnum("currency"),
+            privacyHideEnabled = obj.optBooleanOrNull("privacyHideEnabled"),
+            idleRemindersEnabled = obj.optBooleanOrNull("idleRemindersEnabled"),
+            backupRemindersEnabled = obj.optBooleanOrNull("backupRemindersEnabled"),
+            idleThresholdDays = obj.optIntOrNull("idleThresholdDays"),
+            backupThresholdDays = obj.optIntOrNull("backupThresholdDays")
+        )
+    }
+
+    private inline fun <reified T : Enum<T>> JSONObject.optEnum(key: String): T? {
+        if (!has(key) || isNull(key)) return null
+        val raw = optString(key, "")
+        return enumValues<T>().firstOrNull { it.name == raw }
+    }
+
+    private fun JSONObject.optBooleanOrNull(key: String): Boolean? =
+        if (has(key) && !isNull(key)) getBoolean(key) else null
+
+    private fun JSONObject.optIntOrNull(key: String): Int? =
+        if (has(key) && !isNull(key)) getInt(key) else null
 
     private fun JSONObject.moneyMinor(primary: String, legacy: String): Long =
         if (has(primary)) getLong(primary)
