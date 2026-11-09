@@ -1,5 +1,9 @@
 package com.example.marle.feature.backup
 
+import com.example.marle.data.Bank
+import com.example.marle.data.CashbackBackupData
+import com.example.marle.data.CashbackBackupEntry
+import com.example.marle.data.CashbackCategory
 import com.example.marle.data.Category
 import com.example.marle.data.Goal
 import com.example.marle.data.Transaction
@@ -9,9 +13,9 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 /**
- * Минимальный OOXML-писатель: три листа (Categories/Transactions/Goals), текст —
- * inline-строки (Excel их не исполняет как формулы), числа — числовые ячейки,
- * даты — serial-значения со стилем. Без внешних зависимостей.
+ * Минимальный OOXML-писатель: шесть листов (Categories/Transactions/Goals и три
+ * листа кешбэка), текст — inline-строки (Excel их не исполняет как формулы),
+ * числа — числовые ячейки, даты — serial-значения со стилем. Без внешних зависимостей.
  */
 object XlsxWriter {
 
@@ -25,7 +29,8 @@ object XlsxWriter {
     fun write(
         categories: List<Category>,
         transactions: List<Transaction>,
-        goals: List<Goal> = emptyList()
+        goals: List<Goal> = emptyList(),
+        cashback: CashbackBackupData = CashbackBackupData()
     ): ByteArray {
         val parts = linkedMapOf(
             "[Content_Types].xml" to contentTypes(),
@@ -37,7 +42,10 @@ object XlsxWriter {
             "xl/styles.xml" to styles(),
             "xl/worksheets/sheet1.xml" to categoriesSheet(categories),
             "xl/worksheets/sheet2.xml" to transactionsSheet(transactions),
-            "xl/worksheets/sheet3.xml" to goalsSheet(goals)
+            "xl/worksheets/sheet3.xml" to goalsSheet(goals),
+            "xl/worksheets/sheet4.xml" to cashbackBanksSheet(cashback.banks),
+            "xl/worksheets/sheet5.xml" to cashbackCategoriesSheet(cashback.categories),
+            "xl/worksheets/sheet6.xml" to cashbackEntriesSheet(cashback.entries)
         )
 
         val out = ByteArrayOutputStream()
@@ -83,6 +91,36 @@ object XlsxWriter {
             listOf(
                 Cell.Text(g.name), Cell.Text(g.keyword), Cell.Number(g.targetAmountMinor / 100.0),
                 Cell.Text(g.iconName), Cell.Number(g.colorIndex.toDouble()), Cell.Number(g.initialAmountMinor / 100.0)
+            )
+        }
+    )
+
+    private fun cashbackBanksSheet(banks: List<Bank>): String = sheet(
+        header = listOf("name", "presetKey", "colorIndex", "logoKey", "isCustom"),
+        rows = banks.map { b ->
+            listOf(
+                Cell.Text(b.name), Cell.Text(b.presetKey), Cell.Number(b.colorIndex.toDouble()),
+                Cell.Text(b.logoKey), Cell.Text(b.isCustom.toString())
+            )
+        }
+    )
+
+    private fun cashbackCategoriesSheet(categories: List<CashbackCategory>): String = sheet(
+        header = listOf("name", "presetKey", "isCustom", "iconName", "colorIndex"),
+        rows = categories.map { c ->
+            listOf(
+                Cell.Text(c.name), Cell.Text(c.presetKey), Cell.Text(c.isCustom.toString()),
+                Cell.Text(c.iconName), Cell.Number(c.colorIndex.toDouble())
+            )
+        }
+    )
+
+    private fun cashbackEntriesSheet(entries: List<CashbackBackupEntry>): String = sheet(
+        header = listOf("bank", "category", "percent", "year", "month"),
+        rows = entries.map { e ->
+            listOf(
+                Cell.Text(e.bankName), Cell.Text(e.categoryName), Cell.Number(e.percent),
+                Cell.Number(e.year.toDouble()), Cell.Number(e.month.toDouble())
             )
         }
     )
@@ -152,6 +190,9 @@ object XlsxWriter {
         "<Override PartName=\"/xl/worksheets/sheet1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>" +
         "<Override PartName=\"/xl/worksheets/sheet2.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>" +
         "<Override PartName=\"/xl/worksheets/sheet3.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>" +
+        "<Override PartName=\"/xl/worksheets/sheet4.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>" +
+        "<Override PartName=\"/xl/worksheets/sheet5.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>" +
+        "<Override PartName=\"/xl/worksheets/sheet6.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>" +
         "<Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\"/>" +
         "<Override PartName=\"/docProps/core.xml\" ContentType=\"application/vnd.openxmlformats-package.core-properties+xml\"/>" +
         "<Override PartName=\"/docProps/app.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.extended-properties+xml\"/>" +
@@ -169,6 +210,9 @@ object XlsxWriter {
         "<sheet name=\"Categories\" sheetId=\"1\" r:id=\"rId1\"/>" +
         "<sheet name=\"Transactions\" sheetId=\"2\" r:id=\"rId2\"/>" +
         "<sheet name=\"Goals\" sheetId=\"3\" r:id=\"rId3\"/>" +
+        "<sheet name=\"CashbackBanks\" sheetId=\"4\" r:id=\"rId4\"/>" +
+        "<sheet name=\"CashbackCategories\" sheetId=\"5\" r:id=\"rId5\"/>" +
+        "<sheet name=\"CashbackEntries\" sheetId=\"6\" r:id=\"rId6\"/>" +
         "</sheets></workbook>"
 
     private fun workbookRels(): String = XML_DECL +
@@ -176,7 +220,10 @@ object XlsxWriter {
         "<Relationship Id=\"rId1\" Type=\"$NS_REL/worksheet\" Target=\"worksheets/sheet1.xml\"/>" +
         "<Relationship Id=\"rId2\" Type=\"$NS_REL/worksheet\" Target=\"worksheets/sheet2.xml\"/>" +
         "<Relationship Id=\"rId3\" Type=\"$NS_REL/worksheet\" Target=\"worksheets/sheet3.xml\"/>" +
-        "<Relationship Id=\"rId4\" Type=\"$NS_REL/styles\" Target=\"styles.xml\"/>" +
+        "<Relationship Id=\"rId4\" Type=\"$NS_REL/worksheet\" Target=\"worksheets/sheet4.xml\"/>" +
+        "<Relationship Id=\"rId5\" Type=\"$NS_REL/worksheet\" Target=\"worksheets/sheet5.xml\"/>" +
+        "<Relationship Id=\"rId6\" Type=\"$NS_REL/worksheet\" Target=\"worksheets/sheet6.xml\"/>" +
+        "<Relationship Id=\"rId7\" Type=\"$NS_REL/styles\" Target=\"styles.xml\"/>" +
         "</Relationships>"
 
     private fun styles(): String = XML_DECL +

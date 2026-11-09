@@ -1,6 +1,10 @@
 package com.example.marle.feature.backup
 
 import com.example.marle.core.common.toMinorUnits
+import com.example.marle.data.Bank
+import com.example.marle.data.CashbackBackupData
+import com.example.marle.data.CashbackBackupEntry
+import com.example.marle.data.CashbackCategory
 import com.example.marle.data.Category
 import com.example.marle.data.Goal
 import com.example.marle.data.Transaction
@@ -44,7 +48,11 @@ object XlsxReader {
         val transactions = mutableListOf<Transaction>()
         val goals = mutableListOf<Goal>()
         val errors = mutableListOf<String>()
+        val cashbackBanks = mutableListOf<Bank>()
+        val cashbackCategories = mutableListOf<CashbackCategory>()
+        val cashbackEntries = mutableListOf<CashbackBackupEntry>()
         var recognized = 0
+        var cashbackSheets = 0
 
         for ((name, rid) in readWorkbook(parseXml(workbookBytes))) {
             val target = rels[rid] ?: continue
@@ -55,11 +63,28 @@ object XlsxReader {
                 "categories" -> { recognized++; categories += parseCategories(doc, shared, errors) }
                 "transactions" -> { recognized++; transactions += parseTransactions(doc, shared, errors) }
                 "goals" -> { recognized++; goals += parseGoals(doc, shared, errors) }
+                "cashbackbanks" -> {
+                    recognized++; cashbackSheets++
+                    cashbackBanks += parseCashbackBanks(doc, shared, errors)
+                }
+                "cashbackcategories" -> {
+                    recognized++; cashbackSheets++
+                    cashbackCategories += parseCashbackCategories(doc, shared, errors)
+                }
+                "cashbackentries" -> {
+                    recognized++; cashbackSheets++
+                    cashbackEntries += parseCashbackEntries(doc, shared, errors)
+                }
             }
         }
 
         if (recognized == 0) throw IllegalArgumentException("Not a marle backup file")
-        return BackupData(categories, transactions, goals, errors)
+        val cashback = if (cashbackSheets > 0) {
+            CashbackBackupData(cashbackBanks, cashbackCategories, cashbackEntries)
+        } else {
+            null
+        }
+        return BackupData(categories, transactions, goals, errors, cashback = cashback)
     }
 
     internal fun unzip(bytes: ByteArray, maxBytes: Int = MAX_UNZIPPED): Map<String, ByteArray> {
@@ -204,6 +229,73 @@ object XlsxReader {
             )
         }
 
+    private fun parseCashbackBanks(
+        doc: Document,
+        shared: List<String>,
+        errors: MutableList<String>
+    ): List<Bank> = dataRows(doc, shared).mapNotNull { row ->
+        val name = str(row["name"]).trim()
+        if (name.isEmpty()) {
+            errors += "cashback banks row skipped"
+            return@mapNotNull null
+        }
+        Bank(
+            id = 0,
+            name = name,
+            presetKey = str(row["presetkey"]),
+            colorIndex = intOf(row["colorindex"]),
+            logoKey = str(row["logokey"]),
+            isCustom = boolOf(row["iscustom"])
+        )
+    }
+
+    private fun parseCashbackCategories(
+        doc: Document,
+        shared: List<String>,
+        errors: MutableList<String>
+    ): List<CashbackCategory> = dataRows(doc, shared).mapNotNull { row ->
+        val name = str(row["name"]).trim()
+        if (name.isEmpty()) {
+            errors += "cashback categories row skipped"
+            return@mapNotNull null
+        }
+        CashbackCategory(
+            id = 0,
+            name = name,
+            presetKey = str(row["presetkey"]),
+            isCustom = boolOf(row["iscustom"]),
+            iconName = str(row["iconname"]),
+            colorIndex = intOf(row["colorindex"], default = -1)
+        )
+    }
+
+    private fun parseCashbackEntries(
+        doc: Document,
+        shared: List<String>,
+        errors: MutableList<String>
+    ): List<CashbackBackupEntry> = dataRows(doc, shared).mapNotNull { row ->
+        val bankName = str(row["bank"]).trim()
+        val categoryName = str(row["category"]).trim()
+        val percent = row["percent"]?.let { doubleOf(it) }
+        val year = intOf(row["year"])
+        val month = intOf(row["month"])
+        if (
+            bankName.isEmpty() || categoryName.isEmpty() ||
+            percent == null || percent !in 0.0..100.0 ||
+            year <= 0 || month !in 1..12
+        ) {
+            errors += "cashback entries row skipped"
+            return@mapNotNull null
+        }
+        CashbackBackupEntry(
+            bankName = bankName,
+            categoryName = categoryName,
+            percent = percent,
+            year = year,
+            month = month
+        )
+    }
+
     private fun dataRows(doc: Document, shared: List<String>): List<Map<String, CellValue>> {
         val rows = elements(doc, NS_MAIN, "row")
         if (rows.isEmpty()) return emptyList()
@@ -279,10 +371,22 @@ object XlsxReader {
 
     private fun str(value: CellValue?): String = (value as? CellValue.Str)?.value.orEmpty()
 
-    private fun intOf(value: CellValue?): Int = when (value) {
+    private fun intOf(value: CellValue?, default: Int = 0): Int = when (value) {
         is CellValue.Num -> value.value.toInt()
-        is CellValue.Str -> value.value.trim().toIntOrNull() ?: 0
-        null -> 0
+        is CellValue.Str -> value.value.trim().toIntOrNull() ?: default
+        null -> default
+    }
+
+    /** `true` — число ≠ 0 или строка «true» (без учёта регистра); отсутствие — пользовательский. */
+    private fun boolOf(value: CellValue?): Boolean = when (value) {
+        is CellValue.Num -> value.value != 0.0
+        is CellValue.Str -> value.value.trim().equals("true", ignoreCase = true)
+        null -> true
+    }
+
+    private fun doubleOf(value: CellValue): Double = when (value) {
+        is CellValue.Num -> value.value
+        is CellValue.Str -> value.value.trim().replace(',', '.').toDoubleOrNull() ?: Double.NaN
     }
 
     private fun typeOf(value: String): TransactionType =

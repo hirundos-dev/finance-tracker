@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import com.example.marle.data.CashbackBackupData
 import com.example.marle.data.Category
 import com.example.marle.data.Goal
 import com.example.marle.data.Transaction
@@ -26,11 +27,12 @@ object XlsxHelper {
         context: Context,
         categories: List<Category>,
         transactions: List<Transaction>,
-        goals: List<Goal> = emptyList()
+        goals: List<Goal> = emptyList(),
+        cashback: CashbackBackupData = CashbackBackupData()
     ): String? {
         return try {
             val fileName = "backup_${System.currentTimeMillis()}.xlsx"
-            val bytes = XlsxWriter.write(categories, transactions, goals)
+            val bytes = XlsxWriter.write(categories, transactions, goals, cashback)
 
             val saved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 saveToMediaStore(context, bytes, fileName)
