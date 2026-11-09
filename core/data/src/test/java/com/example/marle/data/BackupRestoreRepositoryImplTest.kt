@@ -2,6 +2,7 @@ package com.example.marle.data
 
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -9,19 +10,22 @@ import io.mockk.mockk
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
+import java.time.YearMonth
 
 class BackupRestoreRepositoryImplTest {
 
     private val transactionRepository = mockk<TransactionRepository>(relaxed = true)
     private val categoryRepository = mockk<CategoryRepository>(relaxed = true)
     private val goalRepository = mockk<GoalRepository>(relaxed = true)
+    private val cashbackDao = mockk<CashbackDao>(relaxed = true)
     private val runner = RecordingTransactionRunner()
 
     private val repository = BackupRestoreRepositoryImpl(
         transactionRunner = runner,
         transactionRepository = transactionRepository,
         categoryRepository = categoryRepository,
-        goalRepository = goalRepository
+        goalRepository = goalRepository,
+        cashbackDao = cashbackDao
     )
 
     private val callsInsideTransaction = mutableListOf<Pair<String, Boolean>>()
@@ -35,6 +39,26 @@ class BackupRestoreRepositoryImplTest {
         date = 1000L
     )
     private val goal = Goal(name = "Отпуск", keyword = "отпуск", targetAmountMinor = 10_000_000L)
+
+    private val cashbackBank = Bank(name = "Мой банк", isCustom = true)
+    private val cashbackCategory = CashbackCategory(name = "Кофе", isCustom = true)
+
+    private fun cashbackData(
+        entryYear: Int = 2026,
+        entryMonth: Int = 11
+    ) = CashbackBackupData(
+        banks = listOf(cashbackBank),
+        categories = listOf(cashbackCategory),
+        entries = listOf(
+            CashbackBackupEntry(
+                bankName = cashbackBank.name,
+                categoryName = cashbackCategory.name,
+                percent = 5.0,
+                year = entryYear,
+                month = entryMonth
+            )
+        )
+    )
 
     private fun record(name: String) {
         callsInsideTransaction += name to runner.inTransaction
@@ -132,6 +156,164 @@ class BackupRestoreRepositoryImplTest {
         shouldThrow<CancellationException> {
             repository.replaceAll(listOf(category), listOf(transaction), listOf(goal))
         }
+    }
+
+    // ===== Кешбэк =====
+
+    @Test
+    fun `replaceAll without cashback does not touch cashback`() = runTest {
+        stubSuccessfulWrites()
+
+        repository.replaceAll(listOf(category), listOf(transaction), listOf(goal))
+
+        coVerify(exactly = 0) { cashbackDao.deleteEntriesFrom(any(), any()) }
+        coVerify(exactly = 0) { cashbackDao.upsertEntry(any()) }
+        coVerify(exactly = 0) { cashbackDao.insertBank(any()) }
+        coVerify(exactly = 0) { cashbackDao.insertCategory(any()) }
+    }
+
+    @Test
+    fun `replaceAll deletes only current and future cashback`() = runTest {
+        stubSuccessfulWrites()
+
+        repository.replaceAll(
+            categories = listOf(category),
+            transactions = listOf(transaction),
+            goals = listOf(goal),
+            cashback = CashbackBackupData(),
+            cashbackFrom = YearMonth.of(2026, 11)
+        )
+
+        coVerify { cashbackDao.deleteEntriesFrom(2026, 11) }
+    }
+
+    @Test
+    fun `replaceAll skips cashback entries from past months`() = runTest {
+        stubSuccessfulWrites()
+        coEvery { cashbackDao.findBankByName(any()) } returns cashbackBank.copy(id = 5)
+        coEvery { cashbackDao.findCategoryByName(any()) } returns cashbackCategory.copy(id = 6)
+
+        val report = repository.replaceAll(
+            categories = listOf(category),
+            transactions = listOf(transaction),
+            goals = listOf(goal),
+            cashback = CashbackBackupData(
+                banks = listOf(cashbackBank),
+                categories = listOf(cashbackCategory),
+                entries = listOf(
+                    CashbackBackupEntry(cashbackBank.name, cashbackCategory.name, 5.0, 2026, 10),
+                    CashbackBackupEntry(cashbackBank.name, cashbackCategory.name, 7.0, 2026, 11)
+                )
+            ),
+            cashbackFrom = YearMonth.of(2026, 11)
+        )
+
+        coVerify(exactly = 1) { cashbackDao.upsertEntry(any()) }
+        report.cashbackCount shouldBe 1
+    }
+
+    @Test
+    fun `replaceAll creates missing cashback bank and category`() = runTest {
+        stubSuccessfulWrites()
+        coEvery { cashbackDao.findBankByName(any()) } returns null
+        coEvery { cashbackDao.findCategoryByName(any()) } returns null
+        coEvery { cashbackDao.insertBank(any()) } returns 10L
+        coEvery { cashbackDao.insertCategory(any()) } returns 20L
+
+        repository.replaceAll(
+            categories = listOf(category),
+            transactions = listOf(transaction),
+            goals = listOf(goal),
+            cashback = cashbackData(),
+            cashbackFrom = YearMonth.of(2026, 11)
+        )
+
+        coVerify {
+            cashbackDao.upsertEntry(
+                CashbackEntry(
+                    bankId = 10L,
+                    categoryId = 20L,
+                    percent = 5.0,
+                    year = 2026,
+                    month = 11
+                )
+            )
+        }
+        coVerify {
+            cashbackDao.insertBank(match { it.name == cashbackBank.name && it.isCustom })
+        }
+        coVerify {
+            cashbackDao.insertCategory(match { it.name == cashbackCategory.name && it.isCustom })
+        }
+    }
+
+    @Test
+    fun `replaceAll keeps existing cashback entities untouched`() = runTest {
+        stubSuccessfulWrites()
+        coEvery { cashbackDao.findBankByName(any()) } returns cashbackBank.copy(id = 5)
+        coEvery { cashbackDao.findCategoryByName(any()) } returns cashbackCategory.copy(id = 6)
+
+        repository.replaceAll(
+            categories = listOf(category),
+            transactions = listOf(transaction),
+            goals = listOf(goal),
+            cashback = cashbackData(),
+            cashbackFrom = YearMonth.of(2026, 11)
+        )
+
+        coVerify(exactly = 0) { cashbackDao.insertBank(any()) }
+        coVerify(exactly = 0) { cashbackDao.insertCategory(any()) }
+        coVerify {
+            cashbackDao.upsertEntry(
+                CashbackEntry(
+                    bankId = 5L,
+                    categoryId = 6L,
+                    percent = 5.0,
+                    year = 2026,
+                    month = 11
+                )
+            )
+        }
+    }
+
+    @Test
+    fun `importCashback does not delete entries`() = runTest {
+        coEvery { cashbackDao.findBankByName(any()) } returns cashbackBank.copy(id = 5)
+        coEvery { cashbackDao.findCategoryByName(any()) } returns cashbackCategory.copy(id = 6)
+
+        val count = repository.importCashback(cashbackData(), YearMonth.of(2026, 11))
+
+        coVerify(exactly = 0) { cashbackDao.deleteEntriesFrom(any(), any()) }
+        coVerify(exactly = 1) { cashbackDao.upsertEntry(any()) }
+        count shouldBe 1
+    }
+
+    @Test
+    fun `cashback writes run inside the transaction`() = runTest {
+        stubSuccessfulWrites()
+        coEvery { cashbackDao.deleteEntriesFrom(any(), any()) } answers { record("cbDelete") }
+        coEvery { cashbackDao.findBankByName(any()) } answers {
+            record("cbFindBank")
+            cashbackBank.copy(id = 5)
+        }
+        coEvery { cashbackDao.findCategoryByName(any()) } answers {
+            record("cbFindCategory")
+            cashbackCategory.copy(id = 6)
+        }
+        coEvery { cashbackDao.upsertEntry(any()) } answers { record("cbUpsert") }
+
+        repository.replaceAll(
+            categories = listOf(category),
+            transactions = listOf(transaction),
+            goals = listOf(goal),
+            cashback = cashbackData(),
+            cashbackFrom = YearMonth.of(2026, 11)
+        )
+
+        val cashbackCalls = callsInsideTransaction.filter { it.first.startsWith("cb") }
+        cashbackCalls.shouldNotBeEmpty()
+        cashbackCalls.filterNot { it.second } shouldBe emptyList()
+        runner.inTransaction shouldBe false
     }
 
     private class RecordingTransactionRunner : TransactionRunner {
