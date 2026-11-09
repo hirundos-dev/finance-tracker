@@ -42,6 +42,19 @@ interface CashbackDao {
     @Query("SELECT * FROM cashback_categories ORDER BY isCustom ASC, name ASC")
     fun observeCategories(): Flow<List<CashbackCategory>>
 
+    /** Одноразовые чтения для снимка резервной копии — без Flow. */
+    @Query("SELECT * FROM banks ORDER BY isCustom DESC, name ASC")
+    suspend fun getAllBanksOnce(): List<Bank>
+
+    @Query("SELECT * FROM cashback_categories ORDER BY isCustom DESC, name ASC")
+    suspend fun getAllCategoriesOnce(): List<CashbackCategory>
+
+    @Query("SELECT * FROM cashback_entries WHERE year > :year OR (year = :year AND month >= :month)")
+    suspend fun getEntriesFrom(year: Int, month: Int): List<CashbackEntry>
+
+    @Query("DELETE FROM cashback_entries WHERE year > :year OR (year = :year AND month >= :month)")
+    suspend fun deleteEntriesFrom(year: Int, month: Int)
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertBank(bank: Bank): Long
 

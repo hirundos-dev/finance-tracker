@@ -2,10 +2,12 @@ package com.example.marle.data
 
 import com.example.marle.core.common.AndroidLogger
 import com.example.marle.core.common.Level
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import java.time.YearMonth
 
 class CashbackRepositoryImpl(
     private val cashbackDao: CashbackDao
@@ -15,6 +17,36 @@ class CashbackRepositoryImpl(
 
     private val _onError = MutableSharedFlow<Unit>(extraBufferCapacity = 64)
     override val onError: SharedFlow<Unit> = _onError.asSharedFlow()
+
+    override suspend fun getBackupSnapshot(from: YearMonth): CashbackBackupData =
+        runCatching {
+            val banks = cashbackDao.getAllBanksOnce()
+            val categories = cashbackDao.getAllCategoriesOnce()
+            val bankNames = banks.associate { it.id to it.name }
+            val categoryNames = categories.associate { it.id to it.name }
+            val entries = cashbackDao.getEntriesFrom(from.year, from.monthValue)
+                .mapNotNull { entry ->
+                    val bankName = bankNames[entry.bankId] ?: return@mapNotNull null
+                    val categoryName = categoryNames[entry.categoryId] ?: return@mapNotNull null
+                    CashbackBackupEntry(
+                        bankName = bankName,
+                        categoryName = categoryName,
+                        percent = entry.percent,
+                        year = entry.year,
+                        month = entry.month
+                    )
+                }
+            CashbackBackupData(
+                banks = banks.filter { it.isCustom },
+                categories = categories.filter { it.isCustom },
+                entries = entries
+            )
+        }.getOrElse { e ->
+            if (e is CancellationException) throw e
+            logger.log(Level.WARNING, "getBackupSnapshot failed", e)
+            _onError.tryEmit(Unit)
+            CashbackBackupData()
+        }
 
     override fun observeEntries(year: Int, month: Int): Flow<List<CashbackEntryRow>> =
         cashbackDao.observeEntries(year, month)
