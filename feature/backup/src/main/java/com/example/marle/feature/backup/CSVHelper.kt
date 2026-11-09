@@ -10,6 +10,9 @@ import com.example.marle.data.Goal
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
 import com.example.marle.data.CashbackBackupData
+import com.example.marle.data.CashbackBackupEntry
+import com.example.marle.data.CashbackCategory
+import com.example.marle.data.Bank
 import java.io.File
 import java.io.InputStream
 import java.time.Instant
@@ -43,21 +46,33 @@ object CSVHelper {
     private const val BOM = "\uFEFF"
     private const val FORMULA_TRIGGERS = "=+-@"
     private const val HEADER = "#FINANCETRACKER BACKUP v1"
+    private const val CASHBACK_BANKS_SECTION = "#CASHBACK_BANKS"
+    private const val CASHBACK_CATEGORIES_SECTION = "#CASHBACK_CATEGORIES"
+    private const val CASHBACK_ENTRIES_SECTION = "#CASHBACK_ENTRIES"
     private const val CATEGORIES_SECTION = "#CATEGORIES"
     private const val TRANSACTIONS_SECTION = "#TRANSACTIONS"
     private const val GOALS_SECTION = "#GOALS"
+    private const val CASHBACK_BANKS_COLUMNS = "name;presetKey;colorIndex;logoKey;isCustom"
+    private const val CASHBACK_CATEGORIES_COLUMNS = "name;presetKey;isCustom;iconName;colorIndex"
+    private const val CASHBACK_ENTRIES_COLUMNS = "bank;category;percent;year;month"
     private const val CATEGORIES_COLUMNS = "name;type;keywords;iconName;colorIndex"
     private const val TRANSACTIONS_COLUMNS = "date;type;category;amount;note"
     private const val GOALS_COLUMNS = "name;keyword;targetAmount;iconName;colorIndex;initialAmount"
 
-    fun exportToCSV(context: Context, categories: List<Category>, transactions: List<Transaction>, goals: List<Goal> = emptyList()): String? {
+    fun exportToCSV(
+        context: Context,
+        categories: List<Category>,
+        transactions: List<Transaction>,
+        goals: List<Goal> = emptyList(),
+        cashback: CashbackBackupData = CashbackBackupData()
+    ): String? {
         return try {
             val fileName = "backup_${System.currentTimeMillis()}.csv"
 
             val saved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                saveToMediaStore(context, categories, transactions, goals, fileName)
+                saveToMediaStore(context, categories, transactions, goals, cashback, fileName)
             } else {
-                saveToDownloadsOld(context, categories, transactions, goals, fileName)
+                saveToDownloadsOld(context, categories, transactions, goals, cashback, fileName)
             }
 
             // Файл мог не записаться без исключения: insert/openOutputStream
@@ -80,7 +95,11 @@ object CSVHelper {
         val transactions = mutableListOf<Transaction>()
         val goals = mutableListOf<Goal>()
         val errors = mutableListOf<String>()
+        val cashbackBanks = mutableListOf<Bank>()
+        val cashbackCategories = mutableListOf<CashbackCategory>()
+        val cashbackEntries = mutableListOf<CashbackBackupEntry>()
         var sectionsFound = 0
+        var cashbackSectionsFound = 0
         var sawContent = false
 
         try {
@@ -99,12 +118,30 @@ object CSVHelper {
                     if (trimmed == HEADER || trimmed == "sep=;") continue
 
                     when (trimmed) {
+                        CASHBACK_BANKS_SECTION -> { currentSection = "cashbackBanks"; headerSkipped = false; cashbackSectionsFound++; sectionsFound++; continue }
+                        CASHBACK_CATEGORIES_SECTION -> { currentSection = "cashbackCategories"; headerSkipped = false; cashbackSectionsFound++; sectionsFound++; continue }
+                        CASHBACK_ENTRIES_SECTION -> { currentSection = "cashbackEntries"; headerSkipped = false; cashbackSectionsFound++; sectionsFound++; continue }
                         CATEGORIES_SECTION -> { currentSection = "categories"; headerSkipped = false; sectionsFound++; continue }
                         TRANSACTIONS_SECTION -> { currentSection = "transactions"; headerSkipped = false; sectionsFound++; continue }
                         GOALS_SECTION -> { currentSection = "goals"; headerSkipped = false; sectionsFound++; continue }
                     }
 
                     when (currentSection) {
+                        "cashbackBanks" -> {
+                            if (!headerSkipped) { headerSkipped = true; continue }
+                            val bank = parseCashbackBankRow(trimmed)
+                            if (bank != null) cashbackBanks.add(bank)
+                        }
+                        "cashbackCategories" -> {
+                            if (!headerSkipped) { headerSkipped = true; continue }
+                            val category = parseCashbackCategoryRow(trimmed)
+                            if (category != null) cashbackCategories.add(category)
+                        }
+                        "cashbackEntries" -> {
+                            if (!headerSkipped) { headerSkipped = true; continue }
+                            val entry = parseCashbackEntryRow(trimmed)
+                            if (entry != null) cashbackEntries.add(entry)
+                        }
                         "categories" -> {
                             if (!headerSkipped) { headerSkipped = true; continue }
                             val category = parseCategoryRow(trimmed)
@@ -136,7 +173,13 @@ object CSVHelper {
             throw IllegalArgumentException("Not a marle backup file")
         }
 
-        return BackupData(categories, transactions, goals, errors)
+        val cashback = if (cashbackSectionsFound > 0) {
+            CashbackBackupData(cashbackBanks, cashbackCategories, cashbackEntries)
+        } else {
+            null
+        }
+
+        return BackupData(categories, transactions, goals, errors, cashback = cashback)
     }
 
     private fun saveToMediaStore(
@@ -144,6 +187,7 @@ object CSVHelper {
         categories: List<Category>,
         transactions: List<Transaction>,
         goals: List<Goal>,
+        cashback: CashbackBackupData,
         fileName: String
     ): Boolean {
         val resolver = context.contentResolver
@@ -161,7 +205,7 @@ object CSVHelper {
         val outputStream = resolver.openOutputStream(uri)
             ?: return false
         outputStream.bufferedWriter().use { writer ->
-            writeContent(writer, categories, transactions, goals)
+            writeContent(writer, categories, transactions, goals, cashback)
         }
         return true
     }
@@ -171,6 +215,7 @@ object CSVHelper {
         categories: List<Category>,
         transactions: List<Transaction>,
         goals: List<Goal>,
+        cashback: CashbackBackupData,
         fileName: String
     ): Boolean {
         val downloadsDir =
@@ -181,15 +226,41 @@ object CSVHelper {
 
         val file = File(downloadsDir, fileName)
         file.printWriter().use { writer ->
-            writeContent(writer, categories, transactions, goals)
+            writeContent(writer, categories, transactions, goals, cashback)
         }
         return true
     }
 
-    internal fun writeContent(writer: java.io.Writer, categories: List<Category>, transactions: List<Transaction>, goals: List<Goal> = emptyList()) {
+    internal fun writeContent(
+        writer: java.io.Writer,
+        categories: List<Category>,
+        transactions: List<Transaction>,
+        goals: List<Goal> = emptyList(),
+        cashback: CashbackBackupData = CashbackBackupData()
+    ) {
         writer.write(BOM)
         writer.write("sep=;\n")
         writer.write("$HEADER\n")
+
+        // Секции кешбэка идут первыми: старый парсер не знает этих заголовков и
+        // просто пропускает строки до #CATEGORIES, поэтому файл читается и там.
+        writer.write("$CASHBACK_BANKS_SECTION\n")
+        writer.write("$CASHBACK_BANKS_COLUMNS\n")
+        for (bank in cashback.banks) {
+            writer.write(formatCashbackBankRow(bank))
+        }
+
+        writer.write("$CASHBACK_CATEGORIES_SECTION\n")
+        writer.write("$CASHBACK_CATEGORIES_COLUMNS\n")
+        for (category in cashback.categories) {
+            writer.write(formatCashbackCategoryRow(category))
+        }
+
+        writer.write("$CASHBACK_ENTRIES_SECTION\n")
+        writer.write("$CASHBACK_ENTRIES_COLUMNS\n")
+        for (entry in cashback.entries) {
+            writer.write(formatCashbackEntryRow(entry))
+        }
 
         writer.write("$CATEGORIES_SECTION\n")
         writer.write("$CATEGORIES_COLUMNS\n")
@@ -292,6 +363,106 @@ object CSVHelper {
             )
         } catch (e: Exception) {
             logger.log(Level.WARNING, "Failed to parse category row (${row.length} chars)", e)
+            null
+        }
+    }
+
+    private fun formatCashbackBankRow(bank: Bank): String {
+        return "${csvEscape(bank.name)};" +
+                "${csvEscape(bank.presetKey)};" +
+                "${bank.colorIndex};" +
+                "${csvEscape(bank.logoKey)};" +
+                "${bank.isCustom}\n"
+    }
+
+    private fun parseCashbackBankRow(row: String): Bank? {
+        return try {
+            val parts = parseCsvRow(row)
+            if (parts.size < 5) return null
+            val name = parts[0].trim()
+            if (name.isEmpty()) return null
+
+            Bank(
+                id = 0,
+                name = name,
+                presetKey = parts[1],
+                colorIndex = parts[2].toIntOrNull() ?: 0,
+                logoKey = parts[3],
+                isCustom = parts[4].equals("true", ignoreCase = true)
+            )
+        } catch (e: Exception) {
+            logger.log(Level.WARNING, "Failed to parse cashback bank row (${row.length} chars)", e)
+            null
+        }
+    }
+
+    private fun formatCashbackCategoryRow(category: CashbackCategory): String {
+        return "${csvEscape(category.name)};" +
+                "${csvEscape(category.presetKey)};" +
+                "${category.isCustom};" +
+                "${csvEscape(category.iconName)};" +
+                "${category.colorIndex}\n"
+    }
+
+    private fun parseCashbackCategoryRow(row: String): CashbackCategory? {
+        return try {
+            val parts = parseCsvRow(row)
+            if (parts.size < 5) return null
+            val name = parts[0].trim()
+            if (name.isEmpty()) return null
+
+            CashbackCategory(
+                id = 0,
+                name = name,
+                presetKey = parts[1],
+                isCustom = parts[2].equals("true", ignoreCase = true),
+                iconName = parts[3],
+                colorIndex = parts[4].toIntOrNull() ?: -1
+            )
+        } catch (e: Exception) {
+            logger.log(Level.WARNING, "Failed to parse cashback category row (${row.length} chars)", e)
+            null
+        }
+    }
+
+    private fun formatCashbackEntryRow(entry: CashbackBackupEntry): String {
+        // Процент пишем с запятой, как суммы: так файл одинаково открывается
+        // в русской локали Excel. Чтение принимает и запятую, и точку.
+        val percent = java.math.BigDecimal.valueOf(entry.percent)
+            .stripTrailingZeros()
+            .toPlainString()
+            .replace('.', ',')
+        return "${csvEscape(entry.bankName)};" +
+                "${csvEscape(entry.categoryName)};" +
+                "$percent;" +
+                "${entry.year};" +
+                "${entry.month}\n"
+    }
+
+    private fun parseCashbackEntryRow(row: String): CashbackBackupEntry? {
+        return try {
+            val parts = parseCsvRow(row)
+            if (parts.size < 5) return null
+
+            val bankName = parts[0].trim()
+            val categoryName = parts[1].trim()
+            val percent = parts[2].replace(',', '.').toDoubleOrNull()
+            val year = parts[3].toIntOrNull() ?: 0
+            val month = parts[4].toIntOrNull() ?: 0
+
+            if (bankName.isEmpty() || categoryName.isEmpty()) return null
+            if (percent == null || percent !in 0.0..100.0) return null
+            if (year <= 0 || month !in 1..12) return null
+
+            CashbackBackupEntry(
+                bankName = bankName,
+                categoryName = categoryName,
+                percent = percent,
+                year = year,
+                month = month
+            )
+        } catch (e: Exception) {
+            logger.log(Level.WARNING, "Failed to parse cashback entry row (${row.length} chars)", e)
             null
         }
     }
