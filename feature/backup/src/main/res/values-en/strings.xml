@@ -18,6 +18,7 @@
     <string name="settings_import_success">Added: %1$d transactions, %2$d categories, %3$d goals (skipped duplicates: %4$d)</string>
     <string name="settings_import_error">Import error</string>
     <string name="settings_import_skipped">Skipped rows with format errors: %1$d</string>
+    <string name="settings_import_cashback">Cashback: %1$d entries</string>
     <string name="settings_import_invalid_file">No backup data found in the file — nothing was changed</string>
     <string name="settings_import_open_error">Could not open the file</string>
 </resources>

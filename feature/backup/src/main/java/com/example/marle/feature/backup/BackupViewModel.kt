@@ -5,7 +5,9 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.marle.feature.backup.R
+import com.example.marle.data.AppLocaleManager
 import com.example.marle.data.BackupRestoreRepository
+import com.example.marle.data.CashbackRepository
 import com.example.marle.data.CategoryRepository
 import com.example.marle.data.GoalRepository
 import com.example.marle.data.TransactionRepository
@@ -21,9 +23,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import com.example.marle.core.common.AndroidLogger
 import java.time.LocalDate
+import java.time.YearMonth
 import javax.inject.Inject
 import com.example.marle.core.common.safeLaunch
 import com.example.marle.core.ui.R as CoreUiR
@@ -38,7 +42,9 @@ class BackupViewModel @Inject constructor(
     private val backupRestoreRepository: BackupRestoreRepository,
     @ApplicationContext private val context: Context,
     private val eventHelper: EventHelper,
-    private val userPreferencesRepository: UserPreferencesRepository
+    private val userPreferencesRepository: UserPreferencesRepository,
+    private val cashbackRepository: CashbackRepository,
+    private val appLocaleManager: AppLocaleManager
 ) : ViewModel() {
 
     val events: Flow<UiEvent> = eventHelper.events
@@ -73,7 +79,8 @@ class BackupViewModel @Inject constructor(
             val transactions = repository.getAllTransactionsOnce()
             val goals = goalRepository.getAllGoalsOnce()
             val result = withContext(Dispatchers.IO) {
-                CSVHelper.exportToCSV(context, categories, transactions, goals)
+                val cashback = cashbackRepository.getBackupSnapshot(YearMonth.now())
+                CSVHelper.exportToCSV(context, categories, transactions, goals, cashback)
             }
             if (result != null) {
                 userPreferencesRepository.setLastBackupAtEpochDay(LocalDate.now().toEpochDay())
@@ -91,7 +98,9 @@ class BackupViewModel @Inject constructor(
             val transactions = repository.getAllTransactionsOnce()
             val goals = goalRepository.getAllGoalsOnce()
             val result = withContext(Dispatchers.IO) {
-                BackupManager.exportToJSON(context, categories, transactions, goals)
+                val cashback = cashbackRepository.getBackupSnapshot(YearMonth.now())
+                val settings = readSettings()
+                BackupManager.exportToJSON(context, categories, transactions, goals, cashback, settings)
             }
             if (result != null) {
                 userPreferencesRepository.setLastBackupAtEpochDay(LocalDate.now().toEpochDay())
@@ -109,7 +118,8 @@ class BackupViewModel @Inject constructor(
             val transactions = repository.getAllTransactionsOnce()
             val goals = goalRepository.getAllGoalsOnce()
             val result = withContext(Dispatchers.IO) {
-                XlsxHelper.exportToXlsx(context, categories, transactions, goals)
+                val cashback = cashbackRepository.getBackupSnapshot(YearMonth.now())
+                XlsxHelper.exportToXlsx(context, categories, transactions, goals, cashback)
             }
             if (result != null) {
                 userPreferencesRepository.setLastBackupAtEpochDay(LocalDate.now().toEpochDay())
@@ -152,6 +162,9 @@ class BackupViewModel @Inject constructor(
                 if (result.skippedRows > 0) {
                     eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_import_skipped, result.skippedRows), SnackbarType.WARNING))
                 }
+                if (result.cashbackCount > 0) {
+                    eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_import_cashback, result.cashbackCount), SnackbarType.SUCCESS))
+                }
             }
         }
     }
@@ -188,7 +201,10 @@ class BackupViewModel @Inject constructor(
     private suspend fun restoreAll(data: BackupData): ImportResult {
         // Страховка на самом месте разрушения: пустой разбор (чужой файл или
         // бэкап без данных) не должен очищать базу, даже если парсер его пропустил.
-        if (data.categories.isEmpty() && data.transactions.isEmpty() && data.goals.isEmpty()) {
+        // Файл только с настройками тоже не считается восстановлением: применять
+        // их без данных пользователь не просил.
+        val cashbackEmpty = data.cashback == null || data.cashback.isEmpty
+        if (data.categories.isEmpty() && data.transactions.isEmpty() && data.goals.isEmpty() && cashbackEmpty) {
             return ImportResult(error = context.getString(R.string.settings_import_invalid_file))
         }
 
@@ -197,17 +213,53 @@ class BackupViewModel @Inject constructor(
         val report = backupRestoreRepository.replaceAll(
             categories = data.categories,
             transactions = data.transactions,
-            goals = data.goals
+            goals = data.goals,
+            cashback = data.cashback,
+            cashbackFrom = YearMonth.now()
         )
+
+        // Настройки применяем только после успешных данных. Их сбой не отменяет
+        // восстановление: тема/язык — вторичны по сравнению с транзакциями.
+        applySettings(data.settings)
 
         return ImportResult(
             categoriesCount = report.categoriesCount,
             transactionsCount = report.transactionsCount,
             goalsCount = report.goalsCount,
             duplicates = report.duplicates,
-            skippedRows = data.errors.size
+            skippedRows = data.errors.size,
+            cashbackCount = report.cashbackCount
         )
     }
+
+    private suspend fun applySettings(settings: BackupSettings?) {
+        if (settings == null) return
+        try {
+            settings.themeMode?.let { userPreferencesRepository.setThemeMode(it) }
+            settings.languageMode?.let { appLocaleManager.setLanguageMode(it) }
+            settings.currency?.let { userPreferencesRepository.setCurrency(it) }
+            settings.privacyHideEnabled?.let { userPreferencesRepository.setPrivacyHideEnabled(it) }
+            settings.idleRemindersEnabled?.let { userPreferencesRepository.setIdleRemindersEnabled(it) }
+            settings.backupRemindersEnabled?.let { userPreferencesRepository.setBackupRemindersEnabled(it) }
+            settings.idleThresholdDays?.let { userPreferencesRepository.setIdleThresholdDays(it) }
+            settings.backupThresholdDays?.let { userPreferencesRepository.setBackupThresholdDays(it) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.warning("Settings restore failed: ${e.message}")
+        }
+    }
+
+    private suspend fun readSettings(): BackupSettings = BackupSettings(
+        themeMode = userPreferencesRepository.themeMode.first(),
+        languageMode = userPreferencesRepository.languageMode.first(),
+        currency = userPreferencesRepository.currency.first(),
+        privacyHideEnabled = userPreferencesRepository.privacyHideEnabled.first(),
+        idleRemindersEnabled = userPreferencesRepository.idleRemindersEnabled.first(),
+        backupRemindersEnabled = userPreferencesRepository.backupRemindersEnabled.first(),
+        idleThresholdDays = userPreferencesRepository.idleThresholdDays.first(),
+        backupThresholdDays = userPreferencesRepository.backupThresholdDays.first()
+    )
 
     private suspend fun importAll(data: BackupData): ImportResult {
         var insertedCategories = 0
@@ -248,13 +300,20 @@ class BackupViewModel @Inject constructor(
             } catch (_: Exception) { }
         }
 
+        val cashbackCount = if (data.cashback != null) {
+            backupRestoreRepository.importCashback(data.cashback, YearMonth.now())
+        } else {
+            0
+        }
+
         return ImportResult(
             categoriesCount = insertedCategories,
             transactionsCount = insertedTransactions,
             goalsCount = insertedGoals,
             duplicates = duplicates,
             categorySkipped = skippedCategories,
-            skippedRows = data.errors.size
+            skippedRows = data.errors.size,
+            cashbackCount = cashbackCount
         )
     }
 
@@ -265,6 +324,7 @@ class BackupViewModel @Inject constructor(
         val duplicates: Int = 0,
         val categorySkipped: Int = 0,
         val skippedRows: Int = 0,
+        val cashbackCount: Int = 0,
         val error: String? = null
     )
 }
