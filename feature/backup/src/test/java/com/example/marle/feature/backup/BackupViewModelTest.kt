@@ -692,6 +692,51 @@ class BackupViewModelTest {
         }
     }
 
+    @Test
+    fun `restore old file without cashback passes null block`() = runTest {
+        every { CSVHelper.importFromCSV(any()) } returns BackupData(
+            categories = listOf(testCategory),
+            transactions = listOf(testTransaction)
+        )
+        every { contentResolver.openInputStream(any()) } returns
+            ByteArrayInputStream("#FINANCETRACKER BACKUP".toByteArray())
+
+        viewModel.importFile(mockk<Uri>(), ImportMode.RESTORE)
+        awaitImportCompletion()
+
+        // null — «в файле не было кешбэка»: репозиторий не должен удалять
+        // текущие и будущие записи.
+        coVerify {
+            restoreRepository.replaceAll(
+                categories = listOf(testCategory),
+                transactions = listOf(testTransaction),
+                goals = emptyList(),
+                cashback = null,
+                cashbackFrom = any()
+            )
+        }
+    }
+
+    @Test
+    fun `restore applies only settings present in the file`() = runTest {
+        every { CSVHelper.importFromCSV(any()) } returns BackupData(
+            categories = listOf(testCategory),
+            transactions = listOf(testTransaction),
+            settings = BackupSettings(themeMode = ThemeMode.DARK)
+        )
+        every { contentResolver.openInputStream(any()) } returns
+            ByteArrayInputStream("#FINANCETRACKER BACKUP".toByteArray())
+
+        viewModel.importFile(mockk<Uri>(), ImportMode.RESTORE)
+        awaitImportCompletion()
+
+        coVerify { userPreferencesRepository.setThemeMode(ThemeMode.DARK) }
+        coVerify(exactly = 0) { userPreferencesRepository.setCurrency(any()) }
+        coVerify(exactly = 0) { appLocaleManager.setLanguageMode(any()) }
+        coVerify(exactly = 0) { userPreferencesRepository.setPrivacyHideEnabled(any()) }
+        coVerify(exactly = 0) { userPreferencesRepository.setIdleThresholdDays(any()) }
+    }
+
     // Регрессия: подписка на isImporting идёт уже после завершения импорта —
     // StateFlow отдаёт конечное false, ждать второго эмита нечего.
     @Test
