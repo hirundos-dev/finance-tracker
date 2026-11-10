@@ -1,5 +1,7 @@
 package com.example.marle.feature.settings
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -9,6 +11,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Archive
 import androidx.compose.material.icons.rounded.Category
@@ -22,7 +25,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -35,6 +40,7 @@ import com.example.marle.core.common.LanguageMode
 import com.example.marle.core.common.ThemeMode
 import com.example.marle.feature.settings.R
 import com.example.marle.core.ui.navigation.Screen
+import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.SettingsGroupCard
 import com.example.marle.core.ui.components.SettingsRow
@@ -101,15 +107,37 @@ private fun SettingsScreenContent(
         appVersion.ifBlank { "—" }
     )
 
+    // Макет 7121:37531: при скролле крупный заголовок уезжает, а его текст
+    // проявляется в навбаре. Считаем по позиции первого элемента списка —
+    // так порог не зависит от системного масштаба шрифта.
+    val listState = rememberLazyListState()
+    val isTitleCollapsed by remember {
+        derivedStateOf {
+            val info = listState.layoutInfo
+            val title = info.visibleItemsInfo.firstOrNull { it.index == 0 }
+            info.totalItemsCount > 0 && (title == null || title.offset + title.size <= 0)
+        }
+    }
+    val titleAlpha by animateFloatAsState(
+        targetValue = if (isTitleCollapsed) 1f else 0f,
+        animationSpec = tween(durationMillis = 150),
+        label = "settingsTitleAlpha"
+    )
+
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
         topBar = {
-            // Крупный заголовок живёт в контенте, как в макете 7121:31683.
-            CustomNavigationBar(title = null)
+            CustomNavigationBar(
+                title = if (titleAlpha > 0f) stringResource(R.string.settings_screen_title) else null,
+                titleAlpha = titleAlpha,
+                leftIcon = { BackIcon() },
+                leftAction = { navController.popBackStack() }
+            )
         },
         contentWindowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Top)
     ) { paddingValues ->
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues),
