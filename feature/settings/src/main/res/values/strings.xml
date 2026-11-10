@@ -1,23 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_backup_subtitle">Экспорт и импорт данных</string>
+    <string name="settings_screen_title">Настройки профиля</string>
     <string name="settings_group_general">Общие</string>
     <string name="settings_group_data">Данные</string>
-    <string name="settings_group_misc">Прочее</string>
-    <string name="settings_categories_subtitle">Управление категориями</string>
-    <string name="settings_about_subtitle">Версия, лицензия, данные</string>
+    <string name="settings_group_misc">Остальное</string>
+    <string name="settings_row_theme">Тема оформления</string>
+    <string name="settings_row_backup">Резервное копирование</string>
+    <string name="settings_backup_last_change">Последнее изменение %1$s</string>
+    <string name="settings_backup_never">Ещё не создавалась</string>
+    <string name="settings_row_categories">Категории</string>
+    <plurals name="settings_categories_count">
+        <item quantity="one">%1$d элемент</item>
+        <item quantity="few">%1$d элемента</item>
+        <item quantity="many">%1$d элементов</item>
+        <item quantity="other">%1$d элемента</item>
+    </plurals>
+    <string name="settings_row_privacy">Скрытие балансов</string>
+    <string name="settings_row_privacy_subtitle">При повороте телефона экраном вниз</string>
+    <string name="settings_row_beta">Бета-тест</string>
+    <string name="settings_row_beta_subtitle">Экспериментальные функции</string>
+    <string name="settings_about_version">Версия %1$s</string>
     <string name="settings_theme">Тема</string>
-    <string name="settings_theme_subtitle">Светлая, тёмная или системная</string>
-    <string name="settings_privacy_hide">Скрыть баланс жестом</string>
-    <string name="settings_privacy_hide_subtitle">Переверните телефон экраном вниз, чтобы скрыть или показать баланс</string>
     <string name="theme_system">Системная</string>
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>
     <string name="settings_language">Язык</string>
-    <string name="settings_language_subtitle">Русский, английский или системный</string>
-    <string name="settings_currency_subtitle">Обозначение сумм</string>
-    <string name="settings_notifications_subtitle">Напоминания о записях и бекапе</string>
-    <string name="settings_beta_subtitle">Экспериментальный экран обзора</string>
     <string name="language_system">Системный</string>
     <string name="language_russian">Русский</string>
     <string name="language_english">English</string>

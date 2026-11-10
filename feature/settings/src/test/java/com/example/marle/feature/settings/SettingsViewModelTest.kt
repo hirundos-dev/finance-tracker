@@ -4,6 +4,7 @@ import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import com.example.marle.data.CategoryRepository
 import com.example.marle.data.UserPreferencesRepository
 import com.example.marle.core.common.EventHelper
 import com.example.marle.core.common.SnackbarType
@@ -34,6 +35,7 @@ class SettingsViewModelTest {
 
     private val testDispatcher = UnconfinedTestDispatcher()
     private lateinit var repository: UserPreferencesRepository
+    private lateinit var categoryRepository: CategoryRepository
     private lateinit var context: Context
     private lateinit var eventHelper: EventHelper
     private lateinit var viewModel: SettingsViewModel
@@ -42,13 +44,14 @@ class SettingsViewModelTest {
     fun setup() {
         Dispatchers.setMain(testDispatcher)
         repository = mockk(relaxed = true)
+        categoryRepository = mockk(relaxed = true)
         every { repository.privacyHideEnabled } returns MutableStateFlow(false)
         every { repository.privacyHintNever } returns MutableStateFlow(false)
         context = mockk(relaxed = true)
         every { context.getSystemService(Context.SENSOR_SERVICE) } returns null
         every { context.getString(any()) } returns "stub"
         eventHelper = EventHelper()
-        viewModel = SettingsViewModel(repository, context, eventHelper)
+        viewModel = SettingsViewModel(repository, categoryRepository, context, eventHelper)
     }
 
     @After
@@ -92,7 +95,7 @@ class SettingsViewModelTest {
     fun `privacyHideEnabled reflects repository state`() = runTest {
         val stateFlow = MutableStateFlow(false)
         every { repository.privacyHideEnabled } returns stateFlow
-        val vm = SettingsViewModel(repository, context, eventHelper)
+        val vm = SettingsViewModel(repository, categoryRepository, context, eventHelper)
 
         val job = launch { vm.privacyHideEnabled.collect { } }
         runCurrent()
@@ -126,7 +129,7 @@ class SettingsViewModelTest {
         every { sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY) } returns mockk<Sensor>(relaxed = true)
         val stateFlow = MutableStateFlow(false)
         every { repository.privacyHideEnabled } returns stateFlow
-        val vm = SettingsViewModel(repository, context, eventHelper)
+        val vm = SettingsViewModel(repository, categoryRepository, context, eventHelper)
 
         vm.onAppBackgrounded()
         stateFlow.value = true
@@ -151,7 +154,7 @@ class SettingsViewModelTest {
         every { sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY) } returns mockk<Sensor>(relaxed = true)
         val stateFlow = MutableStateFlow(false)
         every { repository.privacyHideEnabled } returns stateFlow
-        val vm = SettingsViewModel(repository, context, eventHelper)
+        val vm = SettingsViewModel(repository, categoryRepository, context, eventHelper)
 
         vm.onAppForegrounded()
         stateFlow.value = true

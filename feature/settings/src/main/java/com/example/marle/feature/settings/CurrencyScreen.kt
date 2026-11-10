@@ -1,6 +1,5 @@
 package com.example.marle.feature.settings
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -85,17 +84,6 @@ private fun CurrencyScreenContent(
             }
         }
     }
-}
-
-@StringRes
-private fun Currency.labelRes(): Int = when (this) {
-    Currency.RUB -> R.string.currency_rub
-    Currency.USD -> R.string.currency_usd
-    Currency.EUR -> R.string.currency_eur
-    Currency.KZT -> R.string.currency_kzt
-    Currency.BYN -> R.string.currency_byn
-    Currency.GBP -> R.string.currency_gbp
-    Currency.JPY -> R.string.currency_jpy
 }
 
 @Composable
