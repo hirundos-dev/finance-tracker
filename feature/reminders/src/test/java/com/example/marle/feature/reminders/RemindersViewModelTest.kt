@@ -40,9 +40,7 @@ class RemindersViewModelTest {
         Dispatchers.setMain(testDispatcher)
         repository = mockk(relaxed = true)
         every { repository.idleRemindersEnabled } returns MutableStateFlow(false)
-        every { repository.idleThresholdDays } returns MutableStateFlow(7)
         every { repository.backupRemindersEnabled } returns MutableStateFlow(false)
-        every { repository.backupThresholdDays } returns MutableStateFlow(30)
         scheduler = mockk(relaxed = true)
         context = mockk(relaxed = true)
         every { context.getString(any()) } returns "stub"
@@ -99,24 +97,8 @@ class RemindersViewModelTest {
     }
 
     @Test
-    fun `setIdleThreshold persists threshold`() = runTest {
-        viewModel.setIdleThreshold(14)
-
-        coVerify { repository.setIdleThresholdDays(14) }
-    }
-
-    @Test
-    fun `setBackupThreshold persists threshold`() = runTest {
-        viewModel.setBackupThreshold(60)
-
-        coVerify { repository.setBackupThresholdDays(60) }
-    }
-
-    @Test
-    fun `threshold and toggle flows expose stored values`() = runTest {
+    fun `toggle flows expose stored values`() = runTest {
         viewModel.idleEnabled.first() shouldBe false
-        viewModel.idleThresholdDays.first() shouldBe 7
         viewModel.backupEnabled.first() shouldBe false
-        viewModel.backupThresholdDays.first() shouldBe 30
     }
 }

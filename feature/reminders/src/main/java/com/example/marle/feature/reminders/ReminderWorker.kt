@@ -59,9 +59,9 @@ internal suspend fun deliverReminders(
     val firstInstall = userPreferencesRepository.getOrInitFirstInstallAt()
     val state = ReminderState(
         idleEnabled = userPreferencesRepository.idleRemindersEnabled.first(),
-        idleThresholdDays = userPreferencesRepository.idleThresholdDays.first(),
+        idleThresholdDays = IDLE_REMINDER_THRESHOLD_DAYS,
         backupEnabled = userPreferencesRepository.backupRemindersEnabled.first(),
-        backupThresholdDays = userPreferencesRepository.backupThresholdDays.first(),
+        backupThresholdDays = BACKUP_REMINDER_THRESHOLD_DAYS,
         firstInstallAtEpochDay = firstInstall,
         lastBackupAtEpochDay = userPreferencesRepository.lastBackupAtEpochDay.first()
             .takeIf { it != -1L },

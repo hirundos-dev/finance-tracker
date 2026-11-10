@@ -315,14 +315,14 @@ class UserPreferencesRepositoryTest {
     }
 
     @Test
-    fun `reminder thresholds default to 7 and 30 days`() = runTest {
+    fun `reminder thresholds default to 7 and 14 days`() = runTest {
         val (_, repository) = createRepository(backgroundScope)
         repository.idleThresholdDays.test {
             awaitItem() shouldBe 7
             cancelAndIgnoreRemainingEvents()
         }
         repository.backupThresholdDays.test {
-            awaitItem() shouldBe 30
+            awaitItem() shouldBe 14
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -389,7 +389,7 @@ class UserPreferencesRepositoryTest {
     fun `setBackupThresholdDays persists and emits value`() = runTest {
         val (_, repository) = createRepository(backgroundScope)
         repository.backupThresholdDays.test {
-            awaitItem() shouldBe 30
+            awaitItem() shouldBe 14
             repository.setBackupThresholdDays(60)
             awaitItem() shouldBe 60
             cancelAndIgnoreRemainingEvents()

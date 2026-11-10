@@ -80,7 +80,7 @@ class UserPreferencesRepository @Inject constructor(
     }
 
     val backupThresholdDays: Flow<Int> = dataStore.data.map { preferences ->
-        preferences[Keys.BACKUP_THRESHOLD_DAYS] ?: 30
+        preferences[Keys.BACKUP_THRESHOLD_DAYS] ?: 14
     }
 
     val firstInstallAtEpochDay: Flow<Long> = dataStore.data.map { preferences ->

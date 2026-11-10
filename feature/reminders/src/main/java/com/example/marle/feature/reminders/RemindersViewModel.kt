@@ -29,22 +29,10 @@ class RemindersViewModel @Inject constructor(
         initialValue = false
     )
 
-    val idleThresholdDays: StateFlow<Int> = userPreferencesRepository.idleThresholdDays.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = 7
-    )
-
     val backupEnabled: StateFlow<Boolean> = userPreferencesRepository.backupRemindersEnabled.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = false
-    )
-
-    val backupThresholdDays: StateFlow<Int> = userPreferencesRepository.backupThresholdDays.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = 30
     )
 
     fun setIdleEnabled(enabled: Boolean) {
@@ -60,18 +48,6 @@ class RemindersViewModel @Inject constructor(
         viewModelScope.safeLaunch(eventHelper, context.getString(CoreUiR.string.settings_save_error)) {
             userPreferencesRepository.setBackupRemindersEnabled(enabled)
             if (enabled) reminderScheduler.scheduleImmediate()
-        }
-    }
-
-    fun setIdleThreshold(days: Int) {
-        viewModelScope.safeLaunch(eventHelper, context.getString(CoreUiR.string.settings_save_error)) {
-            userPreferencesRepository.setIdleThresholdDays(days)
-        }
-    }
-
-    fun setBackupThreshold(days: Int) {
-        viewModelScope.safeLaunch(eventHelper, context.getString(CoreUiR.string.settings_save_error)) {
-            userPreferencesRepository.setBackupThresholdDays(days)
         }
     }
 }
