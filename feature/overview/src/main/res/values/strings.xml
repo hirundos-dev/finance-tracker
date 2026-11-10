@@ -14,7 +14,7 @@
     <!-- Главный экран -->
     <string name="overview_profile">Профиль</string>
     <string name="overview_available_in">Доступно в %1$s</string>
-    <string name="overview_available_per_day">Доступно на день</string>
+    <string name="overview_available_per_day">Доступно сегодня</string>
     <string name="overview_toggle_mode">Переключить режим суммы</string>
     <string name="overview_tile_finance">Финансы</string>
     <string name="overview_goals_empty">Нет целей</string>

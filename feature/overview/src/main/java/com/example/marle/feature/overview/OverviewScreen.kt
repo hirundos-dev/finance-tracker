@@ -141,6 +141,7 @@ fun OverviewScreen(
                 incomeShare = available.incomeShare,
                 expenseShare = available.expenseShare,
                 masked = masked,
+                isNegative = shownAmount < 0,
                 onToggleMode = { perDayMode = !perDayMode }
             )
 

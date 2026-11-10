@@ -12,7 +12,7 @@
 
     <string name="overview_profile">Profile</string>
     <string name="overview_available_in">Available in %1$s</string>
-    <string name="overview_available_per_day">Available per day</string>
+    <string name="overview_available_per_day">Available today</string>
     <string name="overview_toggle_mode">Toggle amount mode</string>
     <string name="overview_tile_finance">Finance</string>
     <string name="overview_goals_empty">No goals</string>

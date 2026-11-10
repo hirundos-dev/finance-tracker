@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -52,6 +51,7 @@ fun FinanceWidget(
     masked: Boolean,
     onToggleMode: () -> Unit,
     modifier: Modifier = Modifier,
+    isNegative: Boolean = false,
 ) {
     val colors = FinanceTheme.colors
     val shape = RoundedCornerShape(Radius.btn)
@@ -77,7 +77,7 @@ fun FinanceWidget(
                     text = amountText,
                     masked = masked,
                     style = FinanceTypography.numberXXL_strong,
-                    color = colors.neutralOnDefault,
+                    color = if (isNegative) colors.errorDefault else colors.neutralOnDefault,
                     blurRadius = 12.dp
                 )
             }
@@ -94,13 +94,13 @@ fun FinanceWidget(
                     modifier = Modifier
                         .size(24.dp)
                         .clip(RoundedCornerShape(Radius.lg))
-                        .background(colors.alphaWhiteMuted),
+                        .background(colors.staticLight),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Cached,
                         contentDescription = stringResource(R.string.overview_toggle_mode),
-                        tint = colors.neutralOnDefault,
+                        tint = colors.staticDark,
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -133,10 +133,19 @@ fun FinanceWidget(
                     )
                 }
             } else {
+                // Нулевое состояние (макет 7128:38106): полоса делится ровно
+                // пополам брендовым и дополнительным цветом, а не остаётся серой.
                 Box(
                     Modifier
-                        .fillMaxSize()
-                        .background(colors.alphaWhiteMuted, RoundedCornerShape(Radius.full))
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .background(colors.brandDefault, RoundedCornerShape(Radius.full))
+                )
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .background(colors.extraDefault, RoundedCornerShape(Radius.full))
                 )
             }
         }
