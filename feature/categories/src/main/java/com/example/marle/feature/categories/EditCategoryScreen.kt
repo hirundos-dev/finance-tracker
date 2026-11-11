@@ -1,25 +1,17 @@
 package com.example.marle.feature.categories
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -33,18 +25,16 @@ import com.example.marle.core.ui.components.ButtonBar
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
 import com.example.marle.core.ui.components.CustomNavigationBar
+import com.example.marle.core.ui.components.ColorPicker
+import com.example.marle.core.ui.components.IconPicker
 import com.example.marle.core.ui.components.ModalCard
 import com.example.marle.core.ui.components.ModalCardAction
 import com.example.marle.core.ui.components.ModalHero
 import com.example.marle.core.ui.haptics.LocalHaptics
 import com.example.marle.data.Category
 import com.example.marle.data.TransactionType
-import com.example.marle.core.ui.availableColors
-import com.example.marle.core.ui.availableIcons
-import com.example.marle.core.ui.iconLabelRes
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
-import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.presentation.CategoriesViewModel
 import com.example.marle.core.ui.haptics.Haptics
 import com.example.marle.core.ui.R as CoreUiR
@@ -191,79 +181,10 @@ private fun EditCategoryScreenContent(
             )
 
             Spacer(modifier = Modifier.height(12.dp))
-            Text(stringResource(CoreUiR.string.category_icon_label), style = FinanceTypography.label1, color = FinanceTheme.colors.textSoft)
-            Spacer(modifier = Modifier.height(4.dp))
-
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                availableIcons.forEach { iconOption ->
-                    val isSelected = selectedIconName == iconOption.name
-                    val iconLabel = stringResource(iconLabelRes(iconOption.name))
-                    Box(
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(
-                                if (isSelected) FinanceTheme.colors.brandDefault
-                                else FinanceTheme.colors.backgroundSurface03
-                            )
-                            .then(
-                                if (isSelected) Modifier.border(2.dp, Color.White, CircleShape)
-                                else Modifier
-                            )
-                            .selectable(
-                                selected = isSelected,
-                                role = Role.RadioButton,
-                                onClick = { selectedIconName = iconOption.name }
-                            )
-                            .semantics { contentDescription = iconLabel },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        AppIcon24(
-                            iconOption.icon,
-                            contentDescription = null,
-                            tint = if (isSelected) Color.White else FinanceTheme.colors.textDefault
-                        )
-                    }
-                }
-            }
+            IconPicker(selectedIconName, onSelect = { selectedIconName = it })
 
             Spacer(modifier = Modifier.height(12.dp))
-            Text(stringResource(CoreUiR.string.category_color_label), style = FinanceTypography.label1, color = FinanceTheme.colors.textSoft)
-            Spacer(modifier = Modifier.height(4.dp))
-            val colorLabelBase = stringResource(CoreUiR.string.category_color_label)
-
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                availableColors.forEachIndexed { idx, color ->
-                    val isSelected = selectedColorIndex == idx
-                    val colorLabel = "$colorLabelBase ${idx + 1}"
-                    Box(
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .size(32.dp)
-                            .clip(CircleShape)
-                            .background(color)
-                            .then(
-                                if (isSelected) Modifier.border(2.dp, Color.White, CircleShape)
-                                else Modifier
-                            )
-                            .selectable(
-                                selected = isSelected,
-                                role = Role.RadioButton,
-                                onClick = { selectedColorIndex = idx }
-                            )
-                            .semantics { contentDescription = colorLabel }
-                    )
-                }
-            }
+            ColorPicker(selectedColorIndex, onSelect = { selectedColorIndex = it })
 
             Spacer(modifier = Modifier.height(12.dp))
             AppTextField(

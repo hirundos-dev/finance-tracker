@@ -5,13 +5,10 @@ import com.example.marle.core.ui.cashbackCategoryLabel
 import com.example.marle.core.ui.R as CoreUiR
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,8 +35,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
@@ -47,30 +42,27 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.marle.data.Bank
 import com.example.marle.data.CashbackCategory
-import com.example.marle.core.ui.availableColors
 import com.example.marle.core.ui.availableIcons
-import com.example.marle.core.ui.iconLabelRes
 import com.example.marle.core.ui.cashbackCategoryColorIndex
-import com.example.marle.core.ui.cashbackCategoryColors
-import com.example.marle.core.ui.components.AppIcon24
+import com.example.marle.core.ui.cashbackPickerColors
 import com.example.marle.core.ui.components.AppTextField
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.BankAvatar
 import com.example.marle.core.ui.components.BarBackground
-import com.example.marle.core.ui.components.BarCloud
 import com.example.marle.core.ui.components.Button
 import com.example.marle.core.ui.components.ButtonBar
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
 import com.example.marle.core.ui.components.CategoryAvatar
+import com.example.marle.core.ui.components.ColorPicker
 import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.DeleteIcon
+import com.example.marle.core.ui.components.IconPicker
 import com.example.marle.core.ui.components.ModalCard
 import com.example.marle.core.ui.components.ModalCardAction
 import com.example.marle.core.ui.components.ModalCardActionType
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
-import com.example.marle.core.designsystem.theme.categoryPalette
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.ui.haptics.LocalHaptics
@@ -278,14 +270,15 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(Spacing.md))
-            CategoryIconPicker(
+            IconPicker(
                 selectedIconName = newCategoryIcon,
                 onSelect = { newCategoryIcon = it }
             )
             Spacer(modifier = Modifier.height(Spacing.md))
-            CategoryColorPicker(
+            ColorPicker(
                 selectedIndex = newCategoryColor,
-                onSelect = { newCategoryColor = it }
+                onSelect = { newCategoryColor = it },
+                colors = cashbackPickerColors()
             )
         }
     )
@@ -310,14 +303,15 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
             onClick = { editCategoryId = NoId }
         ),
         extraContent = {
-            CategoryIconPicker(
+            IconPicker(
                 selectedIconName = editCategoryIcon,
                 onSelect = { editCategoryIcon = it }
             )
             Spacer(modifier = Modifier.height(Spacing.md))
-            CategoryColorPicker(
+            ColorPicker(
                 selectedIndex = editCategoryColor,
-                onSelect = { editCategoryColor = it }
+                onSelect = { editCategoryColor = it },
+                colors = cashbackPickerColors()
             )
         }
     )
@@ -478,90 +472,4 @@ private fun AddRow(text: String, onClick: () -> Unit) {
     }
 }
 
-@Composable
-private fun ColorPicker(selectedIndex: Int, onSelect: (Int) -> Unit) {
-    BarCloud(modifier = Modifier.fillMaxWidth()) {
-        availableColors.forEachIndexed { index, color ->
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(color)
-                    .then(
-                        if (index == selectedIndex) {
-                            Modifier.border(2.dp, Color.White, CircleShape)
-                        } else Modifier
-                    )
-                    .clickable { onSelect(index) }
-            )
-        }
-    }
-}
 
-/**
- * Пикер иконки категории: тот же список, что у категорий трат (`availableIcons`).
- * Иконка показывается нейтральным цветом — выбор цвета здесь отдельно, а
- * совмещать их в превью значило бы показывать неверный цвет до его выбора.
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun CategoryIconPicker(selectedIconName: String, onSelect: (String) -> Unit) {
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-        verticalArrangement = Arrangement.spacedBy(Spacing.xs)
-    ) {
-        availableIcons.forEach { option ->
-            val isSelected = option.name == selectedIconName
-            val iconLabel = stringResource(iconLabelRes(option.name))
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(
-                        if (isSelected) FinanceTheme.colors.brandDefault
-                        else FinanceTheme.colors.backgroundSurface03
-                    )
-                    .clickable { onSelect(option.name) }
-                    .semantics { contentDescription = iconLabel },
-                contentAlignment = Alignment.Center
-            ) {
-                AppIcon24(
-                    option.icon,
-                    contentDescription = null,
-                    tint = if (isSelected) Color.White else FinanceTheme.colors.textDefault
-                )
-            }
-        }
-    }
-}
-
-/**
- * Пикер цвета категории — 17 палитр из `categoryPalette`, а не 22 цвета
- * `availableColors` у трат: только у палитры есть пара «фон/иконка» на тему,
- * и только она совпадает с виджетом кешбэка на Обзоре.
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun CategoryColorPicker(selectedIndex: Int, onSelect: (Int) -> Unit) {
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-        verticalArrangement = Arrangement.spacedBy(Spacing.xs)
-    ) {
-        categoryPalette.forEachIndexed { index, palette ->
-            val isSelected = index == selectedIndex
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(cashbackCategoryColors(index).first)
-                    .then(
-                        if (isSelected) Modifier.border(2.dp, Color.White, CircleShape)
-                        else Modifier
-                    )
-                    .clickable { onSelect(index) }
-            )
-        }
-    }
-}

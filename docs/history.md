@@ -1,3 +1,13 @@
+### 2026-11-11 — refactor: один пикер иконки и цвета вместо пяти копий
+
+| | |
+|---|---|
+| 🔍 Root Cause | Блок «иконка + цвет» копировался в пяти местах (`AddCategoryScreen`, `EditCategoryScreen`, `AddGoalScreen`, `EditGoalScreen`, `AddCashbackScreen`) и уже разошёлся: у кэшбэка не было `minimumInteractiveComponentSize`, иконки не помечались как `selectable`, цветовые кружки кэшбэка показывали фон палитры, а не её цвет. Каждая правка требовала синхронных изменений в пяти файлах. |
+| 🔧 Fix | Добавлен общий `core/ui/components/Pickers.kt`: `IconPicker` (45 иконок `availableIcons`, подпись секции, 48 dp тач-таргет, `selectable` + `Role.RadioButton` + `contentDescription`) и `ColorPicker` (цвета параметром, по умолчанию `availableColors`). Все пять экранов переведены на них, приватные копии удалены (−435 строк). Для кэшбэка добавлен `cashbackPickerColors()` в `CashbackCategoryVisuals.kt` — `categoryPalette` доступна только через `@Composable @ReadOnlyComposable`, поэтому список цветов строится в композиции. |
+| 📡 Blast Zone | `:core:ui` — `components/Pickers.kt` (новый), `CashbackCategoryVisuals.kt` (+`cashbackPickerColors`); `:feature:categories` — `AddCategoryScreen.kt`, `EditCategoryScreen.kt`; `:feature:goals` — `AddGoalScreen.kt`, `EditGoalScreen.kt`; `:feature:cashback` — `AddCashbackScreen.kt`. Проверки: `:core:ui`, `:feature:categories`, `:feature:goals`, `:feature:cashback`, `:app` — `compileDebugKotlin` зелёный; `testDebugUnitTest` и `checkModuleBoundaries` — BUILD SUCCESSFUL. |
+| ⚠️ Risks | В кэшбэке тач-таргет иконок и кружков вырос до 48 dp (`minimumInteractiveComponentSize`), визуально блок стал просторнее — это осознанное выравнивание с остальными экранами. Порядок `availableColors` не менялся, поэтому сохранённые индексы цветов валидны. Экран шага 1 из плана заменён компонентами: отдельный `IconPickerScreen` появится на шаге 2, когда понадобится возврат значения через back stack. |
+| ✅ How to Verify | `./gradlew testDebugUnitTest checkModuleBoundaries` — зелёные. Вручную: «Добавить категорию», «Редактировать категорию», «Добавить цель», «Редактировать цель», «Добавить кэшбэк» → диалоги банка и категории — сетки иконок и цвета выглядят одинаково, выбор подсвечивается рамкой, TalkBack читает подписи. |
+
 ### 2026-11-10 — fix: навбар настроек и заголовок при скролле
 
 | | |
