@@ -107,7 +107,8 @@ fun CategoryTransactionsScreen(
         val name = category?.name ?: ""
         com.example.marle.core.ui.CategoryVisuals(
             iconMap = mapOf(name to catIcon),
-            colorMap = mapOf(name to catColor)
+            colorMap = mapOf(name to catColor),
+            imagePathMap = mapOf(name to category?.imagePath.orEmpty())
         )
     }
 

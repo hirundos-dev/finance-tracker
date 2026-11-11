@@ -43,6 +43,9 @@ import com.example.marle.feature.settings.CurrencyScreen
 import com.example.marle.feature.settings.AboutScreen
 import com.example.marle.feature.settings.ThemeViewModel
 import com.example.marle.core.ui.navigation.Screen
+import com.example.marle.core.ui.VISUAL_SELECTION_KEY
+import com.example.marle.core.ui.VisualSelection
+import com.example.marle.core.ui.components.VisualPickerScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.marle.feature.backup.BackupViewModel
 import com.example.marle.feature.backup.BackupScreen
@@ -211,6 +214,23 @@ fun MarleNavGraph(
                         categoryId = id,
                         categoriesViewModel = categoriesViewModel,
                         navController = navController
+                    )
+                }
+
+                MarleDestination.VISUAL_PICKER -> {
+                    val initial = navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.get<VisualSelection>(VISUAL_SELECTION_KEY)
+                        ?: VisualSelection()
+                    VisualPickerScreen(
+                        initial = initial,
+                        onBack = { navController.popBackStack() },
+                        onDone = { selection ->
+                            navController.previousBackStackEntry
+                                ?.savedStateHandle
+                                ?.set(VISUAL_SELECTION_KEY, selection)
+                            navController.popBackStack()
+                        }
                     )
                 }
 

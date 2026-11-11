@@ -531,4 +531,35 @@ class MigrationTest {
 
         db.close()
     }
+
+    @Test
+    fun migration_16_to_17_adds_image_path_to_visual_entities() {
+        helper.createDatabase(TEST_DB, 16).apply {
+            execSQL(
+                "INSERT INTO categories (name, keywords, type, isDefault, iconName, colorIndex) " +
+                    "VALUES ('Еда', '', 'EXPENSE', 0, 'Restaurant', 0)"
+            )
+            execSQL(
+                "INSERT INTO cashback_categories (name, presetKey, isCustom, iconName, colorIndex) " +
+                    "VALUES ('Продукты', '', 0, '', -1)"
+            )
+            execSQL(
+                "INSERT INTO banks (name, presetKey, colorIndex, logoKey, isCustom) " +
+                    "VALUES ('Тинькофф', '', 0, '', 0)"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 17, true, FinanceDatabase.MIGRATION_16_17)
+
+        // Фото появляется у всех трёх сущностей сразу: пустая строка = фото нет.
+        listOf("categories", "cashback_categories", "banks").forEach { table ->
+            db.query("SELECT imagePath FROM $table").use { c ->
+                c.moveToFirst() shouldBe true
+                c.getString(0) shouldBe ""
+            }
+        }
+
+        db.close()
+    }
 }

@@ -13,11 +13,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import com.example.marle.core.ui.R
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
@@ -37,6 +39,8 @@ fun UniversalCell(
     modifier: Modifier = Modifier,
     icon: (@Composable () -> Unit)? = null,
     iconBackground: Color = FinanceTheme.colors.brandMuted,
+    /** Фото оформления (файл или content://). Приоритетнее [icon]. */
+    imageModel: Any? = null,
     subtitle: String? = null,
     valueColor: Color = FinanceTheme.colors.textDefault,
     valueContent: (@Composable () -> Unit)? = null,
@@ -74,7 +78,7 @@ fun UniversalCell(
                 ),
             verticalAlignment = if (subtitle != null) Alignment.Top else Alignment.CenterVertically
         ) {
-            if (icon != null) {
+            if (icon != null || imageModel != null) {
                 Box(
                     modifier = Modifier
                         .size(48.dp)
@@ -82,7 +86,16 @@ fun UniversalCell(
                         .background(iconBackground),
                     contentAlignment = Alignment.Center
                 ) {
-                    icon()
+                    if (imageModel != null) {
+                        AsyncImage(
+                            model = imageModel,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    } else {
+                        icon?.invoke()
+                    }
                 }
                 Spacer(modifier = Modifier.width(Spacing.sm))
             }

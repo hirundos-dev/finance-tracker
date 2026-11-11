@@ -3,11 +3,13 @@ package com.example.marle.core.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import android.content.Context
+import android.net.Uri
 import com.example.marle.core.presentation.R
 import com.example.marle.data.Category
 import com.example.marle.data.CategoryRepository
 import com.example.marle.data.TransactionRepository
 import com.example.marle.data.TransactionType
+import com.example.marle.data.VisualStore
 import com.example.marle.core.common.EventHelper
 import com.example.marle.core.common.SnackbarType
 import com.example.marle.core.common.UiEvent
@@ -23,7 +25,8 @@ class CategoriesViewModel @Inject constructor(
     private val categoryRepository: CategoryRepository,
     private val transactionRepository: TransactionRepository,
     @ApplicationContext private val context: Context,
-    private val eventHelper: EventHelper
+    private val eventHelper: EventHelper,
+    private val visualStore: VisualStore
 ) : ViewModel() {
 
     val events: Flow<UiEvent> = eventHelper.events
@@ -52,7 +55,14 @@ class CategoriesViewModel @Inject constructor(
 
     suspend fun getCategoryById(id: Long) = categoryRepository.getCategoryById(id)
 
-    fun addCategory(name: String, type: TransactionType, keywords: String = "", iconName: String = "", colorIndex: Int = 0) {
+    fun addCategory(
+        name: String,
+        type: TransactionType,
+        keywords: String = "",
+        iconName: String = "",
+        colorIndex: Int = 0,
+        imageUri: Uri? = null
+    ) {
         viewModelScope.safeLaunch(eventHelper, context.getString(R.string.category_save_error)) {
             val trimmedName = name.trim()
             val duplicate = categoryRepository.getAllOnce().any { it.name == trimmedName }
@@ -66,14 +76,15 @@ class CategoriesViewModel @Inject constructor(
                 type = type,
                 isDefault = false,
                 iconName = iconName,
-                colorIndex = colorIndex
+                colorIndex = colorIndex,
+                imagePath = imageUri?.let { visualStore.save(it) }.orEmpty()
             )
             categoryRepository.addCategory(category)
             eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.category_added), SnackbarType.SUCCESS))
         }
     }
 
-    fun updateCategory(category: Category, oldName: String) {
+    fun updateCategory(category: Category, oldName: String, newImageUri: Uri? = null) {
         viewModelScope.safeLaunch(eventHelper, context.getString(R.string.category_save_error)) {
             val newName = category.name.trim()
             val duplicate = categoryRepository.getAllOnce().any { it.name == newName && it.id != category.id }
@@ -81,11 +92,29 @@ class CategoriesViewModel @Inject constructor(
                 eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.category_exists), SnackbarType.WARNING))
                 return@safeLaunch
             }
+            val previous = categoryRepository.getCategoryById(category.id)
+            val previousPath = previous?.imagePath.orEmpty()
+            val savedPath = newImageUri?.let { visualStore.save(it) }.orEmpty()
+            val imagePath = when {
+                // Новое фото сохранено — старый файл больше не нужен.
+                savedPath.isNotEmpty() -> {
+                    if (previousPath.isNotEmpty()) visualStore.delete(previousPath)
+                    savedPath
+                }
+                // Выбрали иконку — фото удаляется; при сбое сохранения нового
+                // фото оставляем прежнее, чтобы категория не потеряла оформление.
+                newImageUri == null && category.imagePath.isEmpty() -> {
+                    if (previousPath.isNotEmpty()) visualStore.delete(previousPath)
+                    ""
+                }
+                else -> previousPath.ifEmpty { category.imagePath }
+            }
             transactionRepository.updateTransactionCategory(oldName, newName)
             categoryRepository.updateCategory(
                 category.copy(
                     name = newName,
-                    keywords = normalizeKeywords(category.keywords)
+                    keywords = normalizeKeywords(category.keywords),
+                    imagePath = imagePath
                 )
             )
             eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.category_updated), SnackbarType.SUCCESS))
@@ -100,6 +129,7 @@ class CategoriesViewModel @Inject constructor(
         viewModelScope.safeLaunch(eventHelper, context.getString(R.string.category_delete_error)) {
             transactionRepository.clearTransactionCategory(category.name)
             categoryRepository.deleteCategory(category)
+            if (category.imagePath.isNotEmpty()) visualStore.delete(category.imagePath)
             eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.category_deleted), SnackbarType.SUCCESS))
         }
     }

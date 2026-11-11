@@ -17,7 +17,7 @@ import com.example.marle.core.common.toMinorUnits
         CashbackCategory::class,
         CashbackEntry::class
     ],
-    version = 16,
+    version = 17,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -408,6 +408,20 @@ abstract class FinanceDatabase : RoomDatabase() {
         }
 
         /**
+         * 16 -> 17: у сущностей с оформлением появилось необязательное фото
+         * (`imagePath`, backlog 9.11). Колонка добавляется сразу во все три
+         * таблицы, чтобы подключение кешбэка и банков не потребовало ещё двух
+         * миграций: пустая строка = фото нет, файл хранится в `filesDir/visuals`.
+         */
+        val MIGRATION_16_17 = object : Migration(16, 17) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE categories ADD COLUMN imagePath TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE cashback_categories ADD COLUMN imagePath TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE banks ADD COLUMN imagePath TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
+        /**
          * Все миграции в порядке применения — единственный список, чтобы
          * `AppModule` и тесты не расходились (раньше список жил только в DI,
          * и тест «свежая установка = обновление» не мог открыть боевую БД).
@@ -415,7 +429,8 @@ abstract class FinanceDatabase : RoomDatabase() {
         fun allMigrations(): Array<Migration> = arrayOf(
             MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6,
             MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11,
-            MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16
+            MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16,
+            MIGRATION_16_17
         )
 
         val seedDefaultCategory = object : RoomDatabase.Callback() {

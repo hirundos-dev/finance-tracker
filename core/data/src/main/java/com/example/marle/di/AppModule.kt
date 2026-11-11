@@ -23,6 +23,8 @@ import com.example.marle.data.GoalRepositoryImpl
 import com.example.marle.data.TransactionDao
 import com.example.marle.data.TransactionRepository
 import com.example.marle.data.TransactionRepositoryImpl
+import com.example.marle.data.VisualStore
+import com.example.marle.data.VisualStoreImpl
 import com.example.marle.data.RoomTransactionRunner
 import com.example.marle.data.TransactionRunner
 import dagger.Module
@@ -106,6 +108,12 @@ object AppModule {
     @Singleton
     fun provideTransactionRunner(database: FinanceDatabase): TransactionRunner {
         return RoomTransactionRunner(database)
+    }
+
+    @Provides
+    @Singleton
+    fun provideVisualStore(@ApplicationContext context: Context): VisualStore {
+        return VisualStoreImpl(context)
     }
 
     @Provides

@@ -25,5 +25,7 @@ data class CashbackCategory(
     val presetKey: String = "",
     val isCustom: Boolean = false,
     val iconName: String = "",
-    val colorIndex: Int = -1
+    val colorIndex: Int = -1,
+    /** Относительный путь к фото в `filesDir`, пустая строка — фото нет. */
+    val imagePath: String = ""
 )

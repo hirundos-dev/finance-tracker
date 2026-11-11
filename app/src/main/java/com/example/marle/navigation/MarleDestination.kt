@@ -37,6 +37,7 @@ internal enum class MarleDestination(
     OVERVIEW_BETA(Screen.OverviewBeta.route),
     CASHBACK(Screen.Cashback.route),
     ADD_CASHBACK(Screen.AddCashback.route),
+    VISUAL_PICKER(Screen.VisualPicker.route),
     CATEGORY_TRANSACTIONS(
         route = Screen.CategoryTransactions.routePattern,
         arguments = listOf(

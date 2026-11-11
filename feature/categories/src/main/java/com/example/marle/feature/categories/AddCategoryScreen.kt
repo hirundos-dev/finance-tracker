@@ -1,21 +1,36 @@
 package com.example.marle.feature.categories
 
-import com.example.marle.core.ui.R as CoreUiR
-
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import android.net.Uri
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.example.marle.core.designsystem.theme.FinanceTheme
+import com.example.marle.core.designsystem.theme.MarleTheme
+import com.example.marle.core.presentation.CategoriesViewModel
+import com.example.marle.core.ui.VisualSelection
+import com.example.marle.core.ui.availableIcons
 import com.example.marle.core.ui.components.AppTextField
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.BarBackground
@@ -24,13 +39,7 @@ import com.example.marle.core.ui.components.ButtonBar
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
 import com.example.marle.core.ui.components.CustomNavigationBar
-import com.example.marle.core.ui.components.ColorPicker
-import com.example.marle.core.ui.components.IconPicker
 import com.example.marle.data.TransactionType
-import com.example.marle.core.ui.availableIcons
-import com.example.marle.core.designsystem.theme.FinanceTheme
-import com.example.marle.core.designsystem.theme.MarleTheme
-import com.example.marle.core.presentation.CategoriesViewModel
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -40,8 +49,15 @@ fun AddCategoryScreen(
 ) {
     AddCategoryScreenContent(
         navController = navController,
-        onAddCategory = { name, keywords, iconName, colorIndex ->
-            categoriesViewModel.addCategory(name, TransactionType.EXPENSE, keywords, iconName, colorIndex)
+        onAddCategory = { name, keywords, iconName, colorIndex, imageUri ->
+            categoriesViewModel.addCategory(
+                name = name,
+                type = TransactionType.EXPENSE,
+                keywords = keywords,
+                iconName = iconName,
+                colorIndex = colorIndex,
+                imageUri = imageUri
+            )
         }
     )
 }
@@ -50,12 +66,23 @@ fun AddCategoryScreen(
 @Composable
 private fun AddCategoryScreenContent(
     navController: NavController,
-    onAddCategory: (name: String, keywords: String, iconName: String, colorIndex: Int) -> Unit
+    onAddCategory: (name: String, keywords: String, iconName: String, colorIndex: Int, imageUri: Uri?) -> Unit
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     var keywords by rememberSaveable { mutableStateOf("") }
     var selectedIconName by rememberSaveable { mutableStateOf(availableIcons.firstOrNull()?.name ?: "") }
     var selectedColorIndex by rememberSaveable { mutableIntStateOf(0) }
+    var imagePath by rememberSaveable { mutableStateOf("") }
+    var pickedImageUri by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val visualResult = rememberVisualSelectionResult(navController)
+    LaunchedEffect(visualResult) {
+        val selection = visualResult ?: return@LaunchedEffect
+        selectedIconName = selection.iconName
+        selectedColorIndex = selection.colorIndex
+        imagePath = selection.imagePath
+        pickedImageUri = selection.pickedImageUri
+    }
 
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
@@ -74,7 +101,13 @@ private fun AddCategoryScreenContent(
                         onClick = {
                             val trimmed = name.trim()
                             if (trimmed.isNotBlank()) {
-                                onAddCategory(trimmed, keywords, selectedIconName, selectedColorIndex)
+                                onAddCategory(
+                                    trimmed,
+                                    keywords,
+                                    selectedIconName,
+                                    selectedColorIndex,
+                                    pickedImageUri?.let(Uri::parse)
+                                )
                                 navController.popBackStack()
                             }
                         },
@@ -102,10 +135,22 @@ private fun AddCategoryScreenContent(
             )
 
             Spacer(modifier = Modifier.height(12.dp))
-            IconPicker(selectedIconName, onSelect = { selectedIconName = it })
-
-            Spacer(modifier = Modifier.height(12.dp))
-            ColorPicker(selectedColorIndex, onSelect = { selectedColorIndex = it })
+            VisualSelectionRow(
+                iconName = selectedIconName,
+                colorIndex = selectedColorIndex,
+                imagePath = imagePath,
+                pickedImageUri = pickedImageUri,
+                onClick = {
+                    navController.openVisualPicker(
+                        VisualSelection(
+                            iconName = selectedIconName,
+                            colorIndex = selectedColorIndex,
+                            imagePath = imagePath,
+                            pickedImageUri = pickedImageUri
+                        )
+                    )
+                }
+            )
 
             Spacer(modifier = Modifier.height(12.dp))
             AppTextField(
@@ -128,7 +173,7 @@ private fun AddCategoryScreenPreview() {
     MarleTheme {
         AddCategoryScreenContent(
             navController = rememberNavController(),
-            onAddCategory = { _, _, _, _ -> }
+            onAddCategory = { _, _, _, _, _ -> }
         )
     }
 }

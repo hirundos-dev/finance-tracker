@@ -43,6 +43,7 @@ import com.example.marle.core.ui.availableIconsByName
 import com.example.marle.core.ui.getCategoryIcon
 import com.example.marle.core.ui.CategoryVisuals
 import com.example.marle.core.ui.rememberCategoryVisuals
+import com.example.marle.core.ui.components.rememberVisualImageModel
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.designsystem.theme.ElevationLevel
 import com.example.marle.core.designsystem.theme.FinanceTheme
@@ -338,6 +339,9 @@ private fun DashboardContent(
                                                 tint = Color.White
                                             )
                                         },
+                                        imageModel = rememberVisualImageModel(
+                                            categoryVisuals.imagePathMap[transaction.category]
+                                        ),
                                         iconBackground = categoryVisuals.colorMap[transaction.category]
                                             ?: FinanceTheme.colors.brandMuted,
                                         title = transaction.note.ifEmpty { transaction.category },

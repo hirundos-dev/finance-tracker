@@ -21,12 +21,14 @@ interface CashbackDao {
             b.colorIndex AS bank_colorIndex,
             b.logoKey AS bank_logoKey,
             b.isCustom AS bank_isCustom,
+            b.imagePath AS bank_imagePath,
             c.id AS category_id,
             c.name AS category_name,
             c.presetKey AS category_presetKey,
             c.isCustom AS category_isCustom,
             c.iconName AS category_iconName,
-            c.colorIndex AS category_colorIndex
+            c.colorIndex AS category_colorIndex,
+            c.imagePath AS category_imagePath
         FROM cashback_entries e
         INNER JOIN banks b ON b.id = e.bankId
         INNER JOIN cashback_categories c ON c.id = e.categoryId

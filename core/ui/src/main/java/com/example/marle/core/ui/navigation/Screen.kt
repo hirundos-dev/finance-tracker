@@ -29,6 +29,9 @@ sealed class Screen(val route: String, val icon: ImageVector? = null) {
     object Cashback : Screen("cashback")
     object AddCashback : Screen("add_cashback")
 
+    /** Выбор оформления: иконка + цвет или фото. Seed/результат — через SavedStateHandle. */
+    object VisualPicker : Screen("visual_picker")
+
     data class EditGoal(val id: Long) : Screen("edit_goal/$id") {
         companion object {
             const val routePattern = "edit_goal/{id}"

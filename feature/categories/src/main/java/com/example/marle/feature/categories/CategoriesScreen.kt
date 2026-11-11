@@ -32,6 +32,7 @@ import com.example.marle.core.ui.components.UniversalCell
 import com.example.marle.core.ui.availableColors
 import com.example.marle.core.ui.availableIcons
 import com.example.marle.core.ui.availableIconsByName
+import com.example.marle.core.ui.components.rememberVisualImageModel
 import com.example.marle.core.designsystem.theme.ElevationLevel
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
@@ -127,6 +128,7 @@ private fun CategoriesScreenContent(
                                                 tint = Color.White
                                             )
                                         },
+                                        imageModel = rememberVisualImageModel(category.imagePath),
                                         iconBackground = catColor,
                                         title = category.name,
                                         subtitle = category.keywords.takeIf { it.isNotBlank() },

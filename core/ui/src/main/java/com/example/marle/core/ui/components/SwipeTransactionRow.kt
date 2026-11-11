@@ -62,6 +62,9 @@ fun SwipeTransactionRow(
                     )
                 }
             } else null,
+            imageModel = if (showIcon) {
+                rememberVisualImageModel(categoryVisuals.imagePathMap[transaction.category])
+            } else null,
             iconBackground = categoryVisuals.colorMap[transaction.category]
                 ?: FinanceTheme.colors.brandMuted,
             title = if (transaction.note.isNotEmpty()) transaction.note else transaction.category,

@@ -12,7 +12,9 @@ import com.example.marle.data.Category
 @Stable
 data class CategoryVisuals(
     val iconMap: Map<String, ImageVector>,
-    val colorMap: Map<String, Color>
+    val colorMap: Map<String, Color>,
+    /** Имя категории → относительный путь к фото в `filesDir` (пусто = фото нет). */
+    val imagePathMap: Map<String, String> = emptyMap()
 )
 
 @Composable
@@ -27,6 +29,9 @@ fun rememberCategoryVisuals(
         },
         colorMap = combined.associate { cat ->
             cat.name to (if (cat.colorIndex < availableColors.size) availableColors[cat.colorIndex] else availableColors[0])
-        }
+        },
+        imagePathMap = combined
+            .filter { it.imagePath.isNotEmpty() }
+            .associate { it.name to it.imagePath }
     )
 }

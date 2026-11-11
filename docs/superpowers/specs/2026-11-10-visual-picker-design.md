@@ -1,7 +1,7 @@
 # Пикер изображения сущности: иконка · цвет · фото
 
 - **Дата:** 2026-11-10
-- **Статус:** план
+- **Статус:** шаги 1–2 готовы, шаги 3–4 впереди
 - **Связано:** backlog 9.11, 9.25; ADR 0001
 
 ## Задача
@@ -56,8 +56,15 @@ ALTER TABLE banks               ADD COLUMN imagePath TEXT NOT NULL DEFAULT '';
   Состояния: загрузка · пусто · нет доступа · контент.
 - **`IconPickerScreen`** — общий: `categoryPalette` + `availableIcons` (45) + «Сохранить».
   Забирает код из `AddCategoryScreen` и `AddCashbackScreen`.
-- **Возврат** — `savedStateHandle` предыдущей записи back stack, ключ `"visual"`,
-  четыре строки. Аргументы маршрута: `kind`, `iconName`, `colorIndex`, `imagePath`.
+- **Ruling (шаг 2).** Отдельного маршрута нет: редактор иконки — состояние `editingIcon`
+  внутри `VisualPickerScreen`, «Сохранить» в нижней панели подтверждает весь выбор.
+  Отдельный экран дублировал бы навигацию, возврат результата и нижнюю кнопку.
+- **Возврат** — `savedStateHandle` предыдущей записи back stack, ключ `"visual_selection"`,
+  объект `VisualSelection` (`Serializable`). Маршрут `visual_picker` **без аргументов**:
+  seed тоже идёт через `savedStateHandle`. Причина: путь к фото содержит `/`, и
+  query-аргументы добавили бы кодирование/декодирование — ещё одно место для
+  рассинхронизации. Владелец снимает значение после применения, чтобы поворот экрана
+  не перезаписал уже изменённые поля.
 
 ## Разрешения
 
@@ -84,10 +91,13 @@ CSV и XLSX остаются без бинарников.
 когда понадобится возвращать значение через back stack.
 *Готово:* выбор иконки и цвета работает как раньше, код один.
 
-**2. Фото для категорий, от иконки до списка.**
-Миграция 16→17, `EntityVisual`, `EntityAvatar` в точках отрисовки категорий
-(`Dashboard`, `History`, `CategoriesScreen`, `CategoryTransactionsScreen`),
-`VisualStore` (save/delete), `VisualPickerScreen` с сеткой и разрешениями.
+**2. Фото для категорий, от иконки до списка.** ✅
+Миграция 16→17, `imagePath` в `Category`/`CashbackCategory`/`Bank`, `EntityAvatar` в точках
+отрисовки категорий (`Dashboard`, `History`/`SwipeTransactionRow`, `CategoriesScreen`,
+`CategoryTransactionsScreen`), `VisualStore` (save/delete), `VisualPickerScreen` с сеткой
+и разрешениями. `CategoryVisuals.imagePathMap` + `UniversalCell.imageModel` несут фото в
+списки, формы работают через `VisualSelectionRow`. Единый `EntityVisual` не понадобился:
+у каждой сущности уже есть свои поля, отдельный тип только дублировал бы маппинг.
 *Готово:* фото выбирается и видно везде, где видна категория; отказ в доступе не ломает экран.
 
 **3. Кэшбэк и банки.**

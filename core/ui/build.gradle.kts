@@ -91,6 +91,10 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     // FloatingTabBar читает текущий back stack.
     implementation(libs.androidx.navigation.compose)
+    // Пикер фото: запрос разрешения и PickVisualMedia.
+    implementation(libs.androidx.activity.compose)
+    // Фото оформления категорий/банков (локальные файлы и content://).
+    implementation(libs.coil.compose)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotest.assertions.core.jvm)

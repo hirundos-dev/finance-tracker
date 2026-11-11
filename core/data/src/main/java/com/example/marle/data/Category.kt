@@ -18,5 +18,7 @@ data class Category(
     val type: TransactionType,
     val isDefault: Boolean = false,
     val iconName: String = "",
-    val colorIndex: Int = 0
+    val colorIndex: Int = 0,
+    /** Относительный путь к фото в `filesDir`, пустая строка — фото нет. */
+    val imagePath: String = ""
 )

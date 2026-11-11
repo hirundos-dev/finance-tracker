@@ -1,5 +1,6 @@
 package com.example.marle.feature.categories
 
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -25,11 +26,10 @@ import com.example.marle.core.ui.components.ButtonBar
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
 import com.example.marle.core.ui.components.CustomNavigationBar
-import com.example.marle.core.ui.components.ColorPicker
-import com.example.marle.core.ui.components.IconPicker
 import com.example.marle.core.ui.components.ModalCard
 import com.example.marle.core.ui.components.ModalCardAction
 import com.example.marle.core.ui.components.ModalHero
+import com.example.marle.core.ui.VisualSelection
 import com.example.marle.core.ui.haptics.LocalHaptics
 import com.example.marle.data.Category
 import com.example.marle.data.TransactionType
@@ -62,8 +62,12 @@ fun EditCategoryScreen(
         category = currentCategory,
         loaded = loaded,
         navController = navController,
-        onUpdate = { edited ->
-            categoriesViewModel.updateCategory(edited, oldName = currentCategory?.name ?: edited.name)
+        onUpdate = { edited, imageUri ->
+            categoriesViewModel.updateCategory(
+                edited,
+                oldName = currentCategory?.name ?: edited.name,
+                newImageUri = imageUri
+            )
             navController.popBackStack()
         },
         onDelete = { cat ->
@@ -80,14 +84,25 @@ private fun EditCategoryScreenContent(
     category: Category?,
     loaded: Boolean,
     navController: NavController,
-    onUpdate: (Category) -> Unit,
+    onUpdate: (Category, Uri?) -> Unit,
     onDelete: (Category) -> Unit
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     var keywords by rememberSaveable { mutableStateOf("") }
     var selectedIconName by rememberSaveable { mutableStateOf("") }
     var selectedColorIndex by rememberSaveable { mutableIntStateOf(0) }
+    var imagePath by rememberSaveable { mutableStateOf("") }
+    var pickedImageUri by rememberSaveable { mutableStateOf<String?>(null) }
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
+
+    val visualResult = rememberVisualSelectionResult(navController)
+    LaunchedEffect(visualResult) {
+        val selection = visualResult ?: return@LaunchedEffect
+        selectedIconName = selection.iconName
+        selectedColorIndex = selection.colorIndex
+        imagePath = selection.imagePath
+        pickedImageUri = selection.pickedImageUri
+    }
 
     // Заполнение из БД — один раз на категорию: иначе поворот экрана затирает
     // несохранённые правки (category перезагружается, поля восстановлены из saveable).
@@ -100,6 +115,7 @@ private fun EditCategoryScreenContent(
         keywords = cat.keywords
         selectedIconName = cat.iconName
         selectedColorIndex = cat.colorIndex
+        imagePath = cat.imagePath
         filledForCategoryId = cat.id
     }
 
@@ -140,8 +156,10 @@ private fun EditCategoryScreenContent(
                                             name = trimmedName,
                                             keywords = keywords,
                                             iconName = selectedIconName,
-                                            colorIndex = selectedColorIndex
-                                        )
+                                            colorIndex = selectedColorIndex,
+                                            imagePath = imagePath
+                                        ),
+                                        pickedImageUri?.let(Uri::parse)
                                     )
                                 } else {
                                     navController.popBackStack()
@@ -181,10 +199,22 @@ private fun EditCategoryScreenContent(
             )
 
             Spacer(modifier = Modifier.height(12.dp))
-            IconPicker(selectedIconName, onSelect = { selectedIconName = it })
-
-            Spacer(modifier = Modifier.height(12.dp))
-            ColorPicker(selectedColorIndex, onSelect = { selectedColorIndex = it })
+            VisualSelectionRow(
+                iconName = selectedIconName,
+                colorIndex = selectedColorIndex,
+                imagePath = imagePath,
+                pickedImageUri = pickedImageUri,
+                onClick = {
+                    navController.openVisualPicker(
+                        VisualSelection(
+                            iconName = selectedIconName,
+                            colorIndex = selectedColorIndex,
+                            imagePath = imagePath,
+                            pickedImageUri = pickedImageUri
+                        )
+                    )
+                }
+            )
 
             Spacer(modifier = Modifier.height(12.dp))
             AppTextField(
@@ -252,7 +282,7 @@ private fun EditCategoryScreenPreview() {
             ),
             loaded = true,
             navController = rememberNavController(),
-            onUpdate = {},
+            onUpdate = { _, _ -> },
             onDelete = {}
         )
     }
