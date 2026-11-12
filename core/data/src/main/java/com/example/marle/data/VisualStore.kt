@@ -24,6 +24,9 @@ import kotlinx.coroutines.withContext
  * при импорте, где сущности получают новые id.
  */
 interface VisualStore {
+    /** Каталог с файлами фото: бэкап копирует его содержимое, импорт — восстанавливает. */
+    val directory: File
+
     /** Копирует выбранное изображение в `filesDir/visuals`, возвращает относительный путь или "". */
     suspend fun save(uri: Uri): String
 
@@ -35,6 +38,9 @@ interface VisualStore {
 class VisualStoreImpl @Inject constructor(
     @ApplicationContext private val context: Context
 ) : VisualStore {
+
+    override val directory: File
+        get() = File(context.filesDir, DIR)
 
     override suspend fun save(uri: Uri): String = withContext(Dispatchers.IO) {
         val relative = "$DIR/${UUID.randomUUID()}.jpg"

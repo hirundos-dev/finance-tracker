@@ -4,6 +4,8 @@
     <string name="settings_export_csv">Экспорт в CSV</string>
     <string name="settings_export_xlsx">Экспорт Excel (.xlsx)</string>
     <string name="settings_export_json">Экспорт JSON (полный бэкап)</string>
+    <string name="settings_backup_include_images">Включать изображения</string>
+    <string name="settings_backup_include_images_hint">Фото категорий и банков попадут в архив</string>
     <string name="settings_import">Импорт</string>
     <string name="settings_total_transactions">Всего транзакций: %d</string>
     <string name="settings_open_downloads">Открыть папку Downloads</string>

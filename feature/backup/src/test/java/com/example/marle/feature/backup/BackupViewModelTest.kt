@@ -20,6 +20,7 @@ import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionRepository
 import com.example.marle.data.TransactionType
 import com.example.marle.data.UserPreferencesRepository
+import com.example.marle.data.VisualStore
 import com.example.marle.core.common.Currency
 import com.example.marle.core.common.EventHelper
 import com.example.marle.core.common.LanguageMode
@@ -37,6 +38,7 @@ import io.mockk.unmockkObject
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -46,6 +48,7 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import java.io.ByteArrayInputStream
+import java.io.File
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BackupViewModelTest {
@@ -61,7 +64,12 @@ class BackupViewModelTest {
     private lateinit var userPreferencesRepository: UserPreferencesRepository
     private lateinit var cashbackRepository: CashbackRepository
     private lateinit var appLocaleManager: AppLocaleManager
+    private lateinit var visualStore: VisualStore
     private lateinit var viewModel: BackupViewModel
+
+    private val includeImages = MutableStateFlow(false)
+    private val visualsDir = File(System.getProperty("java.io.tmpdir"), "marle-visuals-test")
+    private val cacheDir = File(System.getProperty("java.io.tmpdir"), "marle-backup-test")
 
     private val testCategory = Category(
         id = 1, name = "Еда", type = TransactionType.EXPENSE,
@@ -117,6 +125,11 @@ class BackupViewModelTest {
         userPreferencesRepository = mockk(relaxed = true)
         cashbackRepository = mockk(relaxed = true)
         appLocaleManager = mockk(relaxed = true)
+        visualStore = mockk(relaxed = true)
+
+        every { context.cacheDir } returns cacheDir.apply { mkdirs() }
+        every { visualStore.directory } returns visualsDir
+        every { userPreferencesRepository.backupIncludeImages } returns includeImages
 
         every { userPreferencesRepository.themeMode } returns flowOf(ThemeMode.SYSTEM)
         every { userPreferencesRepository.languageMode } returns flowOf(LanguageMode.SYSTEM)
@@ -145,7 +158,8 @@ class BackupViewModelTest {
             eventHelper,
             userPreferencesRepository,
             cashbackRepository,
-            appLocaleManager
+            appLocaleManager,
+            visualStore
         )
     }
 
@@ -495,6 +509,7 @@ class BackupViewModelTest {
 
     @Test
     fun `importFile detects xlsx by PK magic`() = runTest {
+        every { BackupManager.readZip(any()) } returns null
         every { XlsxHelper.importFromXlsx(any()) } returns
             BackupData(transactions = listOf(testTransaction))
         every { contentResolver.openInputStream(any()) } returns
@@ -518,7 +533,62 @@ class BackupViewModelTest {
         coVerify(exactly = 0) { BackupManager.importFromJSON(any()) }
     }
 
+    @Test
+    fun `exportJSON with images writes zip backup`() = runTest {
+        includeImages.value = true
+        every { BackupManager.buildJSON(any(), any(), any(), any(), any()) } returns "{}"
+        every { BackupManager.exportToZip(any(), any(), any()) } returns "backup.zip"
+
+        viewModel.isExportingJSON.test {
+            awaitItem() shouldBe false
+            viewModel.exportJSON()
+            awaitItem() shouldBe true
+            awaitItem() shouldBe false
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        verify { BackupManager.exportToZip(context, "{}", visualsDir) }
+        verify(exactly = 0) {
+            BackupManager.exportToJSON(any(), any(), any(), any(), any(), any())
+        }
+    }
+
+    @Test
+    fun `setBackupIncludeImages delegates to repository`() = runTest {
+        viewModel.setBackupIncludeImages(false)
+
+        coVerify { userPreferencesRepository.setBackupIncludeImages(false) }
+    }
+
+    @Test
+    fun `import zip restores visuals and data`() = runTest {
+        val visualName = "11111111-2222-3333-4444-555555555555.jpg"
+        val visuals = mapOf(visualName to byteArrayOf(1, 2, 3))
+        every { BackupManager.readZip(any()) } returns ZipBackup("{}", visuals)
+        every { BackupManager.importFromJSON(any()) } returns
+            BackupData(transactions = listOf(testTransaction))
+        every { BackupManager.writeVisuals(any(), any()) } returns 1
+        every { contentResolver.openInputStream(any()) } returns
+            ByteArrayInputStream(byteArrayOf(0x50, 0x4B, 0x03, 0x04))
+
+        viewModel.importFile(mockk<Uri>(), ImportMode.RESTORE)
+        awaitImportCompletion()
+
+        verify { BackupManager.writeVisuals(visuals, visualsDir) }
+        coVerify {
+            restoreRepository.replaceAll(
+                categories = emptyList(),
+                transactions = listOf(testTransaction),
+                goals = emptyList(),
+                cashback = any(),
+                cashbackFrom = any()
+            )
+        }
+        coVerify(exactly = 0) { XlsxHelper.importFromXlsx(any()) }
+    }
+
     // ===== Кешбэк и настройки =====
+
 
     @Test
     fun `exportJSON passes cashback snapshot and settings`() = runTest {

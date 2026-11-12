@@ -4,6 +4,8 @@
     <string name="settings_export_csv">Export to CSV</string>
     <string name="settings_export_xlsx">Export Excel (.xlsx)</string>
     <string name="settings_export_json">Export JSON (full backup)</string>
+    <string name="settings_backup_include_images">Include images</string>
+    <string name="settings_backup_include_images_hint">Category and bank photos will be added to the archive</string>
     <string name="settings_import">Import</string>
     <string name="settings_total_transactions">Total transactions: %d</string>
     <string name="settings_open_downloads">Open Downloads folder</string>

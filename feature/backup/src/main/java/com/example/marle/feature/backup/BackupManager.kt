@@ -11,11 +11,17 @@ import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FileOutputStream
 import java.io.InputStream
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 import com.example.marle.core.common.AndroidLogger
 import com.example.marle.core.common.Currency
 import com.example.marle.core.common.LanguageMode
@@ -31,6 +37,17 @@ object BackupManager {
 
     private val logger = AndroidLogger.getLogger(BackupManager::class.java.name)
     private const val FORMAT_VERSION = 3
+    private val VISUAL_NAME =
+        Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\\.jpg$")
+
+    /** Содержимое ZIP-бэкапа: тот же JSON, что и раньше, плюс файлы фото. */
+    internal const val ZIP_JSON_ENTRY = "backup.json"
+    internal const val ZIP_VISUALS_PREFIX = "visuals/"
+    internal const val MAX_JSON_BYTES = 10 * 1024 * 1024
+    internal const val MAX_VISUAL_BYTES = 5 * 1024 * 1024L
+    internal const val MAX_VISUALS_TOTAL_BYTES = 96 * 1024 * 1024L
+    internal const val MAX_ZIP_ENTRIES = 2000
+    internal const val MAX_IMPORT_BYTES = 128 * 1024 * 1024L
 
     fun exportToJSON(
         context: Context,
@@ -76,6 +93,125 @@ object BackupManager {
         }
     }
 
+    /**
+     * Экспорт ZIP-бэкапа: `backup.json` + файлы из [visualsDir]. Отдельный формат
+     * нужен только когда пользователь согласился включить фото, поэтому JSON
+     * внутри идентичен обычному бэкапу.
+     */
+    fun exportToZip(context: Context, json: String, visualsDir: File): String? {
+        return try {
+            val fileName = "backup_${System.currentTimeMillis()}.zip"
+            val bytes = buildZip(json, visualsDir)
+            val saved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                writeToMediaStore(context, bytes, fileName, "application/zip")
+            } else {
+                writeToDownloads(context, bytes, fileName)
+            }
+            if (saved) {
+                fileName
+            } else {
+                logger.warning("exportToZip: file was not written")
+                null
+            }
+        } catch (e: Exception) {
+            logger.log(Level.SEVERE, "exportToZip failed", e)
+            null
+        }
+    }
+
+    /** ZIP в памяти: `backup.json` первым, затем `visuals/<uuid>.jpg` в стабильном порядке. */
+    internal fun buildZip(json: String, visualsDir: File): ByteArray {
+        val out = ByteArrayOutputStream()
+        ZipOutputStream(out).use { zip ->
+            zip.putNextEntry(ZipEntry(ZIP_JSON_ENTRY))
+            zip.write(json.toByteArray(Charsets.UTF_8))
+            zip.closeEntry()
+
+            if (!visualsDir.isDirectory) return@use
+            var total = 0L
+            var count = 0
+            for (file in visualsDir.listFiles()?.sortedBy { it.name }.orEmpty()) {
+                if (count >= MAX_ZIP_ENTRIES) break
+                if (!file.isFile || !isSafeVisualName(file.name)) continue
+                if (file.length() > MAX_VISUAL_BYTES) continue
+                if (total + file.length() > MAX_VISUALS_TOTAL_BYTES) continue
+                zip.putNextEntry(ZipEntry("$ZIP_VISUALS_PREFIX${file.name}"))
+                file.inputStream().use { it.copyTo(zip) }
+                zip.closeEntry()
+                total += file.length()
+                count++
+            }
+        }
+        return out.toByteArray()
+    }
+
+    /**
+     * Читает ZIP-бэкап. `null`, если записи `backup.json` нет: XLSX — тоже ZIP,
+     * и сигнатуры `PK\x03\x04` недостаточно, чтобы отличить его от бэкапа.
+     */
+    internal fun readZip(input: InputStream): ZipBackup? {
+        var json: String? = null
+        val visuals = linkedMapOf<String, ByteArray>()
+        var total = 0L
+        var count = 0
+        ZipInputStream(input.buffered()).use { zip ->
+            while (true) {
+                val entry = zip.nextEntry ?: break
+                if (++count > MAX_ZIP_ENTRIES) {
+                    throw IllegalArgumentException("Too many zip entries")
+                }
+                when {
+                    entry.name == ZIP_JSON_ENTRY -> {
+                        json = zip.readLimited(MAX_JSON_BYTES).toString(Charsets.UTF_8)
+                    }
+
+                    entry.name.startsWith(ZIP_VISUALS_PREFIX) -> {
+                        val name = entry.name.removePrefix(ZIP_VISUALS_PREFIX)
+                        if (isSafeVisualName(name)) {
+                            val bytes = zip.readLimited(MAX_VISUAL_BYTES.toInt())
+                            if (total + bytes.size > MAX_VISUALS_TOTAL_BYTES) {
+                                throw IllegalArgumentException("Zip visuals are too large")
+                            }
+                            total += bytes.size
+                            visuals[name] = bytes
+                        }
+                    }
+                }
+                zip.closeEntry()
+            }
+        }
+        val content = json ?: return null
+        return ZipBackup(json = content, visuals = visuals)
+    }
+
+    /** Раскладывает фото из бэкапа в каталог [targetDir]; возвращает число записанных файлов. */
+    internal fun writeVisuals(visuals: Map<String, ByteArray>, targetDir: File): Int {
+        if (visuals.isEmpty()) return 0
+        targetDir.mkdirs()
+        var written = 0
+        for ((name, bytes) in visuals) {
+            if (!isSafeVisualName(name)) continue
+            File(targetDir, name).outputStream().use { it.write(bytes) }
+            written++
+        }
+        return written
+    }
+
+    /** Имя файла фото: UUID плюс `.jpg`, как его создаёт `VisualStore`. */
+    internal fun isSafeVisualName(name: String): Boolean = VISUAL_NAME.matches(name)
+
+    private fun InputStream.readLimited(max: Int): ByteArray {
+        val out = ByteArrayOutputStream()
+        val chunk = ByteArray(16 * 1024)
+        while (true) {
+            val read = read(chunk)
+            if (read == -1) break
+            if (out.size() + read > max) throw IllegalArgumentException("Zip entry is too large")
+            out.write(chunk, 0, read)
+        }
+        return out.toByteArray()
+    }
+
     private fun formatDate(millis: Long): String =
         Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate().toString()
 
@@ -108,6 +244,7 @@ object BackupManager {
             obj.put("iconName", cat.iconName)
             obj.put("colorIndex", cat.colorIndex)
             obj.put("isDefault", cat.isDefault)
+            obj.put("imagePath", cat.imagePath)
             catsArray.put(obj)
         }
         root.put("categories", catsArray)
@@ -161,6 +298,7 @@ object BackupManager {
                     .put("colorIndex", bank.colorIndex)
                     .put("logoKey", bank.logoKey)
                     .put("isCustom", bank.isCustom)
+                    .put("imagePath", bank.imagePath)
             )
         }
 
@@ -173,6 +311,7 @@ object BackupManager {
                     .put("isCustom", category.isCustom)
                     .put("iconName", category.iconName)
                     .put("colorIndex", category.colorIndex)
+                    .put("imagePath", category.imagePath)
             )
         }
 
@@ -236,7 +375,8 @@ object BackupManager {
                     keywords = obj.optString("keywords", ""),
                     iconName = obj.optString("iconName", ""),
                     colorIndex = obj.optInt("colorIndex", 0),
-                    isDefault = obj.optBoolean("isDefault", false)
+                    isDefault = obj.optBoolean("isDefault", false),
+                    imagePath = obj.optString("imagePath", "")
                 )
                 categories.add(category)
             }
@@ -303,7 +443,8 @@ object BackupManager {
                         presetKey = bank.optString("presetKey", ""),
                         colorIndex = bank.optInt("colorIndex", 0),
                         logoKey = bank.optString("logoKey", ""),
-                        isCustom = bank.optBoolean("isCustom", true)
+                        isCustom = bank.optBoolean("isCustom", true),
+                        imagePath = bank.optString("imagePath", "")
                     )
                 )
             }
@@ -323,7 +464,8 @@ object BackupManager {
                         presetKey = category.optString("presetKey", ""),
                         isCustom = category.optBoolean("isCustom", true),
                         iconName = category.optString("iconName", ""),
-                        colorIndex = category.optInt("colorIndex", -1)
+                        colorIndex = category.optInt("colorIndex", -1),
+                        imagePath = category.optString("imagePath", "")
                     )
                 )
             }
@@ -387,11 +529,19 @@ object BackupManager {
         if (has(primary)) getLong(primary)
         else optDouble(legacy, 0.0).toMinorUnits()
 
-    private fun saveToMediaStore(context: Context, json: String, fileName: String): Boolean {
+    private fun saveToMediaStore(context: Context, json: String, fileName: String): Boolean =
+        writeToMediaStore(context, json.toByteArray(Charsets.UTF_8), fileName, "application/json")
+
+    private fun writeToMediaStore(
+        context: Context,
+        bytes: ByteArray,
+        fileName: String,
+        mimeType: String
+    ): Boolean {
         val resolver = context.contentResolver
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
-            put(MediaStore.MediaColumns.MIME_TYPE, "application/json")
+            put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
             put(
                 MediaStore.MediaColumns.RELATIVE_PATH,
                 "${Environment.DIRECTORY_DOWNLOADS}/marle"
@@ -402,13 +552,14 @@ object BackupManager {
             ?: return false
         val outputStream = resolver.openOutputStream(uri)
             ?: return false
-        outputStream.bufferedWriter().use { writer ->
-            writer.write(json)
-        }
+        outputStream.use { it.write(bytes) }
         return true
     }
 
-    private fun saveToDownloadsOld(context: Context, json: String, fileName: String): Boolean {
+    private fun saveToDownloadsOld(context: Context, json: String, fileName: String): Boolean =
+        writeToDownloads(context, json.toByteArray(Charsets.UTF_8), fileName)
+
+    private fun writeToDownloads(context: Context, bytes: ByteArray, fileName: String): Boolean {
         val downloadsDir =
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
         if (!downloadsDir.exists()) {
@@ -416,9 +567,13 @@ object BackupManager {
         }
 
         val file = File(downloadsDir, fileName)
-        file.printWriter().use { writer ->
-            writer.write(json)
-        }
+        file.outputStream().use { it.write(bytes) }
         return true
     }
 }
+
+/** Разобранный ZIP-бэкап: JSON и фото, ещё не разложенные по каталогу. */
+internal data class ZipBackup(
+    val json: String,
+    val visuals: Map<String, ByteArray>
+)

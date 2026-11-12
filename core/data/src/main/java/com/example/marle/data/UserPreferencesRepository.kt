@@ -36,6 +36,7 @@ class UserPreferencesRepository @Inject constructor(
         val IDLE_SHOWN_FOR = longPreferencesKey("idle_shown_for")
         val EMPTY_REMINDER_SHOWN = booleanPreferencesKey("empty_reminder_shown")
         val BACKUP_SHOWN_AT = longPreferencesKey("backup_shown_at")
+        val BACKUP_INCLUDE_IMAGES = booleanPreferencesKey("backup_include_images")
     }
 
     val themeMode: Flow<ThemeMode> = dataStore.data.map { preferences ->
@@ -103,6 +104,11 @@ class UserPreferencesRepository @Inject constructor(
         preferences[Keys.BACKUP_SHOWN_AT] ?: -1L
     }
 
+    /** Фото категорий и банков попадают в бэкап только по выбору пользователя. */
+    val backupIncludeImages: Flow<Boolean> = dataStore.data.map { preferences ->
+        preferences[Keys.BACKUP_INCLUDE_IMAGES] ?: true
+    }
+
     suspend fun setThemeMode(mode: ThemeMode) {
         dataStore.edit { preferences ->
             preferences[Keys.THEME_MODE] = mode.name
@@ -160,6 +166,12 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun setLastBackupAtEpochDay(epochDay: Long) {
         dataStore.edit { preferences ->
             preferences[Keys.LAST_BACKUP_AT] = epochDay
+        }
+    }
+
+    suspend fun setBackupIncludeImages(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[Keys.BACKUP_INCLUDE_IMAGES] = enabled
         }
     }
 
