@@ -1,6 +1,7 @@
 package com.example.marle.core.presentation
 
 import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.marle.core.presentation.R
@@ -8,6 +9,7 @@ import com.example.marle.data.Bank
 import com.example.marle.data.CashbackCategory
 import com.example.marle.data.CashbackEntry
 import com.example.marle.data.CashbackRepository
+import com.example.marle.data.VisualStore
 import com.example.marle.utils.CashbackGroup
 import com.example.marle.core.common.EventHelper
 import com.example.marle.core.common.SnackbarType
@@ -38,7 +40,8 @@ data class CategoryPercent(val categoryId: Long, val percent: Double)
 class CashbackViewModel @Inject constructor(
     private val repository: CashbackRepository,
     @ApplicationContext private val context: Context,
-    private val eventHelper: EventHelper
+    private val eventHelper: EventHelper,
+    private val visualStore: VisualStore
 ) : ViewModel() {
 
     val events: Flow<UiEvent> = eventHelper.events
@@ -108,12 +111,15 @@ class CashbackViewModel @Inject constructor(
         }
     }
 
-    fun addCustomBank(name: String, colorIndex: Int) {
+    fun addCustomBank(name: String, colorIndex: Int, imageUri: Uri? = null) {
         val trimmed = name.trim()
         if (trimmed.isEmpty()) return
         viewModelScope.safeLaunch(eventHelper, context.getString(R.string.cashback_save_error)) {
-            val id = repository.addCustomBank(trimmed, colorIndex)
+            val imagePath = imageUri?.let { visualStore.save(it) }.orEmpty()
+            val id = repository.addCustomBank(trimmed, colorIndex, imagePath)
             if (id < 0) {
+                // Строка не создана — только что скопированный файл стал бы сиротой.
+                if (imagePath.isNotEmpty()) visualStore.delete(imagePath)
                 eventHelper.sendEvent(
                     UiEvent.ShowSnackbar(context.getString(R.string.cashback_bank_exists), SnackbarType.WARNING)
                 )
@@ -125,12 +131,14 @@ class CashbackViewModel @Inject constructor(
         }
     }
 
-    fun addCustomCategory(name: String, iconName: String, colorIndex: Int) {
+    fun addCustomCategory(name: String, iconName: String, colorIndex: Int, imageUri: Uri? = null) {
         val trimmed = name.trim()
         if (trimmed.isEmpty()) return
         viewModelScope.safeLaunch(eventHelper, context.getString(R.string.cashback_save_error)) {
-            val id = repository.addCustomCategory(trimmed, iconName, colorIndex)
+            val imagePath = imageUri?.let { visualStore.save(it) }.orEmpty()
+            val id = repository.addCustomCategory(trimmed, iconName, colorIndex, imagePath)
             if (id < 0) {
+                if (imagePath.isNotEmpty()) visualStore.delete(imagePath)
                 eventHelper.sendEvent(
                     UiEvent.ShowSnackbar(context.getString(R.string.cashback_category_exists), SnackbarType.WARNING)
                 )
@@ -142,17 +150,65 @@ class CashbackViewModel @Inject constructor(
         }
     }
 
-    /** Правка иконки и цвета уже существующей категории (в т.ч. преднастроенной). */
-    fun updateCategoryVisuals(id: Long, iconName: String, colorIndex: Int) {
+    /**
+     * Правка оформления уже существующей категории (в т.ч. преднастроенной).
+     * [imagePath] = null — фото не трогаем; `""` — пользователь выбрал иконку,
+     * фото снимается; [imageUri] — новое фото из пикера.
+     */
+    fun updateCategoryVisuals(
+        id: Long,
+        iconName: String,
+        colorIndex: Int,
+        imagePath: String? = null,
+        imageUri: Uri? = null
+    ) {
         if (id <= 0) return
         viewModelScope.safeLaunch(eventHelper, context.getString(R.string.cashback_save_error)) {
-            repository.updateCategoryVisuals(id, iconName, colorIndex)
+            val previousPath = repository.getCategory(id)?.imagePath.orEmpty()
+            val finalPath = resolvePhotoPath(previousPath, imagePath, imageUri)
+            if (previousPath.isNotEmpty() && previousPath != finalPath) visualStore.delete(previousPath)
+            repository.updateCategoryVisuals(id, iconName, colorIndex, finalPath)
+        }
+    }
+
+    fun updateBankVisuals(
+        id: Long,
+        colorIndex: Int,
+        imagePath: String? = null,
+        imageUri: Uri? = null
+    ) {
+        if (id <= 0) return
+        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.cashback_save_error)) {
+            val previousPath = repository.getBank(id)?.imagePath.orEmpty()
+            val finalPath = resolvePhotoPath(previousPath, imagePath, imageUri)
+            if (previousPath.isNotEmpty() && previousPath != finalPath) visualStore.delete(previousPath)
+            repository.updateBankVisuals(id, colorIndex, finalPath)
+        }
+    }
+
+    /**
+     * Итоговый путь фото: сохранённый новый файл важнее явного выбора; неудачное
+     * сохранение не должно стирать прежнее фото.
+     */
+    private suspend fun resolvePhotoPath(
+        previousPath: String,
+        imagePath: String?,
+        imageUri: Uri?
+    ): String {
+        val savedPath = imageUri?.let { visualStore.save(it) }.orEmpty()
+        return when {
+            savedPath.isNotEmpty() -> savedPath
+            imageUri != null -> previousPath
+            imagePath != null -> imagePath
+            else -> previousPath
         }
     }
 
     fun deleteBank(id: Long) {
         viewModelScope.safeLaunch(eventHelper, context.getString(R.string.cashback_save_error)) {
+            val imagePath = repository.getBank(id)?.imagePath.orEmpty()
             repository.deleteBank(id)
+            if (imagePath.isNotEmpty()) visualStore.delete(imagePath)
             eventHelper.sendEvent(
                 UiEvent.ShowSnackbar(context.getString(R.string.cashback_bank_deleted), SnackbarType.SUCCESS)
             )
@@ -161,7 +217,9 @@ class CashbackViewModel @Inject constructor(
 
     fun deleteCategory(id: Long) {
         viewModelScope.safeLaunch(eventHelper, context.getString(R.string.cashback_save_error)) {
+            val imagePath = repository.getCategory(id)?.imagePath.orEmpty()
             repository.deleteCategory(id)
+            if (imagePath.isNotEmpty()) visualStore.delete(imagePath)
             eventHelper.sendEvent(
                 UiEvent.ShowSnackbar(context.getString(R.string.cashback_category_deleted), SnackbarType.SUCCESS)
             )
