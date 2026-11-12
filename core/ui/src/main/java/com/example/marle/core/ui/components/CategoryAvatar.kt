@@ -25,7 +25,7 @@ import com.example.marle.core.ui.buildAvatarRowLayout
 import kotlin.math.roundToInt
 
 /**
- * Кружок категории кешбэка: иконка на цветном фоне.
+ * Кружок категории кешбэка: фото, иначе иконка на цветном фоне.
  * Не кнопка — нажимается карточка целиком, поэтому ни ripple, ни тач-таргета здесь нет.
  */
 @Composable
@@ -36,7 +36,8 @@ fun CategoryAvatar(category: CashbackCategory, size: Dp, modifier: Modifier = Mo
         background = background,
         foreground = foreground,
         size = size,
-        modifier = modifier
+        modifier = modifier,
+        imageModel = rememberVisualImageModel(category.imagePath)
     )
 }
 
@@ -47,8 +48,20 @@ fun CategoryAvatar(
     background: Color,
     foreground: Color,
     size: Dp,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    imageModel: Any? = null
 ) {
+    if (imageModel != null) {
+        EntityAvatar(
+            imageModel = imageModel,
+            icon = null,
+            background = background,
+            size = size,
+            modifier = modifier,
+            shape = CircleShape
+        )
+        return
+    }
     Box(
         modifier = modifier
             .size(size)
