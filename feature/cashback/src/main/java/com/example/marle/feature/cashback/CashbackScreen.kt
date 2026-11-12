@@ -2,30 +2,34 @@ package com.example.marle.feature.cashback
 
 import com.example.marle.core.ui.cashbackCategoryLabel
 
-import com.example.marle.core.ui.R as CoreUiR
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import com.example.marle.data.CashbackCategory
+import com.example.marle.core.ui.R as CoreUiR
 import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.core.ui.components.AddIcon
 import com.example.marle.core.ui.components.BackIcon
@@ -40,6 +44,7 @@ import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.utils.CashbackGroup
 import com.example.marle.utils.formatPercent
+import com.example.marle.utils.sortGroupsByBestPercent
 import com.example.marle.core.presentation.CashbackViewModel
 
 @Composable
@@ -47,18 +52,17 @@ fun CashbackScreen(
     navController: NavController,
     viewModel: CashbackViewModel
 ) {
-    val groups = viewModel.selectedGroups.collectAsStateWithLifecycle().value
-    val monthOffset = viewModel.monthOffset.collectAsStateWithLifecycle().value
+    val groups by viewModel.selectedGroups.collectAsStateWithLifecycle()
+    val monthOffset by viewModel.monthOffset.collectAsStateWithLifecycle()
+    val onAdd = { navController.navigate(Screen.AddCashback.route) }
 
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
         topBar = {
             CustomNavigationBar(
-                title = stringResource(CoreUiR.string.cashback_title),
+                title = null,
                 leftIcon = { BackIcon() },
-                leftAction = { navController.popBackStack() },
-                rightIcon1 = { AddIcon() },
-                rightAction1 = { navController.navigate(Screen.AddCashback.route) }
+                leftAction = { navController.popBackStack() }
             )
         }
     ) { paddingValues ->
@@ -67,22 +71,33 @@ fun CashbackScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            SegmentedControl(
-                segments = listOf(
-                    Segment(label = stringResource(R.string.cashback_tab_current)),
-                    Segment(label = stringResource(R.string.cashback_tab_next))
-                ),
-                selectedIndex = monthOffset,
-                onSelect = viewModel::selectMonth,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = Spacing.md, vertical = Spacing.ms)
-            )
+            Column(
+                modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm),
+                verticalArrangement = Arrangement.spacedBy(20.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = stringResource(CoreUiR.string.cashback_title),
+                        style = FinanceTypography.h1,
+                        color = FinanceTheme.colors.textDefault,
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(onClick = onAdd, modifier = Modifier.size(24.dp)) {
+                        AddIcon()
+                    }
+                }
+                SegmentedControl(
+                    segments = listOf(
+                        Segment(label = stringResource(R.string.cashback_tab_current)),
+                        Segment(label = stringResource(R.string.cashback_tab_next))
+                    ),
+                    selectedIndex = monthOffset,
+                    onSelect = viewModel::selectMonth,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
 
-            CashbackGroupList(
-                groups = groups,
-                onAdd = { navController.navigate(Screen.AddCashback.route) }
-            )
+            CashbackGroupList(groups = groups, onAdd = onAdd)
         }
     }
 }
@@ -92,6 +107,7 @@ private fun CashbackGroupList(groups: List<CashbackGroup>?, onAdd: () -> Unit) {
     when {
         groups == null -> Unit
         groups.isEmpty() -> EmptyState(
+            painter = painterResource(CoreUiR.drawable.empty_state),
             title = stringResource(R.string.cashback_empty_title),
             description = stringResource(R.string.cashback_empty_description),
             buttonText = stringResource(R.string.cashback_add_button),
@@ -102,13 +118,14 @@ private fun CashbackGroupList(groups: List<CashbackGroup>?, onAdd: () -> Unit) {
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
                 start = Spacing.md,
-                top = 24.dp,
+                top = Spacing.lg,
                 end = Spacing.md,
-                bottom = 24.dp
+                bottom = Spacing.lg
             ),
             verticalArrangement = Arrangement.spacedBy(Spacing.sm)
         ) {
-            items(groups, key = { it.category.id }) { group ->
+            // Самая выгодная категория — сверху, как в макете «сортировка по высокому проценту».
+            items(sortGroupsByBestPercent(groups), key = { it.category.id }) { group ->
                 CashbackCategoryCard(group = group)
             }
         }
@@ -122,9 +139,10 @@ private fun CashbackCategoryCard(group: CashbackGroup, modifier: Modifier = Modi
             .fillMaxWidth()
             .clip(RoundedCornerShape(Radius.lg))
             .background(FinanceTheme.colors.backgroundSurface01)
+            .defaultMinSize(minHeight = 78.dp)
             .padding(Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.ms)
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md)
     ) {
         Column(
             modifier = Modifier.weight(1f),
@@ -133,12 +151,16 @@ private fun CashbackCategoryCard(group: CashbackGroup, modifier: Modifier = Modi
             Text(
                 text = cashbackCategoryLabel(group.category),
                 style = FinanceTypography.h5,
-                color = FinanceTheme.colors.textDefault
+                color = FinanceTheme.colors.textDefault,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = group.banks.joinToString(", ") { "${it.bank.name} ${formatPercent(it.percent)}" },
-                style = FinanceTypography.caption,
-                color = FinanceTheme.colors.textSoft
+                style = FinanceTypography.body2,
+                color = FinanceTheme.colors.textSoft,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
         BankAvatarStack(

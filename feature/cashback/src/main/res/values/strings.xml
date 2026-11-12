@@ -3,9 +3,9 @@
     <!-- Строки экрана кешбэка: список категорий и форма добавления банка/категории. -->
     <string name="cashback_tab_current">Текущий</string>
     <string name="cashback_tab_next">Будущий</string>
-    <string name="cashback_empty_title">Пока пусто</string>
-    <string name="cashback_empty_description">Добавьте банки и категории кешбэка — подскажем, какой картой платить</string>
-    <string name="cashback_add_button">Добавить кешбэк</string>
+    <string name="cashback_empty_title">Пока нет кешбэка</string>
+    <string name="cashback_empty_description">Добавьте категории, чтобы извлечь максимальную выгоду из кешбэков</string>
+    <string name="cashback_add_button">Добавить</string>
     <string name="cashback_add_title">Кешбэк</string>
     <string name="cashback_add_bank">Добавить банк</string>
     <string name="cashback_add_category">Добавить категорию</string>

@@ -2,9 +2,9 @@
 <resources>
     <string name="cashback_tab_current">Current</string>
     <string name="cashback_tab_next">Next</string>
-    <string name="cashback_empty_title">Nothing here yet</string>
-    <string name="cashback_empty_description">Add banks and cashback categories — we\'ll show which card to pay with</string>
-    <string name="cashback_add_button">Add cashback</string>
+    <string name="cashback_empty_title">No cashback yet</string>
+    <string name="cashback_empty_description">Add categories to get the most out of your cashback</string>
+    <string name="cashback_add_button">Add</string>
     <string name="cashback_add_title">Cashback</string>
     <string name="cashback_add_bank">Add bank</string>
     <string name="cashback_add_category">Add category</string>
