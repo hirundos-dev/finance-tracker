@@ -31,6 +31,8 @@ import com.example.marle.core.ui.components.ModalCardAction
 import com.example.marle.core.ui.components.ModalHero
 import com.example.marle.core.ui.VisualSelection
 import com.example.marle.core.ui.haptics.LocalHaptics
+import com.example.marle.core.ui.openVisualPicker
+import com.example.marle.core.ui.rememberVisualSelectionResult
 import com.example.marle.data.Category
 import com.example.marle.data.TransactionType
 import com.example.marle.core.designsystem.theme.FinanceTheme

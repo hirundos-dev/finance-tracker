@@ -59,6 +59,7 @@ import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.ui.R
 import com.example.marle.core.ui.VisualSelection
+import com.example.marle.core.ui.VisualPickerMode
 import com.example.marle.core.ui.availableColors
 import com.example.marle.core.ui.availableIconsByName
 import kotlinx.coroutines.Dispatchers
@@ -72,9 +73,11 @@ import kotlinx.coroutines.withContext
 @Composable
 fun VisualPickerScreen(
     initial: VisualSelection,
+    mode: VisualPickerMode,
     onBack: () -> Unit,
     onDone: (VisualSelection) -> Unit
 ) {
+    val iconEditingEnabled = mode == VisualPickerMode.ICON_OR_PHOTO
     var iconName by rememberSaveable { mutableStateOf(initial.iconName) }
     var colorIndex by rememberSaveable { mutableIntStateOf(initial.colorIndex) }
     var imagePath by rememberSaveable { mutableStateOf(initial.imagePath) }
@@ -118,7 +121,11 @@ fun VisualPickerScreen(
         topBar = {
             CustomNavigationBar(
                 title = stringResource(
-                    if (editingIcon) R.string.visual_picker_icon_title else R.string.visual_picker_title
+                    when {
+                        editingIcon -> R.string.visual_picker_icon_title
+                        mode == VisualPickerMode.PHOTO_ONLY -> R.string.visual_picker_photo_title
+                        else -> R.string.visual_picker_title
+                    }
                 ),
                 leftIcon = { BackIcon() },
                 leftAction = { if (editingIcon) editingIcon = false else onBack() }
@@ -177,7 +184,8 @@ fun VisualPickerScreen(
                 icon = selectedIcon,
                 color = selectedColor,
                 pickedUri = pickedUri,
-                onIconCell = { editingIcon = true },
+                showIconCell = iconEditingEnabled,
+                onIconCell = { if (iconEditingEnabled) editingIcon = true },
                 onPhoto = {
                     pickedUri = it.toString()
                     imagePath = ""
@@ -204,6 +212,7 @@ private fun PhotoGrid(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     color: Color,
     pickedUri: String?,
+    showIconCell: Boolean,
     onIconCell: () -> Unit,
     onPhoto: (Uri) -> Unit,
     onRequestAccess: () -> Unit,
@@ -241,13 +250,15 @@ private fun PhotoGrid(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        item(key = "icon") {
-            SelectionCell(
-                model = currentPhotoModel,
-                icon = icon,
-                color = color,
-                onClick = onIconCell
-            )
+        if (showIconCell) {
+            item(key = "icon") {
+                SelectionCell(
+                    model = currentPhotoModel,
+                    icon = icon,
+                    color = color,
+                    onClick = onIconCell
+                )
+            }
         }
         items(photos, key = { it.toString() }) { uri ->
             PhotoCell(

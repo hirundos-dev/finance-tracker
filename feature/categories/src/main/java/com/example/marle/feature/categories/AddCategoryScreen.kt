@@ -31,6 +31,8 @@ import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.presentation.CategoriesViewModel
 import com.example.marle.core.ui.VisualSelection
 import com.example.marle.core.ui.availableIcons
+import com.example.marle.core.ui.openVisualPicker
+import com.example.marle.core.ui.rememberVisualSelectionResult
 import com.example.marle.core.ui.components.AppTextField
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.BarBackground
