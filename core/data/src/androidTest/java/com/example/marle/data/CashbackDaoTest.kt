@@ -178,7 +178,7 @@ class CashbackDaoTest {
         )
         dao.upsertEntry(entry(bankId, categoryId, 5.0))
 
-        dao.updateCategoryVisuals(categoryId, iconName = "Pets", colorIndex = 7)
+        dao.updateCategoryVisuals(categoryId, iconName = "Pets", colorIndex = 7, imagePath = "")
 
         dao.observeEntries(2026, 9).test {
             val row = awaitItem().single()
@@ -196,7 +196,7 @@ class CashbackDaoTest {
         val first = dao.insertCategory(CashbackCategory(name = "Первая", iconName = "Home", colorIndex = 1))
         val second = dao.insertCategory(CashbackCategory(name = "Вторая", iconName = "Work", colorIndex = 2))
 
-        dao.updateCategoryVisuals(first, iconName = "Pets", colorIndex = 3)
+        dao.updateCategoryVisuals(first, iconName = "Pets", colorIndex = 3, imagePath = "")
 
         val cats = dao.observeCategories().first()
         cats.first { it.id == first }.let {

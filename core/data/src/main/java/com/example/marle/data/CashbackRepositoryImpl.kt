@@ -70,7 +70,7 @@ class CashbackRepositoryImpl(
         }
     }
 
-    override suspend fun addCustomBank(name: String, colorIndex: Int): Long {
+    override suspend fun addCustomBank(name: String, colorIndex: Int, imagePath: String): Long {
         val trimmed = name.trim()
         if (trimmed.isEmpty()) return -1L
         return runCatching {
@@ -80,7 +80,8 @@ class CashbackRepositoryImpl(
                     presetKey = "",
                     colorIndex = colorIndex,
                     logoKey = "",
-                    isCustom = true
+                    isCustom = true,
+                    imagePath = imagePath
                 )
             )
             if (id == -1L) {
@@ -95,7 +96,12 @@ class CashbackRepositoryImpl(
         }.getOrDefault(-1L)
     }
 
-    override suspend fun addCustomCategory(name: String, iconName: String, colorIndex: Int): Long {
+    override suspend fun addCustomCategory(
+        name: String,
+        iconName: String,
+        colorIndex: Int,
+        imagePath: String
+    ): Long {
         val trimmed = name.trim()
         if (trimmed.isEmpty()) return -1L
         return runCatching {
@@ -105,7 +111,8 @@ class CashbackRepositoryImpl(
                     presetKey = "",
                     isCustom = true,
                     iconName = iconName,
-                    colorIndex = colorIndex
+                    colorIndex = colorIndex,
+                    imagePath = imagePath
                 )
             )
             if (id == -1L) {
@@ -120,15 +127,41 @@ class CashbackRepositoryImpl(
         }.getOrDefault(-1L)
     }
 
-    override suspend fun updateCategoryVisuals(id: Long, iconName: String, colorIndex: Int) {
+    override suspend fun updateCategoryVisuals(id: Long, iconName: String, colorIndex: Int, imagePath: String) {
         runCatching {
-            cashbackDao.updateCategoryVisuals(id, iconName, colorIndex)
+            cashbackDao.updateCategoryVisuals(id, iconName, colorIndex, imagePath)
         }.onFailure { e ->
             logger.log(Level.SEVERE, "updateCategoryVisuals failed", e)
             _onError.tryEmit(Unit)
             throw e
         }
     }
+
+    override suspend fun updateBankVisuals(id: Long, colorIndex: Int, imagePath: String) {
+        runCatching {
+            cashbackDao.updateBankVisuals(id, colorIndex, imagePath)
+        }.onFailure { e ->
+            logger.log(Level.SEVERE, "updateBankVisuals failed", e)
+            _onError.tryEmit(Unit)
+            throw e
+        }
+    }
+
+    override suspend fun getBank(id: Long): Bank? =
+        runCatching { cashbackDao.findBank(id) }.getOrElse { e ->
+            if (e is CancellationException) throw e
+            logger.log(Level.WARNING, "getBank failed", e)
+            _onError.tryEmit(Unit)
+            null
+        }
+
+    override suspend fun getCategory(id: Long): CashbackCategory? =
+        runCatching { cashbackDao.findCategory(id) }.getOrElse { e ->
+            if (e is CancellationException) throw e
+            logger.log(Level.WARNING, "getCategory failed", e)
+            _onError.tryEmit(Unit)
+            null
+        }
 
     override suspend fun deleteBank(id: Long) {
         runCatching {
