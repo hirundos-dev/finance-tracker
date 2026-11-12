@@ -135,7 +135,7 @@ internal fun WizardSearchEmpty(
         painter = painterResource(CoreUiR.drawable.empty_state),
         title = title,
         description = description,
-        buttonText = stringResource(R.string.cashback_add),
+        buttonText = stringResource(R.string.cashback_add_button),
         onButtonClick = onAdd
     )
 }

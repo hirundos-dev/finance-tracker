@@ -20,8 +20,14 @@
     <string name="cashback_delete_category_title">Удалить категорию?</string>
     <string name="cashback_delete_category_message">Кешбэк по этой категории у всех банков будет удалён.</string>
     <string name="cashback_delete_confirm">Удалить</string>
-    <string name="cashback_add">Добавить</string>
+    <plurals name="cashback_selected_categories">
+        <item quantity="one">Выбрана %d категория</item>
+        <item quantity="few">Выбрано %d категории</item>
+        <item quantity="many">Выбрано %d категорий</item>
+        <item quantity="other">Выбрано %d категорий</item>
+    </plurals>
     <string name="cashback_visual_change">Изменить</string>
+    <string name="cashback_continue">Продолжить</string>
     <string name="cashback_wizard_bank_title">Выбор банка</string>
     <string name="cashback_wizard_new_bank_title">Новый банк</string>
     <string name="cashback_wizard_categories_title">Выбор категорий</string>
@@ -30,4 +36,7 @@
     <string name="cashback_search_bank_placeholder">Название банка</string>
     <string name="cashback_search_bank_empty_title">К сожалению такой банк найти не удалось</string>
     <string name="cashback_search_bank_empty_description">Попробуйте добавить его вручную</string>
+    <string name="cashback_search_category_placeholder">Название категории</string>
+    <string name="cashback_search_category_empty_title">К сожалению такую категорию найти не удалось</string>
+    <string name="cashback_search_category_empty_description">Попробуйте добавить её вручную</string>
 </resources>
