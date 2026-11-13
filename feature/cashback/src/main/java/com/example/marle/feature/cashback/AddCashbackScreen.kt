@@ -48,7 +48,6 @@ import com.example.marle.core.ui.VisualSelection
 import com.example.marle.core.ui.availableColors
 import com.example.marle.core.ui.availableIcons
 import com.example.marle.core.ui.availableIconsByName
-import com.example.marle.core.ui.cashbackCategoryColorIndex
 import com.example.marle.core.ui.cashbackCategoryLabel
 import com.example.marle.core.ui.components.AppSearchField
 import com.example.marle.core.ui.components.AppTextField
@@ -90,7 +89,7 @@ private const val NoId = 0L
 private enum class WizardStep { BANK, NEW_BANK, CATEGORIES, NEW_CATEGORY, FINAL }
 
 /** Куда вернуть результат пикера оформления. */
-private enum class PickerTarget { NONE, NEW_BANK, NEW_CATEGORY, EXISTING_CATEGORY }
+private enum class PickerTarget { NONE, NEW_BANK, NEW_CATEGORY }
 
 /** Процент одной категории: чип 1–5 % либо своё значение из поля ввода. */
 private data class PercentInput(
@@ -142,7 +141,6 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
     var deletingCategoryId by rememberSaveable { mutableStateOf(NoId) }
 
     var pickerTarget by rememberSaveable { mutableStateOf(PickerTarget.NONE) }
-    var editingCategoryId by rememberSaveable { mutableStateOf(NoId) }
 
     val visualResult = rememberVisualSelectionResult(navController)
     LaunchedEffect(visualResult) {
@@ -150,21 +148,9 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
         when (pickerTarget) {
             PickerTarget.NEW_BANK -> newBankVisual = selection
             PickerTarget.NEW_CATEGORY -> newCategoryVisual = selection
-            PickerTarget.EXISTING_CATEGORY -> {
-                if (editingCategoryId != NoId) {
-                    viewModel.updateCategoryVisuals(
-                        id = editingCategoryId,
-                        iconName = selection.iconName,
-                        colorIndex = selection.colorIndex,
-                        imagePath = selection.imagePath,
-                        imageUri = selection.pickedImageUri?.let(Uri::parse)
-                    )
-                }
-            }
             PickerTarget.NONE -> Unit
         }
         pickerTarget = PickerTarget.NONE
-        editingCategoryId = NoId
     }
 
     // Созданный банк появляется в потоке асинхронно — ловим его по имени
@@ -232,20 +218,6 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
         } else {
             step = target
         }
-    }
-
-    // Правка оформления категории живёт на шаге выбора категорий: тап по аватару.
-    val editCategoryVisual: (CashbackCategory) -> Unit = { category ->
-        editingCategoryId = category.id
-        pickerTarget = PickerTarget.EXISTING_CATEGORY
-        navController.openVisualPicker(
-            VisualSelection(
-                iconName = category.iconName,
-                colorIndex = cashbackCategoryColorIndex(category),
-                imagePath = category.imagePath
-            ),
-            VisualPickerMode.ICON_OR_PHOTO
-        )
     }
 
     val selectedBank = banks.orEmpty().firstOrNull { it.id == selectedBankId }
@@ -405,7 +377,6 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
                             selectedCategoryIds + id
                         }
                     },
-                    onEditVisual = editCategoryVisual,
                     onDelete = { deletingCategoryId = it },
                     onAdd = {
                         newCategoryName = ""
@@ -576,7 +547,6 @@ private fun CategoriesStep(
     onSearchChange: (String) -> Unit,
     selectedIds: Set<Long>,
     onToggle: (Long) -> Unit,
-    onEditVisual: (CashbackCategory) -> Unit,
     onDelete: (Long) -> Unit,
     onAdd: () -> Unit
 ) {
@@ -627,8 +597,7 @@ private fun CategoriesStep(
                                 avatar = {
                                     CategoryAvatar(
                                         category = category,
-                                        size = 40.dp,
-                                        modifier = Modifier.clickable { onEditVisual(category) }
+                                        size = 40.dp
                                     )
                                 },
                                 title = cashbackCategoryLabel(category),
@@ -692,6 +661,7 @@ private fun NewBankStep(
             value = name,
             onValueChange = onNameChange,
             label = stringResource(R.string.cashback_bank_name_hint),
+            isClearable = true,
             modifier = Modifier.weight(1f)
         )
     }
@@ -709,35 +679,32 @@ private fun NewCategoryStep(
     } else {
         rememberVisualImageModel(visual.imagePath)
     }
-    Column(
+    // Тот же шаблон, что и у нового банка: оформление слева в строке, имя справа.
+    Row(
         modifier = Modifier
-            .fillMaxSize()
-            .padding(Spacing.md),
-        verticalArrangement = Arrangement.spacedBy(Spacing.md)
+            .fillMaxWidth()
+            .padding(top = Spacing.sm, start = Spacing.md, end = Spacing.md),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
+        EntityAvatar(
+            imageModel = imageModel,
+            icon = availableIconsByName[visual.iconName]?.icon ?: Icons.Rounded.Category,
+            background = availableColors.getOrElse(visual.colorIndex) { availableColors.first() },
+            size = 56.dp,
+            shape = CircleShape,
+            contentDescription = stringResource(R.string.cashback_visual_change),
+            modifier = Modifier
+                .clip(CircleShape)
+                .clickable(onClick = onPickVisual)
+        )
         AppTextField(
             value = name,
             onValueChange = onNameChange,
             label = stringResource(R.string.cashback_category_name_hint),
-            modifier = Modifier.fillMaxWidth()
+            isClearable = true,
+            modifier = Modifier.weight(1f)
         )
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.md)
-        ) {
-            EntityAvatar(
-                imageModel = imageModel,
-                icon = availableIconsByName[visual.iconName]?.icon ?: Icons.Rounded.Category,
-                background = availableColors.getOrElse(visual.colorIndex) { availableColors.first() },
-                size = 64.dp,
-                contentDescription = stringResource(R.string.cashback_visual_change)
-            )
-            Button(
-                onClick = onPickVisual,
-                size = ButtonSize.M,
-                variant = ButtonVariant.SECONDARY
-            ) { Text(stringResource(R.string.cashback_visual_change)) }
-        }
     }
 }
 
