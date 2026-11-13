@@ -54,22 +54,22 @@ fun CashbackCard(
             .clickable(role = Role.Button, onClick = onOpen)
             .padding(Spacing.md)
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = stringResource(R.string.cashback_widget_title),
-                style = FinanceTypography.h3,
+                style = FinanceTypography.h4,
                 color = colors.textDefault
             )
             if (groups.isEmpty()) {
                 Text(
                     text = stringResource(R.string.cashback_widget_empty),
-                    style = FinanceTypography.label2,
+                    style = FinanceTypography.body2,
                     color = colors.textSoft
                 )
             } else {
                 Text(
                     text = cashbackSummaryText(summary),
-                    style = FinanceTypography.label2,
+                    style = FinanceTypography.body2,
                     color = colors.textSoft
                 )
             }

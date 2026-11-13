@@ -27,7 +27,7 @@
     <string name="overview_upcoming_events">Upcoming events</string>
     <string name="overview_upcoming_events_subtitle">Plan for %1$s</string>
 
-    <string name="cashback_widget_empty">Set up cashback</string>
+    <string name="cashback_widget_empty">Add categories to get the most out of your cashback</string>
     <string name="cashback_widget_title">Cashback categories</string>
     <string name="cashback_widget_range">%1$s – %2$s</string>
     <string name="cashback_widget_summary">%1$s · %2$s · %3$s</string>

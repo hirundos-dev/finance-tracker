@@ -4,7 +4,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -23,20 +26,21 @@ import com.example.marle.core.ui.cashbackCategoryIcon
 import com.example.marle.data.CashbackCategory
 
 private val ChipSize = 40.dp
-private val ChipOverlap = 4.dp
+private val ChipOverlap = 8.dp
+private val CounterHorizontalPadding = 6.dp
 
 /**
- * Ряд чипов категорий кешбэка (Figma: 40×40, r16, шаг 36 — нахлёст 4)
+ * Ряд чипов категорий кешбэка (Figma: 40×40, r16, шаг 32 — нахлёст 8)
  * с бейджем «+N» при переполнении ряда.
  *
- * [maxSlots] — сколько чипов помещается в ряд **вместе с бейджем**:
- * при ширине карточки 296 влезает 8 (`8 × 40 − 7 × 4 = 292`).
+ * [maxSlots] — сколько элементов помещается в ряд **вместе с бейджем**:
+ * по макету максимум 6 — 5 категорий и блок «+N».
  */
 @Composable
 fun CategoryChipRow(
     categories: List<CashbackCategory>,
     modifier: Modifier = Modifier,
-    maxSlots: Int = 8,
+    maxSlots: Int = 6,
 ) {
     if (categories.isEmpty()) return
     val layout = buildAvatarRowLayout(categories.size, maxSlots)
@@ -70,16 +74,18 @@ private fun CategoryChip(category: CashbackCategory, size: Dp = ChipSize) {
     }
 }
 
-/** Чип переполнения «+N»: тот же размер и радиус, что у категорий. */
+/** Чип переполнения «+N»: тот же радиус и высота, что у категорий; шире 40 — по числу. */
 @Composable
 private fun CounterBadge(count: Int, size: Dp = ChipSize) {
     if (count <= 0) return
     val colors = FinanceTheme.colors
     Box(
         modifier = Modifier
-            .size(size)
+            .height(size)
+            .widthIn(min = size)
             .clip(RoundedCornerShape(16.dp))
-            .background(colors.neutralMuted),
+            .background(colors.neutralMuted)
+            .padding(horizontal = CounterHorizontalPadding),
         contentAlignment = Alignment.Center
     ) {
         Text(
