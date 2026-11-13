@@ -39,19 +39,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.marle.core.ui.R
-import com.example.marle.core.designsystem.theme.ElevationLevel
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.theme.MarleTheme
-import com.example.marle.core.designsystem.theme.elevationShadow
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.ui.components.AppIcon24
 
-private val SearchFieldShape = RoundedCornerShape(Radius.btn)
+private val SearchFieldShape = RoundedCornerShape(Radius.lg)
 
 /**
  * Рамка поля поиска в координатах экрана.
@@ -69,14 +68,13 @@ data class SearchBounds(
 )
 
 /**
- * Поле поиска: залитая поверхность без обводки, лупа слева, крестик очистки справа.
+ * Поле поиска по компоненту дизайн-системы `inputSearch` (Figma `6984:30527`):
+ * 48 dp, заливка `neutral/muted`, радиус 16, отступы 16 по бокам, лупа 24 слева
+ * с зазором 8, текст `h5` (16/24 SemiBold), крестик очистки справа.
  *
- * Отдельный компонент, а не новый вариант в AppTextField: у AppTextField плавающая
- * метка, и в сложенном виде она не помещается в 48dp — метка уходит на 8dp вверх,
- * текст начинается на 32dp при lineHeight 24sp, то есть нужно 56dp. Здесь метки
- * нет вовсе, только плейсхолдер.
- *
- * Обводки нет намеренно: карточка читается за счёт заливки и тени. Фокус обозначен
+ * Отдельный компонент, а не вариант в AppTextField: у поля поиска своя высота
+ * (48 вместо 56) и всегда есть лупа, а метки и многострочности нет вовсе.
+ * Обводки и тени нет: поверхность читается за счёт заливки, фокус обозначен
  * цветом лупы и курсором.
  */
 @Composable
@@ -110,9 +108,8 @@ fun AppSearchField(
         modifier = modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 48.dp)
-            .elevationShadow(ElevationLevel.SMALL, SearchFieldShape)
             .clip(SearchFieldShape)
-            .background(colors.backgroundElevated01)
+            .background(colors.neutralMuted)
             // Замер ДО горизонтального padding: рамка отдаётся наружу и должна
             // покрывать всю капсулу вместе с крестиком очистки.
             .onGloballyPositioned { coords ->
@@ -128,7 +125,9 @@ fun AppSearchField(
                     )
                 }
             }
-            .padding(horizontal = Spacing.sm),
+            // Справа отступ меньше: у IconButton свои 12 dp до иконки,
+            // в сумме получается тот же 16 dp, что и в макете.
+            .padding(start = Spacing.md, end = Spacing.xs),
         contentAlignment = Alignment.CenterStart
     ) {
         Row(
@@ -148,8 +147,9 @@ fun AppSearchField(
                 if (!hasValue && placeholder.isNotEmpty()) {
                     Text(
                         text = placeholder,
-                        style = FinanceTypography.body2.copy(color = colors.textSoft),
-                        maxLines = 1
+                        style = FinanceTypography.h5.copy(color = colors.textMuted),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
                 BasicTextField(
@@ -160,7 +160,7 @@ fun AppSearchField(
                         .focusRequester(focusRequester)
                         .semantics { contentDescription = placeholder },
                     singleLine = true,
-                    textStyle = FinanceTypography.body2.copy(color = colors.textDefault),
+                    textStyle = FinanceTypography.h5.copy(color = colors.textDefault),
                     cursorBrush = SolidColor(colors.brandDefault),
                     interactionSource = interactionSource,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
