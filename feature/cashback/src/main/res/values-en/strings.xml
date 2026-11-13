@@ -36,4 +36,9 @@
     <string name="cashback_search_category_placeholder">Category name</string>
     <string name="cashback_search_category_empty_title">No matching category</string>
     <string name="cashback_search_category_empty_description">Try adding it manually</string>
+    <string name="cashback_final_categories">Categories</string>
+    <string name="cashback_final_percent">Percent</string>
+    <string name="cashback_percent_custom">Custom</string>
+    <string name="cashback_percent_input_label">Enter a number</string>
+    <string name="cashback_percent_value">%1$d%%</string>
 </resources>

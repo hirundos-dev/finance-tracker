@@ -12,11 +12,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddAPhoto
@@ -35,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -52,6 +55,7 @@ import com.example.marle.core.ui.components.AppTextField
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.BankAvatar
 import com.example.marle.core.ui.components.BarBackground
+import com.example.marle.core.ui.components.BarCloud
 import com.example.marle.core.ui.components.Button
 import com.example.marle.core.ui.components.ButtonBar
 import com.example.marle.core.ui.components.ButtonSize
@@ -74,6 +78,7 @@ import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.presentation.CashbackViewModel
+import com.example.marle.core.presentation.CategoryPercent
 import com.example.marle.core.common.formatAmountEdit
 import com.example.marle.utils.parsePercentInput
 
@@ -209,6 +214,25 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
         }
     }
 
+    // Одна и та же правка оформления нужна и в списке категорий, и на итоге.
+    val editCategoryVisual: (CashbackCategory) -> Unit = { category ->
+        editingCategoryId = category.id
+        pickerTarget = PickerTarget.EXISTING_CATEGORY
+        navController.openVisualPicker(
+            VisualSelection(
+                iconName = category.iconName,
+                colorIndex = cashbackCategoryColorIndex(category),
+                imagePath = category.imagePath
+            ),
+            VisualPickerMode.ICON_OR_PHOTO
+        )
+    }
+
+    val selectedBank = banks.orEmpty().firstOrNull { it.id == selectedBankId }
+    val selectedCategories = categories.orEmpty().filter { it.id in selectedCategoryIds }
+    val percent = if (customPercentMode) parsePercentInput(customPercent) else percentPreset
+    val canSave = selectedBank != null && selectedCategories.isNotEmpty() && percent != null
+
     val title = stringResource(
         when (step) {
             WizardStep.BANK -> R.string.cashback_wizard_bank_title
@@ -282,7 +306,29 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
                         ) { Text(stringResource(R.string.cashback_save)) }
                     }
                 )
-                WizardStep.BANK, WizardStep.FINAL -> Unit
+                WizardStep.FINAL -> ButtonBar(
+                    background = BarBackground.SEMI_TRANSPARENT,
+                    primaryButton = {
+                        Button(
+                            onClick = {
+                                percent?.let { value ->
+                                    haptics.confirm()
+                                    viewModel.saveEntries(
+                                        bankId = selectedBankId,
+                                        entries = selectedCategories.map {
+                                            CategoryPercent(it.id, value)
+                                        }
+                                    )
+                                    navController.popBackStack()
+                                }
+                            },
+                            size = ButtonSize.L,
+                            variant = ButtonVariant.PRIMARY,
+                            enabled = canSave
+                        ) { Text(stringResource(R.string.cashback_save)) }
+                    }
+                )
+                WizardStep.BANK -> Unit
             }
         }
     ) { paddingValues ->
@@ -336,18 +382,7 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
                             selectedCategoryIds + id
                         }
                     },
-                    onEditVisual = { category ->
-                        editingCategoryId = category.id
-                        pickerTarget = PickerTarget.EXISTING_CATEGORY
-                        navController.openVisualPicker(
-                            VisualSelection(
-                                iconName = category.iconName,
-                                colorIndex = cashbackCategoryColorIndex(category),
-                                imagePath = category.imagePath
-                            ),
-                            VisualPickerMode.ICON_OR_PHOTO
-                        )
-                    },
+                    onEditVisual = editCategoryVisual,
                     onDelete = { deletingCategoryId = it },
                     onAdd = {
                         newCategoryName = ""
@@ -373,8 +408,20 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
                         )
                     }
                 )
-                // Итоговый шаг наполняет задача 8.
-                WizardStep.FINAL -> Unit
+                WizardStep.FINAL -> FinalStep(
+                    bank = selectedBank,
+                    categories = selectedCategories,
+                    percentPreset = percentPreset,
+                    customPercent = customPercent,
+                    customPercentMode = customPercentMode,
+                    onPreset = { value ->
+                        percentPreset = value
+                        customPercentMode = false
+                    },
+                    onCustomMode = { customPercentMode = true },
+                    onCustomPercentChange = { customPercent = it },
+                    onEditCategory = editCategoryVisual
+                )
             }
         }
     }
@@ -656,6 +703,100 @@ private fun NewCategoryStep(
                 size = ButtonSize.M,
                 variant = ButtonVariant.SECONDARY
             ) { Text(stringResource(R.string.cashback_visual_change)) }
+        }
+    }
+}
+
+@Composable
+private fun FinalStep(
+    bank: Bank?,
+    categories: List<CashbackCategory>,
+    percentPreset: Double?,
+    customPercent: String,
+    customPercentMode: Boolean,
+    onPreset: (Double) -> Unit,
+    onCustomMode: () -> Unit,
+    onCustomPercentChange: (String) -> Unit,
+    onEditCategory: (CashbackCategory) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = Spacing.md, vertical = Spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(Spacing.md)
+    ) {
+        bank?.let {
+            WizardCard {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 64.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    BankAvatar(bank = it, size = 40.dp)
+                    Text(
+                        text = it.name,
+                        style = FinanceTypography.label1,
+                        color = FinanceTheme.colors.textDefault
+                    )
+                }
+            }
+        }
+        Column {
+            WizardSectionTitle(stringResource(R.string.cashback_final_categories))
+            Spacer(modifier = Modifier.height(Spacing.sm))
+            BarCloud(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+            ) {
+                categories.forEach { category ->
+                    WizardChip(
+                        text = cashbackCategoryLabel(category),
+                        selected = true,
+                        onClick = { onEditCategory(category) }
+                    )
+                }
+            }
+        }
+        val percentInvalid = customPercent.isNotBlank() && parsePercentInput(customPercent) == null
+        Column {
+            WizardSectionTitle(stringResource(R.string.cashback_final_percent))
+            Spacer(modifier = Modifier.height(Spacing.sm))
+            BarCloud(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+            ) {
+                (1..5).forEach { value ->
+                    WizardChip(
+                        text = stringResource(R.string.cashback_percent_value, value),
+                        selected = !customPercentMode && percentPreset == value.toDouble(),
+                        onClick = { onPreset(value.toDouble()) }
+                    )
+                }
+                WizardChip(
+                    text = stringResource(R.string.cashback_percent_custom),
+                    selected = customPercentMode,
+                    onClick = onCustomMode
+                )
+            }
+            if (customPercentMode) {
+                Spacer(modifier = Modifier.height(Spacing.md))
+                AppTextField(
+                    value = customPercent,
+                    onValueChange = onCustomPercentChange,
+                    label = stringResource(R.string.cashback_percent_input_label),
+                    isError = percentInvalid,
+                    supportingText = if (percentInvalid) {
+                        stringResource(R.string.cashback_percent_error)
+                    } else {
+                        null
+                    },
+                    isClearable = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                )
+            }
         }
     }
 }

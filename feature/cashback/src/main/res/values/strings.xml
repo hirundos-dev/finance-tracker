@@ -39,4 +39,9 @@
     <string name="cashback_search_category_placeholder">Название категории</string>
     <string name="cashback_search_category_empty_title">К сожалению такую категорию найти не удалось</string>
     <string name="cashback_search_category_empty_description">Попробуйте добавить её вручную</string>
+    <string name="cashback_final_categories">Категории</string>
+    <string name="cashback_final_percent">Процент</string>
+    <string name="cashback_percent_custom">Свой</string>
+    <string name="cashback_percent_input_label">Введите число</string>
+    <string name="cashback_percent_value">%1$d%%</string>
 </resources>

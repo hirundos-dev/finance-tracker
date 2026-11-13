@@ -34,10 +34,10 @@ internal fun WizardChip(text: String, selected: Boolean, onClick: () -> Unit) {
             .defaultMinSize(minHeight = 40.dp)
             .clip(RoundedCornerShape(Radius.md))
             .background(
-                if (selected) FinanceTheme.colors.brandDefault else FinanceTheme.colors.backgroundSurface01
+                if (selected) FinanceTheme.colors.brandDefault else FinanceTheme.colors.backgroundSurface03
             )
             .clickable(onClick = onClick)
-            .padding(horizontal = Spacing.sm),
+            .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -48,14 +48,13 @@ internal fun WizardChip(text: String, selected: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** Заголовок смыслового блока шага визарда. */
+/** Заголовок смыслового блока шага визарда: h4 по макету итогового шага. */
 @Composable
 internal fun WizardSectionTitle(text: String) {
     Text(
         text = text,
-        style = FinanceTypography.h5,
-        color = FinanceTheme.colors.textDefault,
-        modifier = Modifier.padding(vertical = Spacing.xs)
+        style = FinanceTypography.h4,
+        color = FinanceTheme.colors.textDefault
     )
 }
 
