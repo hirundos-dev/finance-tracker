@@ -81,6 +81,7 @@ import com.example.marle.core.presentation.CashbackViewModel
 import com.example.marle.core.presentation.CategoryPercent
 import com.example.marle.core.common.formatAmountEdit
 import com.example.marle.utils.parsePercentInput
+import java.io.Serializable
 
 private const val NoBank = 0L
 private const val NoId = 0L
@@ -90,6 +91,26 @@ private enum class WizardStep { BANK, NEW_BANK, CATEGORIES, NEW_CATEGORY, FINAL 
 
 /** Куда вернуть результат пикера оформления. */
 private enum class PickerTarget { NONE, NEW_BANK, NEW_CATEGORY, EXISTING_CATEGORY }
+
+/** Процент одной категории: чип 1–5 % либо своё значение из поля ввода. */
+private data class PercentInput(
+    val preset: Double? = null,
+    val custom: String = "",
+    val customMode: Boolean = false
+) : Serializable
+
+/** Процент, пригодный для сохранения; `null` — не задан или вне диапазона. */
+private fun PercentInput.value(): Double? = if (customMode) parsePercentInput(custom) else preset
+
+/** Сохранённый процент банка: целый 1–5 % — чип, остальное — своё значение. */
+private fun percentInputOf(percent: Double): PercentInput {
+    val isPreset = percent == percent.toInt().toDouble() && percent in 1.0..5.0
+    return if (isPreset) {
+        PercentInput(preset = percent)
+    } else {
+        PercentInput(custom = formatAmountEdit(percent), customMode = true)
+    }
+}
 
 @Composable
 fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel) {
@@ -107,9 +128,8 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
     var pendingBankName by rememberSaveable { mutableStateOf<String?>(null) }
 
     var selectedCategoryIds by rememberSaveable { mutableStateOf(emptySet<Long>()) }
-    var percentPreset by rememberSaveable { mutableStateOf<Double?>(null) }
-    var customPercent by rememberSaveable { mutableStateOf("") }
-    var customPercentMode by rememberSaveable { mutableStateOf(false) }
+    var percentByCategory by rememberSaveable { mutableStateOf<Map<Long, PercentInput>>(emptyMap()) }
+    var activeCategoryId by rememberSaveable { mutableStateOf(NoId) }
     var prefilledBankId by rememberSaveable { mutableStateOf(NoBank) }
 
     var newCategoryName by rememberSaveable { mutableStateOf("") }
@@ -183,18 +203,18 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
                 ?.let { group.category.id to it.percent }
         }
         selectedCategoryIds = saved.map { it.first }.toSet()
-        val percent = saved.maxOfOrNull { it.second }
-        if (percent != null) {
-            val isPreset = percent == percent.toInt().toDouble() && percent in 1.0..5.0
-            percentPreset = if (isPreset) percent else null
-            customPercentMode = !isPreset
-            customPercent = formatAmountEdit(percent)
-        } else {
-            percentPreset = null
-            customPercentMode = false
-            customPercent = ""
-        }
+        percentByCategory = saved.associate { (id, percent) -> id to percentInputOf(percent) }
+        activeCategoryId = saved.firstOrNull()?.first ?: NoId
         prefilledBankId = selectedBankId
+    }
+
+    // Активной всегда остаётся одна из выбранных категорий: процент ставится именно ей.
+    LaunchedEffect(selectedCategoryIds) {
+        if (activeCategoryId !in selectedCategoryIds) {
+            activeCategoryId = categories.orEmpty()
+                .firstOrNull { it.id in selectedCategoryIds }
+                ?.id ?: NoId
+        }
     }
 
     val onBack: () -> Unit = {
@@ -214,7 +234,7 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
         }
     }
 
-    // Одна и та же правка оформления нужна и в списке категорий, и на итоге.
+    // Правка оформления категории живёт на шаге выбора категорий: тап по аватару.
     val editCategoryVisual: (CashbackCategory) -> Unit = { category ->
         editingCategoryId = category.id
         pickerTarget = PickerTarget.EXISTING_CATEGORY
@@ -230,8 +250,11 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
 
     val selectedBank = banks.orEmpty().firstOrNull { it.id == selectedBankId }
     val selectedCategories = categories.orEmpty().filter { it.id in selectedCategoryIds }
-    val percent = if (customPercentMode) parsePercentInput(customPercent) else percentPreset
-    val canSave = selectedBank != null && selectedCategories.isNotEmpty() && percent != null
+    val activePercent = percentByCategory[activeCategoryId] ?: PercentInput()
+    // Сохранение не теряет выбранные категории: процент нужен каждой.
+    val canSave = selectedBank != null &&
+        selectedCategories.isNotEmpty() &&
+        selectedCategories.all { percentByCategory[it.id]?.value() != null }
 
     val title = stringResource(
         when (step) {
@@ -311,16 +334,16 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
                     primaryButton = {
                         Button(
                             onClick = {
-                                percent?.let { value ->
-                                    haptics.confirm()
-                                    viewModel.saveEntries(
-                                        bankId = selectedBankId,
-                                        entries = selectedCategories.map {
-                                            CategoryPercent(it.id, value)
+                                haptics.confirm()
+                                viewModel.saveEntries(
+                                    bankId = selectedBankId,
+                                    entries = selectedCategories.mapNotNull { category ->
+                                        percentByCategory[category.id]?.value()?.let { value ->
+                                            CategoryPercent(category.id, value)
                                         }
-                                    )
-                                    navController.popBackStack()
-                                }
+                                    }
+                                )
+                                navController.popBackStack()
                             },
                             size = ButtonSize.L,
                             variant = ButtonVariant.PRIMARY,
@@ -411,16 +434,27 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
                 WizardStep.FINAL -> FinalStep(
                     bank = selectedBank,
                     categories = selectedCategories,
-                    percentPreset = percentPreset,
-                    customPercent = customPercent,
-                    customPercentMode = customPercentMode,
+                    activeCategoryId = activeCategoryId,
+                    percent = activePercent,
+                    onSelectCategory = { activeCategoryId = it },
                     onPreset = { value ->
-                        percentPreset = value
-                        customPercentMode = false
+                        if (activeCategoryId != NoId) {
+                            percentByCategory = percentByCategory + (activeCategoryId to
+                                activePercent.copy(preset = value, customMode = false))
+                        }
                     },
-                    onCustomMode = { customPercentMode = true },
-                    onCustomPercentChange = { customPercent = it },
-                    onEditCategory = editCategoryVisual
+                    onCustomMode = {
+                        if (activeCategoryId != NoId) {
+                            percentByCategory = percentByCategory + (activeCategoryId to
+                                activePercent.copy(customMode = true))
+                        }
+                    },
+                    onCustomPercentChange = { value ->
+                        if (activeCategoryId != NoId) {
+                            percentByCategory = percentByCategory + (activeCategoryId to
+                                activePercent.copy(custom = value))
+                        }
+                    }
                 )
             }
         }
@@ -711,13 +745,12 @@ private fun NewCategoryStep(
 private fun FinalStep(
     bank: Bank?,
     categories: List<CashbackCategory>,
-    percentPreset: Double?,
-    customPercent: String,
-    customPercentMode: Boolean,
+    activeCategoryId: Long,
+    percent: PercentInput,
+    onSelectCategory: (Long) -> Unit,
     onPreset: (Double) -> Unit,
     onCustomMode: () -> Unit,
-    onCustomPercentChange: (String) -> Unit,
-    onEditCategory: (CashbackCategory) -> Unit
+    onCustomPercentChange: (String) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -754,13 +787,13 @@ private fun FinalStep(
                 categories.forEach { category ->
                     WizardChip(
                         text = cashbackCategoryLabel(category),
-                        selected = true,
-                        onClick = { onEditCategory(category) }
+                        selected = category.id == activeCategoryId,
+                        onClick = { onSelectCategory(category.id) }
                     )
                 }
             }
         }
-        val percentInvalid = customPercent.isNotBlank() && parsePercentInput(customPercent) == null
+        val percentInvalid = percent.custom.isNotBlank() && percent.value() == null
         Column {
             WizardSectionTitle(stringResource(R.string.cashback_final_percent))
             Spacer(modifier = Modifier.height(Spacing.sm))
@@ -771,20 +804,20 @@ private fun FinalStep(
                 (1..5).forEach { value ->
                     WizardChip(
                         text = stringResource(R.string.cashback_percent_value, value),
-                        selected = !customPercentMode && percentPreset == value.toDouble(),
+                        selected = !percent.customMode && percent.preset == value.toDouble(),
                         onClick = { onPreset(value.toDouble()) }
                     )
                 }
                 WizardChip(
                     text = stringResource(R.string.cashback_percent_custom),
-                    selected = customPercentMode,
+                    selected = percent.customMode,
                     onClick = onCustomMode
                 )
             }
-            if (customPercentMode) {
+            if (percent.customMode) {
                 Spacer(modifier = Modifier.height(Spacing.md))
                 AppTextField(
-                    value = customPercent,
+                    value = percent.custom,
                     onValueChange = onCustomPercentChange,
                     label = stringResource(R.string.cashback_percent_input_label),
                     isError = percentInvalid,
