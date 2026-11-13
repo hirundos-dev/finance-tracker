@@ -111,12 +111,12 @@ class CashbackViewModel @Inject constructor(
         }
     }
 
-    fun addCustomBank(name: String, colorIndex: Int, imageUri: Uri? = null) {
+    fun addCustomBank(name: String, iconName: String, colorIndex: Int, imageUri: Uri? = null) {
         val trimmed = name.trim()
         if (trimmed.isEmpty()) return
         viewModelScope.safeLaunch(eventHelper, context.getString(R.string.cashback_save_error)) {
             val imagePath = imageUri?.let { visualStore.save(it) }.orEmpty()
-            val id = repository.addCustomBank(trimmed, colorIndex, imagePath)
+            val id = repository.addCustomBank(trimmed, iconName, colorIndex, imagePath)
             if (id < 0) {
                 // Строка не создана — только что скопированный файл стал бы сиротой.
                 if (imagePath.isNotEmpty()) visualStore.delete(imagePath)
@@ -173,6 +173,7 @@ class CashbackViewModel @Inject constructor(
 
     fun updateBankVisuals(
         id: Long,
+        iconName: String,
         colorIndex: Int,
         imagePath: String? = null,
         imageUri: Uri? = null
@@ -182,7 +183,7 @@ class CashbackViewModel @Inject constructor(
             val previousPath = repository.getBank(id)?.imagePath.orEmpty()
             val finalPath = resolvePhotoPath(previousPath, imagePath, imageUri)
             if (previousPath.isNotEmpty() && previousPath != finalPath) visualStore.delete(previousPath)
-            repository.updateBankVisuals(id, colorIndex, finalPath)
+            repository.updateBankVisuals(id, iconName, colorIndex, finalPath)
         }
     }
 

@@ -52,7 +52,7 @@ object CSVHelper {
     private const val CATEGORIES_SECTION = "#CATEGORIES"
     private const val TRANSACTIONS_SECTION = "#TRANSACTIONS"
     private const val GOALS_SECTION = "#GOALS"
-    private const val CASHBACK_BANKS_COLUMNS = "name;presetKey;colorIndex;logoKey;isCustom"
+    private const val CASHBACK_BANKS_COLUMNS = "name;presetKey;colorIndex;logoKey;isCustom;iconName"
     private const val CASHBACK_CATEGORIES_COLUMNS = "name;presetKey;isCustom;iconName;colorIndex"
     private const val CASHBACK_ENTRIES_COLUMNS = "bank;category;percent;year;month"
     private const val CATEGORIES_COLUMNS = "name;type;keywords;iconName;colorIndex"
@@ -372,7 +372,8 @@ object CSVHelper {
                 "${csvEscape(bank.presetKey)};" +
                 "${bank.colorIndex};" +
                 "${csvEscape(bank.logoKey)};" +
-                "${bank.isCustom}\n"
+                "${bank.isCustom};" +
+                "${csvEscape(bank.iconName)}\n"
     }
 
     private fun parseCashbackBankRow(row: String): Bank? {
@@ -388,7 +389,8 @@ object CSVHelper {
                 presetKey = parts[1],
                 colorIndex = parts[2].toIntOrNull() ?: 0,
                 logoKey = parts[3],
-                isCustom = parts[4].equals("true", ignoreCase = true)
+                isCustom = parts[4].equals("true", ignoreCase = true),
+                iconName = parts.getOrElse(5) { "" }
             )
         } catch (e: Exception) {
             logger.log(Level.WARNING, "Failed to parse cashback bank row (${row.length} chars)", e)

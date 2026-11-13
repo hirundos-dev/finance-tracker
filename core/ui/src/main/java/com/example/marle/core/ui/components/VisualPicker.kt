@@ -14,10 +14,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,12 +30,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Category
-import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -47,9 +54,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -59,30 +69,37 @@ import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.ui.R
 import com.example.marle.core.ui.VisualSelection
-import com.example.marle.core.ui.VisualPickerMode
 import com.example.marle.core.ui.availableColors
+import com.example.marle.core.ui.availableIcons
 import com.example.marle.core.ui.availableIconsByName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Экран выбора оформления: сетка фото из галереи, первая ячейка — иконка.
- * Иконка и цвет редактируются внутри этого же маршрута: отдельный экран ради
- * двух пикеров дублировал бы навигацию и возврат результата.
+ * Экран выбора оформления: сетка фото из галереи, первая ячейка — переход
+ * к выбору иконки и цвета (единый паттерн для банков, категорий и остальных
+ * сущностей). Выбор фото применяется сразу и закрывает экран; экран иконки
+ * подтверждается кнопкой «Выбрать».
  */
 @Composable
 fun VisualPickerScreen(
     initial: VisualSelection,
-    mode: VisualPickerMode,
     onBack: () -> Unit,
     onDone: (VisualSelection) -> Unit
 ) {
-    val iconEditingEnabled = mode == VisualPickerMode.ICON_OR_PHOTO
     var iconName by rememberSaveable { mutableStateOf(initial.iconName) }
     var colorIndex by rememberSaveable { mutableIntStateOf(initial.colorIndex) }
     var imagePath by rememberSaveable { mutableStateOf(initial.imagePath) }
     var pickedUri by rememberSaveable { mutableStateOf(initial.pickedImageUri) }
     var editingIcon by rememberSaveable { mutableStateOf(false) }
+    // Трогал ли пользователь иконку/цвет: «Выбрать» без правок не должен снимать фото.
+    var iconTouched by rememberSaveable { mutableStateOf(false) }
+
+    // Выбор иконки и фото взаимоисключающие: иконка снимает фото.
+    val clearPhoto = {
+        imagePath = ""
+        pickedUri = null
+    }
 
     val context = LocalContext.current
     var granted by remember { mutableStateOf(context.hasImageAccess()) }
@@ -97,8 +114,14 @@ fun VisualPickerScreen(
         ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         if (uri != null) {
-            pickedUri = uri.toString()
-            imagePath = ""
+            onDone(
+                VisualSelection(
+                    iconName = iconName,
+                    colorIndex = colorIndex,
+                    imagePath = "",
+                    pickedImageUri = uri.toString()
+                )
+            )
         }
     }
 
@@ -108,11 +131,6 @@ fun VisualPickerScreen(
 
     val selectedColor = availableColors.getOrElse(colorIndex) { availableColors.first() }
     val selectedIcon = availableIconsByName[iconName]?.icon ?: Icons.Rounded.Category
-    val currentPhotoModel = if (pickedUri != null) {
-        rememberPickedImageModel(pickedUri)
-    } else {
-        rememberVisualImageModel(imagePath)
-    }
 
     BackHandler(enabled = editingIcon) { editingIcon = false }
 
@@ -120,41 +138,37 @@ fun VisualPickerScreen(
         containerColor = FinanceTheme.colors.backgroundSurface02,
         topBar = {
             CustomNavigationBar(
-                title = stringResource(
-                    when {
-                        editingIcon -> R.string.visual_picker_icon_title
-                        mode == VisualPickerMode.PHOTO_ONLY -> R.string.visual_picker_photo_title
-                        else -> R.string.visual_picker_title
-                    }
-                ),
+                title = if (editingIcon) null else stringResource(R.string.visual_picker_title),
                 leftIcon = { BackIcon() },
                 leftAction = { if (editingIcon) editingIcon = false else onBack() }
             )
         },
         bottomBar = {
-            ButtonBar(
-                background = BarBackground.SEMI_TRANSPARENT,
-                primaryButton = {
-                    Button(
-                        onClick = {
-                            onDone(
-                                VisualSelection(
-                                    iconName = iconName,
-                                    colorIndex = colorIndex,
-                                    imagePath = imagePath,
-                                    pickedImageUri = pickedUri
+            if (editingIcon) {
+                ButtonBar(
+                    background = BarBackground.SEMI_TRANSPARENT,
+                    primaryButton = {
+                        Button(
+                            onClick = {
+                                onDone(
+                                    VisualSelection(
+                                        iconName = iconName,
+                                        colorIndex = colorIndex,
+                                        imagePath = if (iconTouched) "" else imagePath,
+                                        pickedImageUri = if (iconTouched) null else pickedUri
+                                    )
                                 )
-                            )
-                        },
-                        size = ButtonSize.L,
-                        variant = ButtonVariant.PRIMARY
-                    ) { Text(stringResource(R.string.save)) }
-                }
-            )
+                            },
+                            size = ButtonSize.L,
+                            variant = ButtonVariant.PRIMARY
+                        ) { Text(stringResource(R.string.visual_picker_choose)) }
+                    }
+                )
+            }
         }
     ) { paddingValues ->
         if (editingIcon) {
-            IconEditor(
+            IconScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues),
@@ -162,14 +176,13 @@ fun VisualPickerScreen(
                 colorIndex = colorIndex,
                 onSelectIcon = {
                     iconName = it
-                    // Иконка и фото взаимоисключающие: выбор иконки снимает фото.
-                    imagePath = ""
-                    pickedUri = null
+                    iconTouched = true
+                    clearPhoto()
                 },
                 onSelectColor = {
                     colorIndex = it
-                    imagePath = ""
-                    pickedUri = null
+                    iconTouched = true
+                    clearPhoto()
                 }
             )
         } else {
@@ -180,15 +193,18 @@ fun VisualPickerScreen(
                 granted = granted,
                 partial = partial,
                 photos = photos,
-                currentPhotoModel = currentPhotoModel,
                 icon = selectedIcon,
                 color = selectedColor,
-                pickedUri = pickedUri,
-                showIconCell = iconEditingEnabled,
-                onIconCell = { if (iconEditingEnabled) editingIcon = true },
-                onPhoto = {
-                    pickedUri = it.toString()
-                    imagePath = ""
+                onIconCell = { editingIcon = true },
+                onPhoto = { uri ->
+                    onDone(
+                        VisualSelection(
+                            iconName = iconName,
+                            colorIndex = colorIndex,
+                            imagePath = "",
+                            pickedImageUri = uri.toString()
+                        )
+                    )
                 },
                 onRequestAccess = { permissionLauncher.launch(permissions) },
                 onPickOne = {
@@ -208,41 +224,14 @@ private fun PhotoGrid(
     granted: Boolean,
     partial: Boolean,
     photos: List<Uri>,
-    currentPhotoModel: Any?,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     color: Color,
-    pickedUri: String?,
-    showIconCell: Boolean,
     onIconCell: () -> Unit,
     onPhoto: (Uri) -> Unit,
     onRequestAccess: () -> Unit,
     onPickOne: () -> Unit,
     onSelectMore: () -> Unit
 ) {
-    if (!granted && !partial) {
-        Column(
-            modifier = modifier.padding(Spacing.xl),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = stringResource(R.string.visual_picker_access_hint),
-                style = FinanceTypography.body2,
-                color = FinanceTheme.colors.textSoft,
-                textAlign = TextAlign.Center
-            )
-            Spacer(modifier = Modifier.height(Spacing.md))
-            Button(onClick = onRequestAccess, size = ButtonSize.M) {
-                Text(stringResource(R.string.visual_picker_allow_access))
-            }
-            Spacer(modifier = Modifier.height(Spacing.sm))
-            Button(onClick = onPickOne, size = ButtonSize.M, variant = ButtonVariant.SECONDARY) {
-                Text(stringResource(R.string.visual_picker_pick_one))
-            }
-        }
-        return
-    }
-
     LazyVerticalGrid(
         columns = GridCells.Fixed(4),
         modifier = modifier,
@@ -250,22 +239,16 @@ private fun PhotoGrid(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        if (showIconCell) {
-            item(key = "icon") {
-                SelectionCell(
-                    model = currentPhotoModel,
-                    icon = icon,
-                    color = color,
-                    onClick = onIconCell
-                )
+        item(key = "icon") {
+            IconCell(icon = icon, color = color, onClick = onIconCell)
+        }
+        if (!granted && !partial) {
+            item(key = "access", span = { GridItemSpan(maxLineSpan) }) {
+                NoAccessBlock(onRequestAccess = onRequestAccess, onPickOne = onPickOne)
             }
         }
         items(photos, key = { it.toString() }) { uri ->
-            PhotoCell(
-                uri = uri,
-                selected = pickedUri == uri.toString(),
-                onClick = { onPhoto(uri) }
-            )
+            PhotoCell(uri = uri, onClick = { onPhoto(uri) })
         }
         if (partial) {
             item(key = "more") {
@@ -275,10 +258,10 @@ private fun PhotoGrid(
     }
 }
 
+/** Первая плитка сетки: выбранная иконка на выбранном цвете. */
 @Composable
-private fun SelectionCell(
-    model: Any?,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+private fun IconCell(
+    icon: ImageVector,
     color: Color,
     onClick: () -> Unit
 ) {
@@ -290,43 +273,46 @@ private fun SelectionCell(
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        if (model != null) {
-            AsyncImage(
-                model = model,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-        } else {
-            Icon(
-                imageVector = icon,
-                contentDescription = stringResource(R.string.visual_picker_icon_title),
-                tint = Color.White,
-                modifier = Modifier.size(28.dp)
-            )
-        }
         Icon(
-            imageVector = Icons.Rounded.Edit,
-            contentDescription = null,
+            imageVector = icon,
+            contentDescription = stringResource(R.string.visual_picker_icon_title),
             tint = Color.White,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(4.dp)
-                .size(16.dp)
+            modifier = Modifier.size(28.dp)
         )
     }
 }
 
 @Composable
-private fun PhotoCell(uri: Uri, selected: Boolean, onClick: () -> Unit) {
+private fun NoAccessBlock(onRequestAccess: () -> Unit, onPickOne: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(Spacing.md),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = stringResource(R.string.visual_picker_access_hint),
+            style = FinanceTypography.body2,
+            color = FinanceTheme.colors.textSoft,
+            textAlign = TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(Spacing.md))
+        Button(onClick = onRequestAccess, size = ButtonSize.M) {
+            Text(stringResource(R.string.visual_picker_allow_access))
+        }
+        Spacer(modifier = Modifier.height(Spacing.sm))
+        Button(onClick = onPickOne, size = ButtonSize.M, variant = ButtonVariant.SECONDARY) {
+            Text(stringResource(R.string.visual_picker_pick_one))
+        }
+    }
+}
+
+@Composable
+private fun PhotoCell(uri: Uri, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .aspectRatio(1f)
             .clip(RoundedCornerShape(Radius.md))
-            .then(
-                if (selected) Modifier.border(3.dp, FinanceTheme.colors.brandDefault, RoundedCornerShape(Radius.md))
-                else Modifier
-            )
             .clickable(onClick = onClick)
     ) {
         AsyncImage(
@@ -358,31 +344,117 @@ private fun MorePhotosCell(onClick: () -> Unit) {
     }
 }
 
+/** Экран иконки и цвета по кадру 1.2.1: аватар 96, две белые карточки, «Выбрать». */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun IconEditor(
+private fun IconScreen(
     modifier: Modifier,
     iconName: String,
     colorIndex: Int,
     onSelectIcon: (String) -> Unit,
     onSelectColor: (Int) -> Unit
 ) {
+    val color = availableColors.getOrElse(colorIndex) { availableColors.first() }
+    val icon = availableIconsByName[iconName]?.icon ?: Icons.Rounded.Category
+    val colorLabel = stringResource(R.string.category_color_label)
+
     Column(
         modifier = modifier
-            .fillMaxWidth()
-            .padding(Spacing.md)
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = Spacing.md, vertical = Spacing.sm),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Spacing.lg)
     ) {
-        val color = availableColors.getOrElse(colorIndex) { availableColors.first() }
         EntityAvatar(
             imageModel = null,
-            icon = availableIconsByName[iconName]?.icon ?: Icons.Rounded.Category,
+            icon = icon,
             background = color,
-            size = 72.dp,
-            contentDescription = stringResource(R.string.visual_picker_icon_title)
+            size = 96.dp,
+            shape = CircleShape,
+            contentDescription = stringResource(R.string.category_icon_label)
         )
-        Spacer(modifier = Modifier.height(Spacing.md))
-        IconPicker(selectedIconName = iconName, onSelect = onSelectIcon)
-        Spacer(modifier = Modifier.height(Spacing.md))
-        ColorPicker(selectedIndex = colorIndex, onSelect = onSelectColor)
+        PickerSection(title = stringResource(R.string.visual_picker_background_color)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+            ) {
+                availableColors.forEachIndexed { index, option ->
+                    Box(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(CircleShape)
+                            .background(option)
+                            .then(
+                                if (index == colorIndex) {
+                                    Modifier.border(2.dp, FinanceTheme.colors.brandDefault, CircleShape)
+                                } else {
+                                    Modifier
+                                }
+                            )
+                            .clickable { onSelectColor(index) }
+                            .semantics { contentDescription = "$colorLabel ${index + 1}" }
+                    )
+                }
+            }
+        }
+        PickerSection(title = stringResource(R.string.category_icon_label)) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                maxItemsInEachRow = 6,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+            ) {
+                availableIcons.forEach { option ->
+                    val isSelected = option.name == iconName
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (isSelected) {
+                                    FinanceTheme.colors.brandDefault
+                                } else {
+                                    FinanceTheme.colors.backgroundSurface03
+                                }
+                            )
+                            .clickable { onSelectIcon(option.name) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        AppIcon24(
+                            option.icon,
+                            contentDescription = null,
+                            tint = if (isSelected) Color.White else FinanceTheme.colors.textDefault
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PickerSection(title: String, content: @Composable () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+    ) {
+        Text(
+            text = title,
+            style = FinanceTypography.h4,
+            color = FinanceTheme.colors.textDefault
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(Radius.xl))
+                .background(FinanceTheme.colors.backgroundSurface01)
+                .padding(Spacing.md)
+        ) {
+            content()
+        }
     }
 }
 

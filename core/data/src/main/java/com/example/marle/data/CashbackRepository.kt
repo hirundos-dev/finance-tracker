@@ -18,7 +18,12 @@ interface CashbackRepository {
     fun observeCategories(): Flow<List<CashbackCategory>>
 
     suspend fun saveBankMonth(bankId: Long, year: Int, month: Int, entries: List<CashbackEntry>)
-    suspend fun addCustomBank(name: String, colorIndex: Int, imagePath: String = ""): Long
+    suspend fun addCustomBank(
+        name: String,
+        iconName: String,
+        colorIndex: Int,
+        imagePath: String = ""
+    ): Long
     suspend fun addCustomCategory(
         name: String,
         iconName: String,
@@ -31,7 +36,12 @@ interface CashbackRepository {
         colorIndex: Int,
         imagePath: String = ""
     )
-    suspend fun updateBankVisuals(id: Long, colorIndex: Int, imagePath: String = "")
+    suspend fun updateBankVisuals(
+        id: Long,
+        iconName: String,
+        colorIndex: Int,
+        imagePath: String = ""
+    )
 
     /** Чтения по id — для удаления/замены файла фото при правке и удалении. */
     suspend fun getBank(id: Long): Bank?

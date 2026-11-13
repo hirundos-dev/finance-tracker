@@ -96,11 +96,11 @@ object XlsxWriter {
     )
 
     private fun cashbackBanksSheet(banks: List<Bank>): String = sheet(
-        header = listOf("name", "presetKey", "colorIndex", "logoKey", "isCustom"),
+        header = listOf("name", "presetKey", "colorIndex", "logoKey", "isCustom", "iconName"),
         rows = banks.map { b ->
             listOf(
                 Cell.Text(b.name), Cell.Text(b.presetKey), Cell.Number(b.colorIndex.toDouble()),
-                Cell.Text(b.logoKey), Cell.Text(b.isCustom.toString())
+                Cell.Text(b.logoKey), Cell.Text(b.isCustom.toString()), Cell.Text(b.iconName)
             )
         }
     )

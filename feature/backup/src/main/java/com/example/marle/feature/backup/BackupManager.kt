@@ -299,6 +299,7 @@ object BackupManager {
                     .put("logoKey", bank.logoKey)
                     .put("isCustom", bank.isCustom)
                     .put("imagePath", bank.imagePath)
+                    .put("iconName", bank.iconName)
             )
         }
 
@@ -444,7 +445,8 @@ object BackupManager {
                         colorIndex = bank.optInt("colorIndex", 0),
                         logoKey = bank.optString("logoKey", ""),
                         isCustom = bank.optBoolean("isCustom", true),
-                        imagePath = bank.optString("imagePath", "")
+                        imagePath = bank.optString("imagePath", ""),
+                        iconName = bank.optString("iconName", "")
                     )
                 )
             }

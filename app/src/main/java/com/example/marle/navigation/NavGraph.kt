@@ -44,8 +44,6 @@ import com.example.marle.feature.settings.AboutScreen
 import com.example.marle.feature.settings.ThemeViewModel
 import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.core.ui.VISUAL_SELECTION_KEY
-import com.example.marle.core.ui.VISUAL_PICKER_MODE_KEY
-import com.example.marle.core.ui.VisualPickerMode
 import com.example.marle.core.ui.VisualSelection
 import com.example.marle.core.ui.components.VisualPickerScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -224,13 +222,8 @@ fun MarleNavGraph(
                         ?.savedStateHandle
                         ?.get<VisualSelection>(VISUAL_SELECTION_KEY)
                         ?: VisualSelection()
-                    val mode = navController.previousBackStackEntry
-                        ?.savedStateHandle
-                        ?.get<VisualPickerMode>(VISUAL_PICKER_MODE_KEY)
-                        ?: VisualPickerMode.ICON_OR_PHOTO
                     VisualPickerScreen(
                         initial = initial,
-                        mode = mode,
                         onBack = { navController.popBackStack() },
                         onDone = { selection ->
                             navController.previousBackStackEntry

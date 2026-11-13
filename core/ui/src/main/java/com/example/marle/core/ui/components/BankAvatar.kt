@@ -14,18 +14,20 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import com.example.marle.data.Bank
 import com.example.marle.core.ui.availableColors
+import com.example.marle.core.ui.availableIconsByName
 import com.example.marle.core.ui.avatarOverflowCount
 import com.example.marle.core.ui.bankStackWidthPx
 import kotlin.math.roundToInt
 
-/** Логотип банка: фото, иначе ассет по [Bank.logoKey], иначе круг с первой буквой названия. */
+/** Логотип банка: фото, иначе выбранная иконка, иначе ассет по [Bank.logoKey], иначе первая буква. */
 @Composable
 fun BankAvatar(bank: Bank, size: Dp, modifier: Modifier = Modifier) {
     val photo = rememberVisualImageModel(bank.imagePath)
-    if (photo != null) {
+    val icon = availableIconsByName[bank.iconName]?.icon
+    if (photo != null || icon != null) {
         EntityAvatar(
             imageModel = photo,
-            icon = null,
+            icon = icon,
             background = bankColor(bank),
             size = size,
             modifier = modifier,

@@ -48,16 +48,21 @@ ALTER TABLE banks               ADD COLUMN imagePath TEXT NOT NULL DEFAULT '';
 
 ## UI
 
-- **`EntityAvatar`** — единственная точка отрисовки. Приоритет: фото → `logoKey` → иконка →
-  первая буква. Битая ссылка деградирует к иконке. Внутри использует готовый `Avatar`.
+- **`EntityAvatar`** — единственная точка отрисовки. Приоритет: фото → иконка → `logoKey` →
+  первая буква (у категорий: фото → иконка). Битая ссылка деградирует к иконке. Внутри
+  использует готовый `Avatar`.
 - **`VisualPickerScreen`** — `LazyVerticalGrid`, 4 колонки, ячейка 79 dp, gap 4 dp.
-  Ячейка 0 — текущая иконка → `IconPickerScreen`. Остальные — фото, `DATE_ADDED DESC`
-  (не `DATE_TAKEN`: у скачанных он `null`). Coil грузит превью ~240 px.
-  Состояния: загрузка · пусто · нет доступа · контент.
-- **`IconPickerScreen`** — общий: `categoryPalette` + `availableIcons` (45) + «Сохранить».
-  Забирает код из `AddCategoryScreen` и `AddCashbackScreen`.
+  Ячейка 0 — выбранная иконка на выбранном цвете → экран иконки. Остальные — фото,
+  `DATE_ADDED DESC` (не `DATE_TAKEN`: у скачанных он `null`). Coil грузит превью ~240 px.
+  Тап по фото сразу применяет выбор и закрывает пикер (как системный пикер); нижней
+  кнопки у сетки нет. Состояния: загрузка · пусто · нет доступа · контент.
+- **Экран иконки** (кадр `7087:38023`) — общий для всех сущностей: аватар 96 по центру,
+  белые карточки r24 с секциями «Цвет фона» (кружки 32, горизонтальный скролл) и
+  «Иконка» (`availableIcons`, 40 dp, 6 колонок), навбар без заголовка, снизу «Выбрать».
+  «Выбрать» применяет иконку/цвет, снимает фото и закрывает пикер; выбор без правок
+  фото не трогает.
 - **Ruling (шаг 2).** Отдельного маршрута нет: редактор иконки — состояние `editingIcon`
-  внутри `VisualPickerScreen`, «Сохранить» в нижней панели подтверждает весь выбор.
+  внутри `VisualPickerScreen`, «Выбрать» в нижней панели подтверждает иконку и цвет.
   Отдельный экран дублировал бы навигацию, возврат результата и нижнюю кнопку.
 - **Возврат** — `savedStateHandle` предыдущей записи back stack, ключ `"visual_selection"`,
   объект `VisualSelection` (`Serializable`). Маршрут `visual_picker` **без аргументов**:
@@ -115,15 +120,16 @@ CSV и XLSX остаются без бинарников.
 выбранных категорий есть валидный процент). Удаление своих банков и категорий
 сохраняется.
 
-Данные: `addCustomBank(name, colorIndex, imagePath)`,
+Данные: миграция 17→18 добавляет `banks.iconName` (пустая строка = иконка не выбрана),
+`addCustomBank(name, iconName, colorIndex, imagePath)`,
 `addCustomCategory(name, iconName, colorIndex, imagePath)`,
-`updateCategoryVisuals(id, iconName, colorIndex, imagePath)` и новый
-`updateBankVisuals(id, colorIndex, imagePath)`; DAO получает чтение по id.
+`updateCategoryVisuals(id, iconName, colorIndex, imagePath)` и
+`updateBankVisuals(id, iconName, colorIndex, imagePath)`; DAO получает чтение по id.
 `CashbackViewModel` инжектит `VisualStore` и удаляет старый файл при замене фото/иконки
-и при удалении сущности. `BankAvatar`/`CategoryAvatar` рисуют фото через `EntityAvatar`:
-у банка приоритет фото → лого → буква, у категории — фото → иконка.
-`rememberVisualSelectionResult`/`openVisualPicker` переезжают в `core:ui`, пикер получает
-режим `PHOTO_ONLY` (фото банка без сетки иконок).
+и при удалении сущности. `BankAvatar`/`CategoryAvatar` рисуют оформление через
+`EntityAvatar`: у банка приоритет фото → иконка → лого → буква, у категории — фото → иконка.
+`rememberVisualSelectionResult`/`openVisualPicker` живут в `core:ui`; пикер единый —
+иконка или фото, без режима `PHOTO_ONLY`. Иконка банка переносится в бэкапах JSON, CSV и XLSX.
 
 Список кэшбэка (фреймы 0/4/5): h1-заголовок в контенте, сегменты, белые карточки
 328×98 r16 с названием, строкой банков и стопкой аватаров 88×40, сортировка по высокому

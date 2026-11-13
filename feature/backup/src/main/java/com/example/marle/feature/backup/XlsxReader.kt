@@ -245,7 +245,8 @@ object XlsxReader {
             presetKey = str(row["presetkey"]),
             colorIndex = intOf(row["colorindex"]),
             logoKey = str(row["logokey"]),
-            isCustom = boolOf(row["iscustom"])
+            isCustom = boolOf(row["iscustom"]),
+            iconName = str(row["iconname"])
         )
     }
 

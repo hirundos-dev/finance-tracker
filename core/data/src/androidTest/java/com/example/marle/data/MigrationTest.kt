@@ -562,4 +562,26 @@ class MigrationTest {
 
         db.close()
     }
+
+    @Test
+    fun migration_17_to_18_adds_bank_icon_name() {
+        helper.createDatabase(TEST_DB, 17).apply {
+            execSQL(
+                "INSERT INTO banks (name, presetKey, colorIndex, logoKey, isCustom, imagePath) " +
+                    "VALUES ('Тинькофф', '', 3, '', 1, '')"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 18, true, FinanceDatabase.MIGRATION_17_18)
+
+        // Иконка не выбирается миграцией: пустая строка = остаётся логотип/буква.
+        db.query("SELECT iconName, name FROM banks").use { c ->
+            c.moveToFirst() shouldBe true
+            c.getString(0) shouldBe ""
+            c.getString(1) shouldBe "Тинькофф"
+        }
+
+        db.close()
+    }
 }

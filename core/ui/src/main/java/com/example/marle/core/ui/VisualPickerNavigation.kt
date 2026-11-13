@@ -8,15 +8,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.marle.core.ui.navigation.Screen
 
-/** Что можно изменить в пикере: полное оформление или только фото. */
-enum class VisualPickerMode {
-    ICON_OR_PHOTO,
-    PHOTO_ONLY
-}
-
-/** Ключ режима пикера в `SavedStateHandle` вызывающего экрана. */
-const val VISUAL_PICKER_MODE_KEY = "visual_picker_mode"
-
 /**
  * Результат пикера, положенный на `SavedStateHandle` экрана-владельца.
  * Значение снимается после применения, чтобы поворот экрана не перезаписал
@@ -41,12 +32,10 @@ fun rememberVisualSelectionResult(navController: NavController): VisualSelection
  * одним местом для рассинхронизации.
  */
 fun NavController.openVisualPicker(
-    selection: VisualSelection,
-    mode: VisualPickerMode = VisualPickerMode.ICON_OR_PHOTO
+    selection: VisualSelection
 ) {
     currentBackStackEntry?.savedStateHandle?.apply {
         set(VISUAL_SELECTION_KEY, selection)
-        set(VISUAL_PICKER_MODE_KEY, mode)
     }
     navigate(Screen.VisualPicker.route) { launchSingleTop = true }
 }

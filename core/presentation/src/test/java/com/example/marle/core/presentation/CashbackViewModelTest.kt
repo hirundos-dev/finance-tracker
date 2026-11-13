@@ -246,8 +246,8 @@ class CashbackViewModelTest {
 
     @Test
     fun `addCustomBank passes the name and the selected color to the repository`() = runTest {
-        viewModel.addCustomBank(name = "Тинькофф", colorIndex = 3)
-        coVerify { repository.addCustomBank(name = "Тинькофф", colorIndex = 3, imagePath = "") }
+        viewModel.addCustomBank(name = "Тинькофф", iconName = "", colorIndex = 3)
+        coVerify { repository.addCustomBank(name = "Тинькофф", iconName = "", colorIndex = 3, imagePath = "") }
     }
 
     @Test
@@ -255,18 +255,18 @@ class CashbackViewModelTest {
         val uri = mockk<Uri>()
         coEvery { visualStore.save(uri) } returns "visuals/bank.jpg"
 
-        viewModel.addCustomBank("Тинькофф", 3, uri)
+        viewModel.addCustomBank("Тинькофф", "Wallet", 3, uri)
 
-        coVerify { repository.addCustomBank("Тинькофф", 3, "visuals/bank.jpg") }
+        coVerify { repository.addCustomBank("Тинькофф", "Wallet", 3, "visuals/bank.jpg") }
     }
 
     @Test
     fun `addCustomBank removes the saved photo when the bank was not created`() = runTest {
         val uri = mockk<Uri>()
         coEvery { visualStore.save(uri) } returns "visuals/bank.jpg"
-        coEvery { repository.addCustomBank(any(), any(), any()) } returns -1L
+        coEvery { repository.addCustomBank(any(), any(), any(), any()) } returns -1L
 
-        viewModel.addCustomBank("Тинькофф", 3, uri)
+        viewModel.addCustomBank("Тинькофф", "", 3, uri)
 
         coVerify { visualStore.delete("visuals/bank.jpg") }
     }
@@ -277,10 +277,10 @@ class CashbackViewModelTest {
         coEvery { repository.getBank(10) } returns vtb.copy(imagePath = "visuals/old.jpg")
         coEvery { visualStore.save(uri) } returns "visuals/new.jpg"
 
-        viewModel.updateBankVisuals(10, 2, imageUri = uri)
+        viewModel.updateBankVisuals(10, "Wallet", 2, imageUri = uri)
 
         coVerify { visualStore.delete("visuals/old.jpg") }
-        coVerify { repository.updateBankVisuals(10, 2, "visuals/new.jpg") }
+        coVerify { repository.updateBankVisuals(10, "Wallet", 2, "visuals/new.jpg") }
     }
 
     @Test

@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -43,7 +44,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.marle.data.Bank
 import com.example.marle.data.CashbackCategory
-import com.example.marle.core.ui.VisualPickerMode
 import com.example.marle.core.ui.VisualSelection
 import com.example.marle.core.ui.availableColors
 import com.example.marle.core.ui.availableIcons
@@ -259,6 +259,7 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
                                 haptics.confirm()
                                 viewModel.addCustomBank(
                                     name = name,
+                                    iconName = newBankVisual.iconName,
                                     colorIndex = newBankVisual.colorIndex,
                                     imageUri = newBankVisual.pickedImageUri?.let(Uri::parse)
                                 )
@@ -360,9 +361,9 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
                         }
                     },
                     visual = newBankVisual,
-                    onPickPhoto = {
+                    onPickVisual = {
                         pickerTarget = PickerTarget.NEW_BANK
-                        navController.openVisualPicker(newBankVisual, VisualPickerMode.PHOTO_ONLY)
+                        navController.openVisualPicker(newBankVisual)
                     }
                 )
                 WizardStep.CATEGORIES -> CategoriesStep(
@@ -396,10 +397,7 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
                     visual = newCategoryVisual,
                     onPickVisual = {
                         pickerTarget = PickerTarget.NEW_CATEGORY
-                        navController.openVisualPicker(
-                            newCategoryVisual,
-                            VisualPickerMode.ICON_OR_PHOTO
-                        )
+                        navController.openVisualPicker(newCategoryVisual)
                     }
                 )
                 WizardStep.FINAL -> FinalStep(
@@ -631,13 +629,16 @@ private fun NewBankStep(
     name: String,
     onNameChange: (String) -> Unit,
     visual: VisualSelection,
-    onPickPhoto: () -> Unit
+    onPickVisual: () -> Unit
 ) {
     val imageModel = if (visual.pickedImageUri != null) {
         rememberPickedImageModel(visual.pickedImageUri)
     } else {
         rememberVisualImageModel(visual.imagePath)
     }
+    val icon = availableIconsByName[visual.iconName]?.icon
+    // Пока оформление не выбрано, вместо аватара — подсказка «добавить фото».
+    val hasVisual = imageModel != null || icon != null
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -647,15 +648,19 @@ private fun NewBankStep(
     ) {
         EntityAvatar(
             imageModel = imageModel,
-            icon = Icons.Rounded.AddAPhoto,
-            background = FinanceTheme.colors.brandMuted,
+            icon = icon ?: Icons.Rounded.AddAPhoto,
+            background = if (hasVisual) {
+                availableColors.getOrElse(visual.colorIndex) { availableColors.first() }
+            } else {
+                FinanceTheme.colors.brandMuted
+            },
             size = 56.dp,
             shape = CircleShape,
-            tint = FinanceTheme.colors.brandHard,
+            tint = if (hasVisual) Color.White else FinanceTheme.colors.brandHard,
             contentDescription = stringResource(R.string.cashback_visual_change),
             modifier = Modifier
                 .clip(CircleShape)
-                .clickable(onClick = onPickPhoto)
+                .clickable(onClick = onPickVisual)
         )
         AppTextField(
             value = name,

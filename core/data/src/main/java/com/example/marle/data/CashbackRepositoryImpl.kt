@@ -70,7 +70,12 @@ class CashbackRepositoryImpl(
         }
     }
 
-    override suspend fun addCustomBank(name: String, colorIndex: Int, imagePath: String): Long {
+    override suspend fun addCustomBank(
+        name: String,
+        iconName: String,
+        colorIndex: Int,
+        imagePath: String
+    ): Long {
         val trimmed = name.trim()
         if (trimmed.isEmpty()) return -1L
         return runCatching {
@@ -81,7 +86,8 @@ class CashbackRepositoryImpl(
                     colorIndex = colorIndex,
                     logoKey = "",
                     isCustom = true,
-                    imagePath = imagePath
+                    imagePath = imagePath,
+                    iconName = iconName
                 )
             )
             if (id == -1L) {
@@ -137,9 +143,9 @@ class CashbackRepositoryImpl(
         }
     }
 
-    override suspend fun updateBankVisuals(id: Long, colorIndex: Int, imagePath: String) {
+    override suspend fun updateBankVisuals(id: Long, iconName: String, colorIndex: Int, imagePath: String) {
         runCatching {
-            cashbackDao.updateBankVisuals(id, colorIndex, imagePath)
+            cashbackDao.updateBankVisuals(id, iconName, colorIndex, imagePath)
         }.onFailure { e ->
             logger.log(Level.SEVERE, "updateBankVisuals failed", e)
             _onError.tryEmit(Unit)

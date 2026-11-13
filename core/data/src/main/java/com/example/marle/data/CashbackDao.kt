@@ -22,6 +22,7 @@ interface CashbackDao {
             b.logoKey AS bank_logoKey,
             b.isCustom AS bank_isCustom,
             b.imagePath AS bank_imagePath,
+            b.iconName AS bank_iconName,
             c.id AS category_id,
             c.name AS category_name,
             c.presetKey AS category_presetKey,
@@ -95,9 +96,9 @@ interface CashbackDao {
     @Query("UPDATE cashback_categories SET iconName = :iconName, colorIndex = :colorIndex, imagePath = :imagePath WHERE id = :id")
     suspend fun updateCategoryVisuals(id: Long, iconName: String, colorIndex: Int, imagePath: String)
 
-    /** Правка визуала банка: цвет и фото, без перезаписи имени и логотипа. */
-    @Query("UPDATE banks SET colorIndex = :colorIndex, imagePath = :imagePath WHERE id = :id")
-    suspend fun updateBankVisuals(id: Long, colorIndex: Int, imagePath: String)
+    /** Правка визуала банка: иконка, цвет и фото, без перезаписи имени и логотипа. */
+    @Query("UPDATE banks SET iconName = :iconName, colorIndex = :colorIndex, imagePath = :imagePath WHERE id = :id")
+    suspend fun updateBankVisuals(id: Long, iconName: String, colorIndex: Int, imagePath: String)
 
     @Transaction
     suspend fun replaceBankMonth(bankId: Long, year: Int, month: Int, entries: List<CashbackEntry>) {

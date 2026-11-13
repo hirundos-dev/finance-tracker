@@ -17,7 +17,7 @@ import com.example.marle.core.common.toMinorUnits
         CashbackCategory::class,
         CashbackEntry::class
     ],
-    version = 17,
+    version = 18,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -422,6 +422,17 @@ abstract class FinanceDatabase : RoomDatabase() {
         }
 
         /**
+         * 17 -> 18: у банка появилась иконка — тот же выбор оформления, что
+         * у категорий кэшбэка (иконка + цвет или фото, backlog 9.11).
+         * Пустая строка = иконка не выбрана, остаётся логотип или первая буква.
+         */
+        val MIGRATION_17_18 = object : Migration(17, 18) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE banks ADD COLUMN iconName TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
+        /**
          * Все миграции в порядке применения — единственный список, чтобы
          * `AppModule` и тесты не расходились (раньше список жил только в DI,
          * и тест «свежая установка = обновление» не мог открыть боевую БД).
@@ -430,7 +441,7 @@ abstract class FinanceDatabase : RoomDatabase() {
             MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6,
             MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11,
             MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16,
-            MIGRATION_16_17
+            MIGRATION_16_17, MIGRATION_17_18
         )
 
         val seedDefaultCategory = object : RoomDatabase.Callback() {

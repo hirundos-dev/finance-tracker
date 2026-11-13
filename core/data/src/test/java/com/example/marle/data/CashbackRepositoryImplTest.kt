@@ -20,9 +20,10 @@ class CashbackRepositoryImplTest {
         val slot = slot<Bank>()
         coEvery { dao.insertBank(capture(slot)) } returns 5L
 
-        repository.addCustomBank("Тинькофф", 3, "visuals/a.jpg") shouldBe 5L
+        repository.addCustomBank("Тинькофф", "Wallet", 3, "visuals/a.jpg") shouldBe 5L
 
         slot.captured.imagePath shouldBe "visuals/a.jpg"
+        slot.captured.iconName shouldBe "Wallet"
         slot.captured.colorIndex shouldBe 3
         slot.captured.isCustom shouldBe true
     }
@@ -44,18 +45,19 @@ class CashbackRepositoryImplTest {
         val slot = slot<Bank>()
         coEvery { dao.insertBank(capture(slot)) } returns 5L
 
-        repository.addCustomBank("Тинькофф", 3)
+        repository.addCustomBank("Тинькофф", "", 3)
 
         slot.captured.imagePath shouldBe ""
+        slot.captured.iconName shouldBe ""
     }
 
     // ===== Правка визуала =====
 
     @Test
     fun `updateBankVisuals sends color and photo path to the dao`() = runTest {
-        repository.updateBankVisuals(7, 2, "visuals/b.jpg")
+        repository.updateBankVisuals(7, "Wallet", 2, "visuals/b.jpg")
 
-        coVerify { dao.updateBankVisuals(7, 2, "visuals/b.jpg") }
+        coVerify { dao.updateBankVisuals(7, "Wallet", 2, "visuals/b.jpg") }
     }
 
     @Test

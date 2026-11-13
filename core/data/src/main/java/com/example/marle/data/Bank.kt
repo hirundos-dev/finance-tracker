@@ -23,5 +23,7 @@ data class Bank(
     val logoKey: String = "",
     val isCustom: Boolean = false,
     /** Относительный путь к фото в `filesDir`, пустая строка — фото нет. */
-    val imagePath: String = ""
+    val imagePath: String = "",
+    /** Имя иконки из `availableIcons`, пустая строка — иконка не выбрана. */
+    val iconName: String = ""
 )
