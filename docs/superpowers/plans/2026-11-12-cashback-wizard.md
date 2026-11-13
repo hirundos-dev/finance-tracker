@@ -64,7 +64,7 @@
   - `fun NavController.openVisualPicker(selection: VisualSelection, mode: VisualPickerMode = VisualPickerMode.ICON_OR_PHOTO)`
   - `@Composable fun VisualPickerScreen(initial: VisualSelection, mode: VisualPickerMode, onBack: () -> Unit, onDone: (VisualSelection) -> Unit)`
 
-- [ ] **Step 1: Вынести контракт в новый файл**
+- [x] **Step 1: Вынести контракт в новый файл**
 
 Перенести тела `rememberVisualSelectionResult` и `openVisualPicker` из
 `feature/categories/.../VisualSelectionRow.kt` в
@@ -85,20 +85,20 @@ fun NavController.openVisualPicker(
 }
 ```
 
-- [ ] **Step 2: Удалить дубли из `VisualSelectionRow.kt` и импортировать новые функции**
+- [x] **Step 2: Удалить дубли из `VisualSelectionRow.kt` и импортировать новые функции**
 
 В `VisualSelectionRow.kt` остаются только `VisualSelectionRow` и её импорты; вызовы в
 `AddCategoryScreen.kt`/`EditCategoryScreen.kt` не меняются, т.к. функции теперь в
 `core.ui` и импортируются оттуда.
 
-- [ ] **Step 3: Добавить режим в `VisualPickerScreen`**
+- [x] **Step 3: Добавить режим в `VisualPickerScreen`**
 
 Сигнатура получает `mode: VisualPickerMode`. В `PHOTO_ONLY`:
 `editingIcon` всегда `false`; `PhotoGrid` получает новый параметр `showIconCell: Boolean`
 и при `false` не добавляет первую ячейку; заголовок — `R.string.visual_picker_photo_title`.
 Кнопка «Сохранить» возвращает `VisualSelection` без изменений иконки/цвета.
 
-- [ ] **Step 4: Прокинуть режим в `NavGraph`**
+- [x] **Step 4: Прокинуть режим в `NavGraph`**
 
 ```kotlin
 val mode = navController.previousBackStackEntry
@@ -108,17 +108,17 @@ val mode = navController.previousBackStackEntry
 VisualPickerScreen(initial = initial, mode = mode, onBack = ..., onDone = ...)
 ```
 
-- [ ] **Step 5: Строки**
+- [x] **Step 5: Строки**
 
 `core/ui` ru: `<string name="visual_picker_photo_title">Фото</string>`;
 en: `Photo`.
 
-- [ ] **Step 6: Проверка**
+- [x] **Step 6: Проверка**
 
 Run: `./gradlew :core:ui:compileDebugKotlin :feature:categories:compileDebugKotlin :app:compileDebugKotlin`
 Expected: BUILD SUCCESSFUL.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add core/ui feature/categories app/src/main/java/com/example/marle/navigation/NavGraph.kt
@@ -147,7 +147,7 @@ git commit -m "refactor: share visual picker contract and add photo-only mode"
   - `CashbackRepository.updateCategoryVisuals(id: Long, iconName: String, colorIndex: Int, imagePath: String)`
   - `CashbackRepository.updateBankVisuals(id: Long, colorIndex: Int, imagePath: String)`
 
-- [ ] **Step 1: Написать падающий тест репозитория**
+- [x] **Step 1: Написать падающий тест репозитория**
 
 Новый `CashbackRepositoryImplTest` на MockK + `runTest`:
 
@@ -180,12 +180,12 @@ fun `updateCategoryVisuals sends the photo path to the dao`() = runTest {
 }
 ```
 
-- [ ] **Step 2: Запустить тест — должен упасть**
+- [x] **Step 2: Запустить тест — должен упасть**
 
 Run: `./gradlew :core:data:testDebugUnitTest --tests "*CashbackRepositoryImplTest*"`
 Expected: FAIL — нет метода с 4 аргументами / нет `updateBankVisuals`.
 
-- [ ] **Step 3: Расширить DAO**
+- [x] **Step 3: Расширить DAO**
 
 ```kotlin
 @Query("SELECT * FROM banks WHERE id = :id LIMIT 1")
@@ -201,19 +201,19 @@ suspend fun updateCategoryVisuals(id: Long, iconName: String, colorIndex: Int, i
 suspend fun updateBankVisuals(id: Long, colorIndex: Int, imagePath: String)
 ```
 
-- [ ] **Step 4: Расширить контракт и реализацию репозитория**
+- [x] **Step 4: Расширить контракт и реализацию репозитория**
 
 `Bank(... imagePath = imagePath)` в `addCustomBank`, `CashbackCategory(... imagePath = imagePath)`
 в `addCustomCategory`. Новые методы — по образцу `updateCategoryVisuals`: `runCatching`,
 лог `Level.SEVERE`, `_onError.tryEmit(Unit)`, `throw e`. Чтения по id — `runCatching`,
 при ошибке `null` + `_onError`.
 
-- [ ] **Step 5: Запустить тест — должен пройти**
+- [x] **Step 5: Запустить тест — должен пройти**
 
 Run: `./gradlew :core:data:testDebugUnitTest --tests "*CashbackRepositoryImplTest*"`
 Expected: PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add core/data
@@ -236,7 +236,7 @@ git commit -m "feat: persist cashback bank and category photos"
   - `updateCategoryVisuals(id: Long, iconName: String, colorIndex: Int, imagePath: String? = null, imageUri: Uri? = null)` — `imagePath = null` значит «оставить текущее фото»
   - `updateBankVisuals(id: Long, colorIndex: Int, imagePath: String? = null, imageUri: Uri? = null)`
 
-- [ ] **Step 1: Обновить конструктор теста и написать падающие тесты**
+- [x] **Step 1: Обновить конструктор теста и написать падающие тесты**
 
 В setup: `visualStore = mockk(relaxed = true)`,
 `viewModel = CashbackViewModel(repository, context, eventHelper, visualStore)`.
@@ -299,12 +299,12 @@ fun `deleteCategory deletes the category photo file`() = runTest {
 новые аргументы (`coVerify { repository.addCustomCategory("Зоотовары", "Pets", 5, "") }`,
 `repository.updateCategoryVisuals(7, "Pets", 5, "")`, `repository.addCustomBank("Тинькофф", 3, "")`).
 
-- [ ] **Step 2: Запустить — падает**
+- [x] **Step 2: Запустить — падает**
 
 Run: `./gradlew :core:presentation:testDebugUnitTest --tests "*CashbackViewModelTest*"`
 Expected: FAIL — конструктор не принимает `VisualStore`, аргументов не хватает.
 
-- [ ] **Step 3: Реализовать методы**
+- [x] **Step 3: Реализовать методы**
 
 Правило выбора итогового пути (одно на банк и категорию):
 
@@ -327,12 +327,12 @@ repository.updateCategoryVisuals(id, iconName, colorIndex, finalPath)
 
 `deleteBank`/`deleteCategory`: прочитать сущность, удалить строку, затем файл.
 
-- [ ] **Step 4: Запустить — проходит**
+- [x] **Step 4: Запустить — проходит**
 
 Run: `./gradlew :core:presentation:testDebugUnitTest --tests "*CashbackViewModelTest*"`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add core/presentation
@@ -351,7 +351,7 @@ git commit -m "feat: manage cashback visual photo files in the view model"
 - Consumes: `rememberVisualImageModel(imagePath)`, `EntityAvatar`.
 - Produces: без изменения сигнатур; `BankAvatar` рисует фото → лого → буква, `CategoryAvatar` — фото → иконка.
 
-- [ ] **Step 1: `BankAvatar`**
+- [x] **Step 1: `BankAvatar`**
 
 ```kotlin
 @Composable
@@ -380,7 +380,7 @@ fun BankAvatar(bank: Bank, size: Dp, modifier: Modifier = Modifier) {
 
 `Avatar` не принимает `modifier` — обернуть в `Box(modifier)` как раньше, если он нужен.
 
-- [ ] **Step 2: `CategoryAvatar(category)`**
+- [x] **Step 2: `CategoryAvatar(category)`**
 
 В ядро `CategoryAvatar(icon, background, foreground, size, modifier)` добавить
 `imageModel: Any? = null`; при непустой модели рисовать
@@ -388,12 +388,12 @@ fun BankAvatar(bank: Bank, size: Dp, modifier: Modifier = Modifier) {
 иначе — текущий кружок с иконкой (размер иконки 0.6× сохранить). Перегрузка с
 `CashbackCategory` передаёт `rememberVisualImageModel(category.imagePath)`.
 
-- [ ] **Step 3: Проверка**
+- [x] **Step 3: Проверка**
 
 Run: `./gradlew :core:ui:compileDebugKotlin :feature:cashback:compileDebugKotlin`
 Expected: BUILD SUCCESSFUL.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add core/ui
@@ -413,7 +413,7 @@ git commit -m "feat: show bank and cashback category photos in avatars"
 - Consumes: `sortGroupsByBestPercent`, `BankAvatarStack`, `EmptyState`, `SegmentedControl`.
 - Produces: без изменения публичной сигнатуры `CashbackScreen(navController, viewModel)`.
 
-- [ ] **Step 1: Строки**
+- [x] **Step 1: Строки**
 
 ru:
 - `cashback_empty_title` → `Пока нет кешбэка`
@@ -422,14 +422,14 @@ ru:
 
 en — соответствующие значения (`No cashback yet`, `Add categories to get the most out of your cashback`, `Add`).
 
-- [ ] **Step 2: Перестроить верх экрана**
+- [x] **Step 2: Перестроить верх экрана**
 
 `Scaffold(topBar = CustomNavigationBar(title = null, leftIcon = BackIcon, leftAction = popBackStack, rightIcon1 = AddIcon, rightAction1 = navigate(AddCashback)))`.
 В контенте:
 `Text("Кешбэк", style = FinanceTypography.h1)` с отступами `16` по горизонтали и `8` сверху,
 ниже `SegmentedControl` (отступы `16/12`), ниже список/пустое состояние.
 
-- [ ] **Step 3: Карточка списка**
+- [x] **Step 3: Карточка списка**
 
 `LazyColumn` с `contentPadding(16, 24, 16, 24)` и `spacedBy(8.dp)`.
 Порядок: `groups?.let(::sortGroupsByBestPercent)` (самый высокий процент первым).
@@ -438,18 +438,18 @@ en — соответствующие значения (`No cashback yet`, `Add 
 `"${bank.name} ${formatPercent(percent)}"` через `", "`
 (`FinanceTypography.label2`, `textSoft`); справа `BankAvatarStack(size = 40.dp, overlap = 24.dp, maxAvatars = 4)`.
 
-- [ ] **Step 4: Пустое состояние**
+- [x] **Step 4: Пустое состояние**
 
 `EmptyState(painter = painterResource(CoreUiR.drawable.empty_state), title = ..., description = ..., buttonText = "Добавить", onButtonClick = add, modifier = Modifier.fillMaxSize())`.
 Карточка-подложка не нужна: `EmptyState` уже центрирует контент.
 
-- [ ] **Step 5: Проверка**
+- [x] **Step 5: Проверка**
 
 Run: `./gradlew :feature:cashback:compileDebugKotlin :app:compileDebugKotlin`
 Expected: BUILD SUCCESSFUL. Вручную: пустой список показывает заголовок и кнопку; с данными
 карточки идут по убыванию процента, фото банков видно в стопке.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add feature/cashback
@@ -475,7 +475,7 @@ git commit -m "feat: restyle cashback list after the Figma layout"
   - `@Composable internal fun WizardAddRow(text: String, onClick: () -> Unit)`
   - `@Composable internal fun WizardSearchEmpty(title: String, description: String, onAdd: () -> Unit)`
 
-- [ ] **Step 1: Каркас состояния**
+- [x] **Step 1: Каркас состояния**
 
 `AddCashbackScreen(navController, viewModel)`:
 - собрать `banks`, `categories`, `groups` (как сейчас);
@@ -504,7 +504,7 @@ git commit -m "feat: restyle cashback list after the Figma layout"
 Нижняя панель `ButtonBar` показывается на `NEW_BANK` (Сохранить, enabled = имя не пусто)
 и на `FINAL` (Сохранить); на `CATEGORIES` — «Продолжить» (задача 7).
 
-- [ ] **Step 2: Шаг `BANK`**
+- [x] **Step 2: Шаг `BANK`**
 
 `AppSearchField(query = search, onQueryChange = ..., placeholder = "Название банка")`.
 Ниже белая карточка `Column(clip r16, backgroundSurface01, padding(horizontal 16, vertical 4))`
@@ -516,7 +516,7 @@ git commit -m "feat: restyle cashback list after the Figma layout"
 Под карточкой — `WizardAddRow("Добавить банк")` → `NEW_BANK`.
 Тап по строке: `selectedBankId = bank.id; search = ""; step = CATEGORIES`.
 
-- [ ] **Step 3: Шаг `NEW_BANK`**
+- [x] **Step 3: Шаг `NEW_BANK`**
 
 `AppTextField(value = newBankName, label = "Название банка")`;
 `VisualSelectionRow`-аналог: `EntityAvatar` 64 dp (фото/цвет) + кнопка «Изменить» →
@@ -529,12 +529,12 @@ git commit -m "feat: restyle cashback list after the Figma layout"
 `LaunchedEffect(banks, pendingBankName)`: найти банк по имени → `selectedBankId = it.id`;
 `pendingBankName = null`; `newBankName = ""`; `newBankVisual = VisualSelection()`; `step = CATEGORIES`.
 
-- [ ] **Step 4: Заглушки шагов 7–8**
+- [x] **Step 4: Заглушки шагов 7–8**
 
 `CATEGORIES`/`NEW_CATEGORY`/`FINAL` пока рендерят пустой `Box` — компилируется,
 функциональность добавляют задачи 7–8 (промежуточный коммит не выкатывается).
 
-- [ ] **Step 5: Строки шага**
+- [x] **Step 5: Строки шага**
 
 ru: `cashback_wizard_bank_title` = `Выбор банка`, `cashback_wizard_new_bank_title` = `Новый банк`,
 `cashback_wizard_new_category_title` = `Новая категория`, `cashback_wizard_categories_title` = `Выбор категорий`,
@@ -544,14 +544,14 @@ ru: `cashback_wizard_bank_title` = `Выбор банка`, `cashback_wizard_new
 `cashback_add` = `Добавить`, `cashback_visual_change` = `Изменить`.
 en — параллельно.
 
-- [ ] **Step 6: Проверка**
+- [x] **Step 6: Проверка**
 
 Run: `./gradlew :feature:cashback:compileDebugKotlin :app:compileDebugKotlin`
 Expected: BUILD SUCCESSFUL. Вручную: список банков фильтруется; «Добавить банк» открывает
 форму; фото открывает пикер в режиме «Фото» (без сетки иконок); сохранение нового банка
 переводит на шаг категорий.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add feature/cashback
@@ -571,7 +571,7 @@ git commit -m "feat: add cashback wizard bank step with bank photos"
 - Consumes: Task 6 каркас; Task 3 `updateCategoryVisuals`; Task 1 пикер.
 - Produces: заполненные `selectedCategoryIds`, `percentPreset`, `customPercent`, `customPercentMode` для Task 8.
 
-- [ ] **Step 1: Строки**
+- [x] **Step 1: Строки**
 
 ru: `cashback_selected_categories` (plurals: one `Выбрана %d категория`, few `Выбрано %d категории`,
 many `Выбрано %d категорий`), `cashback_search_category_placeholder` = `Название категории`,
@@ -581,7 +581,7 @@ many `Выбрано %d категорий`), `cashback_search_category_placehol
 en: `%d category selected` / `%d categories selected`, `Category name`, `No matching category`,
 `Try adding it manually`, `Icon and color`.
 
-- [ ] **Step 2: Шаг `CATEGORIES`**
+- [x] **Step 2: Шаг `CATEGORIES`**
 
 Верх: `AppSearchField(placeholder = "Название категории")`. Если `selectedCategoryIds` не пусто —
 `Text(pluralStringResource(...), style = FinanceTypography.h4)` между поиском и карточкой.
@@ -597,7 +597,7 @@ en: `%d category selected` / `%d categories selected`, `Category name`, `No matc
 
 Нижняя кнопка «Продолжить»: `enabled = selectedCategoryIds.isNotEmpty() && finalPercent() != null; onClick = { step = FINAL }`.
 
-- [ ] **Step 3: Предзаполнение из сохранённого месяца**
+- [x] **Step 3: Предзаполнение из сохранённого месяца**
 
 ```kotlin
 LaunchedEffect(selectedBankId, groups) {
@@ -617,7 +617,7 @@ LaunchedEffect(selectedBankId, groups) {
 }
 ```
 
-- [ ] **Step 4: Шаг `NEW_CATEGORY`**
+- [x] **Step 4: Шаг `NEW_CATEGORY`**
 
 `AppTextField(label = "Название категории")` + превью `EntityAvatar` 64 dp и кнопка «Изменить» →
 `pickerTarget = NEW_CATEGORY; openVisualPicker(newCategoryVisual, ICON_OR_PHOTO)`.
@@ -627,7 +627,7 @@ LaunchedEffect(selectedBankId, groups) {
 `selectedCategoryIds`, сбросить `pendingCategoryName`, `step = CATEGORIES`.
 Если имя пустое или категория с таким именем уже есть — просто выделить существующую и вернуться.
 
-- [ ] **Step 5: Правка оформления существующей категории**
+- [x] **Step 5: Правка оформления существующей категории**
 
 `PickerTarget.EXISTING_CATEGORY` + `editingCategoryId`: перед открытием заполнить
 `VisualSelection(iconName = category.iconName, colorIndex = cashbackCategoryColorIndex(category),
@@ -635,13 +635,13 @@ imagePath = category.imagePath)`. В `LaunchedEffect(visualResult)`:
 `viewModel.updateCategoryVisuals(id, selection.iconName, selection.colorIndex,
 selection.imagePath, selection.pickedImageUri?.let(Uri::parse))`, затем сбросить target.
 
-- [ ] **Step 6: Проверка**
+- [x] **Step 6: Проверка**
 
 Run: `./gradlew :feature:cashback:compileDebugKotlin :app:compileDebugKotlin`
 Expected: BUILD SUCCESSFUL. Вручную: чекбоксы, счётчик «Выбрано N», поиск с пустым
 состоянием и «Добавить», тап по аватару открывает полный пикер, правка сохраняется сразу.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add feature/cashback
@@ -662,7 +662,7 @@ git commit -m "feat: add cashback wizard category step with visual editing"
 - Consumes: Task 7 состояние выбора.
 - Produces: сохранение записей через `viewModel.saveEntries(bankId, entries)` и возврат на список.
 
-- [ ] **Step 1: Строки**
+- [x] **Step 1: Строки**
 
 ru: `cashback_final_categories` = `Категории`, `cashback_final_percent` = `Процент`,
 `cashback_percent_custom` = `Свой`, `cashback_percent_input_label` = `Введите число`,
@@ -670,7 +670,7 @@ ru: `cashback_final_categories` = `Категории`, `cashback_final_percent`
 `cashback_percent_error` = `0 – 100` (есть).
 en: `Categories`, `Percent`, `Custom`, `Enter a number`, `Clear`, `Continue`.
 
-- [ ] **Step 2: Шаг `FINAL`**
+- [x] **Step 2: Шаг `FINAL`**
 
 Сверху карточка банка (белая, r16, строка 64): `BankAvatar(40.dp)`, имя, без действия.
 Ниже `WizardSectionTitle("Категории")` и `BarCloud`/`FlowRow` из `WizardChip`:
@@ -688,7 +688,7 @@ trailingIcon = clear IconButton { customPercent = "" })`.
 `onClick`: `viewModel.saveEntries(selectedBankId, selectedCategoryIds.map { CategoryPercent(it, percent!!) })`,
 затем `navController.popBackStack()`.
 
-- [ ] **Step 3: Удалить старый код**
+- [x] **Step 3: Удалить старый код**
 
 Из `AddCashbackScreen.kt` удалить диалоги банка/категории/визуала и `PercentRow`/`BankRow`/
 `AddRow`, если они не используются (визард использует компоненты из `CashbackWizardUi.kt`).
@@ -696,7 +696,7 @@ trailingIcon = clear IconButton { customPercent = "" })`.
 `viewModel.deleteBank(id)` / `viewModel.deleteCategory(id)`; после удаления выбранного банка:
 `selectedBankId = NoBank; step = BANK`.
 
-- [ ] **Step 4: Проверка**
+- [x] **Step 4: Проверка**
 
 Run: `./gradlew :feature:cashback:compileDebugKotlin :app:compileDebugKotlin`
 Expected: BUILD SUCCESSFUL. Вручную:
@@ -705,7 +705,7 @@ Expected: BUILD SUCCESSFUL. Вручную:
 3. сохранение возвращает на список, snackbar «Кешбэк успешно сохранен», записи за выбранный месяц;
 4. повторный вход в визард с этим банком предзаполняет категории и процент.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add feature/cashback
@@ -721,20 +721,20 @@ git commit -m "feat: finish cashback wizard with shared percent and save"
 - Modify: `docs/superpowers/specs/2026-11-10-visual-picker-design.md` (статус шага 3 → ✅)
 - Modify: `docs/backlog.md` (только если пункт про кэшбэк закрывается)
 
-- [ ] **Step 1: Полная проверка**
+- [x] **Step 1: Полная проверка**
 
 Run: `./gradlew testDebugUnitTest checkModuleBoundaries`
 Expected: BUILD SUCCESSFUL, 0 failed.
 Run: `./gradlew :app:compileDebugKotlin`
 Expected: BUILD SUCCESSFUL.
 
-- [ ] **Step 2: Записать Phase 4**
+- [x] **Step 2: Записать Phase 4**
 
 В `docs/history.md` сверху: что изменено (визард, фото банков/категорий, `PHOTO_ONLY`,
 контракт репозитория), какие проверки выполнены, что не проверялось (эмулятор/визуальный
 прогон, экспорт Figma-ассетов), риски (общий процент вместо индивидуального).
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add docs
