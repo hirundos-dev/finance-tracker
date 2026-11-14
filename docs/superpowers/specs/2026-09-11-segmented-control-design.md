@@ -3,6 +3,9 @@
 Дата: 2026-09-11
 Статус: утверждён (brainstorming)
 
+> Геометрия обновлена спекой `2026-11-14-selection-header-design.md`: обойма r16,
+> активный сегмент r12, текст `h6` (14/20 SemiBold) в обоих состояниях.
+
 ## Контекст и проблема
 
 В приложении есть собственный `SegmentedControl` (`ui/components/SegmentedControl.kt`),

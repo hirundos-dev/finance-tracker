@@ -37,6 +37,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.marle.feature.reminders.R
+import com.example.marle.core.ui.components.AppHeaderH1
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.Switch
@@ -143,18 +144,10 @@ private fun RemindersScreenContent(
                 ),
             verticalArrangement = Arrangement.spacedBy(Spacing.xl)
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                Text(
-                    text = stringResource(R.string.reminders_title),
-                    style = FinanceTypography.h1,
-                    color = FinanceTheme.colors.textDefault
-                )
-                Text(
-                    text = stringResource(R.string.reminders_subtitle),
-                    style = FinanceTypography.label1,
-                    color = FinanceTheme.colors.textSoft
-                )
-            }
+            AppHeaderH1(
+                title = stringResource(R.string.reminders_title),
+                subtitle = stringResource(R.string.reminders_subtitle)
+            )
 
             Surface(
                 shape = RoundedCornerShape(Radius.btn),

@@ -23,7 +23,6 @@ import androidx.compose.material.icons.rounded.RocketLaunch
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -40,6 +39,7 @@ import com.example.marle.core.common.LanguageMode
 import com.example.marle.core.common.ThemeMode
 import com.example.marle.feature.settings.R
 import com.example.marle.core.ui.navigation.Screen
+import com.example.marle.core.ui.components.AppHeaderH1
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.SettingsGroupCard
@@ -47,7 +47,6 @@ import com.example.marle.core.ui.components.SettingsRow
 import com.example.marle.core.ui.components.Switch
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
-import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.tokens.Spacing
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -149,11 +148,7 @@ private fun SettingsScreenContent(
             verticalArrangement = Arrangement.spacedBy(Spacing.xl)
         ) {
             item {
-                Text(
-                    text = stringResource(R.string.settings_screen_title),
-                    style = FinanceTypography.h1,
-                    color = FinanceTheme.colors.textDefault
-                )
+                AppHeaderH1(title = stringResource(R.string.settings_screen_title))
             }
             item {
                 SettingsGroupCard(title = stringResource(R.string.settings_group_general)) {

@@ -86,7 +86,7 @@ fun SegmentedControl(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Radius.full))
+            .clip(RoundedCornerShape(Radius.lg))
             .background(FinanceTheme.colors.backgroundSurface03)
             .padding(Spacing.xs)
             .onSizeChanged { size = it }
@@ -99,7 +99,7 @@ fun SegmentedControl(
                         width = with(density) { segmentWidthPx.toDp() },
                         height = with(density) { segmentHeightPx.toDp() }
                     )
-                    .clip(RoundedCornerShape(Radius.full))
+                    .clip(RoundedCornerShape(Radius.md))
                     .background(FinanceTheme.colors.neutralDefault)
             )
         }
@@ -136,11 +136,10 @@ fun SegmentedControl(
                         if (segment.label != null) {
                             Text(
                                 text = segment.label,
-                                style = if (isSelected) FinanceTypography.label2_strong
-                                        else FinanceTypography.label2,
+                                style = FinanceTypography.h6,
                                 color = if (!segment.enabled) FinanceTheme.colors.statePropsDisableText
                                         else if (isSelected) FinanceTheme.colors.neutralOnDefault
-                                        else FinanceTheme.colors.textSoft,
+                                        else FinanceTheme.colors.textDefault,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )

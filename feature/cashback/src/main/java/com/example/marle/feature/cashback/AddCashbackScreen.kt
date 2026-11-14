@@ -64,6 +64,7 @@ import com.example.marle.core.ui.components.Checkbox
 import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.DeleteIcon
 import com.example.marle.core.ui.components.EntityAvatar
+import com.example.marle.core.ui.components.EntityRow
 import com.example.marle.core.ui.components.ModalCard
 import com.example.marle.core.ui.components.ModalCardAction
 import com.example.marle.core.ui.components.ModalCardActionType
@@ -516,13 +517,13 @@ private fun BankStep(
                 if (filtered.isNotEmpty()) {
                     WizardCard {
                         filtered.forEach { bank ->
-                            WizardRow(
+                            EntityRow(
                                 avatar = { BankAvatar(bank = bank, size = 40.dp) },
                                 title = bank.name,
-                                trailing = {
-                                    if (bank.isCustom) {
-                                        DeleteButton(onClick = { onDelete(bank.id) })
-                                    }
+                                trailing = if (bank.isCustom) {
+                                    { DeleteButton(onClick = { onDelete(bank.id) }) }
+                                } else {
+                                    null
                                 },
                                 onClick = { onSelect(bank) }
                             )
@@ -591,7 +592,7 @@ private fun CategoriesStep(
                 if (filtered.isNotEmpty()) {
                     WizardCard {
                         filtered.forEach { category ->
-                            WizardRow(
+                            EntityRow(
                                 avatar = {
                                     CategoryAvatar(
                                         category = category,

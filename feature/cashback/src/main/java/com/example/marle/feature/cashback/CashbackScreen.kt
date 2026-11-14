@@ -11,11 +11,9 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +30,7 @@ import androidx.navigation.NavController
 import com.example.marle.core.ui.R as CoreUiR
 import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.core.ui.components.AddIcon
+import com.example.marle.core.ui.components.AppHeaderH1
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.BankAvatarStack
 import com.example.marle.core.ui.components.CustomNavigationBar
@@ -75,17 +74,11 @@ fun CashbackScreen(
                 modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = stringResource(CoreUiR.string.cashback_title),
-                        style = FinanceTypography.h1,
-                        color = FinanceTheme.colors.textDefault,
-                        modifier = Modifier.weight(1f)
-                    )
-                    IconButton(onClick = onAdd, modifier = Modifier.size(24.dp)) {
-                        AddIcon()
-                    }
-                }
+                AppHeaderH1(
+                    title = stringResource(CoreUiR.string.cashback_title),
+                    trailingIcon = { AddIcon() },
+                    onTrailingClick = onAdd
+                )
                 SegmentedControl(
                     segments = listOf(
                         Segment(label = stringResource(R.string.cashback_tab_current)),

@@ -1,9 +1,7 @@
 package com.example.marle.feature.cashback
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
@@ -56,43 +54,6 @@ internal fun WizardSectionTitle(text: String) {
         style = FinanceTypography.h4,
         color = FinanceTheme.colors.textDefault
     )
-}
-
-/**
- * Строка списка визарда: аватар, название и опциональный хвост.
- * [onLongClick] нужен категориям, где удаление живёт на долгом нажатии.
- */
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-internal fun WizardRow(
-    avatar: @Composable () -> Unit,
-    title: String,
-    trailing: @Composable () -> Unit = {},
-    onClick: () -> Unit = {},
-    onLongClick: (() -> Unit)? = null
-) {
-    val clickModifier = if (onLongClick != null) {
-        Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)
-    } else {
-        Modifier.clickable(onClick = onClick)
-    }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 64.dp)
-            .then(clickModifier),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        avatar()
-        Text(
-            text = title,
-            style = FinanceTypography.label1,
-            color = FinanceTheme.colors.textDefault,
-            modifier = Modifier.weight(1f)
-        )
-        trailing()
-    }
 }
 
 /** Строка «+ Добавить» под списком шага. */
