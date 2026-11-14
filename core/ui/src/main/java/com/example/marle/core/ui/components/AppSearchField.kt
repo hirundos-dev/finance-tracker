@@ -1,8 +1,6 @@
 package com.example.marle.core.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -68,14 +66,15 @@ data class SearchBounds(
 )
 
 /**
- * Поле поиска по компоненту дизайн-системы `inputSearch` (Figma `6984:30527`):
+ * Поле поиска по компоненту дизайн-системы `inputSearch` (Figma `6984:30245`):
  * 48 dp, заливка `neutral/muted`, радиус 16, отступы 16 по бокам, лупа 24 слева
  * с зазором 8, текст `h5` (16/24 SemiBold), крестик очистки справа.
  *
  * Отдельный компонент, а не вариант в AppTextField: у поля поиска своя высота
  * (48 вместо 56) и всегда есть лупа, а метки и многострочности нет вовсе.
- * Обводки и тени нет: поверхность читается за счёт заливки, фокус обозначен
- * цветом лупы и курсором.
+ * Обводки и тени нет, фокус обозначен только курсором: лупа остаётся `textSoft`
+ * и в активном варианте компонента. Крестик очистки в макете не нарисован —
+ * это наше дополнение ради удобства, поэтому справа отступ 4 вместо 16.
  */
 @Composable
 fun AppSearchField(
@@ -88,8 +87,6 @@ fun AppSearchField(
 ) {
     val colors = FinanceTheme.colors
     val focusManager = LocalFocusManager.current
-    val interactionSource = remember { MutableInteractionSource() }
-    val focused by interactionSource.collectIsFocusedAsState()
     val hasValue = value.isNotEmpty()
     val focusRequester = remember { FocusRequester() }
     var restoreFocusAfterClear by remember { mutableStateOf(false) }
@@ -126,8 +123,12 @@ fun AppSearchField(
                 }
             }
             // Справа отступ меньше: у IconButton свои 12 dp до иконки,
-            // в сумме получается тот же 16 dp, что и в макете.
-            .padding(start = Spacing.md, end = Spacing.xs),
+            // в сумме получается тот же 16 dp, что и в макете. Без крестика
+            // справа остаются те же 16 dp, что и слева.
+            .padding(
+                start = Spacing.md,
+                end = if (hasValue) Spacing.xs else Spacing.md
+            ),
         contentAlignment = Alignment.CenterStart
     ) {
         Row(
@@ -137,7 +138,7 @@ fun AppSearchField(
             AppIcon24(
                 imageVector = Icons.Rounded.Search,
                 contentDescription = null,
-                tint = if (focused) colors.brandDefault else colors.textSoft
+                tint = colors.textSoft
             )
             Spacer(modifier = Modifier.width(Spacing.sm))
             Box(
@@ -162,7 +163,6 @@ fun AppSearchField(
                     singleLine = true,
                     textStyle = FinanceTypography.h5.copy(color = colors.textDefault),
                     cursorBrush = SolidColor(colors.brandDefault),
-                    interactionSource = interactionSource,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(
                         onSearch = {
@@ -183,7 +183,7 @@ fun AppSearchField(
                     AppIcon24(
                         painter = painterResource(R.drawable.ic_close_small),
                         contentDescription = stringResource(R.string.clear_input),
-                        tint = colors.textSoft
+                        tint = colors.textDefault
                     )
                 }
             }
