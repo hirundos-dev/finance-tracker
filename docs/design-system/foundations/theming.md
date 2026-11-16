@@ -1,12 +1,14 @@
 # Темы и роли
 
-Две коллекции переменных, по 131 в каждой: `🔆 color-light` (режим `light`) и
-`🌑 color-dark` (режим `dark`). Состав одинаковый — 72 примитива `simple/*` и
-59 семантических `semantic/*`. Переключение темы = переключение режима, значения
-семантики берутся из соответствующей коллекции.
+Две коллекции переменных, по 165 в каждой: `🔆 color-light` (режим `light`) и
+`🌑 color-dark` (режим `dark`). Состав одинаковый — 72 примитива `simple/*`,
+59 семантических `semantic/*` и 34 дополнительных `additional/*`. Переключение
+темы = переключение режима, значения берутся из соответствующей коллекции.
 
 В Kotlin: `LightTheme` / `DarkTheme` (два экземпляра `SemanticColors`), доступ через
-`FinanceTheme.colors`.
+`FinanceTheme.colors`. Примитивы и `additional/*` живут отдельно
+(`ColorPrimitives` / `AdditionalPalette`) и складываются в семантику и
+`categoryPalette`.
 
 ## Роли
 
@@ -19,6 +21,7 @@
 | `outline/*` | границы и разделители | `default`, `soft`, `muted` по убыванию контраста |
 | `brand/*` | акцент, кнопки, полоса доходов | `default` — заливка, `hard` — текст/иконка на светлом, `on-brand` — контент на `default` |
 | `support/*` | статусы и вторая серия данных | `error`, `success`, `info`, `warning`, `extra` (расходы) |
+| `additional/*` | окрашивание сущностей без семантической роли | 17 оттенков × `soft`/`mute`: категории, иконки кэшбэка |
 | `state-props/*` | выключенные контролы | `disable-bg`, `disable-сontent` |
 | `overlay/*` | полупрозрачные слои | `brand` — акцент 16%, `static-light/*` — белый 90/50/16%, `static-dark/*` — `#111014` 90/50/16% |
 | `static/*` | цвета, не зависящие от темы | `light` = `#ffffff`, `dark` = `#1c1b20` |
@@ -40,8 +43,8 @@
 | `support/extra/on-extra` | `#fafafa` | `#fafafa` |
 | `neutral/on-neutral` | `#f5f5f5` | `#111014` |
 
-Контент на `brand/default`, `error/default` и `warning/default` — тёмный, а не белый.
-В текущем коде стоит `GrayWhite` — это баг, исправляется в миграции.
+Контент на `brand/default`, `error/default` и `warning/default` — тёмный, а не белый;
+на `info/default` и `extra/default` — светлый. Это уже так в `LightTheme`/`DarkTheme`.
 
 ## static vs элементы
 

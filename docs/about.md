@@ -148,11 +148,12 @@ Backup / About / Theme / Language / Currency / Reminders / Дашборд (бе�
 
 ## UI Components
 
-43 переиспользуемых компонента в `:core:ui` (`com.example.marle.core.ui.components`).
+44 переиспользуемых компонента в `:core:ui` (`com.example.marle.core.ui.components`).
 Slot-based API, stateless.
 
 ### Layout
-`Bar` (horizontal scrollable row) · `BarCloud` (flow/wrap) · `PanelHeader`
+`ChipsBar` (строка/перенос чипов, зазор 4) · `Bar` (horizontal scrollable row) ·
+`BarCloud` (flow/wrap) · `PanelHeader`
 
 ### Controls
 `Button` · `ButtonBar` · `Checkbox` · `RadioButton` · `Switch` · `SegmentedControl` ·

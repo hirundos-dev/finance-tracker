@@ -377,7 +377,8 @@ private fun HistoryScreenContent(
                 )
 
                 // ===== ЧИПСЫ ФИЛЬТРОВ =====
-                BarCloud(
+                ChipsBar(
+                    scrollable = false,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(
@@ -570,7 +571,7 @@ private fun HistoryScreenContent(
             initialSelectedEndDateMillis = selectedEndDate
         )
 
-        Bar(
+        ChipsBar(
             modifier = Modifier.fillMaxWidth()
         ) {
             Chip(
