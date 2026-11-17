@@ -266,14 +266,14 @@ private fun EditTransactionScreenContent(
                             }
                             showDatePicker = false
                         },
-                        size = ButtonSize.M,
+                        size = ButtonSize.L,
                         variant = ButtonVariant.PRIMARY
                     ) { Text(stringResource(R.string.apply)) }
                 },
                 secondaryButton = {
                     Button(
                         onClick = { showDatePicker = false },
-                        size = ButtonSize.M,
+                        size = ButtonSize.L,
                         variant = ButtonVariant.SECONDARY
                     ) { Text(stringResource(CoreUiR.string.cancel)) }
                 }

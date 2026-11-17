@@ -40,7 +40,9 @@ fun ButtonBar(
                 modifier = modifier
                     .fillMaxWidth()
                     .then(bgMod)
-                    .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+                    // Figma `buttonBar` → `wrapperContent` 8 сверху/снизу + `fsu.buttonGroup`
+                    // 16 по горизонтали; зазор между кнопками — 8.
+                    .padding(horizontal = Spacing.md, vertical = Spacing.sm),
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
                 Box(Modifier.fillMaxWidth()) { primaryButton() }
@@ -54,13 +56,14 @@ fun ButtonBar(
                 modifier = modifier
                     .fillMaxWidth()
                     .then(bgMod)
-                    .padding(vertical = Spacing.sm),
+                    .padding(horizontal = Spacing.md, vertical = Spacing.sm),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
-                Box(Modifier.weight(1f)) { primaryButton() }
+                // Figma `fsu.buttonGroup` (vertical=no): вторичная кнопка слева, основная справа.
                 if (secondaryButton != null) {
                     Box(Modifier.weight(1f)) { secondaryButton() }
                 }
+                Box(Modifier.weight(1f)) { primaryButton() }
             }
         }
     }

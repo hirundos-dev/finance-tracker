@@ -640,14 +640,14 @@ private fun HistoryScreenContent(
                         }
                         showPeriodPicker = false
                     },
-                    size = ButtonSize.M,
+                    size = ButtonSize.L,
                     variant = ButtonVariant.PRIMARY
                 ) { Text(stringResource(R.string.apply)) }
             },
             secondaryButton = {
                 Button(
                     onClick = { showPeriodPicker = false },
-                    size = ButtonSize.M,
+                    size = ButtonSize.L,
                     variant = ButtonVariant.SECONDARY
                 ) { Text(stringResource(CoreUiR.string.cancel)) }
             }
