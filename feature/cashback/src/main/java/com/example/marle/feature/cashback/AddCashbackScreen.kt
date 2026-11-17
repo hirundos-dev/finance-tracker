@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -75,7 +74,6 @@ import com.example.marle.core.ui.haptics.LocalHaptics
 import com.example.marle.core.ui.openVisualPicker
 import com.example.marle.core.ui.rememberVisualSelectionResult
 import com.example.marle.core.designsystem.theme.FinanceTheme
-import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.presentation.CashbackViewModel
@@ -733,20 +731,10 @@ private fun FinalStep(
     ) {
         bank?.let {
             WizardCard {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 64.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    BankAvatar(bank = it, size = 40.dp)
-                    Text(
-                        text = it.name,
-                        style = FinanceTypography.label1,
-                        color = FinanceTheme.colors.textDefault
-                    )
-                }
+                EntityRow(
+                    avatar = { BankAvatar(bank = it, size = 40.dp) },
+                    title = it.name
+                )
             }
         }
         Column {
