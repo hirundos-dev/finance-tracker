@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
 /**
- * Палитра категорий — из группы Figma `additional/*` (см. [AdditionalPalette]):
+ * Палитра категорий — из группы Figma `additional` (см. [AdditionalPalette]):
  * 17 оттенков, каждый по 2 ступени на тему.
  *
  * Светлая тема берёт фон `mute` / иконку `soft`, тёмная — те же роли из dark-режима:
