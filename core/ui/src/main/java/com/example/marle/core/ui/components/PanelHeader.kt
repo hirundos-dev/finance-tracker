@@ -40,14 +40,12 @@ fun PanelHeader(
     onClose: (() -> Unit)? = null
 ) {
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(FinanceTheme.colors.backgroundSheetBody)
+        modifier = modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = Spacing.md, end = Spacing.xs, top = Spacing.sm, bottom = Spacing.md),
+                .padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.sm, bottom = Spacing.md),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (title != null) {
@@ -72,12 +70,12 @@ fun PanelHeader(
                     onClick = onClose,
                     modifier = Modifier.size(48.dp)
                 ) {
-                    // Круг 24dp (#E9EBEC) с крестиком — по Figma fig.panelHeader.
+                    // Figma bs.panelHeader: круг 24 dp на neutral/muted с крестиком.
                     Box(
                         modifier = Modifier
                             .size(24.dp)
                             .clip(CircleShape)
-                            .background(FinanceTheme.colors.backgroundSheetHandle),
+                            .background(FinanceTheme.colors.neutralMuted),
                         contentAlignment = Alignment.Center
                     ) {
                         AppIcon16(
@@ -96,6 +94,6 @@ fun PanelHeader(
 @Composable
 private fun PanelHeaderPreview_Default() {
     MarleTheme {
-        PanelHeader(title = { Text("Заголовок", style = FinanceTypography.label1_strong) }, onClose = {})
+        PanelHeader(title = { Text("Заголовок", style = FinanceTypography.h2) }, onClose = {})
     }
 }

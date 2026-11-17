@@ -25,6 +25,7 @@ import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.ui.CategoryVisuals
+import com.example.marle.core.ui.components.AppHeaderH3
 import com.example.marle.core.ui.LocalCurrency
 import com.example.marle.core.ui.getCategoryIcon
 import com.example.marle.data.Transaction
@@ -55,11 +56,7 @@ fun RecentTransactionsCard(
             .background(colors.backgroundElevated01)
             .padding(Spacing.md)
     ) {
-        Text(
-            text = stringResource(R.string.recent_operations_title),
-            style = FinanceTypography.h3,
-            color = colors.textDefault
-        )
+        AppHeaderH3(title = stringResource(R.string.recent_operations_title))
 
         Spacer(Modifier.height(Spacing.ms))
 

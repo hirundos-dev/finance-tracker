@@ -1,6 +1,7 @@
 package com.example.marle.core.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -9,12 +10,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import kotlinx.coroutines.launch
 
@@ -64,34 +67,46 @@ fun UniversalBottomSheet(
     }
 
     if (isOpen) {
+        val sheetShape = RoundedCornerShape(
+            topStart = 24.dp,
+            topEnd = 24.dp,
+            bottomStart = 0.dp,
+            bottomEnd = 0.dp
+        )
         ModalBottomSheet(
             onDismissRequest = hideAndDismiss,
             sheetState = sheetState,
-            containerColor = FinanceTheme.colors.backgroundSheetBody,
+            // Figma bs.bottomSheet: тело — background/surface/01.
+            containerColor = FinanceTheme.colors.backgroundSurface01,
             // Figma bs.bottomSheet: скругление только сверху 24dp, снизу 0.
-            shape = RoundedCornerShape(
-                topStart = 24.dp,
-                topEnd = 24.dp,
-                bottomStart = 0.dp,
-                bottomEnd = 0.dp
-            ),
-            // Хэндл рисуем сами по Figma fig.handle, а не средствами Material.
+            shape = sheetShape,
+            // Хэндл рисуем сами по Figma bs.bottomSheet, а не средствами Material.
             dragHandle = { },
             modifier = modifier.fillMaxWidth()
         ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                // fig.handle — плашка 32×4 на сером теле шторки.
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    // Figma bs.bottomSheet: обводка 1 dp overlay/static-light/mute.
+                    .border(
+                        width = 1.dp,
+                        color = FinanceTheme.colors.alphaWhiteMuted,
+                        shape = sheetShape
+                    )
+            ) {
+                // Figma bs.handle: полоса 20 dp с плашкой 32×4 на neutral/muted.
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(16.dp),
+                        .height(20.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Box(
                         modifier = Modifier
                             .width(32.dp)
                             .height(4.dp)
-                            .background(FinanceTheme.colors.backgroundSheetHandle)
+                            .clip(RoundedCornerShape(Radius.full))
+                            .background(FinanceTheme.colors.neutralMuted)
                     )
                 }
 

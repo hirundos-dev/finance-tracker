@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.ui.res.painterResource
+import com.example.marle.core.ui.components.AppHeaderH3
 import com.example.marle.core.ui.components.AppIcon24
 import com.example.marle.core.ui.components.EmptyState
 import com.example.marle.core.ui.components.LoadingBlock
@@ -243,11 +244,7 @@ private fun DashboardContent(
                     Spacer(modifier = Modifier.height(24.dp))
 
                     // Category list
-                    Text(
-                        text = stringResource(CoreUiR.string.categories_title),
-                        style = FinanceTypography.h3,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    AppHeaderH3(title = stringResource(CoreUiR.string.categories_title))
 
                     Spacer(modifier = Modifier.height(16.dp))
 

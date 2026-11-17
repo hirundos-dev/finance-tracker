@@ -2,7 +2,6 @@ package com.example.marle.feature.overview.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,6 +23,7 @@ import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.ui.cashbackCategoryLabel
+import com.example.marle.core.ui.components.AppHeaderH4
 import com.example.marle.feature.overview.R
 import com.example.marle.utils.CashbackGroup
 import com.example.marle.utils.CashbackSummary
@@ -54,26 +54,14 @@ fun CashbackCard(
             .clickable(role = Role.Button, onClick = onOpen)
             .padding(Spacing.md)
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = stringResource(R.string.cashback_widget_title),
-                style = FinanceTypography.h4,
-                color = colors.textDefault
-            )
-            if (groups.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.cashback_widget_empty),
-                    style = FinanceTypography.body2,
-                    color = colors.textSoft
-                )
+        AppHeaderH4(
+            title = stringResource(R.string.cashback_widget_title),
+            subtitle = if (groups.isEmpty()) {
+                stringResource(R.string.cashback_widget_empty)
             } else {
-                Text(
-                    text = cashbackSummaryText(summary),
-                    style = FinanceTypography.body2,
-                    color = colors.textSoft
-                )
+                cashbackSummaryText(summary)
             }
-        }
+        )
 
         if (groups.isNotEmpty()) {
             Spacer(Modifier.height(Spacing.md))

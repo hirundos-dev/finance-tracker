@@ -20,6 +20,7 @@ import com.example.marle.core.ui.components.ButtonBar
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
 import com.example.marle.core.ui.components.ChipFlow
+import com.example.marle.core.ui.components.AppHeaderH4
 import com.example.marle.core.ui.components.AppTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -48,7 +49,6 @@ import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
-import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.ui.haptics.LocalHaptics
 import com.example.marle.data.parseKeywords
 import com.example.marle.core.presentation.CategoriesViewModel
@@ -322,11 +322,7 @@ private fun AddTransactionContent(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            Text(
-                text = stringResource(R.string.transaction_category_label),
-                style = FinanceTypography.h4,
-                modifier = Modifier.fillMaxWidth()
-            )
+            AppHeaderH4(title = stringResource(R.string.transaction_category_label))
 
             Spacer(modifier = Modifier.height(8.dp))
 

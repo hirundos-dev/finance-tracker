@@ -96,10 +96,6 @@ object ColorPrimitives {
 
     // Тень Figma: #393939, alpha задаётся на месте применения
     val Shadow = Color(0xFF393939)
-
-    // Шторка: цвета вне палитры Palka, из макета bs.bottomSheet
-    val SheetBody = Color(0xFFF7F7F7)
-    val SheetHandle = Color(0xFFE9EBEC)
 }
 
 /**

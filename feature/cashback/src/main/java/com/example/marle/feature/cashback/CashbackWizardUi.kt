@@ -22,6 +22,7 @@ import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.ui.components.EmptyState
+import com.example.marle.core.ui.components.AppHeaderH4
 import com.example.marle.core.ui.R as CoreUiR
 
 /** Чип выбора значения (проценты, фильтры): 40 dp, скругление 12. */
@@ -49,11 +50,7 @@ internal fun WizardChip(text: String, selected: Boolean, onClick: () -> Unit) {
 /** Заголовок смыслового блока шага визарда: h4 по макету итогового шага. */
 @Composable
 internal fun WizardSectionTitle(text: String) {
-    Text(
-        text = text,
-        style = FinanceTypography.h4,
-        color = FinanceTheme.colors.textDefault
-    )
+    AppHeaderH4(title = text)
 }
 
 /** Строка «+ Добавить» под списком шага. */

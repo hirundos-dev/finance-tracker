@@ -50,6 +50,7 @@ import com.example.marle.core.ui.availableIcons
 import com.example.marle.core.ui.availableIconsByName
 import com.example.marle.core.ui.cashbackCategoryLabel
 import com.example.marle.core.ui.components.AppSearchField
+import com.example.marle.core.ui.components.AppHeaderH4
 import com.example.marle.core.ui.components.AppTextField
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.BankAvatar
@@ -565,14 +566,12 @@ private fun CategoriesStep(
         )
         Spacer(modifier = Modifier.height(Spacing.md))
         if (selectedIds.isNotEmpty()) {
-            Text(
-                text = pluralStringResource(
+            AppHeaderH4(
+                title = pluralStringResource(
                     R.plurals.cashback_selected_categories,
                     selectedIds.size,
                     selectedIds.size
-                ),
-                style = FinanceTypography.h4,
-                color = FinanceTheme.colors.textDefault
+                )
             )
             Spacer(modifier = Modifier.height(Spacing.sm))
         }

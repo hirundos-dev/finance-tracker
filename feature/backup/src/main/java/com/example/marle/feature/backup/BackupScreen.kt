@@ -47,6 +47,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.ui.Alignment
 import com.example.marle.feature.backup.R
 import com.example.marle.core.ui.components.BackIcon
+import com.example.marle.core.ui.components.AppHeaderH4
 import com.example.marle.core.ui.components.Button
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
@@ -232,10 +233,7 @@ private fun BackupScreenContent(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(
-                        text = stringResource(R.string.settings_data_management),
-                        style = FinanceTypography.h4
-                    )
+                    AppHeaderH4(title = stringResource(R.string.settings_data_management))
 
                     HorizontalDivider()
 

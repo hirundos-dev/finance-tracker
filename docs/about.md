@@ -148,10 +148,11 @@ Backup / About / Theme / Language / Currency / Reminders / Дашборд (бе�
 
 ## UI Components
 
-44 переиспользуемых компонента в `:core:ui` (`com.example.marle.core.ui.components`).
+47 переиспользуемых компонентов в `:core:ui` (`com.example.marle.core.ui.components`).
 Slot-based API, stateless.
 
 ### Layout
+`AppHeaderH1`…`AppHeaderH4` (заголовки экранов и секций по Figma `header-h*`) ·
 `ChipsBar` (строка/перенос чипов, зазор 4) · `Bar` (horizontal scrollable row) ·
 `BarCloud` (flow/wrap) · `PanelHeader`
 

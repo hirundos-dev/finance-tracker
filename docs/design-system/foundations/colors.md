@@ -229,8 +229,6 @@
 - Цвет тени `#393939` не привязан к переменной — см. [elevation.md](elevation.md).
 - `support/extra/*` назван «extra», а не «expense», хотя это полоса расходов.
   Имя сохраняем как в Figma.
-- Два цвета вне палитры — специфика шторки из `bs.bottomSheet`: тело `#F7F7F7`
-  (`ColorPrimitives.SheetBody`) и ручка `#E9EBEC` (`ColorPrimitives.SheetHandle`).
 - Легаси `specialFightclub*` / `specialSnatch*`, `backgroundSurface04/05`,
   `backgroundElevated04/05`, `alphaBrandSoft/Muted` удалены: в Figma их нет,
   в UI они не использовались. Если понадобятся — сначала появляются в макете.

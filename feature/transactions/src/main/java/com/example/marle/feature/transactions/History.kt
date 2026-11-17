@@ -367,13 +367,9 @@ private fun HistoryScreenContent(
                 // ===== КРУПНЫЙ ЗАГОЛОВОК =====
                 // Обновление — только жестом дергания: он и так бьёт в тот же
                 // refresh(), а индикатор выводится из loadState (см. isRefreshing).
-                Text(
-                    text = stringResource(R.string.nav_history),
-                    style = FinanceTypography.h2,
-                    color = colors.textDefault,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = Spacing.xs)
+                AppHeaderH2(
+                    title = stringResource(R.string.nav_history),
+                    modifier = Modifier.padding(top = Spacing.xs)
                 )
 
                 // ===== ЧИПСЫ ФИЛЬТРОВ =====
