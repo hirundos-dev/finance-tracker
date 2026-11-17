@@ -30,6 +30,9 @@ import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.ui.haptics.LocalHaptics
 
 private val CheckboxBoxSize = 24.dp
+// Figma `checkbox` (`6992:33933`): внешний бокс 24, поле 20×20 с отступом 2 — рамка
+// 2 dp рисуется по 20-й плашке, а не по всей области касания.
+private val CheckboxFieldSize = 20.dp
 private val CheckboxBorderWidth = 2.dp
 
 @Composable
@@ -43,7 +46,8 @@ fun Checkbox(
     val haptics = LocalHaptics.current
     val backgroundColor by animateColorAsState(
         targetValue = when {
-            !enabled -> FinanceTheme.colors.neutralMuted
+            // В макете disabled-варианты (и выбранный, и пустой) — `state-props/disable-bg`.
+            !enabled -> FinanceTheme.colors.statePropsDisableBg
             selected -> FinanceTheme.colors.brandDefault
             else -> Color.Transparent
         },
@@ -52,12 +56,18 @@ fun Checkbox(
 
     val borderColor by animateColorAsState(
         targetValue = when {
-            !enabled -> FinanceTheme.colors.neutralMuted
+            !enabled -> FinanceTheme.colors.outlineDefault
             selected -> FinanceTheme.colors.brandDefault
             else -> FinanceTheme.colors.outlineDefault
         },
         label = "checkboxBorder"
     )
+
+    val checkColor = if (enabled) {
+        FinanceTheme.colors.brandOnDefault
+    } else {
+        FinanceTheme.colors.statePropsDisableText
+    }
 
     Row(
         modifier = modifier
@@ -71,19 +81,24 @@ fun Checkbox(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            modifier = Modifier
-                .size(CheckboxBoxSize)
-                .clip(RoundedCornerShape(Radius.xs))
-                .background(backgroundColor)
-                .border(CheckboxBorderWidth, borderColor, RoundedCornerShape(Radius.xs)),
+            modifier = Modifier.size(CheckboxBoxSize),
             contentAlignment = Alignment.Center
         ) {
-            if (selected) {
-                AppIcon16(
-                    imageVector = Icons.Rounded.Check,
-                    contentDescription = null,
-                    tint = FinanceTheme.colors.brandOnDefault
-                )
+            Box(
+                modifier = Modifier
+                    .size(CheckboxFieldSize)
+                    .clip(RoundedCornerShape(Radius.xs))
+                    .background(backgroundColor)
+                    .border(CheckboxBorderWidth, borderColor, RoundedCornerShape(Radius.xs)),
+                contentAlignment = Alignment.Center
+            ) {
+                if (selected) {
+                    AppIcon16(
+                        imageVector = Icons.Rounded.Check,
+                        contentDescription = null,
+                        tint = checkColor
+                    )
+                }
             }
         }
 
