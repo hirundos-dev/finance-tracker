@@ -49,9 +49,12 @@
   1 dp `semantic/overlay/static-light/mute` (white 16%), `strokeAlign=INSIDE`.
 - Хэндл: зона 20 dp, полоска 32×4 с радиусом 999 на `semantic/neutral/muted`
   (light `#e5e5e5`, dark `#1c1b20`).
-- `panelHeader`: padding `0,4,0,16`; `wrapperLeft` padding `8,0,16,0` — итого
-  заголовок начинается с 24; заголовок `h2` 24/32 SemiBold; кнопка закрытия
-  48×48 с padding 12, внутри круг 24 на `semantic/neutral/muted` с крестиком.
+- `panelHeader`: padding `0,4,0,16` (верх 0, право 4, низ 0, лево 16); `wrapperLeft`
+  padding `8,0,16,0` — текст начинается с x = 16 и с y = 8, то есть заголовок не
+  прижат к низу, как казалось по сумме отступов; заголовок `h2` 24/32 SemiBold;
+  кнопка закрытия 48×48 прижата к верху (y = 0) и к правому краю с отступом 4,
+  padding 12, внутри круг 24 на `semantic/neutral/muted` с крестиком 11×11
+  `semantic/elements/default`. Итоговая высота строки — 56.
 - Content: горизонтальные и нижний отступы 16.
 - `overlay` — затемнение на весь экран, `footer` — кнопки внизу.
 
@@ -85,8 +88,9 @@
 - `UniversalBottomSheet`: `sheetShape` вынесен в переменную, обводка 1 dp
   `alphaWhiteMuted` по той же форме, зона хэндла 20 dp, полоска 32×4 с
   `Radius.full`.
-- `PanelHeader` больше не красит фон (его задаёт тело шторки), отступ
-  заголовка слева 24 (`Spacing.lg`), крестик — на `neutralMuted`.
+- `PanelHeader` больше не красит фон (его задаёт тело шторки), отступ строки —
+  `start 16`, `end 4`, `top 0`, `bottom 8` (`Spacing.md/xs/0/sm`), высота 56;
+  крестик — на `neutralMuted`.
 - Заголовок рисуется `FinanceTypography.h2` и остаётся `textDefault`: Figma
   привязывает его к `brand/on-brand` (`#111014` в обеих темах), что в тёмной
   теме невидимо на `#111014` — это ошибка макета, backlog 15.1.

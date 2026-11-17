@@ -45,7 +45,9 @@ fun PanelHeader(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.sm, bottom = Spacing.md),
+                // Figma ℹ️ fsu.panelHeader: 390×56, заголовок с 16 слева и 8 сверху,
+                // крестик 48 прижат к правому краю с отступом 4 и к верху строки.
+                .padding(start = Spacing.md, end = Spacing.xs, top = 0.dp, bottom = Spacing.sm),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (title != null) {

@@ -1426,3 +1426,15 @@ Material3 `ModalBottomSheet`. Геометрия совпадает: 8 свер�
 **Fix:** Figma-свойство `rightElement` — `INSTANCE_SWAP`, то есть слот шире иконки.
 Добавить в `AppHeader` необязательный `trailing: @Composable (() -> Unit)?` (без
 `IconButton`-обёртки), затем мигрировать оба места.
+
+### 15.6 Вариант `disabled` у `buttonX` не воспроизведён
+**Status:** wontfix (нет вызова)
+**Источник:** Figma `buttonX` COMPONENT_SET (`6969:25701`), вариант `disabled=yes`
+
+**Проблема:** у кнопки закрытия в макете есть disabled-вариант: круг 24 на `#f5f5f5`
+(`statePropsDisableBg`) с крестиком `#cdcdcd` (`statePropsDisableText`). В коде
+`PanelHeader` рисует только активную кнопку — обводки варианта в `:core:ui` нет.
+Закрыть шторку можно всегда, поэтому выключенного состояния у этого действия не бывает.
+
+**Fix:** не добавлять; если появится шторка, которую нельзя закрыть, — прокинуть
+`enabled` в кнопку и брать два `stateProps*`-токена.
