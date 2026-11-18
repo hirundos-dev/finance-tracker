@@ -34,7 +34,7 @@ import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.core.ui.components.AddIcon
 import com.example.marle.core.ui.components.AppHeaderH1
 import com.example.marle.core.ui.components.BackIcon
-import com.example.marle.core.ui.components.BankAvatar
+import com.example.marle.core.ui.components.BankAvatarStack
 import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.EmptyState
 import com.example.marle.core.ui.components.Segment
@@ -130,7 +130,7 @@ private fun CashbackGroupList(groups: List<CashbackGroup>?, onAdd: () -> Unit) {
 }
 
 @Composable
-private fun CashbackCategoryCard(group: CashbackGroup, modifier: Modifier = Modifier) {
+internal fun CashbackCategoryCard(group: CashbackGroup, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -180,15 +180,12 @@ private fun BankPill(pill: CashbackBankPill) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            pill.banks.forEachIndexed { index, bank ->
-                BankAvatar(
-                    bank = bank,
-                    size = 24.dp,
-                    modifier = if (index == 0) Modifier else Modifier.padding(start = (-8).dp)
-                )
-            }
-        }
+        BankAvatarStack(
+            banks = pill.banks,
+            size = 24.dp,
+            overlap = 8.dp,
+            maxAvatars = pill.banks.size
+        )
         Text(
             text = formatPercent(pill.percent),
             style = FinanceTypography.h6,
