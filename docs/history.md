@@ -1,3 +1,13 @@
+### 2026-11-18 — feat: группировка банков кешбека по проценту для пилюль
+
+| | |
+|---|---|
+| 🔍 Root Cause | По правилу выделенного экрана `6890:78936` банки с одинаковым процентом внутри категории должны собираться в одну пилюлю, а с разным — идти отдельными пилюлями. В `CashbackCalc` такой группировки не было: список `BankPercent` отдавался напрямую в стопку аватаров. |
+| 🔧 Fix | В `CashbackCalc.kt` добавлены `CashbackBankPill(percent, banks)` и `buildBankPills(banks)`: группировка по `percent` через `groupBy` с сохранением порядка первых появлений и порядка банков внутри группы; пустой вход даёт пустой список. В `CashbackCalcTest.kt` — три теста (равный процент, разные проценты в порядке убывания, пустой вход). |
+| 📡 Blast Zone | Новые API пока не имеют продуктовых вызовов, существующие подписи `CashbackCalc` не менялись; `CashbackViewModel` и виджет обзора не затронуты. `:core:presentation:testDebugUnitTest --tests com.example.marle.utils.CashbackCalcTest` — BUILD SUCCESSFUL. |
+| ⚠️ Risks | Чистая функция без UI и граничных случаев: при пустом списке возвращает `emptyList()`, при равных процентах сохраняет порядок банков из `buildCashbackGroups`. Живого рендера нет. |
+| ✅ How to Verify | `./gradlew :core:presentation:testDebugUnitTest --tests com.example.marle.utils.CashbackCalcTest` — BUILD SUCCESSFUL, 0 падений. |
+
 ### 2026-11-18 — fix: виджет кешбека по макету `widgetCashback`
 
 | | |

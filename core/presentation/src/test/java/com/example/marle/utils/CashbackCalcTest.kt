@@ -81,6 +81,41 @@ class CashbackCalcTest {
     }
 
     @Test
+    fun `build bank pills merges banks with equal percent`() {
+        val banks = buildCashbackGroups(
+            listOf(row("ВТБ", "Продукты", 5.0), row("Т-Банк", "Продукты", 5.0))
+        )[0].banks
+
+        val pills = buildBankPills(banks)
+
+        pills shouldHaveSize 1
+        pills[0].percent shouldBe 5.0
+        pills[0].banks.map { it.name } shouldBe listOf("ВТБ", "Т-Банк")
+    }
+
+    @Test
+    fun `build bank pills keeps different percents as separate pills in desc order`() {
+        val banks = buildCashbackGroups(
+            listOf(
+                row("ВТБ", "Продукты", 2.0),
+                row("Сбербанк", "Продукты", 5.0),
+                row("Т-Банк", "Продукты", 2.0)
+            )
+        )[0].banks
+
+        val pills = buildBankPills(banks)
+
+        pills.map { it.percent } shouldBe listOf(5.0, 2.0)
+        pills[0].banks.map { it.name } shouldBe listOf("Сбербанк")
+        pills[1].banks.map { it.name } shouldBe listOf("ВТБ", "Т-Банк")
+    }
+
+    @Test
+    fun `build bank pills returns empty list for empty banks`() {
+        buildBankPills(emptyList()) shouldBe emptyList()
+    }
+
+    @Test
     fun `sort groups by best percent orders by the top percent and breaks ties by name`() {
         val groups = buildCashbackGroups(
             listOf(

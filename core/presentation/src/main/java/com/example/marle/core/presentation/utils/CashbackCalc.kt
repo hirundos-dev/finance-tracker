@@ -56,6 +56,18 @@ fun sortGroupsByBestPercent(groups: List<CashbackGroup>): List<CashbackGroup> =
 fun formatPercent(percent: Double, locale: Locale = Locale.getDefault()): String =
     formatAmountEdit(percent, locale) + "%"
 
+/** Пилюля в списке кешбэка: все банки с одинаковым процентом собраны вместе. */
+data class CashbackBankPill(val percent: Double, val banks: List<Bank>)
+
+/**
+ * Банки с равным процентом идут в одну пилюлю, с разным — в отдельные.
+ * Порядок пилюль — по первому появлению процента (банки уже отсортированы
+ * по убыванию процента), банки внутри пилюли сохраняют исходный порядок.
+ */
+fun buildBankPills(banks: List<BankPercent>): List<CashbackBankPill> =
+    banks.groupBy { it.percent }
+        .map { (percent, entries) -> CashbackBankPill(percent, entries.map { it.bank }) }
+
 /**
  * Ввод процента из текстового поля: принимает и `1,5`, и `1.5`, и `5`;
  * всё вне 0..100 и мусор — null (поле подсвечивается ошибкой, запись не сохраняется).
