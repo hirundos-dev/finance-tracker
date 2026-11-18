@@ -398,6 +398,10 @@ class MigrationTest {
             .use { c ->
                 while (c.moveToNext()) freshIcons[c.getString(0)] = c.getString(1)
             }
+        var freshBanks = 0
+        fresh.openHelper.readableDatabase.query("SELECT COUNT(*) FROM banks").use { c ->
+            if (c.moveToFirst()) freshBanks = c.getInt(0)
+        }
         fresh.close()
 
         // Путь 2: обновление до 15 из БД 14, засеянной так же, как версия 13.
@@ -413,8 +417,10 @@ class MigrationTest {
             }
         upgraded.close()
 
-        // свежая установка реально засеяла преднастройки
+        // свежая установка реально засеяла преднастройки (банки тоже — их
+        // INSERT молча терял из-за NOT NULL-колонок, добавленных в 17/18)
         freshIcons.size shouldBe cashbackCategoryPresets.size
+        freshBanks shouldBe bankPresets.size
         // и картинка совпала с обновлением
         upgradedIcons shouldBe freshIcons
         // и ни одна иконка не пустая — иначе оба пути согласованно «сломаны»
@@ -580,6 +586,53 @@ class MigrationTest {
             c.moveToFirst() shouldBe true
             c.getString(0) shouldBe ""
             c.getString(1) shouldBe "Тинькофф"
+        }
+
+        db.close()
+    }
+
+    @Test
+    fun migration_18_to_19_restores_missing_presets() {
+        helper.createDatabase(TEST_DB, 18).apply {
+            // сущности пользователя должны пережить повторный засев
+            execSQL(
+                "INSERT INTO banks (name, presetKey, colorIndex, logoKey, isCustom, imagePath, iconName) " +
+                    "VALUES ('Мой банк', '', 0, '', 1, '', '')"
+            )
+            execSQL(
+                "INSERT INTO cashback_categories (name, presetKey, isCustom, iconName, colorIndex, imagePath) " +
+                    "VALUES ('Моя категория', '', 1, '', -1, '')"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 19, true, FinanceDatabase.MIGRATION_18_19)
+
+        db.query("SELECT COUNT(*) FROM banks WHERE isCustom = 0").use { c ->
+            c.moveToFirst() shouldBe true
+            c.getInt(0) shouldBe bankPresets.size
+        }
+        db.query("SELECT COUNT(*) FROM cashback_categories WHERE isCustom = 0").use { c ->
+            c.moveToFirst() shouldBe true
+            c.getInt(0) shouldBe cashbackCategoryPresets.size
+        }
+        db.query("SELECT name FROM banks WHERE isCustom = 1").use { c ->
+            c.moveToFirst() shouldBe true
+            c.getString(0) shouldBe "Мой банк"
+        }
+        db.query("SELECT name FROM cashback_categories WHERE isCustom = 1").use { c ->
+            c.moveToFirst() shouldBe true
+            c.getString(0) shouldBe "Моя категория"
+        }
+        // и повторный засев не создаёт дублей
+        cashbackSeedSql(withVisuals = true).forEach { db.execSQL(it) }
+        db.query("SELECT COUNT(*) FROM banks").use { c ->
+            c.moveToFirst() shouldBe true
+            c.getInt(0) shouldBe bankPresets.size + 1
+        }
+        db.query("SELECT COUNT(*) FROM cashback_categories").use { c ->
+            c.moveToFirst() shouldBe true
+            c.getInt(0) shouldBe cashbackCategoryPresets.size + 1
         }
 
         db.close()

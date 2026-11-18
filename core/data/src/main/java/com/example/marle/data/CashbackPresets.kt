@@ -87,11 +87,11 @@ const val CashbackColorUnset = -1
  * SQL-засев преднастроек: `INSERT OR IGNORE` по уникальному имени, поэтому
  * повторный вызов не создаёт дублей.
  *
- * @param withVisuals `true` только для свежей установки, где схема сразу версии 15
- *  и колонки `iconName`/`colorIndex` существуют **и объявлены `NOT NULL` без
- *  DEFAULT**. Именно поэтому флаг нужен: `INSERT` без этих колонок нарушает
- *  ограничение, а `OR IGNORE` глушит ошибку — таблица молча остаётся пустой
- *  (проверено тестом `fresh_install_and_upgrade_agree_on_preset_icons`).
+ * @param withVisuals `true` для свежей установки и миграции 18→19, где схема
+ *  сразу версии 18/19. Колонки `iconName`/`colorIndex` (15), `imagePath` (17)
+ *  и `banks.iconName` (18) объявлены `NOT NULL` **без DEFAULT**. `INSERT` без
+ *  них нарушает ограничение, а `OR IGNORE` глушит ошибку — таблица молча
+ *  остаётся пустой (проверено тестом `fresh_install_and_upgrade_agree_on_preset_icons`).
  *  Для миграций 12→13 и 13→14 флаг `false`: там этих колонок ещё нет, и
  *  упоминание их роняет вставку с `no column named iconName`.
  *
@@ -102,13 +102,20 @@ const val CashbackColorUnset = -1
  */
 fun cashbackSeedSql(withVisuals: Boolean = false): List<String> {
     val banks = bankPresets.joinToString(", ") { preset ->
-        "('${preset.name}', '${preset.presetKey}', ${preset.colorIndex}, '${preset.logoKey}', 0)"
+        val visuals = if (withVisuals) ", '', ''" else ""
+        "('${preset.name}', '${preset.presetKey}', ${preset.colorIndex}, '${preset.logoKey}', 0$visuals)"
     }
+    val banksColumns =
+        if (withVisuals) {
+            "(name, presetKey, colorIndex, logoKey, isCustom, imagePath, iconName)"
+        } else {
+            "(name, presetKey, colorIndex, logoKey, isCustom)"
+        }
     val categories =
         if (withVisuals) {
             cashbackCategoryPresets.joinToString(", ") { preset ->
                 "('${preset.name}', '${preset.presetKey}', 0, " +
-                    "'${cashbackPresetIconName(preset.presetKey)}', $CashbackColorUnset)"
+                    "'${cashbackPresetIconName(preset.presetKey)}', $CashbackColorUnset, '')"
             }
         } else {
             cashbackCategoryPresets.joinToString(", ") { preset ->
@@ -116,9 +123,13 @@ fun cashbackSeedSql(withVisuals: Boolean = false): List<String> {
             }
         }
     val categoriesColumns =
-        if (withVisuals) "(name, presetKey, isCustom, iconName, colorIndex)" else "(name, presetKey, isCustom)"
+        if (withVisuals) {
+            "(name, presetKey, isCustom, iconName, colorIndex, imagePath)"
+        } else {
+            "(name, presetKey, isCustom)"
+        }
     return listOf(
-        "INSERT OR IGNORE INTO banks(name, presetKey, colorIndex, logoKey, isCustom) VALUES $banks",
+        "INSERT OR IGNORE INTO banks$banksColumns VALUES $banks",
         "INSERT OR IGNORE INTO cashback_categories$categoriesColumns VALUES $categories"
     )
 }
