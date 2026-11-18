@@ -3,6 +3,7 @@ package com.example.marle.feature.cashback
 import com.example.marle.core.ui.cashbackCategoryLabel
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -32,7 +34,7 @@ import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.core.ui.components.AddIcon
 import com.example.marle.core.ui.components.AppHeaderH1
 import com.example.marle.core.ui.components.BackIcon
-import com.example.marle.core.ui.components.BankAvatarStack
+import com.example.marle.core.ui.components.BankAvatar
 import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.EmptyState
 import com.example.marle.core.ui.components.Segment
@@ -41,7 +43,9 @@ import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
+import com.example.marle.utils.CashbackBankPill
 import com.example.marle.utils.CashbackGroup
+import com.example.marle.utils.buildBankPills
 import com.example.marle.utils.formatPercent
 import com.example.marle.utils.sortGroupsByBestPercent
 import com.example.marle.core.presentation.CashbackViewModel
@@ -130,37 +134,66 @@ private fun CashbackCategoryCard(group: CashbackGroup, modifier: Modifier = Modi
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .defaultMinSize(minHeight = 66.dp)
             .clip(RoundedCornerShape(Radius.lg))
             .background(FinanceTheme.colors.backgroundSurface01)
-            .defaultMinSize(minHeight = 78.dp)
             .padding(Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.md)
     ) {
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            Text(
-                text = cashbackCategoryLabel(group.category),
-                style = FinanceTypography.h5,
-                color = FinanceTheme.colors.textDefault,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+        Text(
+            text = cashbackCategoryLabel(group.category),
+            style = FinanceTypography.h5,
+            color = FinanceTheme.colors.textDefault,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        BankPillRow(pills = buildBankPills(group.banks))
+    }
+}
+
+/** Банки с равным процентом — одна пилюля, с разным — отдельные пилюли по убыванию процента. */
+@Composable
+private fun BankPillRow(pills: List<CashbackBankPill>) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+    ) {
+        pills.forEach { pill -> BankPill(pill = pill) }
+    }
+}
+
+@Composable
+private fun BankPill(pill: CashbackBankPill) {
+    Row(
+        modifier = Modifier
+            .height(34.dp)
+            .clip(RoundedCornerShape(Radius.full))
+            .background(FinanceTheme.colors.backgroundSurface02)
+            .border(
+                width = 1.dp,
+                color = FinanceTheme.colors.alphaWhiteSoft,
+                shape = RoundedCornerShape(Radius.full)
             )
-            Text(
-                text = group.banks.joinToString(", ") { "${it.bank.name} ${formatPercent(it.percent)}" },
-                style = FinanceTypography.body2,
-                color = FinanceTheme.colors.textSoft,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
+            .padding(horizontal = Spacing.xs + 2.dp, vertical = Spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            pill.banks.forEachIndexed { index, bank ->
+                BankAvatar(
+                    bank = bank,
+                    size = 24.dp,
+                    modifier = if (index == 0) Modifier else Modifier.padding(start = (-8).dp)
+                )
+            }
         }
-        BankAvatarStack(
-            banks = group.banks.map { it.bank },
-            size = 40.dp,
-            overlap = 16.dp,
-            maxAvatars = 4
+        Text(
+            text = formatPercent(pill.percent),
+            style = FinanceTypography.h6,
+            color = FinanceTheme.colors.textDefault,
+            maxLines = 1
         )
     }
 }

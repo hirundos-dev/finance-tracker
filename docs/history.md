@@ -1,3 +1,13 @@
+### 2026-11-18 — feat: экран кешбэка по видимым слоям `6890:78936`
+
+| | |
+|---|---|
+| 🔍 Root Cause | `CashbackScreen` собирался по старому макету: в карточке категории справа была стопка аватаров 40 dp (`BankAvatarStack`, `maxAvatars = 4`) и второстепенная строка «Банк 5%, …». В выделенном фрейме `6890:78936` (362×800) этой строки и стопки нет: справа стоят пилюли «аватар 24 + процент» высотой 34, r999; список имеет паддинг 24/16 и зазор 8. Скрытые узлы `6890:78946` (тёмная сводка) и третий сегмент «Label» пользователем исключены из scope. |
+| 🔧 Fix | `CashbackScreen.kt` переписан: убраны второстепенная строка и `BankAvatarStack`; добавлены приватные `BankPillRow` и `BankPill`. Карточка: `defaultMinSize(66.dp)`, `pad=16`, r16, фон `backgroundSurface01`, слева одно название `h5` (`maxLines=2`, ellipsis, `weight(1)`), справа `buildBankPills(group.banks)`. Пилюля: 34.dp, `Radius.full`, фон `backgroundSurface02`, обводка 1.dp `alphaWhiteSoft`, pad `6/4`, аватары 24 с нахлёстом 8 (шаг 16), процент `formatPercent` стилем `h6`. Список: `PaddingValues(horizontal = Spacing.md, vertical = Spacing.lg)`, `spacedBy(Spacing.sm)`. Публичная сигнатура `CashbackScreen`, `SegmentedControl`, навигация и ViewModel не тронуты. |
+| 📡 Blast Zone | Проверены `:feature:cashback:compileDebugKotlin`, `:app:compileDebugKotlin`, `checkModuleBoundaries` («Границы модулей соблюдены: 14 модулей»), общий `testDebugUnitTest -x :core:ui:testDebugUnitTest` — BUILD SUCCESSFUL. `BankAvatarStack` остался на месте и используется виджетом обзора; `CashbackCalc` / тесты/grouping закоммичены отдельно (`4614276`). |
+| ⚠️ Risks | Живого рендера и instrumented-тестов нет (нет эмулятора): сверка велась по числам узлов Figma и компиляции. Длинные названия и больше трёх аватаров в пилюле визуально не проверены — в коде есть `maxLines=2` и ellipsis. `:core:ui:testDebugUnitTest` исключён из general-прогона из-за чужого `CropGeometryTest.kt`. |
+| ✅ How to Verify | 1) `./gradlew :feature:cashback:compileDebugKotlin :app:compileDebugKotlin checkModuleBoundaries testDebugUnitTest -x :core:ui:testDebugUnitTest` — BUILD SUCCESSFUL. 2) Открыть экран «Кешбэк»: в карточке вместо стопки — пилюли, равный процент у нескольких банков собран в одну пилюлю. 3) Сверить размеры пилюли с Figma `6890:78936`: высота 34, аватар 24, процент 14/20 SemiBold. |
+
 ### 2026-11-18 — feat: группировка банков кешбека по проценту для пилюль
 
 | | |
