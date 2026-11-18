@@ -33,7 +33,7 @@
 
     <!-- Виджет кешбэка -->
     <string name="cashback_widget_empty">Добавьте категории, чтобы извлечь максимальную выгоду из кешбэков</string>
-    <string name="cashback_widget_title">Категории кешбэка</string>
+    <string name="cashback_widget_title">Кешбек</string>
     <string name="cashback_widget_range">%1$s – %2$s</string>
     <string name="cashback_widget_summary">%1$s · %2$s · %3$s</string>
     <plurals name="transactions_count_percent">

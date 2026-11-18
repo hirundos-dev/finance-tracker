@@ -1667,3 +1667,34 @@ Medium, тогда как `strong=yes` в Figma — SemiBold.
 
 **Fix:** либо убрать строку и оставить добавление на навбаре/чипе (как в
 макете), либо отрисовать её в Figma и заменить на компонент.
+
+---
+
+## 20. Наследие старого виджета кешбека — 2026-11-18
+
+Осталось после перехода `CashbackCard` на макет `widgetCashback` 328×92
+(спека `2026-11-18-cashback-widget-design.md`). Уборка отделена от правки виджета,
+чтобы не смешивать мёртвый код с изменением раскладки.
+
+### 20.1 Неиспользуемые строки сводки
+**Status:** quick-fix
+**Источник:** `feature/overview/src/main/res/values/strings.xml` и `values-en/strings.xml`
+
+**Проблема:** после удаления строки «N вариантов · N банков · 1–5%» без вызовов
+остались `cashback_widget_range`, `cashback_widget_summary` и plurals
+`cashback_widget_categories` / `cashback_widget_banks`. Новое описание карточки
+использует только `cashback_widget_empty` и `cashback_widget_title`.
+
+**Fix:** удалить четыре ресурса из ru/en, убедиться поиском по репозиторию, что
+ссылок нет.
+
+### 20.2 `buildCashbackSummary` / `CashbackSummary` без потребителя
+**Status:** quick-fix
+**Источник:** `core/presentation/.../utils/CashbackCalc.kt`, `CashbackCalcTest.kt`
+
+**Проблема:** после ухода `CashbackCard` от сводки data class и функция
+остались только с юнит-тестами (пустой список, подсчёт банков, разброс процентов).
+Продуктового вызова нет.
+
+**Fix:** удалить функцию, data class и их тесты одним коммитом, проверить
+ `:core:presentation:compileDebugKotlin` и тесты модуля.
