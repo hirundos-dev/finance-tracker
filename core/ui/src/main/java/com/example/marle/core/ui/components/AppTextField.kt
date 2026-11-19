@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -174,10 +173,10 @@ fun AppTextField(
                             keyboardActions = keyboardActions,
                             interactionSource = interactionSource,
                             decorationBox = { innerTextField ->
-                                Box(
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentAlignment = Alignment.CenterStart
-                                ) {
+                                // Без fillMaxSize(): иначе decorationBox наследует
+                                // неограниченную высоту родителя, и область нажатия
+                                // поля растягивается на весь экран.
+                                Box(contentAlignment = Alignment.CenterStart) {
                                     innerTextField()
                                 }
                             }

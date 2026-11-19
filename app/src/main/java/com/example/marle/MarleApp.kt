@@ -8,6 +8,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.marle.core.ui.components.AppSnackbarHost
+import com.example.marle.core.ui.components.clearFocusOnOutsideTap
 import com.example.marle.core.ui.components.MainNavigationBar
 import com.example.marle.core.ui.components.PrivacyHintDialog
 import com.example.marle.navigation.MarleNavGraph
@@ -80,7 +81,7 @@ fun MarleApp(
             }
         }
     ) { padding ->
-        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+        Box(modifier = Modifier.fillMaxSize().padding(padding).clearFocusOnOutsideTap()) {
             MarleNavGraph(
                 navController = navController,
                 viewModel = viewModel,
