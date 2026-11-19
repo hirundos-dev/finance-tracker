@@ -1,3 +1,13 @@
+### 2026-11-19 — fix: реализация геометрии кадрирования для `CropGeometryTest`
+
+| | |
+|---|---|
+| 🔍 Root Cause | Коммит `0af43ba` добавил `core/ui/src/test/.../crop/CropGeometryTest.kt` (13 тестов-спецификаций), но в `core/ui/src/main` нет ни `CropRect`, ни функций `initialCropRect`/`clampCropRect`/`panCropRect`/`zoomCropRect`/`viewScale`. Из-за `Unresolved reference` не компилировался `:core:ui:compileDebugUnitTestKotlin`, а значит красный весь `testDebugUnitTest`. |
+| 🔧 Fix | Добавлены два файла в пакете `com.example.marle.core.ui.components.crop`: `CropRect.kt` (иммутабельная `data class(left, top, side)`) и `CropGeometry.kt` — начальный вписанный центрированный квадрат, clamp с минимумом 512 и потолком по короткой стороне, pan с дельтой/масштабом, zoom вокруг центра, `viewScale`. Сигнатуры, ожидаемые тестом, сохранены без изменений. |
+| 📡 Blast Zone | Только новые файлы в `core:ui`; существующие компоненты и их API не тронуты. Прямых вызывающих в `main` пока нет — утилита не используется UI, поэтому побочных эффектов нет. Полный `testDebugUnitTest` + `checkModuleBoundaries` → BUILD SUCCESSFUL, `CropGeometryTest` 13/13. |
+| ⚠️ Risks | Семантика (минимум 512, zoom >1 уменьшает сторону, направление pan) выведена из тестов; если будущий экран кадрирования ожидает другой контракт, потребуется уточнение. Некорректные `scale`/`factor` (0, NaN, отрицательные) обрабатываются без исключений и не являются регрессом. |
+| ✅ How to Verify | 1) `./gradlew :core:ui:testDebugUnitTest --tests "com.example.marle.core.ui.components.crop.CropGeometryTest"` — 13/13. 2) `./gradlew testDebugUnitTest checkModuleBoundaries` — BUILD SUCCESSFUL. |
+
 ### 2026-11-19 — fix: кольцо общего прогресса — толщина в dp вместо px
 
 | | |
