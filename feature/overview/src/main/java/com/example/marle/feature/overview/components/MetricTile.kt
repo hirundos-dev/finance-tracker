@@ -102,7 +102,7 @@ fun MetricTile(
 private fun GoalProgressRing(progress: Float, modifier: Modifier = Modifier) {
     val colors = FinanceTheme.colors
     Canvas(modifier = modifier.clearAndSetSemantics {}) {
-        val stroke = 8f
+        val stroke = 8.dp.toPx()
         val inset = stroke / 2f
         val arcTopLeft = Offset(inset, inset)
         val arcSize = Size(size.width - stroke, size.height - stroke)
