@@ -56,6 +56,8 @@ class GoalsViewModelTest {
         every { goalRepository.onError } returns MutableSharedFlow<Unit>()
         every { goalRepository.getAllGoals() } returns flowOf(listOf(testGoal))
         every { goalRepository.getAllGoalsProgress(TransactionType.EXPENSE) } returns flowOf(listOf(testProgress))
+        every { goalRepository.getGoalsMonthlyProgress(any(), any(), any()) } returns
+            flowOf(listOf(GoalProgress(id = 1, progressMinor = 1_000_000L)))
 
         eventHelper = EventHelper()
         viewModel = GoalsViewModel(goalRepository, transactionRepository, context, eventHelper)
@@ -73,6 +75,7 @@ class GoalsViewModelTest {
             items.size shouldBe 1
             items[0].goal shouldBe testGoal
             items[0].currentAmountMinor shouldBe 2_500_000L
+            items[0].monthContributionMinor shouldBe 1_000_000L
             cancelAndIgnoreRemainingEvents()
         }
     }

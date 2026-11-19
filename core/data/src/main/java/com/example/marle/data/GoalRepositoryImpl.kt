@@ -68,6 +68,14 @@ class GoalRepositoryImpl(
         goalDao.getAllGoalsProgress(expenseType)
             .catchDbErrors(logger, "getAllGoalsProgress", emptyList(), _onError)
 
+    override fun getGoalsMonthlyProgress(
+        expenseType: TransactionType,
+        startDate: Long,
+        endDate: Long
+    ): Flow<List<GoalProgress>> =
+        goalDao.getGoalsMonthlyProgress(expenseType, startDate, endDate)
+            .catchDbErrors(logger, "getGoalsMonthlyProgress", emptyList(), _onError)
+
     override suspend fun clearAll() {
         try {
             goalDao.deleteAll()

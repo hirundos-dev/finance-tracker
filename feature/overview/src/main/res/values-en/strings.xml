@@ -15,6 +15,7 @@
     <string name="overview_available_per_day">Available today</string>
     <string name="overview_toggle_mode">Toggle amount mode</string>
     <string name="overview_tile_finance">Finance</string>
+    <string name="overview_tile_goal">Goal</string>
     <string name="overview_goals_empty">No goals</string>
     <plurals name="overview_goals_count">
         <item quantity="one">%d goal</item>

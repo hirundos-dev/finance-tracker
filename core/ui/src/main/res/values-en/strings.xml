@@ -30,6 +30,8 @@
     <string name="privacy_sum_hidden">Amount hidden</string>
     <string name="privacy_amount_placeholder">•••</string>
     <string name="goal_completed">Goal achieved!</string>
+    <string name="goal_month_contribution">+ %1$s this month</string>
+    <string name="goal_almost_reached">You\'re almost there</string>
     <string name="clear_input">Clear</string>
     <string name="transaction_date_picker">Open calendar</string>
     <string name="accessibility_expanded">Expanded</string>

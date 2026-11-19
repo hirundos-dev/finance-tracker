@@ -17,6 +17,7 @@
     <string name="overview_available_per_day">Доступно сегодня</string>
     <string name="overview_toggle_mode">Переключить режим суммы</string>
     <string name="overview_tile_finance">Финансы</string>
+    <string name="overview_tile_goal">Цель</string>
     <string name="overview_goals_empty">Нет целей</string>
     <plurals name="overview_goals_count">
         <item quantity="one">%d цель</item>

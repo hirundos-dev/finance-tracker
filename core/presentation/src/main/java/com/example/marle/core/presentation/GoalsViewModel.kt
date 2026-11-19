@@ -18,13 +18,17 @@ import androidx.compose.runtime.Stable
 import kotlinx.coroutines.flow.*
 import javax.inject.Inject
 import com.example.marle.core.common.safeLaunch
+import com.example.marle.utils.startOfCurrentMonth
+import com.example.marle.utils.endOfCurrentMonth
 import com.example.marle.core.ui.R as CoreUiR
 
 @Stable
 data class GoalWithProgress(
     val goal: Goal,
     /** Текущая сумма в минорных единицах (копейках). */
-    val currentAmountMinor: Long
+    val currentAmountMinor: Long,
+    /** Расходы по ключевому слову за текущий месяц, в минорных единицах. */
+    val monthContributionMinor: Long = 0L
 )
 
 @HiltViewModel
@@ -47,11 +51,21 @@ class GoalsViewModel @Inject constructor(
 
     val goalsWithProgress: StateFlow<List<GoalWithProgress>?> = combine(
         goalRepository.getAllGoals(),
-        goalRepository.getAllGoalsProgress(TransactionType.EXPENSE)
-    ) { goals, progressList ->
+        goalRepository.getAllGoalsProgress(TransactionType.EXPENSE),
+        goalRepository.getGoalsMonthlyProgress(
+            expenseType = TransactionType.EXPENSE,
+            startDate = startOfCurrentMonth(),
+            endDate = endOfCurrentMonth()
+        )
+    ) { goals, progressList, monthlyList ->
         val progressMap = progressList.associate { it.id to it.progressMinor }
+        val monthlyMap = monthlyList.associate { it.id to it.progressMinor }
         goals.map { goal ->
-            GoalWithProgress(goal = goal, currentAmountMinor = (progressMap[goal.id] ?: 0L) + goal.initialAmountMinor)
+            GoalWithProgress(
+                goal = goal,
+                currentAmountMinor = (progressMap[goal.id] ?: 0L) + goal.initialAmountMinor,
+                monthContributionMinor = monthlyMap[goal.id] ?: 0L
+            )
         }
     }
         .distinctUntilChanged()

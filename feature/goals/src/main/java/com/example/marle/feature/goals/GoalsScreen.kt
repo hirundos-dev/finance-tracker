@@ -5,7 +5,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -31,8 +30,6 @@ import com.example.marle.core.ui.components.GoalProgressCell
 import com.example.marle.core.ui.components.SwipeButtonLayoutBase
 import com.example.marle.core.ui.components.rememberSwipeState
 import com.example.marle.data.Goal
-import com.example.marle.core.ui.availableColors
-import com.example.marle.core.ui.availableIconsByName
 import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.core.designsystem.theme.ElevationLevel
 import com.example.marle.core.designsystem.theme.FinanceTheme
@@ -101,7 +98,6 @@ private fun GoalsScreenContent(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         items(goals, key = { it.goal.id }) { goalWithProgress ->
-                            val goalIcon = availableIconsByName[goalWithProgress.goal.iconName]
                             Card(
                                 onClick = { navController.navigate(Screen.GoalTransactions(goalWithProgress.goal.id).route) { launchSingleTop = true } },
                                 modifier = Modifier
@@ -118,11 +114,9 @@ private fun GoalsScreenContent(
                                 ) {
                                     GoalProgressCell(
                                         name = goalWithProgress.goal.name,
-                                        keyword = goalWithProgress.goal.keyword,
                                         currentAmountMinor = goalWithProgress.currentAmountMinor,
                                         targetAmountMinor = goalWithProgress.goal.targetAmountMinor,
-                                        icon = goalIcon?.icon ?: Icons.Rounded.AccountBalance,
-                                        iconBackgroundColor = availableColors.getOrNull(goalWithProgress.goal.colorIndex) ?: availableColors[0]
+                                        monthContributionMinor = goalWithProgress.monthContributionMinor
                                     )
                                 }
                             }

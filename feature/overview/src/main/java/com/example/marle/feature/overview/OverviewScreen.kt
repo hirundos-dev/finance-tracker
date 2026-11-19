@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.TaskAlt
@@ -31,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.marle.core.common.computeAvailableCard
 import com.example.marle.core.common.formatMoney
+import com.example.marle.core.common.overallGoalsProgress
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.presentation.CashbackViewModel
@@ -104,6 +104,9 @@ fun OverviewScreen(
     } else {
         stringResource(R.string.overview_goals_empty)
     }
+    val overallGoalsProgressValue = overallGoalsProgress(
+        goals.orEmpty().map { it.currentAmountMinor to it.goal.targetAmountMinor }
+    )
 
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
@@ -156,9 +159,9 @@ fun OverviewScreen(
 
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 MetricTile(
-                    title = stringResource(R.string.overview_tile_finance),
+                    title = stringResource(R.string.overview_tile_goal),
                     subtitle = goalsSubtitle,
-                    icon = Icons.Rounded.AccountBalanceWallet,
+                    progress = overallGoalsProgressValue,
                     modifier = Modifier.weight(1f),
                     onClick = {
                         navController.navigate(Screen.Goals.route) { launchSingleTop = true }
