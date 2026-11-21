@@ -101,6 +101,34 @@ class MerchantViewModelTest {
     }
 
     @Test
+    fun `add returns false on duplicate and does not touch repository`() = runTest {
+        coEvery { merchantRepository.getAllOnce() } returns listOf(merchant)
+
+        viewModel.add("Магнит", "магнит") shouldBe false
+
+        coVerify(exactly = 0) { merchantRepository.add(any()) }
+    }
+
+    @Test
+    fun `add returns true on success`() = runTest {
+        viewModel.add("Кофе", "кофе") shouldBe true
+        coVerify(exactly = 1) { merchantRepository.add(any()) }
+    }
+
+    @Test
+    fun `add returns false and shows error when repository fails`() = runTest {
+        coEvery { merchantRepository.add(any()) } throws RuntimeException("boom")
+
+        viewModel.events.test {
+            viewModel.add("Кофе") shouldBe false
+            val event = awaitItem()
+            event.shouldBeInstanceOf<UiEvent.ShowSnackbar>()
+            event.type shouldBe SnackbarType.ERROR
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun `add stores empty keywords when input is blank`() = runTest {
         viewModel.add("Кофе", " , ; \n ")
         coVerify { merchantRepository.add(match { it.keywords.isEmpty() }) }
@@ -111,6 +139,34 @@ class MerchantViewModelTest {
         coEvery { merchantRepository.getAllOnce() } returns listOf(merchant)
         viewModel.add("МАГНИТ", "магнит")
         coVerify { merchantRepository.add(match { it.name == "МАГНИТ" }) }
+    }
+
+    @Test
+    fun `update returns false on duplicate and does not touch repository`() = runTest {
+        coEvery { merchantRepository.getAllOnce() } returns listOf(merchant.copy(id = 2L))
+
+        viewModel.update(merchant) shouldBe false
+
+        coVerify(exactly = 0) { merchantRepository.update(any()) }
+    }
+
+    @Test
+    fun `update returns true on success`() = runTest {
+        viewModel.update(merchant) shouldBe true
+        coVerify(exactly = 1) { merchantRepository.update(any()) }
+    }
+
+    @Test
+    fun `update returns false and shows error when repository fails`() = runTest {
+        coEvery { merchantRepository.update(any()) } throws RuntimeException("boom")
+
+        viewModel.events.test {
+            viewModel.update(merchant) shouldBe false
+            val event = awaitItem()
+            event.shouldBeInstanceOf<UiEvent.ShowSnackbar>()
+            event.type shouldBe SnackbarType.ERROR
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 
     @Test

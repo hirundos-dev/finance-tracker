@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -53,6 +54,7 @@ import com.example.marle.core.ui.merchantLabel
 import com.example.marle.core.ui.openVisualPicker
 import com.example.marle.core.ui.rememberVisualSelectionResult
 import com.example.marle.data.Merchant
+import kotlinx.coroutines.launch
 import com.example.marle.core.ui.R as CoreUiR
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
@@ -64,6 +66,7 @@ fun MerchantFormScreen(
 ) {
     var merchant by remember { mutableStateOf<Merchant?>(null) }
     var loaded by remember { mutableStateOf(merchantId == null) }
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(merchantId) {
         if (merchantId != null) merchant = merchantViewModel.getById(merchantId)
@@ -76,18 +79,22 @@ fun MerchantFormScreen(
         loaded = loaded,
         navController = navController,
         onSave = { edited, imageUri, clearImage ->
-            if (merchantId == null) {
-                merchantViewModel.add(
-                    name = edited.name,
-                    keywords = edited.keywords,
-                    iconName = edited.iconName,
-                    colorIndex = edited.colorIndex,
-                    imageUri = imageUri
-                )
-            } else {
-                merchantViewModel.update(edited, newImageUri = imageUri, clearImage = clearImage)
+            scope.launch {
+                // Дубликат/ошибка отклонены ViewModel — закрываем форму только после успеха,
+                // иначе пользователь теряет введённые правки.
+                val saved = if (merchantId == null) {
+                    merchantViewModel.add(
+                        name = edited.name,
+                        keywords = edited.keywords,
+                        iconName = edited.iconName,
+                        colorIndex = edited.colorIndex,
+                        imageUri = imageUri
+                    )
+                } else {
+                    merchantViewModel.update(edited, newImageUri = imageUri, clearImage = clearImage)
+                }
+                if (saved) navController.popBackStack()
             }
-            navController.popBackStack()
         },
         onDelete = { edited ->
             merchantViewModel.delete(edited)

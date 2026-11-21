@@ -13,6 +13,7 @@ import com.example.marle.data.MerchantRepository
 import com.example.marle.data.VisualStore
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -38,22 +39,22 @@ class MerchantViewModel @Inject constructor(
 
     suspend fun getById(id: Long): Merchant? = merchantRepository.getById(id)
 
-    fun add(
+    /** @return `true`, если сохранено; `false` при дубликате или ошибке (snackbar уже отправлен). */
+    suspend fun add(
         name: String,
         keywords: String = "",
         iconName: String = "",
         colorIndex: Int = 0,
         imageUri: Uri? = null
-    ) {
-        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.merchant_save_error)) {
-            val trimmedName = name.trim()
-            val duplicate = merchantRepository.getAllOnce().any { it.name == trimmedName }
-            if (duplicate) {
-                eventHelper.sendEvent(
-                    UiEvent.ShowSnackbar(context.getString(R.string.merchant_exists), SnackbarType.WARNING)
-                )
-                return@safeLaunch
-            }
+    ): Boolean = try {
+        val trimmedName = name.trim()
+        val duplicate = merchantRepository.getAllOnce().any { it.name == trimmedName }
+        if (duplicate) {
+            eventHelper.sendEvent(
+                UiEvent.ShowSnackbar(context.getString(R.string.merchant_exists), SnackbarType.WARNING)
+            )
+            false
+        } else {
             merchantRepository.add(
                 Merchant(
                     name = trimmedName,
@@ -66,25 +67,33 @@ class MerchantViewModel @Inject constructor(
             eventHelper.sendEvent(
                 UiEvent.ShowSnackbar(context.getString(R.string.merchant_added), SnackbarType.SUCCESS)
             )
+            true
         }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        eventHelper.sendEvent(
+            UiEvent.ShowSnackbar(context.getString(R.string.merchant_save_error), SnackbarType.ERROR)
+        )
+        false
     }
 
-    fun update(
+    /** @return `true`, если сохранено; `false` при дубликате или ошибке (snackbar уже отправлен). */
+    suspend fun update(
         merchant: Merchant,
         newImageUri: Uri? = null,
         clearImage: Boolean = false
-    ) {
-        viewModelScope.safeLaunch(eventHelper, context.getString(R.string.merchant_save_error)) {
-            val trimmedName = merchant.name.trim()
-            val duplicate = merchantRepository.getAllOnce().any {
-                it.name == trimmedName && it.id != merchant.id
-            }
-            if (duplicate) {
-                eventHelper.sendEvent(
-                    UiEvent.ShowSnackbar(context.getString(R.string.merchant_exists), SnackbarType.WARNING)
-                )
-                return@safeLaunch
-            }
+    ): Boolean = try {
+        val trimmedName = merchant.name.trim()
+        val duplicate = merchantRepository.getAllOnce().any {
+            it.name == trimmedName && it.id != merchant.id
+        }
+        if (duplicate) {
+            eventHelper.sendEvent(
+                UiEvent.ShowSnackbar(context.getString(R.string.merchant_exists), SnackbarType.WARNING)
+            )
+            false
+        } else {
             val previousPath = merchantRepository.getById(merchant.id)?.imagePath.orEmpty()
             val savedPath = newImageUri?.let { visualStore.save(it) }.orEmpty()
             val imagePath = when {
@@ -108,7 +117,15 @@ class MerchantViewModel @Inject constructor(
             eventHelper.sendEvent(
                 UiEvent.ShowSnackbar(context.getString(R.string.merchant_updated), SnackbarType.SUCCESS)
             )
+            true
         }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        eventHelper.sendEvent(
+            UiEvent.ShowSnackbar(context.getString(R.string.merchant_save_error), SnackbarType.ERROR)
+        )
+        false
     }
 
     fun delete(merchant: Merchant) {
