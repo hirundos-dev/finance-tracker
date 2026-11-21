@@ -45,6 +45,7 @@ import com.example.marle.core.ui.availableIconsByName
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
 import com.example.marle.core.ui.CategoryVisuals
+import com.example.marle.core.ui.MerchantVisuals
 import com.example.marle.core.ui.rememberCategoryVisuals
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
@@ -194,10 +195,12 @@ fun HistoryScreen(
     val dbExpenseCategories by categoriesViewModel.expenseCategories.collectAsStateWithLifecycle()
     val dbIncomeCategories by categoriesViewModel.incomeCategories.collectAsStateWithLifecycle()
     val visuals = rememberCategoryVisuals(dbExpenseCategories, dbIncomeCategories)
+    val merchantVisuals by viewModel.merchantVisuals.collectAsStateWithLifecycle()
 
     HistoryScreenContent(
         masked = masked,
         visuals = visuals,
+        merchantVisuals = merchantVisuals,
         onDeleteTransaction = viewModel::deleteTransaction,
         pagedFlowFactory = viewModel::getTransactionsSearchPaged,
         navController = navController
@@ -209,6 +212,7 @@ fun HistoryScreen(
 private fun HistoryScreenContent(
     masked: Boolean,
     visuals: CategoryVisuals,
+    merchantVisuals: MerchantVisuals?,
     onDeleteTransaction: (Transaction) -> Unit,
     pagedFlowFactory: (startDate: Long, endDate: Long, type: TransactionType?, query: String) -> Flow<PagingData<Transaction>>,
     navController: NavController
@@ -531,7 +535,8 @@ private fun HistoryScreenContent(
                                                         categoryVisuals = visuals,
                                                         onEdit = { navController.navigate(Screen.EditTransaction(transaction.id).route) { launchSingleTop = true } },
                                                         onDelete = { onDeleteTransaction(transaction) },
-                                                        masked = masked
+                                                        masked = masked,
+                                                        merchantVisual = merchantVisuals?.visualFor(transaction.note)
                                                     )
                                                 }
                                             }
@@ -719,6 +724,7 @@ private fun HistoryScreenPreview() {
         HistoryScreenContent(
             masked = false,
             visuals = CategoryVisuals(emptyMap(), emptyMap()),
+            merchantVisuals = null,
             onDeleteTransaction = {},
             pagedFlowFactory = { _, _, _, _ ->
                 MutableStateFlow(PagingData.empty<Transaction>()).asStateFlow()

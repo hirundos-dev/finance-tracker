@@ -41,6 +41,7 @@ import com.example.marle.core.ui.components.LoadingBlock
 import com.example.marle.core.ui.components.UniversalCell
 import com.example.marle.core.ui.components.SwipeState
 import com.example.marle.core.ui.CategoryVisuals
+import com.example.marle.core.ui.MerchantVisuals
 import com.example.marle.core.designsystem.tokens.Radius
 
 import com.example.marle.data.Transaction
@@ -88,6 +89,7 @@ fun CategoryTransactionsScreen(
 
     val expenseCats by categoriesViewModel.expenseCategories.collectAsStateWithLifecycle()
     val incomeCats by categoriesViewModel.incomeCategories.collectAsStateWithLifecycle()
+    val merchantVisuals by viewModel.merchantVisuals.collectAsStateWithLifecycle()
 
     val category: Category? = remember(decodedName, expenseCats, incomeCats) {
         (expenseCats.orEmpty() + incomeCats.orEmpty()).find { it.name == decodedName }
@@ -121,6 +123,7 @@ fun CategoryTransactionsScreen(
         catColor = catColor,
         catIcon = catIcon,
         catVisuals = catVisuals,
+        merchantVisuals = merchantVisuals,
         txFlowFactory = viewModel::getTransactionsByCategoryAndDate,
         computeComparisonBase = { name, type, y, m ->
             if (m == -1) {
@@ -152,6 +155,7 @@ private fun CategoryTransactionsScreenContent(
     catColor: Color,
     catIcon: ImageVector,
     catVisuals: CategoryVisuals,
+    merchantVisuals: MerchantVisuals?,
     txFlowFactory: (name: String, year: Int, month: Int) -> Flow<List<Transaction>>,
     computeComparisonBase: suspend (name: String, type: TransactionType, year: Int, month: Int) -> Long,
     onDeleteTransaction: (Transaction) -> Unit,
@@ -285,6 +289,7 @@ private fun CategoryTransactionsScreenContent(
                                 LeaderboardCard(
                                     bucket = bucket,
                                     catVisuals = catVisuals,
+                                    merchantVisuals = merchantVisuals,
                                     masked = masked,
                                     swipeState = swipeState,
                                     onEdit = { id ->
@@ -306,6 +311,7 @@ private fun CategoryTransactionsScreenContent(
 private fun LeaderboardCard(
     bucket: NoteBucket,
     catVisuals: CategoryVisuals,
+    merchantVisuals: MerchantVisuals?,
     masked: Boolean,
     swipeState: SwipeState,
     onEdit: (Long) -> Unit,
@@ -355,6 +361,7 @@ private fun LeaderboardCard(
                         masked = masked,
                         showIcon = false,
                         horizontalPadding = 0.dp,
+                        merchantVisual = merchantVisuals?.visualFor(transaction.note),
                         onEdit = { onEdit(transaction.id) },
                         onDelete = { onDelete(transaction) }
                     )
@@ -402,6 +409,7 @@ private fun CategoryTransactionsScreenPreview() {
             catColor = Color(0xFF9E9E9E),
             catIcon = Icons.Rounded.Category,
             catVisuals = CategoryVisuals(iconMap = emptyMap(), colorMap = emptyMap()),
+            merchantVisuals = null,
             txFlowFactory = { _, _, _ -> MutableStateFlow(emptyList<Transaction>()).asStateFlow() },
             computeComparisonBase = { _, _, _, _ -> 0L },
             onDeleteTransaction = {},

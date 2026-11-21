@@ -25,6 +25,7 @@ import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
+import com.example.marle.core.ui.components.EntityAvatar
 import com.example.marle.core.ui.components.MaskedAmountText
 
 /**
@@ -39,6 +40,7 @@ fun TransactionRow(
     icon: ImageVector,
     masked: Boolean,
     onClick: () -> Unit,
+    imageModel: Any? = null,
     modifier: Modifier = Modifier,
 ) {
     val colors = FinanceTheme.colors
@@ -50,19 +52,28 @@ fun TransactionRow(
             .clickable(role = Role.Button, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(RoundedCornerShape(Radius.lg))
-                .background(colors.neutralMuted),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = subtitle,
-                tint = colors.textDefault,
-                modifier = Modifier.size(24.dp)
+        if (imageModel != null) {
+            EntityAvatar(
+                imageModel = imageModel,
+                icon = null,
+                background = colors.neutralMuted,
+                size = 48.dp
             )
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(Radius.lg))
+                    .background(colors.neutralMuted),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = subtitle,
+                    tint = colors.textDefault,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
         }
         Spacer(Modifier.width(Spacing.ms))
         Column(modifier = Modifier.weight(1f)) {

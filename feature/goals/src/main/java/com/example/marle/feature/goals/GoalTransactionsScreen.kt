@@ -25,6 +25,7 @@ import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
 import com.example.marle.core.ui.availableColors
 import com.example.marle.core.ui.availableIconsByName
+import com.example.marle.core.ui.MerchantVisuals
 import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.core.ui.components.AppIcon24
 import com.example.marle.core.ui.components.BackIcon
@@ -67,10 +68,12 @@ fun GoalTransactionsScreen(
     LaunchedEffect(goalId) { goal = goalsViewModel.getGoalById(goalId) }
 
     val masked = privacyHideEnabled && privacyHidden
+    val merchantVisuals by financeViewModel.merchantVisuals.collectAsStateWithLifecycle()
 
     GoalTransactionsScreenContent(
         goal = goal,
         masked = masked,
+        merchantVisuals = merchantVisuals,
         txFlowFactory = goalsViewModel::getTransactionsForGoal,
         onDeleteTransaction = financeViewModel::deleteTransaction,
         navController = navController
@@ -81,6 +84,7 @@ fun GoalTransactionsScreen(
 private fun GoalTransactionsScreenContent(
     goal: Goal?,
     masked: Boolean,
+    merchantVisuals: MerchantVisuals?,
     txFlowFactory: (keyword: String) -> Flow<List<Transaction>>,
     onDeleteTransaction: (Transaction) -> Unit,
     navController: NavController
@@ -213,6 +217,7 @@ private fun GoalTransactionsScreenContent(
                                     valueColorOverride = FinanceTheme.colors.textDefault,
                                     contentDescription = null,
                                     masked = masked,
+                                    merchantVisual = merchantVisuals?.visualFor(transaction.note),
                                     onEdit = { navController.navigate(Screen.EditTransaction(transaction.id).route) { launchSingleTop = true } },
                                     onDelete = { onDeleteTransaction(transaction) }
                                 )
@@ -233,6 +238,7 @@ private fun GoalTransactionsScreenPreview() {
         GoalTransactionsScreenContent(
             goal = Goal(id = 1, name = "Отпуск", keyword = "отпуск", targetAmountMinor = 20_000_000L, colorIndex = 0),
             masked = false,
+            merchantVisuals = null,
             txFlowFactory = { _ -> MutableStateFlow(emptyList<Transaction>()).asStateFlow() },
             onDeleteTransaction = {},
             navController = navController

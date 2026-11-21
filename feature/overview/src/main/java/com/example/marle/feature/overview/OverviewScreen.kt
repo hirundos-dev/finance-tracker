@@ -81,6 +81,7 @@ fun OverviewScreen(
     val recentTransactions by viewModel.recentTransactions.collectAsStateWithLifecycle()
     val categories by viewModel.allCategories.collectAsStateWithLifecycle()
     val categoryVisuals = rememberCategoryVisuals(categories, null)
+    val merchantVisuals by viewModel.merchantVisuals.collectAsStateWithLifecycle()
     val cashbackGroups by cashbackViewModel.currentGroups.collectAsStateWithLifecycle()
 
     val currency = LocalCurrency.current
@@ -190,6 +191,7 @@ fun OverviewScreen(
                     transactions = recent,
                     masked = masked,
                     categoryVisuals = categoryVisuals,
+                    merchantVisuals = merchantVisuals,
                     onSeeAll = {
                         navController.navigate(Screen.History.route) { launchSingleTop = true }
                     },

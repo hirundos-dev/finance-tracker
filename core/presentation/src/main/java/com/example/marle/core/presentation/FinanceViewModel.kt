@@ -7,6 +7,7 @@ import androidx.paging.PagingData
 import com.example.marle.data.Category
 import com.example.marle.data.CategoryRepository
 import com.example.marle.data.CategoryTotalWithCount
+import com.example.marle.data.MerchantRepository
 import com.example.marle.data.PeriodSummaryDto
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionRepository
@@ -29,6 +30,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import javax.inject.Inject
 import com.example.marle.core.common.safeLaunch
+import com.example.marle.core.ui.MerchantVisuals
 import com.example.marle.core.ui.R as CoreUiR
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -36,6 +38,7 @@ import com.example.marle.core.ui.R as CoreUiR
 class FinanceViewModel @Inject constructor(
     private val repository: TransactionRepository,
     private val categoryRepository: CategoryRepository,
+    private val merchantRepository: MerchantRepository,
     @ApplicationContext private val context: Context,
     private val eventHelper: EventHelper,
     private val computationDispatcher: CoroutineDispatcher = Dispatchers.Default
@@ -72,6 +75,11 @@ class FinanceViewModel @Inject constructor(
     /** Все категории обоих типов — источник иконок и цветов для строк операций. */
     val allCategories: StateFlow<List<Category>> = allCategoriesFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    /** Оформление мерчантов для подстановки в строки операций по комментарию. */
+    val merchantVisuals: StateFlow<MerchantVisuals?> = merchantRepository.observeAll()
+        .map { MerchantVisuals(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     val allMonthsDisplayData: StateFlow<List<MonthData>?> = combine(
         allMonthsData,

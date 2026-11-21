@@ -6,6 +6,8 @@ import app.cash.turbine.test
 import com.example.marle.data.Category
 import com.example.marle.data.CategoryRepository
 import com.example.marle.data.CategoryTotalWithCount
+import com.example.marle.data.Merchant
+import com.example.marle.data.MerchantRepository
 import com.example.marle.data.MonthCategoryDto
 import com.example.marle.data.MonthTotalDto
 import com.example.marle.data.PeriodSummaryDto
@@ -30,6 +32,7 @@ import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -46,6 +49,7 @@ class FinanceViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
     private lateinit var repository: TransactionRepository
     private lateinit var categoryRepository: CategoryRepository
+    private lateinit var merchantRepository: MerchantRepository
     private lateinit var context: Context
     private lateinit var eventHelper: EventHelper
     private lateinit var viewModel: FinanceViewModel
@@ -64,12 +68,17 @@ class FinanceViewModelTest {
         id = 1, amountMinor = 50_000L, category = "Еда",
         type = TransactionType.EXPENSE, date = 1_721_200_000_000L, note = "обед"
     )
+    private val magnitMerchant = Merchant(
+        id = 7L, name = "Магнит", keywords = "МАГНИТ",
+        imagePath = "merchants/magnit.png"
+    )
 
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
         repository = mockk(relaxed = true)
         categoryRepository = mockk(relaxed = true)
+        merchantRepository = mockk(relaxed = true)
         context = mockk(relaxed = true)
 
         every { context.getString(any()) } returns "stub"
@@ -81,9 +90,10 @@ class FinanceViewModelTest {
         every { categoryRepository.getIncomeCategories() } returns flowOf(listOf(incomeCategory))
         every { repository.getRecentTransactions(FinanceViewModel.RECENT_TRANSACTIONS_LIMIT) } returns
             flowOf(listOf(testTransaction))
+        every { merchantRepository.observeAll() } returns flowOf(emptyList())
 
         eventHelper = EventHelper()
-        viewModel = FinanceViewModel(repository, categoryRepository, context, eventHelper, testDispatcher)
+        viewModel = FinanceViewModel(repository, categoryRepository, merchantRepository, context, eventHelper, testDispatcher)
     }
 
     @After
@@ -118,6 +128,24 @@ class FinanceViewModelTest {
     }
 
     @Test
+    fun `merchantVisuals resolves merchant by note keyword`() = runTest {
+        every { merchantRepository.observeAll() } returns flowOf(listOf(magnitMerchant))
+        val vm = FinanceViewModel(repository, categoryRepository, merchantRepository, context, eventHelper, testDispatcher)
+
+        val visual = vm.merchantVisuals.filterNotNull().first().visualFor("МАГНИТ")
+
+        visual?.imagePath shouldBe magnitMerchant.imagePath
+    }
+
+    @Test
+    fun `merchantVisuals has no match for empty merchant list`() = runTest {
+        every { merchantRepository.observeAll() } returns flowOf(emptyList())
+        val vm = FinanceViewModel(repository, categoryRepository, merchantRepository, context, eventHelper, testDispatcher)
+
+        vm.merchantVisuals.filterNotNull().first().visualFor("МАГНИТ") shouldBe null
+    }
+
+    @Test
     fun `allMonthsData aggregates totals and categories by month`() = runTest {
         // combine(...) захватывает флоу репозитория в момент конструирования VM,
         // поэтому VM создаём после стабов
@@ -130,7 +158,7 @@ class FinanceViewModelTest {
         every { repository.getMonthCategoryTotals() } returns flowOf(
             listOf(MonthCategoryDto(2026, 1, TransactionType.EXPENSE, "Еда", 4_000L, 2))
         )
-        val vm = FinanceViewModel(repository, categoryRepository, context, eventHelper, testDispatcher)
+        val vm = FinanceViewModel(repository, categoryRepository, merchantRepository, context, eventHelper, testDispatcher)
 
         vm.allMonthsData.test {
             var months = awaitItem()
@@ -163,7 +191,7 @@ class FinanceViewModelTest {
         every { repository.getMonthCategoryTotals() } returns flowOf(
             listOf(MonthCategoryDto(2026, 1, TransactionType.EXPENSE, "Еда", 4_000L, 2))
         )
-        val vm = FinanceViewModel(repository, categoryRepository, context, eventHelper, testDispatcher)
+        val vm = FinanceViewModel(repository, categoryRepository, merchantRepository, context, eventHelper, testDispatcher)
 
         vm.allYearsData.test {
             var years = awaitItem()

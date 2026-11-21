@@ -25,7 +25,9 @@ import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.ui.CategoryVisuals
+import com.example.marle.core.ui.MerchantVisuals
 import com.example.marle.core.ui.components.AppHeaderH3
+import com.example.marle.core.ui.components.rememberVisualImageModel
 import com.example.marle.core.ui.LocalCurrency
 import com.example.marle.core.ui.getCategoryIcon
 import com.example.marle.data.Transaction
@@ -43,6 +45,7 @@ fun RecentTransactionsCard(
     transactions: List<Transaction>,
     masked: Boolean,
     categoryVisuals: CategoryVisuals,
+    merchantVisuals: MerchantVisuals?,
     onSeeAll: () -> Unit,
     onTransactionClick: (Transaction) -> Unit,
     modifier: Modifier = Modifier,
@@ -66,12 +69,16 @@ fun RecentTransactionsCard(
             } else {
                 formatMoney(-transaction.amountMinor, showSign = true, currency = currency)
             }
+            val visual = merchantVisuals?.visualFor(transaction.note)
+            val imageModel = if (visual != null) rememberVisualImageModel(visual.imagePath) else null
             TransactionRow(
                 title = transaction.note.ifEmpty { transaction.category },
                 subtitle = transaction.category,
                 amount = amount,
-                icon = categoryVisuals.iconMap[transaction.category]
+                icon = visual?.icon
+                    ?: categoryVisuals.iconMap[transaction.category]
                     ?: getCategoryIcon(transaction.category),
+                imageModel = imageModel,
                 masked = masked,
                 onClick = { onTransactionClick(transaction) }
             )

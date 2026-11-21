@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
 import com.example.marle.core.ui.CategoryVisuals
+import com.example.marle.core.ui.MerchantVisual
 import com.example.marle.core.ui.getCategoryIcon
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
@@ -30,7 +31,8 @@ fun SwipeTransactionRow(
     contentDescription: String? = null,
     masked: Boolean = false,
     showIcon: Boolean = true,
-    horizontalPadding: Dp = 16.dp
+    horizontalPadding: Dp = 16.dp,
+    merchantVisual: MerchantVisual? = null
 ) {
     val amountColor = valueColorOverride
         ?: if (transaction.type == TransactionType.INCOME) FinanceTheme.colors.successDefault
@@ -45,6 +47,28 @@ fun SwipeTransactionRow(
     val cellSubtitle = subtitle ?: transaction.category
     val cellContentDescription = contentDescription ?: transaction.category
 
+    val cellIcon: (@Composable () -> Unit)? = if (showIcon) {
+        {
+            AppIcon24(
+                imageVector = merchantVisual?.icon
+                    ?: categoryVisuals.iconMap[transaction.category]
+                    ?: getCategoryIcon(transaction.category),
+                contentDescription = cellContentDescription,
+                tint = Color.White
+            )
+        }
+    } else null
+
+    val cellImageModel = if (!showIcon) null else if (merchantVisual != null) {
+        rememberVisualImageModel(merchantVisual.imagePath)
+    } else {
+        rememberVisualImageModel(categoryVisuals.imagePathMap[transaction.category])
+    }
+
+    val cellBackground = merchantVisual?.background
+        ?: categoryVisuals.colorMap[transaction.category]
+        ?: FinanceTheme.colors.brandMuted
+
     SwipeButtonLayoutBase(
         swipeKey = transaction.id,
         swipeState = swipeState,
@@ -52,21 +76,9 @@ fun SwipeTransactionRow(
         onDelete = onDelete
     ) {
         UniversalCell(
-            icon = if (showIcon) {
-                {
-                    AppIcon24(
-                        imageVector = categoryVisuals.iconMap[transaction.category]
-                            ?: getCategoryIcon(transaction.category),
-                        contentDescription = cellContentDescription,
-                        tint = Color.White
-                    )
-                }
-            } else null,
-            imageModel = if (showIcon) {
-                rememberVisualImageModel(categoryVisuals.imagePathMap[transaction.category])
-            } else null,
-            iconBackground = categoryVisuals.colorMap[transaction.category]
-                ?: FinanceTheme.colors.brandMuted,
+            icon = cellIcon,
+            imageModel = cellImageModel,
+            iconBackground = cellBackground,
             title = if (transaction.note.isNotEmpty()) transaction.note else transaction.category,
             subtitle = cellSubtitle,
             value = formattedValue,
