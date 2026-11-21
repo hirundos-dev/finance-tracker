@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.marle.feature.settings.R
 import com.example.marle.data.CategoryRepository
+import com.example.marle.data.MerchantRepository
 import com.example.marle.data.UserPreferencesRepository
 import com.example.marle.core.common.FaceDownToggleGate
 import com.example.marle.core.common.Currency
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 import com.example.marle.core.common.safeLaunch
@@ -31,6 +33,7 @@ import com.example.marle.core.ui.R as CoreUiR
 class SettingsViewModel @Inject constructor(
     private val userPreferencesRepository: UserPreferencesRepository,
     private val categoryRepository: CategoryRepository,
+    private val merchantRepository: MerchantRepository,
     @ApplicationContext private val context: Context,
     private val eventHelper: EventHelper
 ) : ViewModel() {
@@ -57,6 +60,14 @@ class SettingsViewModel @Inject constructor(
         categoryRepository.getExpenseCategories(),
         categoryRepository.getIncomeCategories()
     ) { expense, income -> expense.size + income.size }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = 0
+        )
+
+    val merchantsCount: StateFlow<Int> = merchantRepository.observeAll()
+        .map { it.size }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),

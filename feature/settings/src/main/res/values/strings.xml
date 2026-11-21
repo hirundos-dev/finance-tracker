@@ -15,6 +15,13 @@
         <item quantity="many">%1$d элементов</item>
         <item quantity="other">%1$d элемента</item>
     </plurals>
+    <string name="settings_row_merchants">Мерчанты</string>
+    <plurals name="settings_merchants_count">
+        <item quantity="one">%1$d мерчант</item>
+        <item quantity="few">%1$d мерчанта</item>
+        <item quantity="many">%1$d мерчантов</item>
+        <item quantity="other">%1$d мерчанта</item>
+    </plurals>
     <string name="settings_row_privacy">Скрытие балансов</string>
     <string name="settings_row_privacy_subtitle">При повороте телефона экраном вниз</string>
     <string name="settings_row_beta">Бета-тест</string>
@@ -40,4 +47,20 @@
     <string name="settings_save_location">В папке Downloads/marle</string>
     <string name="app_title">Finance Tracker Compose</string>
     <string name="copyright">© 2025</string>
+
+    <!-- Экран списка мерчантов -->
+    <string name="merchants_screen_title">Мерчанты</string>
+    <string name="merchants_search_placeholder">Поиск по названию</string>
+    <string name="merchants_empty_title">Нет мерчантов</string>
+    <string name="merchants_empty_hint">Добавьте мерчант, чтобы помечать операции по ключевым словам</string>
+    <string name="merchants_add_button">Добавить мерчант</string>
+
+    <!-- Форма мерчанта -->
+    <string name="merchant_form_new_title">Новый мерчант</string>
+    <string name="merchant_form_edit_title">Мерчант</string>
+    <string name="merchant_form_name_label">Название</string>
+    <string name="merchant_form_keywords_label">Ключевые слова</string>
+    <string name="merchant_form_keywords_placeholder">например: кофе, такси</string>
+    <string name="merchant_form_delete_title">Удалить мерчант?</string>
+    <string name="merchant_form_delete_message">Мерчант и его оформление будут удалены. Операции не изменятся.</string>
 </resources>

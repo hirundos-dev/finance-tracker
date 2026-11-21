@@ -20,6 +20,7 @@ import androidx.compose.material.icons.rounded.CurrencyExchange
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.RocketLaunch
+import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
@@ -66,6 +67,7 @@ fun SettingsScreen(
     val currency by settingsViewModel.currency.collectAsStateWithLifecycle()
     val lastBackupAtEpochDay by settingsViewModel.lastBackupAtEpochDay.collectAsStateWithLifecycle()
     val categoriesCount by settingsViewModel.categoriesCount.collectAsStateWithLifecycle()
+    val merchantsCount by settingsViewModel.merchantsCount.collectAsStateWithLifecycle()
 
     SettingsScreenContent(
         navController = navController,
@@ -75,6 +77,7 @@ fun SettingsScreen(
         currency = currency,
         lastBackupAtEpochDay = lastBackupAtEpochDay,
         categoriesCount = categoriesCount,
+        merchantsCount = merchantsCount,
         appVersion = settingsViewModel.appVersion,
         onPrivacyHideToggle = { settingsViewModel.setPrivacyHideEnabled(!privacyHideEnabled) }
     )
@@ -90,6 +93,7 @@ private fun SettingsScreenContent(
     currency: Currency,
     lastBackupAtEpochDay: Long,
     categoriesCount: Int,
+    merchantsCount: Int,
     appVersion: String,
     onPrivacyHideToggle: () -> Unit
 ) {
@@ -191,6 +195,16 @@ private fun SettingsScreenContent(
                         onClick = { navController.navigate(Screen.Categories.route) }
                     )
                     SettingsRow(
+                        title = stringResource(R.string.settings_row_merchants),
+                        subtitle = pluralStringResource(
+                            R.plurals.settings_merchants_count,
+                            merchantsCount,
+                            merchantsCount
+                        ),
+                        icon = Icons.Rounded.Storefront,
+                        onClick = { navController.navigate(Screen.Merchants.route) }
+                    )
+                    SettingsRow(
                         title = stringResource(R.string.settings_row_privacy),
                         subtitle = stringResource(R.string.settings_row_privacy_subtitle),
                         icon = Icons.Rounded.VisibilityOff,
@@ -238,6 +252,7 @@ private fun SettingsScreenPreview() {
             currency = Currency.RUB,
             lastBackupAtEpochDay = LocalDate.of(2026, 11, 8).toEpochDay(),
             categoriesCount = 15,
+            merchantsCount = 8,
             appVersion = "1.0",
             onPrivacyHideToggle = {}
         )

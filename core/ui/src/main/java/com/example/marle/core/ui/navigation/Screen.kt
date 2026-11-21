@@ -28,6 +28,8 @@ sealed class Screen(val route: String, val icon: ImageVector? = null) {
     object OverviewBeta : Screen("overview_beta")
     object Cashback : Screen("cashback")
     object AddCashback : Screen("add_cashback")
+    object Merchants : Screen("merchants")
+    object AddMerchant : Screen("add_merchant")
 
     /** Выбор оформления: иконка + цвет или фото. Seed/результат — через SavedStateHandle. */
     object VisualPicker : Screen("visual_picker")
@@ -47,6 +49,12 @@ sealed class Screen(val route: String, val icon: ImageVector? = null) {
     data class EditCategory(val id: Long) : Screen("edit_category/$id") {
         companion object {
             const val routePattern = "edit_category/{id}"
+        }
+    }
+
+    data class EditMerchant(val id: Long) : Screen("edit_merchant/$id") {
+        companion object {
+            const val routePattern = "edit_merchant/{id}"
         }
     }
 

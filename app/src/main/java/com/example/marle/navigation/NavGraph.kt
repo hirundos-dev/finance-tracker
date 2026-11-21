@@ -32,10 +32,13 @@ import com.example.marle.core.presentation.CashbackViewModel
 import com.example.marle.core.presentation.CategoriesViewModel
 import com.example.marle.core.presentation.FinanceViewModel
 import com.example.marle.core.presentation.GoalsViewModel
+import com.example.marle.core.presentation.MerchantViewModel
 import com.example.marle.feature.settings.LanguageViewModel
 import com.example.marle.feature.settings.LanguageScreen
 import com.example.marle.feature.settings.ThemeScreen
 import com.example.marle.feature.settings.SettingsScreen
+import com.example.marle.feature.settings.MerchantsScreen
+import com.example.marle.feature.settings.MerchantFormScreen
 import com.example.marle.feature.reminders.RemindersViewModel
 import com.example.marle.feature.reminders.RemindersScreen
 import com.example.marle.feature.settings.SettingsViewModel
@@ -59,7 +62,8 @@ fun MarleNavGraph(
     goalsViewModel: GoalsViewModel,
     backupViewModel: BackupViewModel,
     settingsViewModel: SettingsViewModel,
-    cashbackViewModel: CashbackViewModel
+    cashbackViewModel: CashbackViewModel,
+    merchantViewModel: MerchantViewModel
 ) {
     NavHost(
         navController = navController,
@@ -238,6 +242,26 @@ fun MarleNavGraph(
                     categoriesViewModel = categoriesViewModel,
                     navController = navController
                 )
+
+                MarleDestination.MERCHANTS -> MerchantsScreen(
+                    merchantViewModel = merchantViewModel,
+                    navController = navController
+                )
+
+                MarleDestination.ADD_MERCHANT -> MerchantFormScreen(
+                    merchantId = null,
+                    merchantViewModel = merchantViewModel,
+                    navController = navController
+                )
+
+                MarleDestination.EDIT_MERCHANT -> {
+                    val id = backStackEntry.arguments?.getLong("id") ?: return@marleScreens
+                    MerchantFormScreen(
+                        merchantId = id,
+                        merchantViewModel = merchantViewModel,
+                        navController = navController
+                    )
+                }
 
                 MarleDestination.ADD_GOAL -> AddGoalScreen(
                     goalsViewModel = goalsViewModel,

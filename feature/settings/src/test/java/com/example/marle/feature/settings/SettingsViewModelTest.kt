@@ -5,6 +5,8 @@ import android.hardware.Sensor
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import com.example.marle.data.CategoryRepository
+import com.example.marle.data.Merchant
+import com.example.marle.data.MerchantRepository
 import com.example.marle.data.UserPreferencesRepository
 import com.example.marle.core.common.EventHelper
 import com.example.marle.core.common.SnackbarType
@@ -20,6 +22,7 @@ import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -36,6 +39,7 @@ class SettingsViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
     private lateinit var repository: UserPreferencesRepository
     private lateinit var categoryRepository: CategoryRepository
+    private lateinit var merchantRepository: MerchantRepository
     private lateinit var context: Context
     private lateinit var eventHelper: EventHelper
     private lateinit var viewModel: SettingsViewModel
@@ -45,13 +49,21 @@ class SettingsViewModelTest {
         Dispatchers.setMain(testDispatcher)
         repository = mockk(relaxed = true)
         categoryRepository = mockk(relaxed = true)
+        merchantRepository = mockk(relaxed = true)
         every { repository.privacyHideEnabled } returns MutableStateFlow(false)
         every { repository.privacyHintNever } returns MutableStateFlow(false)
+        every { merchantRepository.observeAll() } returns flowOf(
+            listOf(
+                Merchant(id = 1, name = "Пятёрочка"),
+                Merchant(id = 2, name = "Магнит"),
+                Merchant(id = 3, name = "Ozon")
+            )
+        )
         context = mockk(relaxed = true)
         every { context.getSystemService(Context.SENSOR_SERVICE) } returns null
         every { context.getString(any()) } returns "stub"
         eventHelper = EventHelper()
-        viewModel = SettingsViewModel(repository, categoryRepository, context, eventHelper)
+        viewModel = SettingsViewModel(repository, categoryRepository, merchantRepository, context, eventHelper)
     }
 
     @After
@@ -64,6 +76,16 @@ class SettingsViewModelTest {
         viewModel.privacyHideEnabled.value shouldBe false
         viewModel.privacyHintNever.value shouldBe false
         viewModel.privacyHidden.value shouldBe false
+    }
+
+    @Test
+    fun `merchantsCount reflects merchant repository state`() = runTest {
+        val job = launch { viewModel.merchantsCount.collect { } }
+        runCurrent()
+
+        viewModel.merchantsCount.value shouldBe 3
+
+        job.cancel()
     }
 
     @Test
@@ -95,7 +117,7 @@ class SettingsViewModelTest {
     fun `privacyHideEnabled reflects repository state`() = runTest {
         val stateFlow = MutableStateFlow(false)
         every { repository.privacyHideEnabled } returns stateFlow
-        val vm = SettingsViewModel(repository, categoryRepository, context, eventHelper)
+        val vm = SettingsViewModel(repository, categoryRepository, merchantRepository, context, eventHelper)
 
         val job = launch { vm.privacyHideEnabled.collect { } }
         runCurrent()
@@ -129,7 +151,7 @@ class SettingsViewModelTest {
         every { sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY) } returns mockk<Sensor>(relaxed = true)
         val stateFlow = MutableStateFlow(false)
         every { repository.privacyHideEnabled } returns stateFlow
-        val vm = SettingsViewModel(repository, categoryRepository, context, eventHelper)
+        val vm = SettingsViewModel(repository, categoryRepository, merchantRepository, context, eventHelper)
 
         vm.onAppBackgrounded()
         stateFlow.value = true
@@ -154,7 +176,7 @@ class SettingsViewModelTest {
         every { sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY) } returns mockk<Sensor>(relaxed = true)
         val stateFlow = MutableStateFlow(false)
         every { repository.privacyHideEnabled } returns stateFlow
-        val vm = SettingsViewModel(repository, categoryRepository, context, eventHelper)
+        val vm = SettingsViewModel(repository, categoryRepository, merchantRepository, context, eventHelper)
 
         vm.onAppForegrounded()
         stateFlow.value = true

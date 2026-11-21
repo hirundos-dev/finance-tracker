@@ -13,6 +13,11 @@
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d items</item>
     </plurals>
+    <string name="settings_row_merchants">Merchants</string>
+    <plurals name="settings_merchants_count">
+        <item quantity="one">%1$d merchant</item>
+        <item quantity="other">%1$d merchants</item>
+    </plurals>
     <string name="settings_row_privacy">Hide balances</string>
     <string name="settings_row_privacy_subtitle">When the phone is face down</string>
     <string name="settings_row_beta">Beta testing</string>
@@ -38,4 +43,20 @@
     <string name="settings_save_location">In Downloads/marle folder</string>
     <string name="app_title">Finance Tracker Compose</string>
     <string name="copyright">© 2025</string>
+
+    <!-- Merchant list screen -->
+    <string name="merchants_screen_title">Merchants</string>
+    <string name="merchants_search_placeholder">Search by name</string>
+    <string name="merchants_empty_title">No merchants</string>
+    <string name="merchants_empty_hint">Add a merchant to label transactions by keywords</string>
+    <string name="merchants_add_button">Add merchant</string>
+
+    <!-- Merchant form -->
+    <string name="merchant_form_new_title">New merchant</string>
+    <string name="merchant_form_edit_title">Merchant</string>
+    <string name="merchant_form_name_label">Name</string>
+    <string name="merchant_form_keywords_label">Keywords</string>
+    <string name="merchant_form_keywords_placeholder">e.g. coffee, taxi</string>
+    <string name="merchant_form_delete_title">Delete merchant?</string>
+    <string name="merchant_form_delete_message">The merchant and its visual will be removed. Transactions stay unchanged.</string>
 </resources>

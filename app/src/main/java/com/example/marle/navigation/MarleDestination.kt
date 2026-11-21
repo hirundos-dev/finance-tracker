@@ -50,6 +50,9 @@ internal enum class MarleDestination(
     EDIT_CATEGORY(Screen.EditCategory.routePattern, longArgument("id")),
     ADD_CATEGORY(Screen.AddCategory.route),
     ADD_GOAL(Screen.AddGoal.route),
+    MERCHANTS(Screen.Merchants.route),
+    ADD_MERCHANT(Screen.AddMerchant.route),
+    EDIT_MERCHANT(Screen.EditMerchant.routePattern, longArgument("id")),
     EDIT_GOAL(Screen.EditGoal.routePattern, longArgument("id")),
     GOAL_TRANSACTIONS(Screen.GoalTransactions.routePattern, longArgument("goalId"))
 }
