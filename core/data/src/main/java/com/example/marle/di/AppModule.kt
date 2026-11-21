@@ -17,9 +17,11 @@ import com.example.marle.data.CategoryRepositoryImpl
 import com.example.marle.data.FinanceDatabase
 import com.example.marle.data.FinanceDatabase.Companion.seedDefaultCategory
 import com.example.marle.data.FinanceDatabase.Companion.seedCashbackPresets
+import com.example.marle.data.FinanceDatabase.Companion.seedMerchants
 import com.example.marle.data.GoalDao
 import com.example.marle.data.GoalRepository
 import com.example.marle.data.GoalRepositoryImpl
+import com.example.marle.data.MerchantDao
 import com.example.marle.data.TransactionDao
 import com.example.marle.data.TransactionRepository
 import com.example.marle.data.TransactionRepositoryImpl
@@ -50,6 +52,7 @@ object AppModule {
         )
             .addCallback(seedDefaultCategory)
             .addCallback(seedCashbackPresets)
+            .addCallback(seedMerchants)
             .addMigrations(*FinanceDatabase.allMigrations())
             .build()
     }
@@ -72,6 +75,11 @@ object AppModule {
     @Provides
     fun provideCashbackDao(database: FinanceDatabase): CashbackDao {
         return database.cashbackDao()
+    }
+
+    @Provides
+    fun provideMerchantDao(database: FinanceDatabase): MerchantDao {
+        return database.merchantDao()
     }
 
     @Provides

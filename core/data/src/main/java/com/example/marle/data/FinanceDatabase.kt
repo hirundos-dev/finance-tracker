@@ -15,9 +15,10 @@ import com.example.marle.core.common.toMinorUnits
         Goal::class,
         Bank::class,
         CashbackCategory::class,
-        CashbackEntry::class
+        CashbackEntry::class,
+        Merchant::class
     ],
-    version = 19,
+    version = 20,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -26,6 +27,7 @@ abstract class FinanceDatabase : RoomDatabase() {
     abstract fun categoryDao(): CategoryDao
     abstract fun goalDao(): GoalDao
     abstract fun cashbackDao(): CashbackDao
+    abstract fun merchantDao(): MerchantDao
 
     companion object {
         const val DEFAULT_INCOME_CATEGORY = "Доход"
@@ -447,6 +449,27 @@ abstract class FinanceDatabase : RoomDatabase() {
         }
 
         /**
+         * 19 -> 20: справочник мерчантов. Новая таблица и уникальный индекс по
+         * имени; `transactions` не затрагивается — мерчант определяется по
+         * комментарию динамически. Засев тот же, что и на свежей установке:
+         * `INSERT OR IGNORE` не трогает строки пользователя.
+         */
+        val MIGRATION_19_20 = object : Migration(19, 20) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `merchants` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`name` TEXT NOT NULL, `keywords` TEXT NOT NULL, `iconName` TEXT NOT NULL, " +
+                        "`colorIndex` INTEGER NOT NULL, `imagePath` TEXT NOT NULL, `presetKey` TEXT NOT NULL, " +
+                        "`isCustom` INTEGER NOT NULL, `sortOrder` INTEGER NOT NULL)"
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_merchants_name` ON `merchants` (`name`)"
+                )
+                merchantSeedSql().forEach(db::execSQL)
+            }
+        }
+
+        /**
          * Все миграции в порядке применения — единственный список, чтобы
          * `AppModule` и тесты не расходились (раньше список жил только в DI,
          * и тест «свежая установка = обновление» не мог открыть боевую БД).
@@ -455,7 +478,7 @@ abstract class FinanceDatabase : RoomDatabase() {
             MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6,
             MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11,
             MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16,
-            MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19
+            MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20
         )
 
         val seedDefaultCategory = object : RoomDatabase.Callback() {
@@ -479,6 +502,14 @@ abstract class FinanceDatabase : RoomDatabase() {
             override fun onCreate(db: SupportSQLiteDatabase) {
                 super.onCreate(db)
                 cashbackSeedSql(withVisuals = true).forEach(db::execSQL)
+            }
+        }
+
+        /** Свежая установка: тот же набор, что засевает [MIGRATION_19_20]. */
+        val seedMerchants = object : RoomDatabase.Callback() {
+            override fun onCreate(db: SupportSQLiteDatabase) {
+                super.onCreate(db)
+                merchantSeedSql().forEach(db::execSQL)
             }
         }
 

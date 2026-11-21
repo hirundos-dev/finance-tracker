@@ -1,11 +1,14 @@
 package com.example.marle.data
 
+import android.database.sqlite.SQLiteConstraintException
+import androidx.room.Room
 import androidx.room.testing.MigrationTestHelper
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import org.junit.Rule
 import org.junit.Test
@@ -635,6 +638,86 @@ class MigrationTest {
             c.getInt(0) shouldBe cashbackCategoryPresets.size + 1
         }
 
+        db.close()
+    }
+
+    private fun SupportSQLiteDatabase.readMerchantRows(): List<Triple<String, String, String>> =
+        query("SELECT name, presetKey, keywords FROM merchants").use { c ->
+            val rows = mutableListOf<Triple<String, String, String>>()
+            while (c.moveToNext()) {
+                rows += Triple(c.getString(0), c.getString(1), c.getString(2))
+            }
+            rows
+        }
+
+    private fun SupportSQLiteDatabase.readTransactionsDdl(): String =
+        query("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'transactions'").use { c ->
+            if (c.moveToFirst()) c.getString(0) else ""
+        }
+
+    /**
+     * Оба пути — свежая установка (Room создаёт схему 20 и зовёт колбэки) и
+     * обновление с 19 (MIGRATION_19_20) — обязаны дать один и тот же набор
+     * мерчантов. `transactions` при этом не меняется ни в одном из путей.
+     */
+    @Test
+    fun merchants_table_created_and_seeded_on_fresh_install_and_upgrade() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val freshDbName = "${TEST_DB}-merchants-fresh"
+        context.deleteDatabase(freshDbName)
+
+        val fresh = Room.databaseBuilder(context, FinanceDatabase::class.java, freshDbName)
+            .addMigrations(*FinanceDatabase.allMigrations())
+            .addCallback(FinanceDatabase.seedDefaultCategory)
+            .addCallback(FinanceDatabase.seedCashbackPresets)
+            .addCallback(FinanceDatabase.seedMerchants)
+            .allowMainThreadQueries()
+            .build()
+        val freshRows = fresh.openHelper.readableDatabase.readMerchantRows()
+        val freshTransactionsDdl = fresh.openHelper.readableDatabase.readTransactionsDdl()
+        fresh.close()
+
+        var transactionsDdlBefore = ""
+        helper.createDatabase(TEST_DB, 19).apply {
+            transactionsDdlBefore = readTransactionsDdl()
+            close()
+        }
+        val upgraded = helper.runMigrationsAndValidate(
+            TEST_DB, 20, true, *FinanceDatabase.allMigrations()
+        )
+        val upgradedRows = upgraded.readMerchantRows()
+        val upgradedTransactionsDdl = upgraded.readTransactionsDdl()
+        upgraded.close()
+
+        listOf(freshRows, upgradedRows).forEach { rows ->
+            rows.size shouldBe merchantPresets.size
+            rows.map { it.first }.toSet() shouldBe merchantPresets.map { it.name }.toSet()
+            rows.forEach { (name, presetKey, keywords) ->
+                name.isEmpty() shouldBe false
+                presetKey.isEmpty() shouldBe false
+                keywords.isEmpty() shouldBe false
+            }
+        }
+        upgradedRows.toSet() shouldBe freshRows.toSet()
+        // схема операций не тронута ни свежим созданием, ни миграцией
+        freshTransactionsDdl shouldBe transactionsDdlBefore
+        upgradedTransactionsDdl shouldBe transactionsDdlBefore
+        transactionsDdlBefore.isEmpty() shouldBe false
+    }
+
+    @Test
+    fun merchant_name_is_unique() {
+        helper.createDatabase(TEST_DB, 19).close()
+        val db = helper.runMigrationsAndValidate(
+            TEST_DB, 20, true, *FinanceDatabase.allMigrations()
+        )
+        val existingName = merchantPresets.first().name
+        shouldThrow<SQLiteConstraintException> {
+            db.execSQL(
+                "INSERT INTO merchants(name, keywords, iconName, colorIndex, imagePath, presetKey, isCustom, sortOrder) " +
+                    "VALUES ('$existingName', 'дубль', 'ShoppingCart', 0, '', 'custom', 1, 0)"
+            )
+        }
         db.close()
     }
 }
