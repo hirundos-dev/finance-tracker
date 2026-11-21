@@ -857,6 +857,60 @@ class BackupViewModelTest {
     }
 
     @Test
+    fun `restore_without_merchants_section_passes_null`() = runTest {
+        // То, что парсер возвращает для CSV без секции #MERCHANTS:
+        // hasMerchants = false и пустой merchants — оба значения по умолчанию.
+        every { CSVHelper.importFromCSV(any()) } returns BackupData(
+            categories = listOf(testCategory),
+            transactions = listOf(testTransaction)
+        )
+        every { contentResolver.openInputStream(any()) } returns
+            ByteArrayInputStream("#FINANCETRACKER BACKUP".toByteArray())
+
+        viewModel.importFile(mockk<Uri>(), ImportMode.RESTORE)
+        awaitImportCompletion()
+
+        // null — это «пересеять предустановки»; подмена на emptyList() удалила бы всех мерчантов.
+        coVerify {
+            restoreRepository.replaceAll(
+                categories = listOf(testCategory),
+                transactions = listOf(testTransaction),
+                goals = emptyList(),
+                cashback = null,
+                cashbackFrom = any(),
+                merchants = isNull()
+            )
+        }
+    }
+
+    @Test
+    fun `restore_with_empty_merchants_section_passes_empty_list`() = runTest {
+        // Секция #MERCHANTS есть, но строк в ней нет: hasMerchants = true, список пуст.
+        every { CSVHelper.importFromCSV(any()) } returns BackupData(
+            categories = listOf(testCategory),
+            merchants = emptyList(),
+            hasMerchants = true
+        )
+        every { contentResolver.openInputStream(any()) } returns
+            ByteArrayInputStream("#FINANCETRACKER BACKUP".toByteArray())
+
+        viewModel.importFile(mockk<Uri>(), ImportMode.RESTORE)
+        awaitImportCompletion()
+
+        // Пустой список не должен превращаться в null — это другая семантика replaceAll.
+        coVerify {
+            restoreRepository.replaceAll(
+                categories = listOf(testCategory),
+                transactions = emptyList(),
+                goals = emptyList(),
+                cashback = null,
+                cashbackFrom = any(),
+                merchants = emptyList()
+            )
+        }
+    }
+
+    @Test
     fun `import_skips_existing_merchant_names`() = runTest {
         val existing = Merchant(name = "Уже есть", keywords = "старое")
         val fresh = Merchant(name = "Новый", keywords = "новое")
