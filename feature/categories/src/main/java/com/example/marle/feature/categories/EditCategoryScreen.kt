@@ -29,6 +29,7 @@ import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.ModalCard
 import com.example.marle.core.ui.components.ModalCardAction
 import com.example.marle.core.ui.components.ModalHero
+import com.example.marle.core.ui.components.VisualSelectionRow
 import com.example.marle.core.ui.VisualSelection
 import com.example.marle.core.ui.haptics.LocalHaptics
 import com.example.marle.core.ui.openVisualPicker

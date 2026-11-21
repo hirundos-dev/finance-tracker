@@ -100,6 +100,16 @@
     <string name="cashback_category_travel">Путешествия</string>
     <string name="cashback_category_all">Все траты</string>
 
+    <!-- Мерчанты: подписи предустановок по presetKey. -->
+    <string name="merchant_preset_pyaterochka">Пятёрочка</string>
+    <string name="merchant_preset_magnit">Магнит</string>
+    <string name="merchant_preset_pharmacy">Аптека</string>
+    <string name="merchant_preset_ozon">Ozon</string>
+    <string name="merchant_preset_wildberries">Wildberries</string>
+    <string name="merchant_preset_yandex_taxi">Яндекс Такси</string>
+    <string name="merchant_preset_coffee">Кофе</string>
+    <string name="merchant_preset_gas_station">АЗС</string>
+
     <!-- Пикер оформления сущности: иконка, цвет или фото. -->
     <string name="visual_picker_title">Оформление</string>
     <string name="visual_picker_icon_title">Иконка и цвет</string>

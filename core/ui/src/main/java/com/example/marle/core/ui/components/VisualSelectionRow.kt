@@ -1,4 +1,4 @@
-package com.example.marle.feature.categories
+package com.example.marle.core.ui.components
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,19 +11,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.marle.core.ui.R as CoreUiR
 import com.example.marle.core.ui.availableColors
 import com.example.marle.core.ui.availableIconsByName
-import com.example.marle.core.ui.components.Button
-import com.example.marle.core.ui.components.ButtonSize
-import com.example.marle.core.ui.components.ButtonVariant
-import com.example.marle.core.ui.components.EntityAvatar
-import com.example.marle.core.ui.components.rememberPickedImageModel
-import com.example.marle.core.ui.components.rememberVisualImageModel
-import com.example.marle.core.ui.R as CoreUiR
 
 /** Превью выбранного оформления и вход в пикер — один блок на формы добавления и правки. */
 @Composable
-internal fun VisualSelectionRow(
+fun VisualSelectionRow(
     iconName: String,
     colorIndex: Int,
     imagePath: String,

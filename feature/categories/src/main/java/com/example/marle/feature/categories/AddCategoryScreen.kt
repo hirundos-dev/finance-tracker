@@ -41,6 +41,7 @@ import com.example.marle.core.ui.components.ButtonBar
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
 import com.example.marle.core.ui.components.CustomNavigationBar
+import com.example.marle.core.ui.components.VisualSelectionRow
 import com.example.marle.data.TransactionType
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
