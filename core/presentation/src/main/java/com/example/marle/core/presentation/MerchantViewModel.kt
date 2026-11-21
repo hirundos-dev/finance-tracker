@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
+import java.util.Locale
 import javax.inject.Inject
 
 @HiltViewModel
@@ -149,7 +150,7 @@ class MerchantViewModel @Inject constructor(
 
     private fun normalizeKeywords(raw: String): String = raw
         .split(',', ';', '\n')
-        .map { it.trim().lowercase() }
+        .map { it.trim().lowercase(Locale.ROOT) }
         .filter { it.isNotBlank() }
         .distinct()
         .joinToString(", ")

@@ -26,6 +26,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import java.util.Locale
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MerchantViewModelTest {
@@ -84,6 +85,18 @@ class MerchantViewModelTest {
                         it.isCustom &&
                         it.imagePath.isEmpty()
             })
+        }
+    }
+
+    @Test
+    fun `add lowercases latin I via Locale ROOT under Turkish default locale`() = runTest {
+        val originalLocale = Locale.getDefault()
+        Locale.setDefault(Locale.forLanguageTag("tr-TR"))
+        try {
+            viewModel.add("Market", "I")
+            coVerify { merchantRepository.add(match { it.keywords == "i" }) }
+        } finally {
+            Locale.setDefault(originalLocale)
         }
     }
 

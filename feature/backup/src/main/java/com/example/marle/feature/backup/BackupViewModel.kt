@@ -416,8 +416,7 @@ class BackupViewModel @Inject constructor(
                 continue
             }
             try {
-                merchantRepository.addIgnore(merchant.copy(id = 0))
-                insertedMerchants++
+                if (merchantRepository.addIgnore(merchant.copy(id = 0)) != -1L) insertedMerchants++
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) { }

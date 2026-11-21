@@ -933,6 +933,27 @@ class BackupViewModelTest {
         verify { context.getString(R.string.settings_import_merchants_skipped, 1) }
     }
 
+    @Test
+    fun `import does not count merchant ignored by repository`() = runTest {
+        val merchant = Merchant(name = "Дубль", keywords = "дубль")
+        every { CSVHelper.importFromCSV(any()) } returns BackupData(
+            transactions = listOf(testTransaction),
+            merchants = listOf(merchant),
+            hasMerchants = true
+        )
+        every { contentResolver.openInputStream(any()) } returns
+            ByteArrayInputStream("#FINANCETRACKER BACKUP".toByteArray())
+        coEvery { repository.insertAllOrIgnore(any()) } returns listOf(1L)
+        coEvery { merchantRepository.findByName(merchant.name) } returns null
+        coEvery { merchantRepository.addIgnore(any()) } returns -1L
+
+        viewModel.importFile(mockk<Uri>(), ImportMode.IMPORT)
+        awaitImportCompletion()
+
+        coVerify(exactly = 1) { merchantRepository.addIgnore(merchant.copy(id = 0)) }
+        verify(exactly = 0) { context.getString(R.string.settings_import_merchants, any()) }
+    }
+
     // Регрессия: подписка на isImporting идёт уже после завершения импорта —
     // StateFlow отдаёт конечное false, ждать второго эмита нечего.
     @Test
