@@ -15,6 +15,8 @@ import com.example.marle.data.Category
 import com.example.marle.data.CategoryRepository
 import com.example.marle.data.Goal
 import com.example.marle.data.GoalRepository
+import com.example.marle.data.Merchant
+import com.example.marle.data.MerchantRepository
 import com.example.marle.data.RestoreReport
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionRepository
@@ -57,6 +59,7 @@ class BackupViewModelTest {
     private lateinit var repository: TransactionRepository
     private lateinit var categoryRepository: CategoryRepository
     private lateinit var goalRepository: GoalRepository
+    private lateinit var merchantRepository: MerchantRepository
     private lateinit var restoreRepository: BackupRestoreRepository
     private lateinit var context: Context
     private lateinit var contentResolver: ContentResolver
@@ -107,6 +110,7 @@ class BackupViewModelTest {
         repository = mockk(relaxed = true)
         categoryRepository = mockk(relaxed = true)
         goalRepository = mockk(relaxed = true)
+        merchantRepository = mockk(relaxed = true)
         restoreRepository = mockk(relaxed = true)
         context = mockk(relaxed = true)
         contentResolver = mockk(relaxed = true)
@@ -141,7 +145,7 @@ class BackupViewModelTest {
         every { userPreferencesRepository.backupThresholdDays } returns flowOf(30)
         coEvery { cashbackRepository.getBackupSnapshot(any()) } returns CashbackBackupData()
 
-        coEvery { restoreRepository.replaceAll(any(), any(), any(), any(), any()) } returns
+        coEvery { restoreRepository.replaceAll(any(), any(), any(), any(), any(), any()) } returns
             RestoreReport(
                 categoriesCount = 1,
                 transactionsCount = 1,
@@ -153,6 +157,7 @@ class BackupViewModelTest {
             repository,
             categoryRepository,
             goalRepository,
+            merchantRepository,
             restoreRepository,
             context,
             eventHelper,
@@ -173,7 +178,7 @@ class BackupViewModelTest {
 
     @Test
     fun `exportCSV sets isExportingCSV true then false`() = runTest {
-        every { CSVHelper.exportToCSV(any(), any(), any(), any(), any()) } returns "backup.csv"
+        every { CSVHelper.exportToCSV(any(), any(), any(), any(), any(), any()) } returns "backup.csv"
 
         viewModel.isExportingCSV.test {
             awaitItem() shouldBe false
@@ -186,7 +191,7 @@ class BackupViewModelTest {
 
     @Test
     fun `exportCSV sends success snackbar`() = runTest {
-        every { CSVHelper.exportToCSV(any(), any(), any(), any(), any()) } returns "backup.csv"
+        every { CSVHelper.exportToCSV(any(), any(), any(), any(), any(), any()) } returns "backup.csv"
 
         viewModel.events.test {
             viewModel.exportCSV()
@@ -199,7 +204,7 @@ class BackupViewModelTest {
 
     @Test
     fun `exportJSON sets isExportingJSON true then false`() = runTest {
-        every { BackupManager.exportToJSON(any(), any(), any(), any(), any(), any()) } returns "backup.json"
+        every { BackupManager.exportToJSON(any(), any(), any(), any(), any(), any(), any()) } returns "backup.json"
 
         viewModel.isExportingJSON.test {
             awaitItem() shouldBe false
@@ -232,7 +237,8 @@ class BackupViewModelTest {
                 transactions = listOf(testTransaction),
                 goals = listOf(testGoal),
                 cashback = any(),
-                cashbackFrom = any()
+                cashbackFrom = any(),
+                merchants = any()
             )
         }
         coVerify(exactly = 0) { repository.clearAll() }
@@ -311,7 +317,8 @@ class BackupViewModelTest {
                 transactions = listOf(testTransaction),
                 goals = emptyList(),
                 cashback = any(),
-                cashbackFrom = any()
+                cashbackFrom = any(),
+                merchants = any()
             )
         }
     }
@@ -405,7 +412,7 @@ class BackupViewModelTest {
             cancelAndIgnoreRemainingEvents()
         }
 
-        coVerify(exactly = 0) { restoreRepository.replaceAll(any(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) { restoreRepository.replaceAll(any(), any(), any(), any(), any(), any()) }
         coVerify(exactly = 0) { userPreferencesRepository.setLastBackupAtEpochDay(any()) }
     }
 
@@ -415,7 +422,7 @@ class BackupViewModelTest {
             BackupData(transactions = listOf(testTransaction))
         every { contentResolver.openInputStream(any()) } returns
             ByteArrayInputStream("{}".toByteArray())
-        coEvery { restoreRepository.replaceAll(any(), any(), any(), any(), any()) } throws
+        coEvery { restoreRepository.replaceAll(any(), any(), any(), any(), any(), any()) } throws
             IllegalStateException("transaction rolled back")
 
         val uri = mockk<Uri>()
@@ -432,7 +439,7 @@ class BackupViewModelTest {
 
     @Test
     fun `exportCSV success records last backup date`() = runTest {
-        every { CSVHelper.exportToCSV(any(), any(), any(), any(), any()) } returns "backup.csv"
+        every { CSVHelper.exportToCSV(any(), any(), any(), any(), any(), any()) } returns "backup.csv"
 
         viewModel.isExportingCSV.test {
             awaitItem() shouldBe false
@@ -447,7 +454,7 @@ class BackupViewModelTest {
 
     @Test
     fun `exportCSV failure does not record last backup date`() = runTest {
-        every { CSVHelper.exportToCSV(any(), any(), any(), any(), any()) } returns null
+        every { CSVHelper.exportToCSV(any(), any(), any(), any(), any(), any()) } returns null
 
         viewModel.isExportingCSV.test {
             awaitItem() shouldBe false
@@ -462,7 +469,7 @@ class BackupViewModelTest {
 
     @Test
     fun `exportJSON success records last backup date`() = runTest {
-        every { BackupManager.exportToJSON(any(), any(), any(), any(), any(), any()) } returns "backup.json"
+        every { BackupManager.exportToJSON(any(), any(), any(), any(), any(), any(), any()) } returns "backup.json"
 
         viewModel.isExportingJSON.test {
             awaitItem() shouldBe false
@@ -496,7 +503,7 @@ class BackupViewModelTest {
 
     @Test
     fun `exportXLSX sets isExportingXLSX true then false`() = runTest {
-        every { XlsxHelper.exportToXlsx(any(), any(), any(), any(), any()) } returns "backup.xlsx"
+        every { XlsxHelper.exportToXlsx(any(), any(), any(), any(), any(), any()) } returns "backup.xlsx"
 
         viewModel.isExportingXLSX.test {
             awaitItem() shouldBe false
@@ -526,7 +533,8 @@ class BackupViewModelTest {
                 transactions = listOf(testTransaction),
                 goals = emptyList(),
                 cashback = any(),
-                cashbackFrom = any()
+                cashbackFrom = any(),
+                merchants = any()
             )
         }
         coVerify(exactly = 0) { CSVHelper.importFromCSV(any()) }
@@ -536,7 +544,7 @@ class BackupViewModelTest {
     @Test
     fun `exportJSON with images writes zip backup`() = runTest {
         includeImages.value = true
-        every { BackupManager.buildJSON(any(), any(), any(), any(), any()) } returns "{}"
+        every { BackupManager.buildJSON(any(), any(), any(), any(), any(), any()) } returns "{}"
         every { BackupManager.exportToZip(any(), any(), any()) } returns "backup.zip"
 
         viewModel.isExportingJSON.test {
@@ -549,7 +557,7 @@ class BackupViewModelTest {
 
         verify { BackupManager.exportToZip(context, "{}", visualsDir) }
         verify(exactly = 0) {
-            BackupManager.exportToJSON(any(), any(), any(), any(), any(), any())
+            BackupManager.exportToJSON(any(), any(), any(), any(), any(), any(), any())
         }
     }
 
@@ -581,7 +589,8 @@ class BackupViewModelTest {
                 transactions = listOf(testTransaction),
                 goals = emptyList(),
                 cashback = any(),
-                cashbackFrom = any()
+                cashbackFrom = any(),
+                merchants = any()
             )
         }
         coVerify(exactly = 0) { XlsxHelper.importFromXlsx(any()) }
@@ -602,7 +611,7 @@ class BackupViewModelTest {
         every { userPreferencesRepository.backupRemindersEnabled } returns flowOf(true)
         every { userPreferencesRepository.idleThresholdDays } returns flowOf(5)
         every { userPreferencesRepository.backupThresholdDays } returns flowOf(21)
-        every { BackupManager.exportToJSON(any(), any(), any(), any(), any(), any()) } returns "backup.json"
+        every { BackupManager.exportToJSON(any(), any(), any(), any(), any(), any(), any()) } returns "backup.json"
 
         viewModel.isExportingJSON.test {
             awaitItem() shouldBe false
@@ -629,7 +638,8 @@ class BackupViewModelTest {
                 transactions = any(),
                 goals = any(),
                 cashback = snapshot,
-                settings = expectedSettings
+                settings = expectedSettings,
+                merchants = any()
             )
         }
     }
@@ -724,14 +734,15 @@ class BackupViewModelTest {
                 transactions = emptyList(),
                 goals = emptyList(),
                 cashback = nonEmptyCashback,
-                cashbackFrom = any()
+                cashbackFrom = any(),
+                merchants = any()
             )
         }
     }
 
     @Test
     fun `cashback count sends a separate snackbar`() = runTest {
-        coEvery { restoreRepository.replaceAll(any(), any(), any(), any(), any()) } returns
+        coEvery { restoreRepository.replaceAll(any(), any(), any(), any(), any(), any()) } returns
             RestoreReport(
                 categoriesCount = 1,
                 transactionsCount = 1,
@@ -782,7 +793,8 @@ class BackupViewModelTest {
                 transactions = listOf(testTransaction),
                 goals = emptyList(),
                 cashback = null,
-                cashbackFrom = any()
+                cashbackFrom = any(),
+                merchants = any()
             )
         }
     }
@@ -807,6 +819,66 @@ class BackupViewModelTest {
         coVerify(exactly = 0) { userPreferencesRepository.setIdleThresholdDays(any()) }
     }
 
+    // ===== Мерчанты =====
+
+    @Test
+    fun `stale_merchant_image_path_is_cleared`() = runTest {
+        val merchant = Merchant(
+            name = "ТестМаг",
+            keywords = "тест",
+            iconName = "Storefront",
+            colorIndex = 3,
+            imagePath = "11111111-2222-3333-4444-555555555555.jpg",
+            isCustom = true
+        )
+        every { CSVHelper.importFromCSV(any()) } returns BackupData(
+            categories = listOf(testCategory),
+            merchants = listOf(merchant),
+            hasMerchants = true
+        )
+        every { contentResolver.openInputStream(any()) } returns
+            ByteArrayInputStream("#FINANCETRACKER BACKUP".toByteArray())
+        val emptyVisualsDir = File(visualsDir, "stale-path-${System.nanoTime()}").apply { mkdirs() }
+        every { visualStore.directory } returns emptyVisualsDir
+
+        viewModel.importFile(mockk<Uri>(), ImportMode.RESTORE)
+        awaitImportCompletion()
+
+        coVerify {
+            restoreRepository.replaceAll(
+                categories = listOf(testCategory),
+                transactions = emptyList(),
+                goals = emptyList(),
+                cashback = null,
+                cashbackFrom = any(),
+                merchants = listOf(merchant.copy(imagePath = ""))
+            )
+        }
+    }
+
+    @Test
+    fun `import_skips_existing_merchant_names`() = runTest {
+        val existing = Merchant(name = "Уже есть", keywords = "старое")
+        val fresh = Merchant(name = "Новый", keywords = "новое")
+        every { CSVHelper.importFromCSV(any()) } returns BackupData(
+            transactions = listOf(testTransaction),
+            merchants = listOf(existing, fresh),
+            hasMerchants = true
+        )
+        every { contentResolver.openInputStream(any()) } returns
+            ByteArrayInputStream("#FINANCETRACKER BACKUP".toByteArray())
+        coEvery { repository.insertAllOrIgnore(any()) } returns listOf(1L)
+        coEvery { merchantRepository.findByName(existing.name) } returns existing
+        coEvery { merchantRepository.findByName(fresh.name) } returns null
+
+        viewModel.importFile(mockk<Uri>(), ImportMode.IMPORT)
+        awaitImportCompletion()
+
+        coVerify(exactly = 1) { merchantRepository.addIgnore(fresh.copy(id = 0)) }
+        coVerify(exactly = 0) { merchantRepository.addIgnore(existing) }
+        verify { context.getString(R.string.settings_import_merchants_skipped, 1) }
+    }
+
     // Регрессия: подписка на isImporting идёт уже после завершения импорта —
     // StateFlow отдаёт конечное false, ждать второго эмита нечего.
     @Test
@@ -821,7 +893,7 @@ class BackupViewModelTest {
         awaitImportCompletion()
         awaitImportCompletion()
 
-        coVerify { restoreRepository.replaceAll(any(), any(), any(), any(), any()) }
+        coVerify { restoreRepository.replaceAll(any(), any(), any(), any(), any(), any()) }
     }
 
     /**

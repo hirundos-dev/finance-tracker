@@ -13,6 +13,7 @@ import com.example.marle.data.CashbackBackupData
 import com.example.marle.data.CashbackBackupEntry
 import com.example.marle.data.CashbackCategory
 import com.example.marle.data.Bank
+import com.example.marle.data.Merchant
 import java.io.File
 import java.io.InputStream
 import java.time.Instant
@@ -30,7 +31,10 @@ data class BackupData(
     /** `null` — в файле не было блока кешбэка (старый формат). */
     val cashback: CashbackBackupData? = null,
     /** `null` — в файле не было блока настроек (CSV/XLSX и старый JSON). */
-    val settings: BackupSettings? = null
+    val settings: BackupSettings? = null,
+    val merchants: List<Merchant> = emptyList(),
+    /** `true` — в файле была секция/лист мерчантов, даже если список пуст. */
+    val hasMerchants: Boolean = false
 )
 
 object CSVHelper {
@@ -46,12 +50,14 @@ object CSVHelper {
     private const val BOM = "\uFEFF"
     private const val FORMULA_TRIGGERS = "=+-@"
     private const val HEADER = "#FINANCETRACKER BACKUP v1"
+    private const val MERCHANTS_SECTION = "#MERCHANTS"
     private const val CASHBACK_BANKS_SECTION = "#CASHBACK_BANKS"
     private const val CASHBACK_CATEGORIES_SECTION = "#CASHBACK_CATEGORIES"
     private const val CASHBACK_ENTRIES_SECTION = "#CASHBACK_ENTRIES"
     private const val CATEGORIES_SECTION = "#CATEGORIES"
     private const val TRANSACTIONS_SECTION = "#TRANSACTIONS"
     private const val GOALS_SECTION = "#GOALS"
+    private const val MERCHANTS_COLUMNS = "name;presetKey;keywords;iconName;colorIndex;imagePath;isCustom;sortOrder"
     private const val CASHBACK_BANKS_COLUMNS = "name;presetKey;colorIndex;logoKey;isCustom;iconName"
     private const val CASHBACK_CATEGORIES_COLUMNS = "name;presetKey;isCustom;iconName;colorIndex"
     private const val CASHBACK_ENTRIES_COLUMNS = "bank;category;percent;year;month"
@@ -64,15 +70,16 @@ object CSVHelper {
         categories: List<Category>,
         transactions: List<Transaction>,
         goals: List<Goal> = emptyList(),
-        cashback: CashbackBackupData = CashbackBackupData()
+        cashback: CashbackBackupData = CashbackBackupData(),
+        merchants: List<Merchant>? = null
     ): String? {
         return try {
             val fileName = "backup_${System.currentTimeMillis()}.csv"
 
             val saved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                saveToMediaStore(context, categories, transactions, goals, cashback, fileName)
+                saveToMediaStore(context, categories, transactions, goals, cashback, fileName, merchants)
             } else {
-                saveToDownloadsOld(context, categories, transactions, goals, cashback, fileName)
+                saveToDownloadsOld(context, categories, transactions, goals, cashback, fileName, merchants)
             }
 
             // Файл мог не записаться без исключения: insert/openOutputStream
@@ -98,8 +105,10 @@ object CSVHelper {
         val cashbackBanks = mutableListOf<Bank>()
         val cashbackCategories = mutableListOf<CashbackCategory>()
         val cashbackEntries = mutableListOf<CashbackBackupEntry>()
+        val merchants = mutableListOf<Merchant>()
         var sectionsFound = 0
         var cashbackSectionsFound = 0
+        var merchantsSectionsFound = 0
         var sawContent = false
 
         try {
@@ -118,6 +127,7 @@ object CSVHelper {
                     if (trimmed == HEADER || trimmed == "sep=;") continue
 
                     when (trimmed) {
+                        MERCHANTS_SECTION -> { currentSection = "merchants"; headerSkipped = false; merchantsSectionsFound++; sectionsFound++; continue }
                         CASHBACK_BANKS_SECTION -> { currentSection = "cashbackBanks"; headerSkipped = false; cashbackSectionsFound++; sectionsFound++; continue }
                         CASHBACK_CATEGORIES_SECTION -> { currentSection = "cashbackCategories"; headerSkipped = false; cashbackSectionsFound++; sectionsFound++; continue }
                         CASHBACK_ENTRIES_SECTION -> { currentSection = "cashbackEntries"; headerSkipped = false; cashbackSectionsFound++; sectionsFound++; continue }
@@ -127,6 +137,11 @@ object CSVHelper {
                     }
 
                     when (currentSection) {
+                        "merchants" -> {
+                            if (!headerSkipped) { headerSkipped = true; continue }
+                            val merchant = parseMerchantRow(trimmed)
+                            if (merchant != null) merchants.add(merchant)
+                        }
                         "cashbackBanks" -> {
                             if (!headerSkipped) { headerSkipped = true; continue }
                             val bank = parseCashbackBankRow(trimmed)
@@ -179,7 +194,12 @@ object CSVHelper {
             null
         }
 
-        return BackupData(categories, transactions, goals, errors, cashback = cashback)
+        return BackupData(
+            categories, transactions, goals, errors,
+            cashback = cashback,
+            merchants = merchants,
+            hasMerchants = merchantsSectionsFound > 0
+        )
     }
 
     private fun saveToMediaStore(
@@ -188,7 +208,8 @@ object CSVHelper {
         transactions: List<Transaction>,
         goals: List<Goal>,
         cashback: CashbackBackupData,
-        fileName: String
+        fileName: String,
+        merchants: List<Merchant>?
     ): Boolean {
         val resolver = context.contentResolver
         val values = ContentValues().apply {
@@ -205,7 +226,7 @@ object CSVHelper {
         val outputStream = resolver.openOutputStream(uri)
             ?: return false
         outputStream.bufferedWriter().use { writer ->
-            writeContent(writer, categories, transactions, goals, cashback)
+            writeContent(writer, categories, transactions, goals, cashback, merchants)
         }
         return true
     }
@@ -216,7 +237,8 @@ object CSVHelper {
         transactions: List<Transaction>,
         goals: List<Goal>,
         cashback: CashbackBackupData,
-        fileName: String
+        fileName: String,
+        merchants: List<Merchant>?
     ): Boolean {
         val downloadsDir =
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
@@ -226,7 +248,7 @@ object CSVHelper {
 
         val file = File(downloadsDir, fileName)
         file.printWriter().use { writer ->
-            writeContent(writer, categories, transactions, goals, cashback)
+            writeContent(writer, categories, transactions, goals, cashback, merchants)
         }
         return true
     }
@@ -236,11 +258,22 @@ object CSVHelper {
         categories: List<Category>,
         transactions: List<Transaction>,
         goals: List<Goal> = emptyList(),
-        cashback: CashbackBackupData = CashbackBackupData()
+        cashback: CashbackBackupData = CashbackBackupData(),
+        merchants: List<Merchant>? = null
     ) {
         writer.write(BOM)
         writer.write("sep=;\n")
         writer.write("$HEADER\n")
+
+        // Мерчанты и кешбэк идут первыми: старый парсер не знает этих заголовков и
+        // просто пропускает строки до #CATEGORIES, поэтому файл читается и там.
+        if (merchants != null) {
+            writer.write("$MERCHANTS_SECTION\n")
+            writer.write("$MERCHANTS_COLUMNS\n")
+            for (merchant in merchants) {
+                writer.write(formatMerchantRow(merchant))
+            }
+        }
 
         // Секции кешбэка идут первыми: старый парсер не знает этих заголовков и
         // просто пропускает строки до #CATEGORIES, поэтому файл читается и там.
@@ -338,6 +371,40 @@ object CSVHelper {
         // NaN/Infinity из правленого файла не разбираются в BigDecimal и уходят
         // в errors как нераспознанные; переполнение Long ловится тем же catch.
         return value.toMinorUnits()
+    }
+
+    private fun formatMerchantRow(merchant: Merchant): String =
+        "${csvEscape(merchant.name)};" +
+            "${csvEscape(merchant.presetKey)};" +
+            "${csvEscape(merchant.keywords)};" +
+            "${csvEscape(merchant.iconName)};" +
+            "${merchant.colorIndex};" +
+            "${csvEscape(merchant.imagePath)};" +
+            "${merchant.isCustom};" +
+            "${merchant.sortOrder}\n"
+
+    private fun parseMerchantRow(row: String): Merchant? {
+        return try {
+            val parts = parseCsvRow(row)
+            if (parts.size < 6) return null
+            val name = parts[0].trim()
+            if (name.isEmpty()) return null
+
+            Merchant(
+                id = 0,
+                name = name,
+                presetKey = parts[1],
+                keywords = parts[2],
+                iconName = parts[3],
+                colorIndex = parts[4].toIntOrNull() ?: 0,
+                imagePath = parts[5],
+                isCustom = parts.getOrElse(6) { "true" }.equals("true", ignoreCase = true),
+                sortOrder = parts.getOrElse(7) { "0" }.toIntOrNull() ?: 0
+            )
+        } catch (e: Exception) {
+            logger.log(Level.WARNING, "Failed to parse merchant row (${row.length} chars)", e)
+            null
+        }
     }
 
     private fun formatCategoryRow(category: Category): String {

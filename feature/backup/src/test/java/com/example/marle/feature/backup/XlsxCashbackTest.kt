@@ -4,6 +4,7 @@ import com.example.marle.data.Bank
 import com.example.marle.data.CashbackBackupData
 import com.example.marle.data.CashbackBackupEntry
 import com.example.marle.data.CashbackCategory
+import com.example.marle.data.Merchant
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
@@ -134,6 +135,32 @@ class XlsxCashbackTest {
         restored.cashback!!.categories.single().name shouldBe trickyCategory.name
         restored.cashback!!.entries.single().bankName shouldBe trickyBank.name
         restored.cashback!!.entries.single().categoryName shouldBe trickyCategory.name
+    }
+
+    @Test
+    fun `merchants_sheet_round_trip`() {
+        val merchant = Merchant(
+            id = 9,
+            name = "ТестМаг",
+            keywords = "тест, магазин",
+            iconName = "Storefront",
+            colorIndex = 3,
+            imagePath = "11111111-2222-3333-4444-555555555555.jpg",
+            presetKey = "",
+            isCustom = true,
+            sortOrder = 5
+        )
+
+        val bytes = XlsxWriter.write(emptyList(), emptyList(), emptyList(), merchants = listOf(merchant))
+
+        XlsxTestFixtures.text(bytes, "xl/workbook.xml") shouldContain "Merchants"
+        val restored = XlsxReader.read(bytes)
+        restored.hasMerchants shouldBe true
+        restored.merchants.single() shouldBe merchant.copy(id = 0)
+
+        val oldRestored = XlsxReader.read(XlsxWriter.write(emptyList(), emptyList(), emptyList()))
+        oldRestored.hasMerchants shouldBe false
+        oldRestored.merchants shouldBe emptyList()
     }
 
     // ===== сборка xlsx вручную =====

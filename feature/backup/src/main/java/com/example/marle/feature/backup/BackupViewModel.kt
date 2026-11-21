@@ -10,6 +10,7 @@ import com.example.marle.data.BackupRestoreRepository
 import com.example.marle.data.CashbackRepository
 import com.example.marle.data.CategoryRepository
 import com.example.marle.data.GoalRepository
+import com.example.marle.data.MerchantRepository
 import com.example.marle.data.TransactionRepository
 import com.example.marle.data.UserPreferencesRepository
 import com.example.marle.data.VisualStore
@@ -43,6 +44,7 @@ class BackupViewModel @Inject constructor(
     private val repository: TransactionRepository,
     private val categoryRepository: CategoryRepository,
     private val goalRepository: GoalRepository,
+    private val merchantRepository: MerchantRepository,
     private val backupRestoreRepository: BackupRestoreRepository,
     @ApplicationContext private val context: Context,
     private val eventHelper: EventHelper,
@@ -96,9 +98,10 @@ class BackupViewModel @Inject constructor(
             val categories = categoryRepository.getAllOnce()
             val transactions = repository.getAllTransactionsOnce()
             val goals = goalRepository.getAllGoalsOnce()
+            val merchants = merchantRepository.getAllOnce()
             val result = withContext(Dispatchers.IO) {
                 val cashback = cashbackRepository.getBackupSnapshot(YearMonth.now())
-                CSVHelper.exportToCSV(context, categories, transactions, goals, cashback)
+                CSVHelper.exportToCSV(context, categories, transactions, goals, cashback, merchants)
             }
             if (result != null) {
                 userPreferencesRepository.setLastBackupAtEpochDay(LocalDate.now().toEpochDay())
@@ -115,14 +118,15 @@ class BackupViewModel @Inject constructor(
             val categories = categoryRepository.getAllOnce()
             val transactions = repository.getAllTransactionsOnce()
             val goals = goalRepository.getAllGoalsOnce()
+            val merchants = merchantRepository.getAllOnce()
             val result = withContext(Dispatchers.IO) {
                 val cashback = cashbackRepository.getBackupSnapshot(YearMonth.now())
                 val settings = readSettings()
                 if (backupIncludeImages.value) {
-                    val json = BackupManager.buildJSON(categories, transactions, goals, cashback, settings)
+                    val json = BackupManager.buildJSON(categories, transactions, goals, cashback, settings, merchants)
                     BackupManager.exportToZip(context, json, visualStore.directory)
                 } else {
-                    BackupManager.exportToJSON(context, categories, transactions, goals, cashback, settings)
+                    BackupManager.exportToJSON(context, categories, transactions, goals, cashback, settings, merchants)
                 }
             }
             if (result != null) {
@@ -140,9 +144,10 @@ class BackupViewModel @Inject constructor(
             val categories = categoryRepository.getAllOnce()
             val transactions = repository.getAllTransactionsOnce()
             val goals = goalRepository.getAllGoalsOnce()
+            val merchants = merchantRepository.getAllOnce()
             val result = withContext(Dispatchers.IO) {
                 val cashback = cashbackRepository.getBackupSnapshot(YearMonth.now())
-                XlsxHelper.exportToXlsx(context, categories, transactions, goals, cashback)
+                XlsxHelper.exportToXlsx(context, categories, transactions, goals, cashback, merchants)
             }
             if (result != null) {
                 userPreferencesRepository.setLastBackupAtEpochDay(LocalDate.now().toEpochDay())
@@ -168,9 +173,12 @@ class BackupViewModel @Inject constructor(
                     if (parsed.visuals.isNotEmpty()) {
                         BackupManager.writeVisuals(parsed.visuals, visualStore.directory)
                     }
+                    // Фото мерчантов раскладываются выше; если файла нет (например, бэкап
+                    // без изображений), путь оставлять нельзя — иконка не отобразится.
+                    val data = cleanStaleMerchantPaths(parsed.data)
                     when (mode) {
-                        ImportMode.RESTORE -> restoreAll(parsed.data)
-                        ImportMode.IMPORT -> importAll(parsed.data)
+                        ImportMode.RESTORE -> restoreAll(data)
+                        ImportMode.IMPORT -> importAll(data)
                     }
                 } catch (e: CancellationException) {
                     throw e
@@ -197,8 +205,29 @@ class BackupViewModel @Inject constructor(
                 if (result.cashbackCount > 0) {
                     eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_import_cashback, result.cashbackCount), SnackbarType.SUCCESS))
                 }
+                if (result.merchantsCount > 0) {
+                    eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_import_merchants, result.merchantsCount), SnackbarType.SUCCESS))
+                }
+                if (result.merchantSkipped > 0) {
+                    eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_import_merchants_skipped, result.merchantSkipped), SnackbarType.WARNING))
+                }
             }
         }
+    }
+
+    /**Возвращает копию бэкапа с очищенными путями мерчантов, чьи фото отсутствуют.*/
+    private fun cleanStaleMerchantPaths(data: BackupData): BackupData {
+        if (data.merchants.isEmpty()) return data
+        val directory = visualStore.directory
+        return data.copy(
+            merchants = data.merchants.map { merchant ->
+                if (merchant.imagePath.isNotEmpty() && !File(directory, merchant.imagePath).exists()) {
+                    merchant.copy(imagePath = "")
+                } else {
+                    merchant
+                }
+            }
+        )
     }
 
     /** Копия выбранного файла в кеш: ZIP с фото нельзя читать целиком в память. */
@@ -280,7 +309,8 @@ class BackupViewModel @Inject constructor(
         // Файл только с настройками тоже не считается восстановлением: применять
         // их без данных пользователь не просил.
         val cashbackEmpty = data.cashback == null || data.cashback.isEmpty
-        if (data.categories.isEmpty() && data.transactions.isEmpty() && data.goals.isEmpty() && cashbackEmpty) {
+        if (data.categories.isEmpty() && data.transactions.isEmpty() && data.goals.isEmpty() &&
+            data.merchants.isEmpty() && cashbackEmpty) {
             return ImportResult(error = context.getString(R.string.settings_import_invalid_file))
         }
 
@@ -291,7 +321,8 @@ class BackupViewModel @Inject constructor(
             transactions = data.transactions,
             goals = data.goals,
             cashback = data.cashback,
-            cashbackFrom = YearMonth.now()
+            cashbackFrom = YearMonth.now(),
+            merchants = if (data.hasMerchants) data.merchants else null
         )
 
         // Настройки применяем только после успешных данных. Их сбой не отменяет
@@ -304,7 +335,8 @@ class BackupViewModel @Inject constructor(
             goalsCount = report.goalsCount,
             duplicates = report.duplicates,
             skippedRows = data.errors.size,
-            cashbackCount = report.cashbackCount
+            cashbackCount = report.cashbackCount,
+            merchantsCount = report.merchantsCount
         )
     }
 
@@ -376,6 +408,21 @@ class BackupViewModel @Inject constructor(
             } catch (_: Exception) { }
         }
 
+        var insertedMerchants = 0
+        var merchantSkipped = 0
+        for (merchant in data.merchants) {
+            if (merchantRepository.findByName(merchant.name) != null) {
+                merchantSkipped++
+                continue
+            }
+            try {
+                merchantRepository.addIgnore(merchant.copy(id = 0))
+                insertedMerchants++
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) { }
+        }
+
         val cashbackCount = if (data.cashback != null) {
             backupRestoreRepository.importCashback(data.cashback, YearMonth.now())
         } else {
@@ -389,7 +436,9 @@ class BackupViewModel @Inject constructor(
             duplicates = duplicates,
             categorySkipped = skippedCategories,
             skippedRows = data.errors.size,
-            cashbackCount = cashbackCount
+            cashbackCount = cashbackCount,
+            merchantsCount = insertedMerchants,
+            merchantSkipped = merchantSkipped
         )
     }
 
@@ -401,6 +450,8 @@ class BackupViewModel @Inject constructor(
         val categorySkipped: Int = 0,
         val skippedRows: Int = 0,
         val cashbackCount: Int = 0,
+        val merchantsCount: Int = 0,
+        val merchantSkipped: Int = 0,
         val error: String? = null
     )
 }

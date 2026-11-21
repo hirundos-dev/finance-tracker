@@ -8,7 +8,8 @@ class BackupRestoreRepositoryImpl(
     private val transactionRepository: TransactionRepository,
     private val categoryRepository: CategoryRepository,
     private val goalRepository: GoalRepository,
-    private val cashbackDao: CashbackDao
+    private val cashbackDao: CashbackDao,
+    private val merchantRepository: MerchantRepository
 ) : BackupRestoreRepository {
 
     override suspend fun replaceAll(
@@ -16,11 +17,26 @@ class BackupRestoreRepositoryImpl(
         transactions: List<Transaction>,
         goals: List<Goal>,
         cashback: CashbackBackupData?,
-        cashbackFrom: YearMonth?
+        cashbackFrom: YearMonth?,
+        merchants: List<Merchant>?
     ): RestoreReport = transactionRunner.runInTransaction {
         transactionRepository.clearAll()
         categoryRepository.clearAll()
         goalRepository.clearAll()
+
+        // Замена мерчантов — в той же транзакции, что и остальные таблицы:
+        // сбой вставки откатывает и очистку, и засев предустановок.
+        merchantRepository.deleteAll()
+        val insertedMerchants = if (merchants == null) {
+            merchantRepository.seedPresets()
+            merchantPresets.size
+        } else {
+            var inserted = 0
+            for (merchant in merchants) {
+                if (merchantRepository.addIgnore(merchant.copy(id = 0)) != -1L) inserted++
+            }
+            inserted
+        }
 
         var insertedCategories = 0
         for (category in categories) {
@@ -62,7 +78,8 @@ class BackupRestoreRepositoryImpl(
             transactionsCount = insertedTransactions,
             goalsCount = insertedGoals,
             duplicates = transactions.size - insertedTransactions,
-            cashbackCount = insertedCashback
+            cashbackCount = insertedCashback,
+            merchantsCount = insertedMerchants
         )
     }
 

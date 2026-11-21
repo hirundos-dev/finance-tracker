@@ -32,6 +32,7 @@ import com.example.marle.data.Bank
 import com.example.marle.data.CashbackBackupData
 import com.example.marle.data.CashbackBackupEntry
 import com.example.marle.data.CashbackCategory
+import com.example.marle.data.Merchant
 
 object BackupManager {
 
@@ -55,12 +56,13 @@ object BackupManager {
         transactions: List<Transaction>,
         goals: List<Goal> = emptyList(),
         cashback: CashbackBackupData? = null,
-        settings: BackupSettings? = null
+        settings: BackupSettings? = null,
+        merchants: List<Merchant>? = null
     ): String? {
         return try {
             val fileName = "backup_${System.currentTimeMillis()}.json"
 
-            val json = buildJSON(categories, transactions, goals, cashback, settings)
+            val json = buildJSON(categories, transactions, goals, cashback, settings, merchants)
 
             val saved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 saveToMediaStore(context, json, fileName)
@@ -228,7 +230,8 @@ object BackupManager {
         transactions: List<Transaction>,
         goals: List<Goal>,
         cashback: CashbackBackupData? = null,
-        settings: BackupSettings? = null
+        settings: BackupSettings? = null,
+        merchants: List<Merchant>? = null
     ): String {
         val root = JSONObject()
 
@@ -283,6 +286,23 @@ object BackupManager {
         }
         if (settings != null) {
             root.put("settings", settings.toJson())
+        }
+        if (merchants != null) {
+            val merchantsArray = JSONArray()
+            for (merchant in merchants) {
+                merchantsArray.put(
+                    JSONObject()
+                        .put("name", merchant.name)
+                        .put("presetKey", merchant.presetKey)
+                        .put("keywords", merchant.keywords)
+                        .put("iconName", merchant.iconName)
+                        .put("colorIndex", merchant.colorIndex)
+                        .put("imagePath", merchant.imagePath)
+                        .put("isCustom", merchant.isCustom)
+                        .put("sortOrder", merchant.sortOrder)
+                )
+            }
+            root.put("merchants", merchantsArray)
         }
 
         return root.toString(2)
@@ -359,7 +379,7 @@ object BackupManager {
         // конфиг) раньше молча превращался в пустой BackupData, а в режиме
         // RESTORE пустой разбор стирал базу. Настоящий бэкап всегда содержит
         // хотя бы один из этих ключей — buildJSON пишет все три.
-        val knownKeys = listOf("categories", "transactions", "goals", "cashback", "settings")
+        val knownKeys = listOf("categories", "transactions", "goals", "cashback", "settings", "merchants")
         if (knownKeys.none { root.has(it) }) {
             throw IllegalArgumentException("Not a marle backup file")
         }
@@ -418,12 +438,37 @@ object BackupManager {
             }
         }
 
+        val merchantsArray = root.optJSONArray("merchants")
+        val merchants = mutableListOf<Merchant>()
+        if (merchantsArray != null) {
+            for (i in 0 until merchantsArray.length()) {
+                val obj = merchantsArray.optJSONObject(i) ?: continue
+                val name = obj.optString("name", "").trim()
+                if (name.isEmpty()) continue
+                merchants.add(
+                    Merchant(
+                        id = 0,
+                        name = name,
+                        presetKey = obj.optString("presetKey", ""),
+                        keywords = obj.optString("keywords", ""),
+                        iconName = obj.optString("iconName", ""),
+                        colorIndex = obj.optInt("colorIndex", 0),
+                        imagePath = obj.optString("imagePath", ""),
+                        isCustom = obj.optBoolean("isCustom", true),
+                        sortOrder = obj.optInt("sortOrder", 0)
+                    )
+                )
+            }
+        }
+
         return BackupData(
             categories = categories,
             transactions = transactions,
             goals = goals,
             cashback = parseCashback(root),
-            settings = parseSettings(root)
+            settings = parseSettings(root),
+            merchants = merchants,
+            hasMerchants = merchantsArray != null
         )
     }
 

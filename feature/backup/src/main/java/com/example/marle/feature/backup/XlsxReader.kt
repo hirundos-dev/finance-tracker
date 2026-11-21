@@ -7,6 +7,7 @@ import com.example.marle.data.CashbackBackupEntry
 import com.example.marle.data.CashbackCategory
 import com.example.marle.data.Category
 import com.example.marle.data.Goal
+import com.example.marle.data.Merchant
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
 import org.w3c.dom.Document
@@ -51,8 +52,10 @@ object XlsxReader {
         val cashbackBanks = mutableListOf<Bank>()
         val cashbackCategories = mutableListOf<CashbackCategory>()
         val cashbackEntries = mutableListOf<CashbackBackupEntry>()
+        val merchants = mutableListOf<Merchant>()
         var recognized = 0
         var cashbackSheets = 0
+        var merchantsSheets = 0
 
         for ((name, rid) in readWorkbook(parseXml(workbookBytes))) {
             val target = rels[rid] ?: continue
@@ -60,6 +63,7 @@ object XlsxReader {
             val sheetBytes = parts[path] ?: continue
             val doc = parseXml(sheetBytes)
             when (name.trim().lowercase()) {
+                "merchants" -> { recognized++; merchantsSheets++; merchants += parseMerchants(doc, shared, errors) }
                 "categories" -> { recognized++; categories += parseCategories(doc, shared, errors) }
                 "transactions" -> { recognized++; transactions += parseTransactions(doc, shared, errors) }
                 "goals" -> { recognized++; goals += parseGoals(doc, shared, errors) }
@@ -84,7 +88,12 @@ object XlsxReader {
         } else {
             null
         }
-        return BackupData(categories, transactions, goals, errors, cashback = cashback)
+        return BackupData(
+            categories, transactions, goals, errors,
+            cashback = cashback,
+            merchants = merchants,
+            hasMerchants = merchantsSheets > 0
+        )
     }
 
     internal fun unzip(bytes: ByteArray, maxBytes: Int = MAX_UNZIPPED): Map<String, ByteArray> {
@@ -175,6 +184,29 @@ object XlsxReader {
     }
 
     // --- листы ---
+
+    private fun parseMerchants(
+        doc: Document,
+        shared: List<String>,
+        errors: MutableList<String>
+    ): List<Merchant> = dataRows(doc, shared).mapNotNull { row ->
+        val name = str(row["name"]).trim()
+        if (name.isEmpty()) {
+            errors += "merchants row skipped"
+            return@mapNotNull null
+        }
+        Merchant(
+            id = 0,
+            name = name,
+            presetKey = str(row["presetkey"]),
+            keywords = str(row["keywords"]),
+            iconName = str(row["iconname"]),
+            colorIndex = intOf(row["colorindex"]),
+            imagePath = str(row["imagepath"]),
+            isCustom = boolOf(row["iscustom"]),
+            sortOrder = intOf(row["sortorder"])
+        )
+    }
 
     private fun parseCategories(doc: Document, shared: List<String>, errors: MutableList<String>): List<Category> =
         dataRows(doc, shared).mapNotNull { row ->

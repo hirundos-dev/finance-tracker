@@ -6,6 +6,7 @@ import com.example.marle.data.CashbackBackupEntry
 import com.example.marle.data.CashbackCategory
 import com.example.marle.data.Category
 import com.example.marle.data.Goal
+import com.example.marle.data.Merchant
 import com.example.marle.data.Transaction
 import java.io.ByteArrayOutputStream
 import java.math.BigDecimal
@@ -14,7 +15,8 @@ import java.util.zip.ZipOutputStream
 
 /**
  * Минимальный OOXML-писатель: шесть листов (Categories/Transactions/Goals и три
- * листа кешбэка), текст — inline-строки (Excel их не исполняет как формулы),
+ * листа кешбэка) плюс седьмой `Merchants`, если он запрошен; текст — inline-строки
+ * (Excel их не исполняет как формулы),
  * числа — числовые ячейки, даты — serial-значения со стилем. Без внешних зависимостей.
  */
 object XlsxWriter {
@@ -30,15 +32,17 @@ object XlsxWriter {
         categories: List<Category>,
         transactions: List<Transaction>,
         goals: List<Goal> = emptyList(),
-        cashback: CashbackBackupData = CashbackBackupData()
+        cashback: CashbackBackupData = CashbackBackupData(),
+        merchants: List<Merchant>? = null
     ): ByteArray {
+        val hasMerchantsSheet = merchants != null
         val parts = linkedMapOf(
-            "[Content_Types].xml" to contentTypes(),
+            "[Content_Types].xml" to contentTypes(hasMerchantsSheet),
             "_rels/.rels" to rootRels(),
             "docProps/core.xml" to coreProps(),
             "docProps/app.xml" to appProps(),
-            "xl/workbook.xml" to workbook(),
-            "xl/_rels/workbook.xml.rels" to workbookRels(),
+            "xl/workbook.xml" to workbook(hasMerchantsSheet),
+            "xl/_rels/workbook.xml.rels" to workbookRels(hasMerchantsSheet),
             "xl/styles.xml" to styles(),
             "xl/worksheets/sheet1.xml" to categoriesSheet(categories),
             "xl/worksheets/sheet2.xml" to transactionsSheet(transactions),
@@ -47,6 +51,9 @@ object XlsxWriter {
             "xl/worksheets/sheet5.xml" to cashbackCategoriesSheet(cashback.categories),
             "xl/worksheets/sheet6.xml" to cashbackEntriesSheet(cashback.entries)
         )
+        if (merchants != null) {
+            parts["xl/worksheets/sheet7.xml"] = merchantsSheet(merchants)
+        }
 
         val out = ByteArrayOutputStream()
         ZipOutputStream(out).use { zip ->
@@ -125,6 +132,19 @@ object XlsxWriter {
         }
     )
 
+    private fun merchantsSheet(merchants: List<Merchant>): String = sheet(
+        header = listOf(
+            "name", "presetKey", "keywords", "iconName", "colorIndex", "imagePath", "isCustom", "sortOrder"
+        ),
+        rows = merchants.map { m ->
+            listOf(
+                Cell.Text(m.name), Cell.Text(m.presetKey), Cell.Text(m.keywords),
+                Cell.Text(m.iconName), Cell.Number(m.colorIndex.toDouble()), Cell.Text(m.imagePath),
+                Cell.Text(m.isCustom.toString()), Cell.Number(m.sortOrder.toDouble())
+            )
+        }
+    )
+
     private fun sheet(header: List<String>, rows: List<List<Cell>>): String {
         val sb = StringBuilder()
         sb.append(XML_DECL)
@@ -182,7 +202,7 @@ object XlsxWriter {
         return sb.toString()
     }
 
-    private fun contentTypes(): String = XML_DECL +
+    private fun contentTypes(includeMerchants: Boolean): String = XML_DECL +
         "<Types xmlns=\"$NS_CT\">" +
         "<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>" +
         "<Default Extension=\"xml\" ContentType=\"application/xml\"/>" +
@@ -193,6 +213,7 @@ object XlsxWriter {
         "<Override PartName=\"/xl/worksheets/sheet4.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>" +
         "<Override PartName=\"/xl/worksheets/sheet5.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>" +
         "<Override PartName=\"/xl/worksheets/sheet6.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>" +
+        (if (includeMerchants) "<Override PartName=\"/xl/worksheets/sheet7.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>" else "") +
         "<Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\"/>" +
         "<Override PartName=\"/docProps/core.xml\" ContentType=\"application/vnd.openxmlformats-package.core-properties+xml\"/>" +
         "<Override PartName=\"/docProps/app.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.extended-properties+xml\"/>" +
@@ -205,7 +226,7 @@ object XlsxWriter {
         "<Relationship Id=\"rId3\" Type=\"$NS_REL/extended-properties\" Target=\"docProps/app.xml\"/>" +
         "</Relationships>"
 
-    private fun workbook(): String = XML_DECL +
+    private fun workbook(includeMerchants: Boolean): String = XML_DECL +
         "<workbook xmlns=\"$NS_MAIN\" xmlns:r=\"$NS_REL\"><sheets>" +
         "<sheet name=\"Categories\" sheetId=\"1\" r:id=\"rId1\"/>" +
         "<sheet name=\"Transactions\" sheetId=\"2\" r:id=\"rId2\"/>" +
@@ -213,9 +234,10 @@ object XlsxWriter {
         "<sheet name=\"CashbackBanks\" sheetId=\"4\" r:id=\"rId4\"/>" +
         "<sheet name=\"CashbackCategories\" sheetId=\"5\" r:id=\"rId5\"/>" +
         "<sheet name=\"CashbackEntries\" sheetId=\"6\" r:id=\"rId6\"/>" +
+        (if (includeMerchants) "<sheet name=\"Merchants\" sheetId=\"7\" r:id=\"rId8\"/>" else "") +
         "</sheets></workbook>"
 
-    private fun workbookRels(): String = XML_DECL +
+    private fun workbookRels(includeMerchants: Boolean): String = XML_DECL +
         "<Relationships xmlns=\"$NS_PKG_REL\">" +
         "<Relationship Id=\"rId1\" Type=\"$NS_REL/worksheet\" Target=\"worksheets/sheet1.xml\"/>" +
         "<Relationship Id=\"rId2\" Type=\"$NS_REL/worksheet\" Target=\"worksheets/sheet2.xml\"/>" +
@@ -223,6 +245,7 @@ object XlsxWriter {
         "<Relationship Id=\"rId4\" Type=\"$NS_REL/worksheet\" Target=\"worksheets/sheet4.xml\"/>" +
         "<Relationship Id=\"rId5\" Type=\"$NS_REL/worksheet\" Target=\"worksheets/sheet5.xml\"/>" +
         "<Relationship Id=\"rId6\" Type=\"$NS_REL/worksheet\" Target=\"worksheets/sheet6.xml\"/>" +
+        (if (includeMerchants) "<Relationship Id=\"rId8\" Type=\"$NS_REL/worksheet\" Target=\"worksheets/sheet7.xml\"/>" else "") +
         "<Relationship Id=\"rId7\" Type=\"$NS_REL/styles\" Target=\"styles.xml\"/>" +
         "</Relationships>"
 

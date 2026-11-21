@@ -21,6 +21,8 @@
     <string name="settings_import_error">Ошибка импорта</string>
     <string name="settings_import_skipped">Пропущено строк с ошибками формата: %1$d</string>
     <string name="settings_import_cashback">Кешбэк: %1$d записей</string>
+    <string name="settings_import_merchants">Мерчанты: %1$d</string>
+    <string name="settings_import_merchants_skipped">Пропущено мерчантов: %1$d (уже есть в базе)</string>
     <string name="settings_import_invalid_file">В файле нет данных бэкапа — изменения не применены</string>
     <string name="settings_import_open_error">Не удалось открыть файл</string>
 </resources>

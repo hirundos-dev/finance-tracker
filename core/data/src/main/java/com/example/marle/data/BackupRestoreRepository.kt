@@ -16,6 +16,9 @@ import java.time.YearMonth
  * [cashback] = `null` означает «в файле не было блока кешбэка»: тогда существующие
  * записи не трогаются. Если блок есть, удаляются только текущие и будущие записи
  * (начиная с [cashbackFrom]), прошлые остаются как есть.
+ *
+ * [merchants] = `null` означает «в файле не было мерчантов»: таблица очищается и
+ * засевается только предустановками. Не-null — полная замена строками из файла.
  */
 interface BackupRestoreRepository {
     suspend fun replaceAll(
@@ -23,7 +26,8 @@ interface BackupRestoreRepository {
         transactions: List<Transaction>,
         goals: List<Goal>,
         cashback: CashbackBackupData? = null,
-        cashbackFrom: YearMonth? = null
+        cashbackFrom: YearMonth? = null,
+        merchants: List<Merchant>? = null
     ): RestoreReport
 
     /**
@@ -38,5 +42,6 @@ data class RestoreReport(
     val transactionsCount: Int,
     val goalsCount: Int,
     val duplicates: Int,
-    val cashbackCount: Int = 0
+    val cashbackCount: Int = 0,
+    val merchantsCount: Int = 0
 )
