@@ -26,4 +26,11 @@
     <string name="cashback_category_added">Категория добавлена</string>
     <string name="cashback_category_exists">Категория с таким названием уже есть. Измените название</string>
     <string name="cashback_category_deleted">Категория удалена</string>
+    <string name="merchant_added">Мерчант добавлен</string>
+    <string name="merchant_updated">Мерчант изменён</string>
+    <string name="merchant_deleted">Мерчант удалён</string>
+    <string name="merchant_exists">Мерчант с таким названием уже есть. Измените название</string>
+    <string name="merchant_cannot_delete_preset">Предустановленного мерчанта нельзя удалить</string>
+    <string name="merchant_save_error">Ошибка сохранения мерчанта</string>
+    <string name="merchant_delete_error">Ошибка удаления мерчанта</string>
 </resources>
