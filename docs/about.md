@@ -285,23 +285,25 @@ Current version: **21**. 20 миграций (v1 → v21).
 - Модули: `@Module @InstallIn`. Кодогенерация — KSP (не kapt).
 
 ### Testing
-- **Unit:** 513 тестов в 10 модулях (`testDebugUnitTest`): app 12, `:core:common` 95,
-  `:core:designsystem` 9, `:core:ui` 17, `:core:data` 75, `:core:presentation` 111,
-  `:feature:settings` 17, `:feature:backup` 93, `:feature:reminders` 42,
+- **Unit:** 685 тестов в 10 модулях (`testDebugUnitTest`): app 13, `:core:common` 125,
+  `:core:designsystem` 9, `:core:ui` 30, `:core:data` 101, `:core:presentation` 161,
+  `:feature:settings` 18, `:feature:backup` 146, `:feature:reminders` 40,
   `:feature:transactions` 42; `:feature:categories`, `:feature:goals`,
   `:feature:cashback`, `:feature:overview` пока без собственных тестов (экраны
   покрыты androidTest и тестами ViewModel'ей в core). Покрытие: FormatUtils, DateUtils,
   DateMask, Money, CSVHelper, ExcelDate, XlsxWriter/Reader, BackupManager, EventHelper, Haptics,
   история, тема, launcher, note-buckets, напоминания, `*ViewModel`,
   DashboardDecorator/MonthAggregator, UserPreferencesRepository и др.
-- **Instrumented:** 96 тестов, 15 классов — тесты живут в модуле, который они проверяют
-  (`connectedDebugAndroidTest`): `:core:data` 64 (`TransactionDaoTest` 22, `CashbackDaoTest` 12,
-  `MigrationTest` 12 — включая v15→v16, `GoalDaoTest` 10, `CategoryDaoTest` 8; `TestDatabase.kt` — хелпер без тестов),
-  `:core:ui` 24 (`PrivacyHintDialogTest` 7, `ToggleSemanticsAccessibilityTest` 6, `ModalHeroTest` 4,
-  `SwipeButtonLayoutAccessibilityTest` 3, `FloatingTabBarHapticsTest` 2, `SwipeButtonLayoutHapticsTest` 2),
-  `:app` 3 (`MarleNavGraphTest` 2 — контракт маршрутов, `ExampleInstrumentedTest` 1),
+- **Instrumented:** 116 тестов, 18 классов — тесты живут в модуле, который они проверяют
+  (`connectedDebugAndroidTest`): `:core:data` 73 (`TransactionDaoTest` 22, `GoalDaoTest` 12,
+  `CashbackDaoTest` 12, `MigrationTest` 19 — включая v20→v21, `CategoryDaoTest` 8;
+  `TestDatabase.kt` — хелпер без тестов),
+  `:core:ui` 27 (`PrivacyHintDialogTest` 7, `ToggleSemanticsAccessibilityTest` 6, `ModalHeroTest` 4,
+  `SwipeButtonLayoutAccessibilityTest` 3, `FloatingTabBarHapticsTest` 2, `SwipeButtonLayoutHapticsTest` 2,
+  `ClearFocusOnOutsideTapTest` 2, `AppTextFieldBoundsTest` 1),
+  `:app` 10 (`MarleNavGraphTest` 9 — контракт маршрутов, `ExampleInstrumentedTest` 1),
   `:core:presentation` 3 (`MonthNamesResourcesTest`), `:core:designsystem` 2
-  (`CashbackWidgetTextOverflowTest`). Схемы Room для `MigrationTest` —
+  (`CashbackWidgetTextOverflowTest`), `:feature:cashback` 1 (`CashbackPillTest`). Схемы Room для `MigrationTest` —
   androidTest-assets `:core:data` (`core/data/schemas`), раннер `androidx.test:runner`
   подключён в каждом модуле с instrumented-тестами. Полный `connectedDebugAndroidTest` —
   одна команда: модули без `src/androidTest` пропускают connected-задачу (корневой
