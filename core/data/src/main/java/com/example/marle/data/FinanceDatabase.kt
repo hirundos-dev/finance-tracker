@@ -18,7 +18,7 @@ import com.example.marle.core.common.toMinorUnits
         CashbackEntry::class,
         Merchant::class
     ],
-    version = 20,
+    version = 21,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -470,6 +470,34 @@ abstract class FinanceDatabase : RoomDatabase() {
         }
 
         /**
+         * 20 -> 21: у цели появляется срок (epoch day) и уходит оформление —
+         * иконка с цветом. Как и в [MIGRATION_15_16], таблица пересоздаётся:
+         * DROP COLUMN/RENAME COLUMN недоступны на minSdk 26. Срок 기존 целей
+         * неизвестен, поэтому проставляем NULL (это «без срока»), остальные
+         * поля переносим как есть.
+         */
+        val MIGRATION_20_21 = object : Migration(20, 21) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""
+                    CREATE TABLE `goals_new` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `keyword` TEXT NOT NULL,
+                        `targetAmountMinor` INTEGER NOT NULL,
+                        `initialAmountMinor` INTEGER NOT NULL,
+                        `deadlineEpochDay` INTEGER
+                    )
+                """.trimIndent())
+                db.execSQL("""
+                    INSERT INTO `goals_new` (`id`, `name`, `keyword`, `targetAmountMinor`, `initialAmountMinor`, `deadlineEpochDay`)
+                    SELECT `id`, `name`, `keyword`, `targetAmountMinor`, `initialAmountMinor`, NULL FROM `goals`
+                """.trimIndent())
+                db.execSQL("DROP TABLE `goals`")
+                db.execSQL("ALTER TABLE `goals_new` RENAME TO `goals`")
+            }
+        }
+
+        /**
          * Все миграции в порядке применения — единственный список, чтобы
          * `AppModule` и тесты не расходились (раньше список жил только в DI,
          * и тест «свежая установка = обновление» не мог открыть боевую БД).
@@ -478,7 +506,7 @@ abstract class FinanceDatabase : RoomDatabase() {
             MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6,
             MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11,
             MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16,
-            MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20
+            MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21
         )
 
         val seedDefaultCategory = object : RoomDatabase.Callback() {

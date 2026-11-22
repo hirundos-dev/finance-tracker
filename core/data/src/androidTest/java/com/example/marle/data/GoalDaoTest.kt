@@ -36,9 +36,14 @@ class GoalDaoTest {
         keyword: String = "отпуск",
         targetAmountMinor: Long = 10_000_000L,
         initialAmountMinor: Long = 0L,
-        iconName: String = "Flight",
-        colorIndex: Int = 0
-    ) = Goal(name = name, keyword = keyword, targetAmountMinor = targetAmountMinor, initialAmountMinor = initialAmountMinor, iconName = iconName, colorIndex = colorIndex)
+        deadlineEpochDay: Long? = null
+    ) = Goal(
+        name = name,
+        keyword = keyword,
+        targetAmountMinor = targetAmountMinor,
+        initialAmountMinor = initialAmountMinor,
+        deadlineEpochDay = deadlineEpochDay
+    )
 
     @Test
     fun insertGoal_and_getAllGoals() = runTest {
@@ -81,7 +86,7 @@ class GoalDaoTest {
     fun updateGoal_changes_fields() = runTest {
         val id = goalDao.insertGoal(goal(name = "Старое"))
 
-        goalDao.updateGoal(id, name = "Новое", keyword = "новое", targetAmountMinor = 5_000_000L, initialAmountMinor = 1_500_000L, iconName = "Star", colorIndex = 1)
+        goalDao.updateGoal(id, name = "Новое", keyword = "новое", targetAmountMinor = 5_000_000L, initialAmountMinor = 1_500_000L, deadlineEpochDay = 20_000L)
 
         val result = goalDao.getGoalById(id)
         result.shouldNotBeNull()
@@ -89,6 +94,7 @@ class GoalDaoTest {
         result.keyword shouldBe "новое"
         result.targetAmountMinor shouldBe 5_000_000L
         result.initialAmountMinor shouldBe 1_500_000L
+        result.deadlineEpochDay shouldBe 20_000L
     }
 
     @Test
@@ -167,5 +173,81 @@ class GoalDaoTest {
 
         val result = goalDao.getAllGoalsOnce()
         result shouldHaveSize 0
+    }
+
+    @Test
+    fun getLastGoalContributions_returns_latest_expense_date_only() = runTest {
+        val goalId = goalDao.insertGoal(goal(keyword = "отпуск"))
+        goalDao.insertGoal(goal(name = "Без ключа", keyword = ""))
+
+        listOf(100L, 200L).forEach { date ->
+            transactionDao.insert(
+                Transaction(
+                    amountMinor = 100_000L,
+                    category = "Накопления",
+                    type = TransactionType.EXPENSE,
+                    date = date,
+                    note = "Отпуск"
+                )
+            )
+        }
+        transactionDao.insert(
+            Transaction(
+                amountMinor = 300_000L,
+                category = "Зарплата",
+                type = TransactionType.INCOME,
+                date = 300L,
+                note = "отпуск"
+            )
+        )
+        transactionDao.insert(
+            Transaction(
+                amountMinor = 400_000L,
+                category = "Прочее",
+                type = TransactionType.EXPENSE,
+                date = 400L,
+                note = ""
+            )
+        )
+
+        goalDao.getLastGoalContributions(TransactionType.EXPENSE).test {
+            val result = awaitItem()
+            // Цель с пустым ключом не должна захватывать операции с пустым комментарием.
+            result shouldHaveSize 1
+            result.single() shouldBe GoalLastContribution(id = goalId, lastContributionDate = 200L)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun goals_with_empty_keyword_do_not_collect_transactions() = runTest {
+        val goalId = goalDao.insertGoal(goal(keyword = ""))
+        transactionDao.insert(
+            Transaction(
+                amountMinor = 100_000L,
+                category = "Прочее",
+                type = TransactionType.EXPENSE,
+                date = 100L,
+                note = ""
+            )
+        )
+
+        // WHERE g.keyword <> '' убирает такую цель из выборок прогресса целиком:
+        // без неё пустой комментарий операции засчитывался бы как взнос.
+        goalDao.getAllGoalsProgress(TransactionType.EXPENSE).test {
+            val progress = awaitItem()
+            progress.any { it.id == goalId } shouldBe false
+            cancelAndIgnoreRemainingEvents()
+        }
+        goalDao.getGoalsMonthlyProgress(TransactionType.EXPENSE, 0L, 1_000L).test {
+            val progress = awaitItem()
+            progress.any { it.id == goalId } shouldBe false
+            cancelAndIgnoreRemainingEvents()
+        }
+        goalDao.getLastGoalContributions(TransactionType.EXPENSE).test {
+            val contributions = awaitItem()
+            contributions.any { it.id == goalId } shouldBe false
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 }

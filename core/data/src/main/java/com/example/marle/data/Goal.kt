@@ -10,11 +10,12 @@ data class Goal(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
     val name: String,
-    val keyword: String,
+    /** Ключевое слово для совпадения с комментарием операции; пустое — взносы не попадают в цель. */
+    val keyword: String = "",
     /** Целевая сумма в минорных единицах (копейках). */
     val targetAmountMinor: Long,
     /** Уже накопленная сумма до первой транзакции по цели. Отображение = это + расходы по ключу. */
     val initialAmountMinor: Long = 0L,
-    val iconName: String = "",
-    val colorIndex: Int = 0
+    /** Дата срока без времени: LocalDate.toEpochDay(). */
+    val deadlineEpochDay: Long? = null
 )

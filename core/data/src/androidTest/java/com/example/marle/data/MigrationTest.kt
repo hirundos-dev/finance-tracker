@@ -655,10 +655,95 @@ class MigrationTest {
             if (c.moveToFirst()) c.getString(0) else ""
         }
 
+    private fun SupportSQLiteDatabase.readGoalsColumns(): List<Triple<String, String, Int>> =
+        query("PRAGMA table_info('goals')").use { c ->
+            val columns = mutableListOf<Triple<String, String, Int>>()
+            while (c.moveToNext()) {
+                columns += Triple(c.getString(1), c.getString(2), c.getInt(3))
+            }
+            columns
+        }
+
     /**
-     * Оба пути — свежая установка (Room создаёт схему 20 и зовёт колбэки) и
-     * обновление с 19 (MIGRATION_19_20) — обязаны дать один и тот же набор
-     * мерчантов. `transactions` при этом не меняется ни в одном из путей.
+     * 20 -> 21: срок цели добавляется как NULL, оформление (иконка/цвет)
+     * удаляется, а данные сохраняются. Миграция обязана быть в general
+     * списке — иначе обновление с 20 упадёт до запуска валидации схемы.
+     */
+    @Test
+    fun migration_20_to_21_goals_deadline_and_no_visuals() {
+        val migration = FinanceDatabase.MIGRATION_20_21
+        FinanceDatabase.allMigrations().contains(migration) shouldBe true
+
+        helper.createDatabase(TEST_DB, 20).apply {
+            execSQL(
+                "INSERT INTO goals (name, keyword, targetAmountMinor, initialAmountMinor, iconName, colorIndex) " +
+                    "VALUES ('Отпуск', 'отпуск', 25000000, 1500000, 'Flight', 1)"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(
+            TEST_DB, 21, true, *FinanceDatabase.allMigrations()
+        )
+
+        db.query(
+            "SELECT id, name, keyword, targetAmountMinor, initialAmountMinor, deadlineEpochDay FROM goals"
+        ).use { c ->
+            c.moveToFirst() shouldBe true
+            c.getString(1) shouldBe "Отпуск"
+            c.getString(2) shouldBe "отпуск"
+            c.getLong(3) shouldBe 25_000_000L
+            c.getLong(4) shouldBe 1_500_000L
+            c.isNull(5) shouldBe true
+            c.moveToNext() shouldBe false
+        }
+        db.query("PRAGMA table_info('goals')").use { c ->
+            val columns = mutableListOf<String>()
+            while (c.moveToNext()) columns += c.getString(1)
+            columns shouldBe listOf(
+                "id", "name", "keyword", "targetAmountMinor", "initialAmountMinor", "deadlineEpochDay"
+            )
+        }
+        db.close()
+    }
+
+    /**
+     * Свежая установка и обновление с 20 должны дать одинаковую схему goals:
+     * иначе один из путей создаёт колонки с другим порядком/типами.
+     */
+    @Test
+    fun fresh_install_and_upgrade_agree_on_goals_21() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val freshDbName = "${TEST_DB}-goals-fresh"
+        context.deleteDatabase(freshDbName)
+
+        val fresh = Room.databaseBuilder(context, FinanceDatabase::class.java, freshDbName)
+            .addMigrations(*FinanceDatabase.allMigrations())
+            .addCallback(FinanceDatabase.seedDefaultCategory)
+            .addCallback(FinanceDatabase.seedCashbackPresets)
+            .addCallback(FinanceDatabase.seedMerchants)
+            .allowMainThreadQueries()
+            .build()
+        val freshColumns = fresh.openHelper.readableDatabase.readGoalsColumns()
+        fresh.close()
+
+        helper.createDatabase(TEST_DB, 20).close()
+        val upgraded = helper.runMigrationsAndValidate(
+            TEST_DB, 21, true, *FinanceDatabase.allMigrations()
+        )
+        val upgradedColumns = upgraded.readGoalsColumns()
+        upgraded.close()
+
+        freshColumns.map { it.first } shouldBe listOf(
+            "id", "name", "keyword", "targetAmountMinor", "initialAmountMinor", "deadlineEpochDay"
+        )
+        upgradedColumns shouldBe freshColumns
+    }
+
+    /**
+     * Оба пути — свежая установка (Room создаёт схему 21 и зовёт колбэки) и
+     * обновление с 19 (MIGRATION_19_20, MIGRATION_20_21) — обязаны дать один
+     * и тот же набор мерчантов. `transactions` не меняется ни в одном из путей.
      */
     @Test
     fun merchants_table_created_and_seeded_on_fresh_install_and_upgrade() {
@@ -683,7 +768,7 @@ class MigrationTest {
             close()
         }
         val upgraded = helper.runMigrationsAndValidate(
-            TEST_DB, 20, true, *FinanceDatabase.allMigrations()
+            TEST_DB, 21, true, *FinanceDatabase.allMigrations()
         )
         val upgradedRows = upgraded.readMerchantRows()
         val upgradedTransactionsDdl = upgraded.readTransactionsDdl()
@@ -709,7 +794,7 @@ class MigrationTest {
     fun merchant_name_is_unique() {
         helper.createDatabase(TEST_DB, 19).close()
         val db = helper.runMigrationsAndValidate(
-            TEST_DB, 20, true, *FinanceDatabase.allMigrations()
+            TEST_DB, 21, true, *FinanceDatabase.allMigrations()
         )
         val existingName = merchantPresets.first().name
         shouldThrow<SQLiteConstraintException> {

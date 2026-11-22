@@ -57,7 +57,7 @@ class GoalRepositoryImpl(
 
     override suspend fun updateGoal(goal: Goal) {
         try {
-            goalDao.updateGoal(goal.id, goal.name, goal.keyword, goal.targetAmountMinor, goal.initialAmountMinor, goal.iconName, goal.colorIndex)
+            goalDao.updateGoal(goal.id, goal.name, goal.keyword, goal.targetAmountMinor, goal.initialAmountMinor, goal.deadlineEpochDay)
         } catch (e: Exception) {
             logger.log(Level.SEVERE, "updateGoal failed", e)
             throw e
@@ -75,6 +75,10 @@ class GoalRepositoryImpl(
     ): Flow<List<GoalProgress>> =
         goalDao.getGoalsMonthlyProgress(expenseType, startDate, endDate)
             .catchDbErrors(logger, "getGoalsMonthlyProgress", emptyList(), _onError)
+
+    override fun getLastGoalContributions(expenseType: TransactionType): Flow<List<GoalLastContribution>> =
+        goalDao.getLastGoalContributions(expenseType)
+            .catchDbErrors(logger, "getLastGoalContributions", emptyList(), _onError)
 
     override suspend fun clearAll() {
         try {
