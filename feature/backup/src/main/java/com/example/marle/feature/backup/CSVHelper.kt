@@ -63,7 +63,7 @@ object CSVHelper {
     private const val CASHBACK_ENTRIES_COLUMNS = "bank;category;percent;year;month"
     private const val CATEGORIES_COLUMNS = "name;type;keywords;iconName;colorIndex"
     private const val TRANSACTIONS_COLUMNS = "date;type;category;amount;note"
-    private const val GOALS_COLUMNS = "name;keyword;targetAmount;iconName;colorIndex;initialAmount"
+    private const val GOALS_COLUMNS = "name;keyword;targetAmount;iconName;colorIndex;initialAmount;deadlineEpochDay"
 
     fun exportToCSV(
         context: Context,
@@ -572,12 +572,15 @@ object CSVHelper {
     }
 
     private fun formatGoalRow(goal: Goal): String {
+        // Первые шесть колонок исторические: пустая иконка и 0 сохраняют
+        // совместимость со старыми импортёрами, седьмая несёт дату цели.
         return "${csvEscape(goal.name)};" +
                 "${csvEscape(goal.keyword)};" +
                 "${formatAmount(goal.targetAmountMinor)};" +
-                "${csvEscape(goal.iconName)};" +
-                "${goal.colorIndex};" +
-                "${formatAmount(goal.initialAmountMinor)}\n"
+                ";" +
+                "0;" +
+                "${formatAmount(goal.initialAmountMinor)};" +
+                "${goal.deadlineEpochDay?.toString().orEmpty()}\n"
     }
 
     private fun parseGoalRow(row: String): Goal? {
@@ -590,9 +593,8 @@ object CSVHelper {
                 name = parts[0],
                 keyword = parts[1],
                 targetAmountMinor = parts.getOrElse(2) { "0" }.let { runCatching { parseAmount(it) }.getOrDefault(0L) },
-                iconName = parts[3],
-                colorIndex = parts[4].toIntOrNull() ?: 0,
-                initialAmountMinor = parts.getOrNull(5)?.let { runCatching { parseAmount(it) }.getOrDefault(0L) } ?: 0L
+                initialAmountMinor = parts.getOrNull(5)?.let { runCatching { parseAmount(it) }.getOrDefault(0L) } ?: 0L,
+                deadlineEpochDay = parts.getOrNull(6)?.toLongOrNull()
             )
         } catch (e: Exception) {
             logger.log(Level.WARNING, "Failed to parse goal row (${row.length} chars)", e)

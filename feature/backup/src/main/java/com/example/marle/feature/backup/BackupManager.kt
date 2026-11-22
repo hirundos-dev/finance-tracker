@@ -275,8 +275,7 @@ object BackupManager {
             obj.put("targetAmountMinor", goal.targetAmountMinor)
             obj.put("initialAmount", goal.initialAmountMinor / 100.0)
             obj.put("initialAmountMinor", goal.initialAmountMinor)
-            obj.put("iconName", goal.iconName)
-            obj.put("colorIndex", goal.colorIndex)
+            obj.put("deadlineEpochDay", goal.deadlineEpochDay)
             goalsArray.put(obj)
         }
         root.put("goals", goalsArray)
@@ -431,8 +430,11 @@ object BackupManager {
                     keyword = obj.getString("keyword"),
                     targetAmountMinor = obj.moneyMinor("targetAmountMinor", "targetAmount"),
                     initialAmountMinor = obj.moneyMinor("initialAmountMinor", "initialAmount"),
-                    iconName = obj.optString("iconName", ""),
-                    colorIndex = obj.optInt("colorIndex", 0)
+                    deadlineEpochDay = if (obj.has("deadlineEpochDay") && !obj.isNull("deadlineEpochDay")) {
+                        obj.getLong("deadlineEpochDay")
+                    } else {
+                        null
+                    }
                 )
                 goals.add(goal)
             }

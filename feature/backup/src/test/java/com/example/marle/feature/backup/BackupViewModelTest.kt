@@ -85,7 +85,7 @@ class BackupViewModelTest {
     )
     private val testGoal = Goal(
         id = 1, name = "Отпуск", keyword = "путешествие",
-        targetAmountMinor = 10_000_000L, iconName = "Flight", colorIndex = 0
+        targetAmountMinor = 10_000_000L
     )
     private val cashbackBank = Bank(id = 1, name = "Мой банк", isCustom = true)
     private val cashbackCategory = CashbackCategory(

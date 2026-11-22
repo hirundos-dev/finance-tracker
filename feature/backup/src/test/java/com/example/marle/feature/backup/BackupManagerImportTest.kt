@@ -6,6 +6,7 @@ import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
+import org.json.JSONObject
 import org.junit.Test
 import java.io.ByteArrayInputStream
 
@@ -169,6 +170,43 @@ class BackupManagerImportTest {
     }
 
     @Test
+    fun `import old JSON goal without deadline gives null`() {
+        val json = """{"formatVersion":2,"exportDate":0,"categories":[],"transactions":[],"goals":[{"name":"Отпуск","keyword":"отпуск","targetAmount":100000.0,"initialAmount":40000.0,"iconName":"Flight","colorIndex":1}]}""".toInputStream()
+
+        val result = BackupManager.importFromJSON(json)
+
+        result.goals.single().deadlineEpochDay shouldBe null
+    }
+
+    @Test
+    fun `import JSON goal with null deadline gives null`() {
+        val json = """{"formatVersion":2,"exportDate":0,"categories":[],"transactions":[],"goals":[{"name":"Отпуск","keyword":"отпуск","targetAmount":100000.0,"initialAmount":40000.0,"deadlineEpochDay":null}]}""".toInputStream()
+
+        val result = BackupManager.importFromJSON(json)
+
+        result.goals.single().deadlineEpochDay shouldBe null
+    }
+
+    @Test
+    fun `json round-trip preserves goal deadline without legacy visual keys`() {
+        val deadline = 20_135L
+        val goal = Goal(
+            name = "Отпуск", keyword = "отпуск",
+            targetAmountMinor = 10_000_000L, initialAmountMinor = 4_000_000L,
+            deadlineEpochDay = deadline
+        )
+
+        val json = BackupManager.buildJSON(emptyList(), emptyList(), listOf(goal))
+        val goalObject = JSONObject(json).getJSONArray("goals").getJSONObject(0)
+        val restored = BackupManager.importFromJSON(json.toInputStream())
+
+        goalObject.getLong("deadlineEpochDay") shouldBe deadline
+        goalObject.has("iconName") shouldBe false
+        goalObject.has("colorIndex") shouldBe false
+        restored.goals.single().deadlineEpochDay shouldBe deadline
+    }
+
+    @Test
     fun `imports old json without amountMinor`() {
         val json = """{"formatVersion":2,"categories":[],"goals":[],"transactions":[
             {"amount":33.33,"category":"Еда","type":"EXPENSE","date":1000,"note":"обед"}]}"""
@@ -230,7 +268,7 @@ class BackupManagerImportTest {
             Goal(
                 id = 5, name = "Отпуск", keyword = "отпуск",
                 targetAmountMinor = 10_000_000L, initialAmountMinor = 4_000_000L,
-                iconName = "Flight", colorIndex = 1
+                deadlineEpochDay = 20_135L
             )
         )
 
@@ -266,8 +304,7 @@ class BackupManagerImportTest {
         restored.goals[0].keyword shouldBe "отпуск"
         restored.goals[0].targetAmountMinor shouldBe 10_000_000L
         restored.goals[0].initialAmountMinor shouldBe 4_000_000L
-        restored.goals[0].iconName shouldBe "Flight"
-        restored.goals[0].colorIndex shouldBe 1
+        restored.goals[0].deadlineEpochDay shouldBe 20_135L
     }
 
     @Test

@@ -7,6 +7,7 @@ import com.example.marle.data.TransactionType
 import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
 import org.junit.Test
 import java.time.Instant
 
@@ -22,7 +23,7 @@ class XlsxWriterTest {
     )
     private val goal = Goal(
         id = 0, name = "Отпуск", keyword = "отпуск", targetAmountMinor = 20_000_000L,
-        iconName = "Flight", colorIndex = 1, initialAmountMinor = 8_500_000L
+        initialAmountMinor = 8_500_000L, deadlineEpochDay = 20_135L
     )
 
     @Test
@@ -93,5 +94,29 @@ class XlsxWriterTest {
         sheet shouldContain "<v>200000</v>"
         sheet shouldContain "<v>85000</v>"
         sheet shouldContain "<t xml:space=\"preserve\">Отпуск</t>"
+    }
+
+    @Test
+    fun `goal sheet writes deadline as number without visual columns`() {
+        val sheet = XlsxTestFixtures.text(
+            XlsxWriter.write(emptyList(), emptyList(), listOf(goal)),
+            "xl/worksheets/sheet3.xml"
+        )
+
+        sheet shouldContain "<t xml:space=\"preserve\">deadlineEpochDay</t>"
+        sheet shouldContain "<c r=\"D2\"><v>20135</v></c>"
+        sheet shouldNotContain "iconName"
+        sheet shouldNotContain "colorIndex"
+    }
+
+    @Test
+    fun `goal sheet writes empty deadline cell when goal has no date`() {
+        val sheet = XlsxTestFixtures.text(
+            XlsxWriter.write(emptyList(), emptyList(), listOf(goal.copy(deadlineEpochDay = null))),
+            "xl/worksheets/sheet3.xml"
+        )
+
+        sheet shouldContain "<t xml:space=\"preserve\">deadlineEpochDay</t>"
+        sheet shouldContain "<c r=\"D2\"/>"
     }
 }

@@ -256,8 +256,7 @@ object XlsxReader {
                 keyword = str(row["keyword"]),
                 targetAmountMinor = row["targetamount"]?.let { toMinor(it) } ?: 0L,
                 initialAmountMinor = row["initialamount"]?.let { toMinor(it) } ?: 0L,
-                iconName = str(row["iconname"]),
-                colorIndex = intOf(row["colorindex"])
+                deadlineEpochDay = longOf(row["deadlineepochday"])
             )
         }
 
@@ -408,6 +407,13 @@ object XlsxReader {
         is CellValue.Num -> value.value.toInt()
         is CellValue.Str -> value.value.trim().toIntOrNull() ?: default
         null -> default
+    }
+
+    /** epochDay из числовой или текстовой ячейки; пустая/нечисловая — null. */
+    private fun longOf(value: CellValue?): Long? = when (value) {
+        is CellValue.Num -> value.value.toLong()
+        is CellValue.Str -> value.value.trim().toLongOrNull()
+        null -> null
     }
 
     /** `true` — число ≠ 0 или строка «true» (без учёта регистра); отсутствие — пользовательский. */

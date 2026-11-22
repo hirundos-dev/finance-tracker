@@ -70,6 +70,7 @@ object XlsxWriter {
         data class Text(val value: String) : Cell
         data class Number(val value: Double) : Cell
         data class Date(val epochMillis: Long) : Cell
+        object Empty : Cell
     }
 
     private fun categoriesSheet(categories: List<Category>): String = sheet(
@@ -93,11 +94,12 @@ object XlsxWriter {
     )
 
     private fun goalsSheet(goals: List<Goal>): String = sheet(
-        header = listOf("name", "keyword", "targetAmount", "iconName", "colorIndex", "initialAmount"),
+        header = listOf("name", "keyword", "targetAmount", "deadlineEpochDay", "initialAmount"),
         rows = goals.map { g ->
             listOf(
                 Cell.Text(g.name), Cell.Text(g.keyword), Cell.Number(g.targetAmountMinor / 100.0),
-                Cell.Text(g.iconName), Cell.Number(g.colorIndex.toDouble()), Cell.Number(g.initialAmountMinor / 100.0)
+                g.deadlineEpochDay?.let { Cell.Number(it.toDouble()) } ?: Cell.Empty,
+                Cell.Number(g.initialAmountMinor / 100.0)
             )
         }
     )
@@ -167,6 +169,7 @@ object XlsxWriter {
                     .append(formatNumber(cell.value)).append("</v></c>")
                 is Cell.Date -> sb.append("<c r=\"").append(ref).append("\" s=\"1\"><v>")
                     .append(formatSerial(cell.epochMillis)).append("</v></c>")
+                Cell.Empty -> sb.append("<c r=\"").append(ref).append("\"/>")
             }
         }
         sb.append("</row>")

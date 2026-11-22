@@ -1,5 +1,6 @@
 package com.example.marle.feature.backup
 
+import com.example.marle.data.Goal
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
 import io.kotest.matchers.collections.shouldHaveSize
@@ -341,6 +342,50 @@ class CSVHelperImportTest {
 
         result.goals shouldHaveSize 1
         result.goals[0].initialAmountMinor shouldBe 0L
+        result.goals[0].deadlineEpochDay shouldBe null
+    }
+
+    @Test
+    fun `csv round-trip preserves goal deadline`() {
+        val goal = Goal(
+            name = "Отпуск", keyword = "отпуск",
+            targetAmountMinor = 20_000_000L, initialAmountMinor = 8_500_000L,
+            deadlineEpochDay = 20_135L
+        )
+        val writer = StringWriter()
+
+        CSVHelper.writeContent(writer, emptyList(), emptyList(), listOf(goal))
+        val result = CSVHelper.importFromCSV(writer.toString().toInputStream())
+
+        result.goals shouldBe listOf(goal)
+        writer.toString() shouldContain "name;keyword;targetAmount;iconName;colorIndex;initialAmount;deadlineEpochDay"
+    }
+
+    @Test
+    fun `csv export writes empty visual columns and deadline epoch day`() {
+        val goal = Goal(
+            name = "Отпуск", keyword = "отпуск",
+            targetAmountMinor = 20_000_000L, initialAmountMinor = 8_500_000L,
+            deadlineEpochDay = 20_135L
+        )
+        val writer = StringWriter()
+
+        CSVHelper.writeContent(writer, emptyList(), emptyList(), listOf(goal))
+
+        writer.toString() shouldContain "Отпуск;отпуск;200000,00;;0;85000,00;20135"
+    }
+
+    @Test
+    fun `csv export writes empty deadline for goal without date`() {
+        val goal = Goal(
+            name = "Отпуск", keyword = "отпуск",
+            targetAmountMinor = 20_000_000L, initialAmountMinor = 8_500_000L
+        )
+        val writer = StringWriter()
+
+        CSVHelper.writeContent(writer, emptyList(), emptyList(), listOf(goal))
+
+        writer.toString() shouldContain "Отпуск;отпуск;200000,00;;0;85000,00;\n"
     }
 
     @Test
