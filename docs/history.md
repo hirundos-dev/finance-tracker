@@ -1,3 +1,15 @@
+### 2026-11-22 — fix: Android Studio ставил старую сборку вместо последней
+
+| | |
+|---|---|
+| 🔍 Root Cause | Android Studio открывает `C:\Users\User\Desktop\FinanceTrackerCompose` и в Run-конфигурации `app` собирает `C:\Users\User\Desktop\FinanceTrackerCompose\app\build\intermediates\apk\debug\app-debug.apk`, а этот чекаут оставался на `f569493` (Room v21), тогда как все правки «Целей» и v22 уже были в worktree `merchants` (`5dcd3ad`). MD5 APK на `emulator-5554` (`4150d826…`) совпадал со старой Desktop-сборкой, а не со свежей из worktree (`cfa18402…`). Тем же объясняется краш `A migration from 22 to 21 was required but not found` в 21:17. Дополнительно `.idea/deploymentTargetSelector.xml` выбирает AVD `marle_test` (`emulator-5554`), а не `emulator-5556`. |
+| 🔧 Fix | В Desktop-чекауте выполнен `git merge --ff-only merchants`: `master` перемотан `f569493 → 5dcd3ad`. Никаких новых коммитов, пушей и удаления данных; пользовательское изменение `.idea/deploymentTargetSelector.xml` сохранено. Сборка и установка теперь берут тот же код, что и в worktree. |
+| 📡 Blast Zone | Изменён только указатель ветки `master` в Desktop-чекауте и его build-артефакты. Исходники пришли из уже существующих коммитов, новый код не писался; worktree `merchants` не тронут. |
+| 🧪 Тесты и сборка | Из Desktop: `$env:JAVA_HOME='C:\Program Files\Android\Android Studio1\jbr'`; `./gradlew :app:assembleDebug --console=plain` — **BUILD SUCCESSFUL in 40s**, `DESKTOP_BUILD_EXIT=0`. Полученный APK (23 530 072 байт) установлен на `emulator-5556`: `Success`, `INSTALL_EXIT=0`; после запуска `CRASH_LINES=0`, `user_version` БД = `0x00000016` (22). |
+| 👁 Визуальная проверка | `idea.log` Android Studio 2026.1.2 за 23:25 и 23:31 подтверждает путь APK из Desktop-чекаута и деплой на `emulator-5554`. После перемотки ветки APK из того же чекаута ставится на `emulator-5556` и запускается без краша; окраска БД 21→22 прошла на реальном устройстве. |
+| ⚠️ Risks | (а) Run-конфигурация по-прежнему нацелена на `emulator-5554`: чтобы поставить сборку на `emulator-5556`, нужно выбрать его в выпадающем списке устройств (файл выбора — пользовательский, не менялся). (б) Если один из чекаутов снова отстанет, проблема вернётся; `fallbackToDestructiveMigrationOnDowngrade` сознательно не включался. |
+| ✅ How to Verify | 1) `git -C 'C:\Users\User\Desktop\FinanceTrackerCompose' log -1 --oneline` → `5dcd3ad`. 2) `./gradlew :app:assembleDebug` из Desktop и Run в Studio: приложение запускается, новая цель не показывает плашку сразу. 3) `run-as com.example.marle od -An -tu1 -j60 -N4 databases/finance_database` → `0 0 0 22`. |
+
 ### 2026-11-22 — fix: плашка «Вы давно не вносили денег» у только что созданной цели
 
 | | |
