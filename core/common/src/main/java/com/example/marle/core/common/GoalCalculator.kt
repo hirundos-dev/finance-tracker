@@ -55,11 +55,9 @@ fun estimateGoalContribution(
         } else {
             monthsToDeadline - months
         },
-        neededMonthlyMinor = if (isLate) {
-            ceilDiv(remainingMinor, maxOf(monthsToDeadline, 1).toLong())
-        } else {
-            null
-        },
+        // В макете строка «нужно … в месяц» сопровождает и «Успеваете, запас», и «Позже срока»:
+        // это минимальный взнос, чтобы уложиться в срок, независимо от текущего темпа.
+        neededMonthlyMinor = ceilDiv(remainingMinor, maxOf(monthsToDeadline, 1).toLong()),
         isLate = isLate
     )
 }

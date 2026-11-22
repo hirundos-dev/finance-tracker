@@ -258,7 +258,7 @@ class GoalLogicTest {
     }
 
     @Test
-    fun `on time estimate reports reserve and no needed amount`() {
+    fun `on time estimate reports reserve and needed amount`() {
         val current = 0L
         val target = 10_000_000L
         val deadline = date(2025, 7, 1)
@@ -269,14 +269,14 @@ class GoalLogicTest {
         ahead.monthsToDeadline shouldBe 6
         ahead.isLate shouldBe false
         ahead.deltaMonths shouldBe 1
-        ahead.neededMonthlyMinor shouldBe null
+        ahead.neededMonthlyMinor shouldBe 1_666_667L
         ahead.closingYearMonth shouldBe YearMonth.of(2025, 6)
 
         val exact = estimateGoalContribution(current, target, 1_666_667L, deadline, today)
         exact.months shouldBe 6
         exact.isLate shouldBe false
         exact.deltaMonths shouldBe 0
-        exact.neededMonthlyMinor shouldBe null
+        exact.neededMonthlyMinor shouldBe 1_666_667L
     }
 
     // --- quickContributionAmountsMinor ---
@@ -287,12 +287,12 @@ class GoalLogicTest {
         MAX_MONTHLY_CONTRIBUTION_MINOR shouldBe 25_000_000L
         MONTHLY_CONTRIBUTION_STEP_MINOR shouldBe 50_000L
         SAVINGS_CATEGORY_NAME shouldBe "Сбережения"
-        DEFAULT_QUICK_AMOUNTS_MINOR shouldBe listOf(200_000L, 500_000L, 1_000_000L)
+        DEFAULT_QUICK_AMOUNTS_MINOR shouldBe listOf(100_000L, 1_000_000L, 2_500_000L)
     }
 
     @Test
     fun `quick amounts default without history`() {
-        quickContributionAmountsMinor(emptyList()) shouldBe listOf(200_000L, 500_000L, 1_000_000L)
+        quickContributionAmountsMinor(emptyList()) shouldBe listOf(100_000L, 1_000_000L, 2_500_000L)
     }
 
     @Test
@@ -323,7 +323,7 @@ class GoalLogicTest {
     @Test
     fun `quick amounts ignore non positive history and top up in declared order`() {
         quickContributionAmountsMinor(listOf(0L, -100L, 500_000L, 500_000L)) shouldBe
-            listOf(200_000L, 500_000L, 1_000_000L)
+            listOf(100_000L, 500_000L, 1_000_000L)
     }
 
     // --- findCategoryNameByKeyword ---

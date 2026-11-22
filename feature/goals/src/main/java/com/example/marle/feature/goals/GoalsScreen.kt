@@ -153,7 +153,6 @@ private fun GoalsScreenContent(
                                         currentAmountMinor = goalWithProgress.currentAmountMinor,
                                         targetAmountMinor = goal.targetAmountMinor,
                                         monthContributionMinor = goalWithProgress.monthContributionMinor,
-                                        status = status,
                                         masked = masked
                                     )
                                 }

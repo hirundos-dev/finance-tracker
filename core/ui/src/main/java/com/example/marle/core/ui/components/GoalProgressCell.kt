@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.marle.core.common.GoalStatus
 import com.example.marle.core.common.formatMoney
 import com.example.marle.core.common.goalProgressFraction
 import com.example.marle.core.designsystem.theme.FinanceTheme
@@ -36,7 +35,6 @@ fun GoalProgressCell(
     currentAmountMinor: Long,
     targetAmountMinor: Long,
     monthContributionMinor: Long,
-    status: GoalStatus,
     masked: Boolean = false,
     modifier: Modifier = Modifier
 ) {
@@ -85,7 +83,7 @@ fun GoalProgressCell(
                     color = FinanceTheme.colors.textMuted
                 )
             }
-            if (status == GoalStatus.None && monthContributionMinor > 0) {
+            if (monthContributionMinor > 0) {
                 Spacer(Modifier.width(32.dp))
                 MaskedAmountText(
                     text = stringResource(
@@ -119,8 +117,7 @@ private fun GoalProgressCellPreview() {
             name = "Накопления",
             currentAmountMinor = 4_500_000L,
             targetAmountMinor = 10_000_000L,
-            monthContributionMinor = 1_000_000L,
-            status = GoalStatus.None
+            monthContributionMinor = 1_000_000L
         )
     }
 }
@@ -133,8 +130,7 @@ private fun GoalProgressCellPreview_Almost() {
             name = "Отпуск",
             currentAmountMinor = 9_500_000L,
             targetAmountMinor = 10_000_000L,
-            monthContributionMinor = 500_000L,
-            status = GoalStatus.AlmostReached
+            monthContributionMinor = 500_000L
         )
     }
 }
@@ -147,8 +143,7 @@ private fun GoalProgressCellPreview_Completed() {
             name = "Новая машина",
             currentAmountMinor = 10_000_000L,
             targetAmountMinor = 10_000_000L,
-            monthContributionMinor = 0L,
-            status = GoalStatus.CompletedOnTime
+            monthContributionMinor = 0L
         )
     }
 }
