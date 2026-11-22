@@ -88,17 +88,24 @@ fun GoalContributionCalculator(
         colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(Spacing.md)) {
+            // Как в макете `7298:55957`: подпись 14 Regular и сумма 28 Bold
+            // с трекингом −1.12 — разные строки с зазором 4 dp (`numberXXL_strong`).
+            Text(
+                text = stringResource(R.string.goal_calc_monthly_label),
+                style = FinanceTypography.body2,
+                color = FinanceTheme.colors.textMuted
+            )
+
+            Spacer(Modifier.height(Spacing.xs))
+
             MaskedAmountText(
-                text = stringResource(
-                    R.string.goal_calc_monthly,
-                    formatMoney(monthlyMinor, currency = currency)
-                ),
+                text = formatMoney(monthlyMinor, currency = currency),
                 masked = masked,
-                style = FinanceTypography.h5,
+                style = FinanceTypography.numberXXL_strong,
                 color = FinanceTheme.colors.textDefault
             )
 
-            Spacer(Modifier.height(Spacing.ms))
+            Spacer(Modifier.height(Spacing.md))
 
             Slider(
                 value = monthlyMinor.toFloat(),
@@ -111,7 +118,7 @@ fun GoalContributionCalculator(
                 }
             )
 
-            Spacer(Modifier.height(Spacing.xs))
+            Spacer(Modifier.height(Spacing.md))
 
             Text(
                 text = stringResource(R.string.goal_calc_closing, closingText),

@@ -42,6 +42,7 @@
     <string name="goal_status_long_time">Вы давно не вносили денег</string>
     <string name="goal_status_almost">Вы почти у цели</string>
     <!-- Виджет расчёта взноса на экране цели. -->
+    <string name="goal_calc_monthly_label">Если откладывать в месяц</string>
     <string name="goal_calc_monthly">Если откладывать в месяц %1$s</string>
     <string name="goal_calc_closing">Цель будет достигнута: %1$s</string>
     <string name="goal_calc_late">Позже срока на %1$s</string>
