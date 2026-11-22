@@ -17,7 +17,7 @@
 | Platform | Android |
 | compileSdk / targetSdk | 37 / 37 |
 | minSdk | 26 (Android 8.0) |
-| Database | Room, схема **v16** |
+| Database | Room, схема **v21** |
 | Версии библиотек | см. `gradle/libs.versions.toml` (AGP, Kotlin, Compose BOM, Room, Hilt, DataStore, WorkManager, тестовые) |
 
 ## Architecture
@@ -62,7 +62,7 @@ Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
 | `:feature:reminders` | `RemindersScreen`, `RemindersViewModel`, `NotificationController`, `ReminderPolicy`, `ReminderScheduler`, `ReminderWorker` |
 | `:feature:transactions` | `History`, `AddTransaction`, `EditTransactionScreen`, `HistoryGroups` |
 | `:feature:categories` | `CategoriesScreen`, `AddCategoryScreen`, `EditCategoryScreen`, `CategoryTransactionsScreen` |
-| `:feature:goals` | `GoalsScreen`, `AddGoalScreen`, `EditGoalScreen`, `GoalTransactionsScreen` |
+| `:feature:goals` | `GoalsScreen`, `AddGoalScreen`, `EditGoalScreen`, `GoalDetailScreen`, `GoalTransactionsScreen` |
 | `:feature:cashback` | `CashbackScreen`, `AddCashbackScreen` |
 | `:feature:overview` | `OverviewScreen` (route `overview`), `Dashboard` (route `overview_beta`, бета) |
 
@@ -141,6 +141,7 @@ Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
 | AddGoalScreen.kt | `:feature:goals` | GoalsViewModel | `add_goal` |
 | EditGoalScreen.kt | `:feature:goals` | GoalsViewModel | `edit_goal/{id}` |
 | GoalTransactionsScreen.kt | `:feature:goals` | GoalsViewModel + FinanceViewModel | `goal_transactions/{goalId}` |
+| GoalDetailScreen.kt | `:feature:goals` | GoalsViewModel | `goal_detail/{goalId}` |
 
 Bottom bar: Overview / History / Goals / Settings + FAB (AddTransaction).
 Backup / About / Theme / Language / Currency / Reminders / Дашборд (бета, `overview_beta`) —
@@ -205,14 +206,14 @@ Slot-based API, stateless.
 
 ## Database (Room)
 
-Current version: **16**. 15 миграций (v1 → v16).
+Current version: **21**. 20 миграций (v1 → v21).
 
 ### Entities
 | Entity | Table | Description |
 |--------|-------|-------------|
 | Transaction | transactions | Income/expense records |
 | Category | categories | Transaction categories |
-| Goal | goals | Financial goals |
+| Goal | goals | Financial goals (optional deadline) |
 | TransactionFts | transactions_fts | FTS4 full-text search (category, note) |
 
 ### Migrations
@@ -233,6 +234,11 @@ Current version: **16**. 15 миграций (v1 → v16).
 | 13 → 14 | Набор банков 10 → 46 (только засев, схема не меняется) |
 | 14 → 15 | `cashback_categories.iconName` (преднастройки) + `colorIndex` |
 | 15 → 16 | Деньги в копейках: `transactions.amountMinor`, `goals.targetAmountMinor`/`initialAmountMinor`; таблицы пересозданы, FTS и триггеры пересобраны, дедуп после округления, индекс `(date, amountMinor, category, note)` |
+| 16 → 17 | `imagePath` в `categories`, `cashback_categories`, `banks` |
+| 17 → 18 | `banks.iconName` |
+| 18 → 19 | повтор засева кешбэка после исправления NOT NULL |
+| 19 → 20 | таблица `merchants` + уникальный индекс по имени |
+| 20 → 21 | у цели `deadlineEpochDay`, удалены `iconName`/`colorIndex`; таблица пересоздана, срок существующих целей = NULL |
 
 Схема и миграции — `data/FinanceDatabase.kt`. FTS — `data/TransactionFts.kt`.
 
