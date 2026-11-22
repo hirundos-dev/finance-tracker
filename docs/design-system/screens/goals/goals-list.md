@@ -26,6 +26,13 @@ Figma: экран `7253:61990`, карточка `7262:82237`, плашка ст
 | Плашка 68 dp, только при статусе не `None` | Фон и иконка по статусу: `extraMuted`/`AutoAwesome` (почти у цели), `warningMuted`/`Schedule` (долго не вносили, просрочка), `neutralMuted` без иконки (срок), `successMuted`/`CheckCircle` (выполнена) |
 | Иконка `+` в h1 | Переход на `Screen.AddGoal` |
 
+Визуальные токены карточки по макету `7293:53033`: суммы 14 SemiBold/Regular с
+tracking −0.6 (`numberM_strong` / `numberM`), зазор вокруг `/` — 2 dp, взнос за
+месяц 12 Regular `#0CCE6B`. Полоса прогресса: фон `#E5E5E5` (`neutralMuted`),
+заполнение `#454FDE` (`infoDefault`). Тень карточки — `figmaShadow(radius 40,
+offsetY 8, alpha 0.10)`: размытие и смещение задаются раздельно, т.к. Compose
+`elevation` связывает их. У плашки статуса тени нет.
+
 Свайп-удаления целей нет: удаление доступно только из формы редактирования.
 
 ## Данные
@@ -41,7 +48,7 @@ Figma: экран `7253:61990`, карточка `7262:82237`, плашка ст
 | Последний взнос | millis из DAO → `Instant → ZoneId.systemDefault() → LocalDate.toEpochDay()`; без взносов `null` |
 | Прогресс | `goalProgressFraction(current, target)` |
 | Взнос за месяц | Показывается в карточке при сумме больше нуля, в том числе вместе с плашкой статуса |
-| Маскировка | `masked = privacyHideEnabled && privacyHidden`;все суммы карточки проходят через `MaskedAmountText` |
+| Маскировка | `masked = privacyHideEnabled && privacyHidden`; все суммы карточки проходят через `MaskedAmountText` |
 
 Приоритет статусов и пороги описаны в [logic-and-data.md](logic-and-data.md).
 

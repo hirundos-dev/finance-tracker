@@ -71,19 +71,19 @@ fun GoalProgressCell(
                 MaskedAmountText(
                     text = formatMoney(currentAmountMinor, currency = currency),
                     masked = masked,
-                    style = FinanceTypography.h6,
+                    style = FinanceTypography.numberM_strong,
                     color = FinanceTheme.colors.textDefault
                 )
                 Text(
                     text = "/",
-                    style = FinanceTypography.body2,
+                    style = FinanceTypography.numberM,
                     color = FinanceTheme.colors.textMuted,
-                    modifier = Modifier.padding(start = Spacing.xs, end = Spacing.xs)
+                    modifier = Modifier.padding(horizontal = 2.dp)
                 )
                 MaskedAmountText(
                     text = formatMoney(targetAmountMinor, currency = currency),
                     masked = masked,
-                    style = FinanceTypography.body2,
+                    style = FinanceTypography.numberM,
                     color = FinanceTheme.colors.textMuted
                 )
             }
@@ -111,8 +111,8 @@ fun GoalProgressCell(
         ProgressBar(
             progress = progress,
             modifier = Modifier.fillMaxWidth(),
-            color = FinanceTheme.colors.infoSoft,
-            trackColor = FinanceTheme.colors.infoMuted
+            color = FinanceTheme.colors.infoDefault,
+            trackColor = FinanceTheme.colors.neutralMuted
         )
     }
 }

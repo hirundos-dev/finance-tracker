@@ -1,3 +1,15 @@
+### 2026-11-22 — fix: прогресс, tracking и тени карточки по макету
+
+| | |
+|---|---|
+| 🔍 Root Cause | `GoalProgressCell` использовал `h6`/`body2` без отрицательного tracking, зазор 4 dp вокруг `/`, прогресс `infoSoft`/`infoMuted` вместо `#454FDE`/`#E5E5E5`. Тень задавалась `elevationShadow(SMALL)` (2 dp, alpha 0.30/0.50), у плашки она была вообще не нужна, а у `financeWidget` параметры отличались (32 / 8 / 5%). |
+| 🔧 Fix | Суммы карточки → `numberM_strong`/`numberM` (tracking −0.6), `/` → `numberM` с `padding(horizontal = 2.dp)`, прогресс → `infoDefault`/`neutralMuted`. Добавлен `Modifier.figmaShadow(radius, offsetY, alpha)` в `core:designsystem`; карточка 40/8/0.10, `financeWidget` 32/8/0.05, у `GoalStatusBanner` тень удалена. Обновлены три спеки и `figma-mapping.md`. |
+| 📡 Blast Zone | `core:designsystem` (новый helper), `core:ui` (`GoalProgressCell`, `GoalStatusBanner`), `feature:goals` (`GoalsScreen`, `GoalDetailScreen`) + docs. Стандартные `smallShadow`/`elevationShadow` и другие их потребители не изменены; логика статусов и маскировка не тронуты. |
+| 🧪 Тесты и сборка | `$env:JAVA_HOME='C:\Program Files\Android\Android Studio1\jbr'`; `./gradlew :core:designsystem:compileDebugKotlin :core:ui:compileDebugKotlin :feature:goals:compileDebugKotlin --console=plain` — **BUILD SUCCESSFUL in 17s**, `EXIT=0`. Полный прогон — ниже. |
+| 👁 Визуальная проверка | Не проводилась; сверка по Figma `DROP_SHADOW` (blur/radius, offset, alpha) и текстовым стилям `7293:53033`. |
+| ⚠️ Risks | `figmaShadow` рисует тень через `Paint.setShadowLayer` в `drawBehind` и отключается в тёмной теме; на устройствах с отключённым hardware acceleration вид может отличаться. Белая подложка под тенью перекрывается фоном Card. |
+| ✅ How to Verify | 1) В списке целей проверить мягкую тень карточки и отсутствие тени у плашки. 2) Суммы в карточке — 14 с плотным трекингом, `/` почти вплотную. 3) Экран цели: тень виджета мягче, чем у карточки. |
+
 ### 2026-11-22 — fix: цвета и иконки статусов и информера по макету
 
 | | |

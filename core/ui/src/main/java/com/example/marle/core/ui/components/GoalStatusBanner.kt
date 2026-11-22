@@ -29,11 +29,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.marle.core.common.GoalInterval
 import com.example.marle.core.common.GoalStatus
-import com.example.marle.core.designsystem.theme.ElevationLevel
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.theme.MarleTheme
-import com.example.marle.core.designsystem.theme.elevationShadow
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.ui.R
 
@@ -143,7 +141,6 @@ fun GoalStatusBanner(status: GoalStatus, modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .height(68.dp)
-            .elevationShadow(ElevationLevel.SMALL, shape)
             .background(visual.background, shape)
     ) {
         Column {

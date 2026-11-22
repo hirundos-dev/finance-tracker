@@ -1,15 +1,25 @@
 package com.example.marle.core.designsystem.theme
 
+import android.graphics.Paint
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -178,6 +188,43 @@ fun Modifier.elevationShadow(
 }
 
 enum class ElevationLevel { SMALL, MEDIUM, LARGE }
+
+/**
+ * Тень Figma с независимыми радиусом размытия и смещением: у elevation они
+ * связаны, поэтому пару `radius 40 / offsetY 8` (карточка цели) или
+ * `32 / 8` (financeWidget) стандартной elevation не получить.
+ */
+@Composable
+fun Modifier.figmaShadow(
+    shape: RoundedCornerShape,
+    radius: Dp,
+    offsetY: Dp,
+    alpha: Float
+): Modifier {
+    if (isDarkTheme()) return this
+    val shadowColor = ShadowColor.copy(alpha = alpha)
+    return this.drawBehind {
+        val corner = shape.topStart.toPx(size, this)
+        val path = Path().apply {
+            addRoundRect(
+                RoundRect(
+                    left = 0f,
+                    top = 0f,
+                    right = size.width,
+                    bottom = size.height,
+                    cornerRadius = CornerRadius(corner)
+                )
+            )
+        }
+        drawIntoCanvas { canvas ->
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = android.graphics.Color.WHITE
+                setShadowLayer(radius.toPx(), 0f, offsetY.toPx(), shadowColor.toArgb())
+            }
+            canvas.nativeCanvas.drawPath(path.asAndroidPath(), paint)
+        }
+    }
+}
 
 // ==================== СВЕТЛАЯ ТЕМА (из color-light) ====================
 val LightTheme = SemanticColors(

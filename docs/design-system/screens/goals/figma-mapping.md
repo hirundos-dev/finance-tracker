@@ -37,6 +37,12 @@
 в проекте не хранятся; форма `schedule`, `check-circle` и `warning` совпадает,
 `flare` заменён на `AutoAwesome`.
 
+Геометрия и тени: `core` карточки — radius 24, тень `DROP_SHADOW` blur 40 /
+offset y8 / `#393939` 10%; у `financeWidget` blur 32 / y8 / 5%;
+у `productStatus` тени нет. Реализовано через `figmaShadow(radius, offsetY, alpha)`.
+Суммы карточки — 14 SemiBold и 14 Regular с tracking −0.6, `/` с зазором 2 dp,
+прогресс `#E5E5E5` / `#454FDE`.
+
 ## Калькулятор взноса
 
 | Фрейм | Что показано в макете | Статус в коде |

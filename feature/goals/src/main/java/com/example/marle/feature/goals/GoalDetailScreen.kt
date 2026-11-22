@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -29,10 +28,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.marle.core.common.formatMoney
-import com.example.marle.core.designsystem.theme.ElevationLevel
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
-import com.example.marle.core.designsystem.theme.elevationShadow
+import com.example.marle.core.designsystem.theme.figmaShadow
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.presentation.GoalsViewModel
@@ -130,7 +128,12 @@ private fun GoalDetailScreenContent(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(Radius.xl)),
+                    .figmaShadow(
+                        shape = RoundedCornerShape(Radius.xl),
+                        radius = 32.dp,
+                        offsetY = 8.dp,
+                        alpha = 0.05f
+                    ),
                 shape = RoundedCornerShape(Radius.xl),
                 colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
             ) {

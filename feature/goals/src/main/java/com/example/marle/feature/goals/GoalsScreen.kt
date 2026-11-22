@@ -17,10 +17,9 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.marle.core.common.GoalStatus
 import com.example.marle.core.common.goalStatus
-import com.example.marle.core.designsystem.theme.ElevationLevel
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
-import com.example.marle.core.designsystem.theme.elevationShadow
+import com.example.marle.core.designsystem.theme.figmaShadow
 import com.example.marle.core.presentation.GoalWithProgress
 import com.example.marle.core.presentation.GoalsViewModel
 import com.example.marle.core.ui.components.AddIcon
@@ -149,9 +148,11 @@ private fun GoalsScreenContent(
                                         .align(Alignment.TopCenter)
                                         .fillMaxWidth()
                                         .height(102.dp)
-                                        .elevationShadow(
-                                            ElevationLevel.SMALL,
-                                            RoundedCornerShape(24.dp)
+                                        .figmaShadow(
+                                            shape = RoundedCornerShape(24.dp),
+                                            radius = 40.dp,
+                                            offsetY = 8.dp,
+                                            alpha = 0.10f
                                         ),
                                     shape = RoundedCornerShape(24.dp),
                                     colors = CardDefaults.cardColors(
