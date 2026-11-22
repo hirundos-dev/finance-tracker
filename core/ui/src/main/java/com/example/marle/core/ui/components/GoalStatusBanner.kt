@@ -83,14 +83,22 @@ fun GoalStatusBanner(status: GoalStatus, modifier: Modifier = Modifier) {
     val text = when (status) {
         GoalStatus.Completed -> stringResource(R.string.goal_status_completed)
         GoalStatus.CompletedOnTime -> stringResource(R.string.goal_status_completed_on_time)
-        is GoalStatus.Overdue -> stringResource(
-            R.string.goal_status_overdue,
-            formatGoalInterval(status.interval)
-        )
-        is GoalStatus.TimeLeft -> stringResource(
-            R.string.goal_status_time_left,
-            formatGoalInterval(status.interval)
-        )
+        is GoalStatus.Overdue -> {
+            val interval = formatGoalInterval(status.interval)
+            if (interval.isEmpty()) {
+                stringResource(R.string.goal_status_overdue_today)
+            } else {
+                stringResource(R.string.goal_status_overdue, interval)
+            }
+        }
+        is GoalStatus.TimeLeft -> {
+            val interval = formatGoalInterval(status.interval)
+            if (interval.isEmpty()) {
+                stringResource(R.string.goal_status_due_today)
+            } else {
+                stringResource(R.string.goal_status_time_left, interval)
+            }
+        }
         GoalStatus.LongTimeNoContribution -> stringResource(R.string.goal_status_long_time)
         GoalStatus.AlmostReached -> stringResource(R.string.goal_status_almost)
         GoalStatus.None -> return

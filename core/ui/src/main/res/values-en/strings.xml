@@ -36,6 +36,8 @@
     <string name="goal_status_completed_on_time">Goal completed on time</string>
     <string name="goal_status_overdue">Past the deadline by %1$s</string>
     <string name="goal_status_time_left">%1$s left</string>
+    <string name="goal_status_due_today">Due today</string>
+    <string name="goal_status_overdue_today">Deadline passed</string>
     <string name="goal_status_long_time">You haven\'t contributed in a long time</string>
     <string name="goal_status_almost">You\'re almost there</string>
     <string name="goal_interval_and">and</string>

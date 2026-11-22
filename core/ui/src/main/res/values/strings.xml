@@ -36,6 +36,8 @@
     <string name="goal_status_completed_on_time">Цель выполнена в срок</string>
     <string name="goal_status_overdue">Позже срока на %1$s</string>
     <string name="goal_status_time_left">Осталось %1$s</string>
+    <string name="goal_status_due_today">Срок сегодня</string>
+    <string name="goal_status_overdue_today">Срок истёк</string>
     <string name="goal_status_long_time">Вы давно не вносили денег</string>
     <string name="goal_status_almost">Вы почти у цели</string>
     <string name="goal_interval_and">и</string>
