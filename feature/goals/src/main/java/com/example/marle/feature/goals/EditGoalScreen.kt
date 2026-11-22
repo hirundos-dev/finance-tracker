@@ -2,7 +2,6 @@ package com.example.marle.feature.goals
 
 import com.example.marle.core.ui.R as CoreUiR
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -11,32 +10,36 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.example.marle.core.ui.components.AppHeaderH4
 import com.example.marle.core.ui.components.AppTextField
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.BarBackground
+import com.example.marle.core.ui.components.BarOrientation
 import com.example.marle.core.ui.components.Button
 import com.example.marle.core.ui.components.ButtonBar
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
 import com.example.marle.core.ui.components.CustomNavigationBar
-import com.example.marle.core.ui.components.ColorPicker
-import com.example.marle.core.ui.components.IconPicker
+import com.example.marle.core.ui.components.UniversalBottomSheet
+import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.data.Goal
-import com.example.marle.core.ui.availableIcons
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.presentation.GoalsViewModel
+import com.example.marle.core.common.DateMask
 import com.example.marle.core.common.minorToDecimal
 import com.example.marle.core.common.parseMoneyEdit
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
-@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditGoalScreen(
     goalId: Long,
@@ -59,27 +62,30 @@ fun EditGoalScreen(
         goal = currentGoal,
         loaded = loaded,
         navController = navController,
-        onUpdateGoal = { name, keyword, amountMinor, initialAmountMinor, iconName, colorIndex ->
-            goalsViewModel.updateGoal(name, keyword, amountMinor, initialAmountMinor, iconName, colorIndex, goalId)
-        }
+        onUpdateGoal = { name, keyword, amountMinor, initialAmountMinor, deadlineEpochDay ->
+            goalsViewModel.updateGoal(name, keyword, amountMinor, initialAmountMinor, deadlineEpochDay, goalId)
+        },
+        onDeleteGoal = { goalsViewModel.deleteGoal(it) }
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EditGoalScreenContent(
     goalId: Long,
     goal: Goal?,
     loaded: Boolean,
     navController: NavController,
-    onUpdateGoal: (name: String, keyword: String, amountMinor: Long, initialAmountMinor: Long, iconName: String, colorIndex: Int) -> Unit
+    onUpdateGoal: (name: String, keyword: String, amountMinor: Long, initialAmountMinor: Long, deadlineEpochDay: Long?) -> Unit,
+    onDeleteGoal: (Goal) -> Unit
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     var keyword by rememberSaveable { mutableStateOf("") }
     var targetAmount by rememberSaveable { mutableStateOf("") }
     var initialAmount by rememberSaveable { mutableStateOf("") }
-    var selectedIconName by rememberSaveable { mutableStateOf(availableIcons.firstOrNull()?.name ?: "") }
-    var selectedColorIndex by rememberSaveable { mutableIntStateOf(0) }
+    var deadlineEpochDay by rememberSaveable { mutableStateOf<Long?>(null) }
+    var showDatePicker by rememberSaveable { mutableStateOf(false) }
+    var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
 
     // Заполнение из БД — один раз на цель: иначе поворот экрана затирает
     // несохранённые правки (goal перезагружается, поля восстановлены из saveable).
@@ -92,10 +98,15 @@ private fun EditGoalScreenContent(
         keyword = g.keyword
         targetAmount = minorToDecimal(g.targetAmountMinor).stripTrailingZeros().toPlainString()
         initialAmount = if (g.initialAmountMinor == 0L) "" else minorToDecimal(g.initialAmountMinor).stripTrailingZeros().toPlainString()
-        selectedIconName = g.iconName
-        selectedColorIndex = g.colorIndex
+        deadlineEpochDay = g.deadlineEpochDay
         filledForGoalId = g.id
     }
+
+    val deadlineText = deadlineEpochDay?.let {
+        DateMask.formatMillis(
+            LocalDate.ofEpochDay(it).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        )
+    } ?: stringResource(R.string.goal_deadline_not_set)
 
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
@@ -113,14 +124,14 @@ private fun EditGoalScreenContent(
                     Button(
                         onClick = {
                             val amountMinor = parseMoneyEdit(targetAmount)
-                            if (name.isNotBlank() && keyword.isNotBlank() && amountMinor != null && amountMinor > 0) {
-                                onUpdateGoal(name, keyword, amountMinor, parseMoneyEdit(initialAmount) ?: 0L, selectedIconName, selectedColorIndex)
+                            if (name.isNotBlank() && amountMinor != null && amountMinor > 0) {
+                                onUpdateGoal(name, keyword, amountMinor, parseMoneyEdit(initialAmount) ?: 0L, deadlineEpochDay)
                                 navController.popBackStack()
                             }
                         },
                         size = ButtonSize.L,
                         variant = ButtonVariant.PRIMARY,
-                        enabled = name.isNotBlank() && keyword.isNotBlank() && parseMoneyEdit(targetAmount) != null &&
+                        enabled = name.isNotBlank() && (parseMoneyEdit(targetAmount) ?: 0L) > 0 &&
                                 (initialAmount.isBlank() || parseMoneyEdit(initialAmount) != null)
                     ) { Text(stringResource(CoreUiR.string.save)) }
                 },
@@ -181,17 +192,99 @@ private fun EditGoalScreenContent(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
-            IconPicker(selectedIconName, onSelect = { selectedIconName = it })
+            Spacer(modifier = Modifier.height(16.dp))
+            AppHeaderH4(title = stringResource(R.string.goal_deadline_label))
 
-            Spacer(modifier = Modifier.height(12.dp))
-            ColorPicker(selectedColorIndex, onSelect = { selectedColorIndex = it })
+            Spacer(modifier = Modifier.height(8.dp))
+            Button(
+                onClick = { showDatePicker = true },
+                size = ButtonSize.M,
+                variant = ButtonVariant.SECONDARY
+            ) { Text(deadlineText) }
 
+            if (deadlineEpochDay != null) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Button(
+                    onClick = { deadlineEpochDay = null },
+                    size = ButtonSize.M,
+                    variant = ButtonVariant.SECONDARY
+                ) { Text(stringResource(R.string.goal_deadline_remove)) }
+            }
+
+            if (goal != null) {
+                Spacer(modifier = Modifier.height(16.dp))
+                Button(
+                    onClick = { showDeleteDialog = true },
+                    size = ButtonSize.M,
+                    variant = ButtonVariant.SECONDARY
+                ) { Text(stringResource(R.string.goal_delete_button)) }
+            }
         }
+    }
+
+    if (showDatePicker) {
+        val datePickerState = rememberDatePickerState(
+            initialSelectedDateMillis = deadlineEpochDay?.let {
+                LocalDate.ofEpochDay(it).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            } ?: System.currentTimeMillis()
+        )
+        UniversalBottomSheet(
+            isOpen = showDatePicker,
+            onDismiss = { showDatePicker = false },
+            isScrollable = false,
+            fillMaxHeight = true,
+            title = stringResource(R.string.goal_deadline_label)
+        ) {
+            DatePicker(state = datePickerState)
+            Spacer(modifier = Modifier.height(16.dp))
+            ButtonBar(
+                orientation = BarOrientation.HORIZONTAL,
+                primaryButton = {
+                    Button(
+                        onClick = {
+                            datePickerState.selectedDateMillis?.let { millis ->
+                                deadlineEpochDay = Instant.ofEpochMilli(millis)
+                                    .atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()
+                            }
+                            showDatePicker = false
+                        },
+                        size = ButtonSize.L,
+                        variant = ButtonVariant.PRIMARY
+                    ) { Text(stringResource(R.string.goal_deadline_apply)) }
+                },
+                secondaryButton = {
+                    Button(
+                        onClick = { showDatePicker = false },
+                        size = ButtonSize.L,
+                        variant = ButtonVariant.SECONDARY
+                    ) { Text(stringResource(CoreUiR.string.cancel)) }
+                }
+            )
+        }
+    }
+
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text(stringResource(R.string.goal_delete_confirm_title)) },
+            text = { Text(stringResource(R.string.goal_delete_confirm_text, goal?.name.orEmpty())) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDeleteDialog = false
+                    goal?.let(onDeleteGoal)
+                    navController.popBackStack(Screen.Goals.route, false)
+                }) { Text(stringResource(CoreUiR.string.delete)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteDialog = false }) {
+                    Text(stringResource(CoreUiR.string.cancel))
+                }
+            }
+        )
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Preview
 @Composable
 private fun EditGoalScreenPreview() {
@@ -204,12 +297,12 @@ private fun EditGoalScreenPreview() {
                 keyword = "отпуск",
                 targetAmountMinor = 20_000_000L,
                 initialAmountMinor = 8_500_000L,
-                iconName = "",
-                colorIndex = 1
+                deadlineEpochDay = 20_000L
             ),
             loaded = true,
             navController = rememberNavController(),
-            onUpdateGoal = { _, _, _, _, _, _ -> }
+            onUpdateGoal = { _, _, _, _, _ -> },
+            onDeleteGoal = {}
         )
     }
 }
