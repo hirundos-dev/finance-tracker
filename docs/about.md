@@ -143,6 +143,8 @@ Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
 | GoalTransactionsScreen.kt | `:feature:goals` | GoalsViewModel + FinanceViewModel | `goal_transactions/{goalId}` |
 | GoalDetailScreen.kt | `:feature:goals` | GoalsViewModel | `goal_detail/{goalId}` |
 
+Рабочая спека экранов, компонентов и логики фичи — `docs/design-system/screens/goals/README.md`.
+
 Bottom bar: Overview / History / Goals / Settings + FAB (AddTransaction).
 Backup / About / Theme / Language / Currency / Reminders / Дашборд (бета, `overview_beta`) —
 под-экраны Настроек (bottom bar скрыт). Утилита вкладок — `TabIndexForRoute`-логика (`core/ui`).
