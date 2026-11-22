@@ -40,6 +40,12 @@
     <string name="goal_status_overdue_today">Срок истёк</string>
     <string name="goal_status_long_time">Вы давно не вносили денег</string>
     <string name="goal_status_almost">Вы почти у цели</string>
+    <!-- Виджет расчёта взноса на экране цели. -->
+    <string name="goal_calc_monthly">Если откладывать в месяц %1$s</string>
+    <string name="goal_calc_closing">Цель будет достигнута: %1$s</string>
+    <string name="goal_calc_late">Позже срока на %1$s</string>
+    <string name="goal_calc_ontime">Успеваете, запас %1$s</string>
+    <string name="goal_calc_needed">Чтобы успеть до установленного срока, нужно %1$s в месяц</string>
     <string name="goal_interval_and">и</string>
     <plurals name="goal_interval_year">
         <item quantity="one">%d год</item>

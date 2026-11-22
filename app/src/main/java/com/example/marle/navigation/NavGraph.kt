@@ -11,6 +11,7 @@ import com.example.marle.feature.transactions.HistoryScreen
 
 import com.example.marle.feature.goals.AddGoalScreen
 import com.example.marle.feature.goals.EditGoalScreen
+import com.example.marle.feature.goals.GoalDetailScreen
 import com.example.marle.feature.goals.GoalTransactionsScreen
 import com.example.marle.feature.goals.GoalsScreen
 
@@ -290,6 +291,19 @@ fun MarleNavGraph(
                         goalsViewModel = goalsViewModel,
                         financeViewModel = viewModel,
                         categoriesViewModel = categoriesViewModel,
+                        navController = navController,
+                        privacyHideEnabled = privacyHideEnabled,
+                        privacyHidden = privacyHidden
+                    )
+                }
+
+                MarleDestination.GOAL_DETAIL -> {
+                    val goalId = backStackEntry.arguments?.getLong("goalId") ?: return@marleScreens
+                    val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
+                    val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
+                    GoalDetailScreen(
+                        goalId = goalId,
+                        goalsViewModel = goalsViewModel,
                         navController = navController,
                         privacyHideEnabled = privacyHideEnabled,
                         privacyHidden = privacyHidden

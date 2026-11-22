@@ -64,6 +64,12 @@ sealed class Screen(val route: String, val icon: ImageVector? = null) {
         }
     }
 
+    data class GoalDetail(val goalId: Long) : Screen("goal_detail/$goalId") {
+        companion object {
+            const val routePattern = "goal_detail/{goalId}"
+        }
+    }
+
     data class CategoryTransactions(
         val name: String,
         val year: Int,

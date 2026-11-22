@@ -132,7 +132,7 @@ private fun GoalsScreenContent(
                                 Card(
                                     onClick = {
                                         navController.navigate(
-                                            Screen.GoalTransactions(goal.id).route
+                                            Screen.GoalDetail(goal.id).route
                                         ) { launchSingleTop = true }
                                     },
                                     modifier = Modifier

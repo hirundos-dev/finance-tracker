@@ -21,4 +21,5 @@
     <string name="goal_delete_confirm_text">Цель «%s» будет удалена без возможности восстановления.</string>
     <string name="goal_transactions_today">Сегодня</string>
     <string name="goal_transactions_yesterday">Вчера</string>
+    <string name="goal_detail_more">Подробнее</string>
 </resources>

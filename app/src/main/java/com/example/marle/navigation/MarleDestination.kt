@@ -54,7 +54,8 @@ internal enum class MarleDestination(
     ADD_MERCHANT(Screen.AddMerchant.route),
     EDIT_MERCHANT(Screen.EditMerchant.routePattern, longArgument("id")),
     EDIT_GOAL(Screen.EditGoal.routePattern, longArgument("id")),
-    GOAL_TRANSACTIONS(Screen.GoalTransactions.routePattern, longArgument("goalId"))
+    GOAL_TRANSACTIONS(Screen.GoalTransactions.routePattern, longArgument("goalId")),
+    GOAL_DETAIL(Screen.GoalDetail.routePattern, longArgument("goalId"))
 }
 
 private fun longArgument(name: String): List<NamedNavArgument> =

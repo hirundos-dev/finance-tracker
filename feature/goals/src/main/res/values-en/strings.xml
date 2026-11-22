@@ -20,4 +20,5 @@
     <string name="goal_delete_confirm_text">The goal “%s” will be deleted permanently.</string>
     <string name="goal_transactions_today">Today</string>
     <string name="goal_transactions_yesterday">Yesterday</string>
+    <string name="goal_detail_more">Details</string>
 </resources>

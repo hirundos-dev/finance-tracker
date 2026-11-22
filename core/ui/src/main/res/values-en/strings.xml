@@ -40,6 +40,12 @@
     <string name="goal_status_overdue_today">Deadline passed</string>
     <string name="goal_status_long_time">You haven\'t contributed in a long time</string>
     <string name="goal_status_almost">You\'re almost there</string>
+    <!-- Contribution calculator on the goal detail screen. -->
+    <string name="goal_calc_monthly">Save %1$s a month</string>
+    <string name="goal_calc_closing">Goal will be reached: %1$s</string>
+    <string name="goal_calc_late">Past the deadline by %1$s</string>
+    <string name="goal_calc_ontime">On track, %1$s to spare</string>
+    <string name="goal_calc_needed">To make the deadline, you need %1$s a month</string>
     <string name="goal_interval_and">and</string>
     <plurals name="goal_interval_year">
         <item quantity="one">%d year</item>
