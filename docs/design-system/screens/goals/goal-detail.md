@@ -18,8 +18,9 @@
 
 | Блок | Поведение |
 |---|---|
-| Навбар | Заголовок — имя цели; стрелка назад; `EditIcon` справа → `Screen.EditGoal(goalId)` |
-| Карточка прогресса | Текущая и целевая сумма (`MaskedAmountText`), `ProgressBar`, кнопка «Подробнее» → `Screen.GoalTransactions(goalId)` |
+| Навбар | Без заголовка (как в макете `7297:54648`); стрелка назад; `EditIcon` справа → `Screen.EditGoal(goalId)` |
+| Заголовок | `AppHeaderH1` с именем цели в контенте, 28/32 SemiBold, отступ 4 dp сверху |
+| `financeWidget` | 328×84, padding 16, радиус 24: сумма 28 Bold (`numberXXL_strong`) и подпись «из …» 12 Regular слева, text button «Подробнее» 12 SemiBold справа → `Screen.GoalTransactions(goalId)` |
 | Калькулятор взноса | `GoalContributionCalculator` со слайдером, датой закрытия и информатором |
 | Быстрые взносы | Ряд из трёх кнопок с суммами, если список не пуст |
 

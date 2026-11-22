@@ -1,3 +1,15 @@
+### 2026-11-22 — fix: экран цели по макету `7297:54648` (h1 и `financeWidget`)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Макет `7297:54648`: navbar пустой, название цели — крупный h1 в контенте, `financeWidget` 328×84 с суммой 28 Bold и text button «Подробнее» 12 SemiBold. В коде `GoalDetailScreen` имя цели стояло в навбаре, а карточка была динамической высоты с `h4` 18, `ProgressBar` и обычной `Button M` — визуально не совпадало ни по иерархии, ни по геометрии. |
+| 🔧 Fix | `CustomNavigationBar(title = null)`; добавлен `AppHeaderH1` с именем цели; карточка переделана в `Row` высотой 84 dp с `Arrangement.SpaceBetween`: слева `numberXXL_strong` + `caption`, справа `TextButton` «Подробнее» 12 SemiBold без внутренних отступов. Удалены `ProgressBar` и неиспользуемые импорты. Спека `goal-detail.md` и строка `7297:54648` в `figma-mapping.md` обновлены. |
+| 📡 Blast Zone | Только `GoalDetailScreen.kt` + docs. Навигация на `Screen.GoalTransactions` и `Screen.EditGoal` сохранена; `quickAmounts`, маскировка и загрузка не тронуты. `GoalProgressCell` на списке целей не затронут. |
+| 🧪 Тесты и сборка | `$env:JAVA_HOME='C:\Program Files\Android\Android Studio1\jbr'`; `./gradlew :feature:goals:compileDebugKotlin --console=plain` — **BUILD SUCCESSFUL in 7s**, `EXIT=0`. |
+| 👁 Визуальная проверка | Не проводилась: используется эмулятор, но пользователь параллельно работает с устройством. Сверка по autolayout-параметрам фрейма `7297:54648`. |
+| ⚠️ Risks | В макете у `financeWidget` нет `ProgressBar`, поэтому он удалён; прогресс остался только в карточках списка. `TextButton` не имеет варианта `SemiBold` в дизайн-системе — использован `caption_strong` (12 Medium), ближайший токен. |
+| ✅ How to Verify | 1) Открыть экран цели: навбар без заголовка, имя крупным h1 в контенте. 2) Виджет 84 dp, сумма 28 Bold, «Подробнее» справа текстом. 3) Клик «Подробнее» ведёт в список операций. |
+
 ### 2026-11-22 — fix: сумма и взнос за месяц по разные стороны карточки
 
 | | |

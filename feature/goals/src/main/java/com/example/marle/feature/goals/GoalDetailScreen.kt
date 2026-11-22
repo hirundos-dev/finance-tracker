@@ -3,9 +3,9 @@
 package com.example.marle.feature.goals
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,16 +19,16 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.marle.core.common.formatMoney
-import com.example.marle.core.common.goalProgressFraction
 import com.example.marle.core.designsystem.theme.ElevationLevel
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
@@ -37,6 +37,7 @@ import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.presentation.GoalsViewModel
 import com.example.marle.core.ui.LocalCurrency
+import com.example.marle.core.ui.components.AppHeaderH1
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.Button
 import com.example.marle.core.ui.components.ButtonSize
@@ -46,7 +47,6 @@ import com.example.marle.core.ui.components.EditIcon
 import com.example.marle.core.ui.components.GoalContributionCalculator
 import com.example.marle.core.ui.components.LoadingBlock
 import com.example.marle.core.ui.components.MaskedAmountText
-import com.example.marle.core.ui.components.ProgressBar
 import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.data.Goal
 
@@ -102,8 +102,9 @@ private fun GoalDetailScreenContent(
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
         topBar = {
+            // Как в макете `7297:54648`: навбар без заголовка, название — крупный h1 в контенте.
             CustomNavigationBar(
-                title = goal.name,
+                title = null,
                 leftIcon = { BackIcon() },
                 leftAction = { navController.popBackStack() },
                 rightIcon1 = { EditIcon() },
@@ -119,6 +120,13 @@ private fun GoalDetailScreenContent(
                 .padding(Spacing.md),
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
+            AppHeaderH1(
+                title = goal.name,
+                modifier = Modifier.padding(top = Spacing.xs)
+            )
+
+            // `financeWidget` 7297:54648: 328×84, padding 16, сумма 28 Bold
+            // и text button «Подробнее» 12 SemiBold по краям.
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -126,47 +134,44 @@ private fun GoalDetailScreenContent(
                 shape = RoundedCornerShape(Radius.xl),
                 colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
             ) {
-                Column(modifier = Modifier.fillMaxWidth().padding(Spacing.md)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(84.dp)
+                        .padding(Spacing.md),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column {
                         MaskedAmountText(
                             text = formatMoney(currentAmountMinor, currency = currency),
                             masked = masked,
-                            style = FinanceTypography.h4,
+                            style = FinanceTypography.numberXXL_strong,
                             color = FinanceTheme.colors.textDefault
                         )
-                        Spacer(Modifier.width(Spacing.xs))
                         MaskedAmountText(
                             text = stringResource(
                                 R.string.of_target,
                                 formatMoney(goal.targetAmountMinor, currency = currency)
                             ),
                             masked = masked,
-                            style = FinanceTypography.body2,
+                            style = FinanceTypography.caption,
                             color = FinanceTheme.colors.textMuted
                         )
                     }
-
-                    Spacer(Modifier.height(Spacing.ms))
-
-                    ProgressBar(
-                        progress = goalProgressFraction(currentAmountMinor, goal.targetAmountMinor),
-                        modifier = Modifier.fillMaxWidth(),
-                        color = FinanceTheme.colors.infoSoft,
-                        trackColor = FinanceTheme.colors.infoMuted
-                    )
-
-                    Spacer(Modifier.height(Spacing.md))
-
-                    Button(
+                    TextButton(
                         onClick = {
                             navController.navigate(Screen.GoalTransactions(goal.id).route) {
                                 launchSingleTop = true
                             }
                         },
-                        size = ButtonSize.M,
-                        variant = ButtonVariant.SECONDARY
+                        contentPadding = PaddingValues(0.dp),
+                        modifier = Modifier.height(16.dp)
                     ) {
-                        Text(stringResource(R.string.goal_detail_more))
+                        Text(
+                            text = stringResource(R.string.goal_detail_more),
+                            style = FinanceTypography.caption_strong,
+                            color = FinanceTheme.colors.textDefault
+                        )
                     }
                 }
             }
