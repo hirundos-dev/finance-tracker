@@ -208,7 +208,7 @@ Slot-based API, stateless.
 
 ## Database (Room)
 
-Current version: **21**. 20 миграций (v1 → v21).
+Current version: **22**. 21 миграция (v1 → v22).
 
 ### Entities
 | Entity | Table | Description |

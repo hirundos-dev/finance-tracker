@@ -99,15 +99,61 @@ class GoalLogicTest {
     }
 
     @Test
-    fun `empty keyword means no contributions and long time no contribution`() {
-        // Цель с пустым keyword не имеет взносов по определению: в ViewModel это lastContributionDate = null.
+    fun `goal without contributions has no status until twentieth day from creation`() {
+        val today = date(2025, 4, 25)
+
         goalStatus(
             currentMinor = 5_000_000L,
             targetMinor = 10_000_000L,
             deadlineEpochDay = null,
             lastContributionDate = null,
-            todayEpochDay = date(2025, 4, 25)
+            todayEpochDay = today,
+            createdAtEpochDay = today
+        ) shouldBe GoalStatus.None
+
+        goalStatus(
+            currentMinor = 5_000_000L,
+            targetMinor = 10_000_000L,
+            deadlineEpochDay = null,
+            lastContributionDate = null,
+            todayEpochDay = today,
+            createdAtEpochDay = today - 19
+        ) shouldBe GoalStatus.None
+
+        goalStatus(
+            currentMinor = 5_000_000L,
+            targetMinor = 10_000_000L,
+            deadlineEpochDay = null,
+            lastContributionDate = null,
+            todayEpochDay = today,
+            createdAtEpochDay = today - 20
         ) shouldBe GoalStatus.LongTimeNoContribution
+    }
+
+    @Test
+    fun `legacy goal without creation date and contributions has no status`() {
+        goalStatus(
+            currentMinor = 5_000_000L,
+            targetMinor = 10_000_000L,
+            deadlineEpochDay = null,
+            lastContributionDate = null,
+            todayEpochDay = date(2025, 4, 25),
+            createdAtEpochDay = null
+        ) shouldBe GoalStatus.None
+    }
+
+    @Test
+    fun `recent contribution wins over old creation date`() {
+        val today = date(2025, 4, 25)
+
+        goalStatus(
+            currentMinor = 5_000_000L,
+            targetMinor = 10_000_000L,
+            deadlineEpochDay = null,
+            lastContributionDate = today,
+            todayEpochDay = today,
+            createdAtEpochDay = today - 100
+        ) shouldBe GoalStatus.None
     }
 
     @Test

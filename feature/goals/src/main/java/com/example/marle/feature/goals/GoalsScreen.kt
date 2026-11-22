@@ -125,7 +125,8 @@ private fun GoalsScreenContent(
                                 targetMinor = goal.targetAmountMinor,
                                 deadlineEpochDay = goal.deadlineEpochDay,
                                 lastContributionDate = lastContributionEpochDay,
-                                todayEpochDay = LocalDate.now().toEpochDay()
+                                todayEpochDay = LocalDate.now().toEpochDay(),
+                                createdAtEpochDay = goal.createdAtEpochDay
                             )
                             Box(
                                 modifier = Modifier

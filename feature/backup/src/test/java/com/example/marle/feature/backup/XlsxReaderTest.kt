@@ -25,7 +25,8 @@ class XlsxReaderTest {
     )
     private val goal = Goal(
         id = 0, name = "Отпуск", keyword = "отпуск", targetAmountMinor = 20_000_000L,
-        initialAmountMinor = 8_500_000L, deadlineEpochDay = 20_135L
+        initialAmountMinor = 8_500_000L, deadlineEpochDay = 20_135L,
+        createdAtEpochDay = 20_000L
     )
 
     @Test

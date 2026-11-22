@@ -63,7 +63,7 @@ object CSVHelper {
     private const val CASHBACK_ENTRIES_COLUMNS = "bank;category;percent;year;month"
     private const val CATEGORIES_COLUMNS = "name;type;keywords;iconName;colorIndex"
     private const val TRANSACTIONS_COLUMNS = "date;type;category;amount;note"
-    private const val GOALS_COLUMNS = "name;keyword;targetAmount;iconName;colorIndex;initialAmount;deadlineEpochDay"
+    private const val GOALS_COLUMNS = "name;keyword;targetAmount;iconName;colorIndex;initialAmount;deadlineEpochDay;createdAtEpochDay"
 
     fun exportToCSV(
         context: Context,
@@ -580,7 +580,8 @@ object CSVHelper {
                 ";" +
                 "0;" +
                 "${formatAmount(goal.initialAmountMinor)};" +
-                "${goal.deadlineEpochDay?.toString().orEmpty()}\n"
+                "${goal.deadlineEpochDay?.toString().orEmpty()};" +
+                "${goal.createdAtEpochDay?.toString().orEmpty()}\n"
     }
 
     private fun parseGoalRow(row: String): Goal? {
@@ -594,7 +595,8 @@ object CSVHelper {
                 keyword = parts[1],
                 targetAmountMinor = parts.getOrElse(2) { "0" }.let { runCatching { parseAmount(it) }.getOrDefault(0L) },
                 initialAmountMinor = parts.getOrNull(5)?.let { runCatching { parseAmount(it) }.getOrDefault(0L) } ?: 0L,
-                deadlineEpochDay = parts.getOrNull(6)?.toLongOrNull()
+                deadlineEpochDay = parts.getOrNull(6)?.toLongOrNull(),
+                createdAtEpochDay = parts.getOrNull(7)?.toLongOrNull()
             )
         } catch (e: Exception) {
             logger.log(Level.WARNING, "Failed to parse goal row (${row.length} chars)", e)

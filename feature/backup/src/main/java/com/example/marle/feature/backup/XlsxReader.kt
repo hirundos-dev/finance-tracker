@@ -256,7 +256,8 @@ object XlsxReader {
                 keyword = str(row["keyword"]),
                 targetAmountMinor = row["targetamount"]?.let { toMinor(it) } ?: 0L,
                 initialAmountMinor = row["initialamount"]?.let { toMinor(it) } ?: 0L,
-                deadlineEpochDay = longOf(row["deadlineepochday"])
+                deadlineEpochDay = longOf(row["deadlineepochday"]),
+                createdAtEpochDay = longOf(row["createdatepochday"])
             )
         }
 

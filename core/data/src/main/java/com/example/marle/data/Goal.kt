@@ -17,5 +17,7 @@ data class Goal(
     /** Уже накопленная сумма до первой транзакции по цели. Отображение = это + расходы по ключу. */
     val initialAmountMinor: Long = 0L,
     /** Дата срока без времени: LocalDate.toEpochDay(). */
-    val deadlineEpochDay: Long? = null
+    val deadlineEpochDay: Long? = null,
+    /** Дата создания без времени: LocalDate.toEpochDay(). Без взносов статус считается от неё. */
+    val createdAtEpochDay: Long? = null
 )

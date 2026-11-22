@@ -44,8 +44,8 @@ offsetY 8, alpha 0.10)`: размытие и смещение задаются �
 
 | Что на экране | Правило |
 |---|---|
-| Статус | `goalStatus(current, target, deadlineEpochDay, последний взнос, сегодня)` |
-| Последний взнос | millis из DAO → `Instant → ZoneId.systemDefault() → LocalDate.toEpochDay()`; без взносов `null` |
+| Статус | `goalStatus(current, target, deadlineEpochDay, последний взнос, сегодня, createdAtEpochDay)` |
+| Последний взнос | millis из DAO → `Instant → ZoneId.systemDefault() → LocalDate.toEpochDay()`; без взносов `null`, тогда опорной датой служит дата создания цели |
 | Прогресс | `goalProgressFraction(current, target)` |
 | Взнос за месяц | Показывается в карточке при сумме больше нуля, в том числе вместе с плашкой статуса |
 | Маскировка | `masked = privacyHideEnabled && privacyHidden`; все суммы карточки проходят через `MaskedAmountText` |

@@ -176,6 +176,7 @@ class BackupManagerImportTest {
         val result = BackupManager.importFromJSON(json)
 
         result.goals.single().deadlineEpochDay shouldBe null
+        result.goals.single().createdAtEpochDay shouldBe null
     }
 
     @Test
@@ -188,12 +189,13 @@ class BackupManagerImportTest {
     }
 
     @Test
-    fun `json round-trip preserves goal deadline without legacy visual keys`() {
+    fun `json round-trip preserves goal deadline and creation date without legacy visual keys`() {
         val deadline = 20_135L
+        val created = 20_000L
         val goal = Goal(
             name = "Отпуск", keyword = "отпуск",
             targetAmountMinor = 10_000_000L, initialAmountMinor = 4_000_000L,
-            deadlineEpochDay = deadline
+            deadlineEpochDay = deadline, createdAtEpochDay = created
         )
 
         val json = BackupManager.buildJSON(emptyList(), emptyList(), listOf(goal))
@@ -201,9 +203,11 @@ class BackupManagerImportTest {
         val restored = BackupManager.importFromJSON(json.toInputStream())
 
         goalObject.getLong("deadlineEpochDay") shouldBe deadline
+        goalObject.getLong("createdAtEpochDay") shouldBe created
         goalObject.has("iconName") shouldBe false
         goalObject.has("colorIndex") shouldBe false
         restored.goals.single().deadlineEpochDay shouldBe deadline
+        restored.goals.single().createdAtEpochDay shouldBe created
     }
 
     @Test

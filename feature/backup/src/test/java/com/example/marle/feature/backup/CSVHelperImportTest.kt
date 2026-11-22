@@ -346,11 +346,11 @@ class CSVHelperImportTest {
     }
 
     @Test
-    fun `csv round-trip preserves goal deadline`() {
+    fun `csv round-trip preserves goal deadline and creation date`() {
         val goal = Goal(
             name = "Отпуск", keyword = "отпуск",
             targetAmountMinor = 20_000_000L, initialAmountMinor = 8_500_000L,
-            deadlineEpochDay = 20_135L
+            deadlineEpochDay = 20_135L, createdAtEpochDay = 20_000L
         )
         val writer = StringWriter()
 
@@ -358,21 +358,21 @@ class CSVHelperImportTest {
         val result = CSVHelper.importFromCSV(writer.toString().toInputStream())
 
         result.goals shouldBe listOf(goal)
-        writer.toString() shouldContain "name;keyword;targetAmount;iconName;colorIndex;initialAmount;deadlineEpochDay"
+        writer.toString() shouldContain "name;keyword;targetAmount;iconName;colorIndex;initialAmount;deadlineEpochDay;createdAtEpochDay"
     }
 
     @Test
-    fun `csv export writes empty visual columns and deadline epoch day`() {
+    fun `csv export writes empty visual columns deadline and creation epoch day`() {
         val goal = Goal(
             name = "Отпуск", keyword = "отпуск",
             targetAmountMinor = 20_000_000L, initialAmountMinor = 8_500_000L,
-            deadlineEpochDay = 20_135L
+            deadlineEpochDay = 20_135L, createdAtEpochDay = 20_000L
         )
         val writer = StringWriter()
 
         CSVHelper.writeContent(writer, emptyList(), emptyList(), listOf(goal))
 
-        writer.toString() shouldContain "Отпуск;отпуск;200000,00;;0;85000,00;20135"
+        writer.toString() shouldContain "Отпуск;отпуск;200000,00;;0;85000,00;20135;20000"
     }
 
     @Test
@@ -385,7 +385,7 @@ class CSVHelperImportTest {
 
         CSVHelper.writeContent(writer, emptyList(), emptyList(), listOf(goal))
 
-        writer.toString() shouldContain "Отпуск;отпуск;200000,00;;0;85000,00;\n"
+        writer.toString() shouldContain "Отпуск;отпуск;200000,00;;0;85000,00;;\n"
     }
 
     @Test

@@ -24,6 +24,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -295,6 +296,20 @@ class GoalsViewModelTest {
             event.shouldBeInstanceOf<UiEvent.ShowSnackbar>()
             (event as UiEvent.ShowSnackbar).type shouldBe SnackbarType.ERROR
             cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `addGoal stamps creation date as epoch day`() = runTest {
+        viewModel.addGoal(
+            name = "Отпуск", keyword = "путешествие",
+            targetAmountMinor = 10_000_000L, initialAmountMinor = 0L,
+            deadlineEpochDay = null
+        )
+        coVerify {
+            goalRepository.addGoal(match {
+                it.createdAtEpochDay == LocalDate.now().toEpochDay()
+            })
         }
     }
 

@@ -94,12 +94,15 @@ object XlsxWriter {
     )
 
     private fun goalsSheet(goals: List<Goal>): String = sheet(
-        header = listOf("name", "keyword", "targetAmount", "deadlineEpochDay", "initialAmount"),
+        header = listOf(
+            "name", "keyword", "targetAmount", "deadlineEpochDay", "initialAmount", "createdAtEpochDay"
+        ),
         rows = goals.map { g ->
             listOf(
                 Cell.Text(g.name), Cell.Text(g.keyword), Cell.Number(g.targetAmountMinor / 100.0),
                 g.deadlineEpochDay?.let { Cell.Number(it.toDouble()) } ?: Cell.Empty,
-                Cell.Number(g.initialAmountMinor / 100.0)
+                Cell.Number(g.initialAmountMinor / 100.0),
+                g.createdAtEpochDay?.let { Cell.Number(it.toDouble()) } ?: Cell.Empty
             )
         }
     )

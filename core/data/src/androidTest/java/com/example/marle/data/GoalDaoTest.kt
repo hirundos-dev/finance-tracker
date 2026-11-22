@@ -36,13 +36,15 @@ class GoalDaoTest {
         keyword: String = "отпуск",
         targetAmountMinor: Long = 10_000_000L,
         initialAmountMinor: Long = 0L,
-        deadlineEpochDay: Long? = null
+        deadlineEpochDay: Long? = null,
+        createdAtEpochDay: Long? = null
     ) = Goal(
         name = name,
         keyword = keyword,
         targetAmountMinor = targetAmountMinor,
         initialAmountMinor = initialAmountMinor,
-        deadlineEpochDay = deadlineEpochDay
+        deadlineEpochDay = deadlineEpochDay,
+        createdAtEpochDay = createdAtEpochDay
     )
 
     @Test
@@ -63,6 +65,21 @@ class GoalDaoTest {
         val result = goalDao.getGoalById(id)
         result.shouldNotBeNull()
         result.name shouldBe "Цель"
+    }
+
+    @Test
+    fun insertGoal_and_updateGoal_keep_createdAtEpochDay() = runTest {
+        val id = goalDao.insertGoal(goal(createdAtEpochDay = 20_000L))
+
+        val inserted = goalDao.getGoalById(id)
+        inserted.shouldNotBeNull()
+        inserted.createdAtEpochDay shouldBe 20_000L
+
+        goalDao.updateGoal(id, "Новое", "новое", 20_000_000L, 0L, null)
+
+        val updated = goalDao.getGoalById(id)
+        updated.shouldNotBeNull()
+        updated.createdAtEpochDay shouldBe 20_000L
     }
 
     @Test

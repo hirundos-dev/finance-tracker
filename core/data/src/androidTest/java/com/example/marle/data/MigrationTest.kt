@@ -708,11 +708,54 @@ class MigrationTest {
     }
 
     /**
+     * 21 -> 22: дата создания добавляется как NULL. Старые цели без взносов
+     * не должны получать плашку «давно не вносили» сразу после обновления.
+     */
+    @Test
+    fun migration_21_to_22_goals_created_at_is_null() {
+        val migration = FinanceDatabase.MIGRATION_21_22
+        FinanceDatabase.allMigrations().contains(migration) shouldBe true
+
+        helper.createDatabase(TEST_DB, 21).apply {
+            execSQL(
+                "INSERT INTO goals (name, keyword, targetAmountMinor, initialAmountMinor, deadlineEpochDay) " +
+                    "VALUES ('Отпуск', 'отпуск', 25000000, 1500000, 20135)"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(
+            TEST_DB, 22, true, *FinanceDatabase.allMigrations()
+        )
+
+        db.query(
+            "SELECT name, targetAmountMinor, initialAmountMinor, deadlineEpochDay, createdAtEpochDay FROM goals"
+        ).use { c ->
+            c.moveToFirst() shouldBe true
+            c.getString(0) shouldBe "Отпуск"
+            c.getLong(1) shouldBe 25_000_000L
+            c.getLong(2) shouldBe 1_500_000L
+            c.getLong(3) shouldBe 20_135L
+            c.isNull(4) shouldBe true
+            c.moveToNext() shouldBe false
+        }
+        db.query("PRAGMA table_info('goals')").use { c ->
+            val columns = mutableListOf<String>()
+            while (c.moveToNext()) columns += c.getString(1)
+            columns shouldBe listOf(
+                "id", "name", "keyword", "targetAmountMinor", "initialAmountMinor",
+                "deadlineEpochDay", "createdAtEpochDay"
+            )
+        }
+        db.close()
+    }
+
+    /**
      * Свежая установка и обновление с 20 должны дать одинаковую схему goals:
      * иначе один из путей создаёт колонки с другим порядком/типами.
      */
     @Test
-    fun fresh_install_and_upgrade_agree_on_goals_21() {
+    fun fresh_install_and_upgrade_agree_on_goals_22() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val freshDbName = "${TEST_DB}-goals-fresh"
         context.deleteDatabase(freshDbName)
@@ -729,13 +772,14 @@ class MigrationTest {
 
         helper.createDatabase(TEST_DB, 20).close()
         val upgraded = helper.runMigrationsAndValidate(
-            TEST_DB, 21, true, *FinanceDatabase.allMigrations()
+            TEST_DB, 22, true, *FinanceDatabase.allMigrations()
         )
         val upgradedColumns = upgraded.readGoalsColumns()
         upgraded.close()
 
         freshColumns.map { it.first } shouldBe listOf(
-            "id", "name", "keyword", "targetAmountMinor", "initialAmountMinor", "deadlineEpochDay"
+            "id", "name", "keyword", "targetAmountMinor", "initialAmountMinor",
+            "deadlineEpochDay", "createdAtEpochDay"
         )
         upgradedColumns shouldBe freshColumns
     }

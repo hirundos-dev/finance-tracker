@@ -18,7 +18,7 @@ import com.example.marle.core.common.toMinorUnits
         CashbackEntry::class,
         Merchant::class
     ],
-    version = 21,
+    version = 22,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -498,6 +498,17 @@ abstract class FinanceDatabase : RoomDatabase() {
         }
 
         /**
+         * 21 -> 22: у цели появляется дата создания (epoch day). Старым целям
+         * проставляем NULL: когда они созданы, неизвестно, поэтому без взносов
+         * они не получают плашку «давно не вносили» до первой операции.
+         */
+        val MIGRATION_21_22 = object : Migration(21, 22) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `goals` ADD COLUMN `createdAtEpochDay` INTEGER")
+            }
+        }
+
+        /**
          * Все миграции в порядке применения — единственный список, чтобы
          * `AppModule` и тесты не расходились (раньше список жил только в DI,
          * и тест «свежая установка = обновление» не мог открыть боевую БД).
@@ -506,7 +517,8 @@ abstract class FinanceDatabase : RoomDatabase() {
             MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6,
             MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11,
             MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16,
-            MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21
+            MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21,
+            MIGRATION_21_22
         )
 
         val seedDefaultCategory = object : RoomDatabase.Callback() {

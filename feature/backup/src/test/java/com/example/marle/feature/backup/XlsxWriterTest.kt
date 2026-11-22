@@ -23,7 +23,8 @@ class XlsxWriterTest {
     )
     private val goal = Goal(
         id = 0, name = "Отпуск", keyword = "отпуск", targetAmountMinor = 20_000_000L,
-        initialAmountMinor = 8_500_000L, deadlineEpochDay = 20_135L
+        initialAmountMinor = 8_500_000L, deadlineEpochDay = 20_135L,
+        createdAtEpochDay = 20_000L
     )
 
     @Test
@@ -97,14 +98,16 @@ class XlsxWriterTest {
     }
 
     @Test
-    fun `goal sheet writes deadline as number without visual columns`() {
+    fun `goal sheet writes deadline and creation date as numbers without visual columns`() {
         val sheet = XlsxTestFixtures.text(
             XlsxWriter.write(emptyList(), emptyList(), listOf(goal)),
             "xl/worksheets/sheet3.xml"
         )
 
         sheet shouldContain "<t xml:space=\"preserve\">deadlineEpochDay</t>"
+        sheet shouldContain "<t xml:space=\"preserve\">createdAtEpochDay</t>"
         sheet shouldContain "<c r=\"D2\"><v>20135</v></c>"
+        sheet shouldContain "<c r=\"F2\"><v>20000</v></c>"
         sheet shouldNotContain "iconName"
         sheet shouldNotContain "colorIndex"
     }

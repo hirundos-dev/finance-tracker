@@ -22,6 +22,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import androidx.compose.runtime.Stable
 import kotlinx.coroutines.flow.*
+import java.time.LocalDate
 import javax.inject.Inject
 import com.example.marle.core.common.safeLaunch
 import com.example.marle.utils.startOfCurrentMonth
@@ -174,7 +175,8 @@ class GoalsViewModel @Inject constructor(
                 keyword = keyword.trim().lowercase(),
                 targetAmountMinor = targetAmountMinor,
                 initialAmountMinor = initialAmountMinor,
-                deadlineEpochDay = deadlineEpochDay
+                deadlineEpochDay = deadlineEpochDay,
+                createdAtEpochDay = LocalDate.now().toEpochDay()
             )
             goalRepository.addGoal(goal)
             eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.goal_added), SnackbarType.SUCCESS))
