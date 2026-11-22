@@ -48,7 +48,9 @@ fun AppDateField(
         isClearable = isClearable,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         trailingIcon = {
-            if (enabled && !readOnly) {
+            // Календарь остаётся доступным и в read-only поле: выбор даты
+            // происходит только через пикер (экран цели, макет `7294:53869`).
+            if (enabled) {
                 Box(
                     modifier = Modifier
                         .size(40.dp)

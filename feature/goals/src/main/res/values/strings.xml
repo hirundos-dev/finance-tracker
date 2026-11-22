@@ -14,6 +14,7 @@
     <string name="of_target">из %s</string>
     <string name="goal_deadline_label">Срок</string>
     <string name="goal_deadline_not_set">Установить срок</string>
+    <string name="goal_deadline_date_label">Контрольная дата</string>
     <string name="goal_deadline_remove">Убрать срок</string>
     <string name="goal_deadline_apply">Применить</string>
     <string name="goal_delete_button">Удалить цель</string>

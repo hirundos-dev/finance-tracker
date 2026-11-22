@@ -16,6 +16,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.example.marle.core.ui.components.AppDateField
 import com.example.marle.core.ui.components.AppHeaderH4
 import com.example.marle.core.ui.components.AppTextField
 import com.example.marle.core.ui.components.BackIcon
@@ -103,7 +104,7 @@ private fun AddGoalScreenContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(16.dp)
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp)
                 .verticalScroll(rememberScrollState())
         ) {
             AppTextField(
@@ -111,56 +112,68 @@ private fun AddGoalScreenContent(
                 onValueChange = { name = it },
                 label = stringResource(R.string.goal_name_label),
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+                singleLine = true,
+                isClearable = true
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             AppTextField(
                 value = keyword,
                 onValueChange = { keyword = it },
                 label = stringResource(R.string.goal_keyword_label),
                 placeholder = stringResource(R.string.goal_keyword_placeholder),
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+                singleLine = true,
+                isClearable = true
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(16.dp))
+            AppHeaderH4(title = stringResource(R.string.goal_target_amount_label))
+
+            Spacer(modifier = Modifier.height(16.dp))
             AppTextField(
                 value = targetAmount,
                 onValueChange = { targetAmount = it.filter { c -> c.isDigit() || c == '.' } },
                 label = stringResource(R.string.goal_target_amount_label),
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
+                isClearable = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             AppTextField(
                 value = initialAmount,
                 onValueChange = { initialAmount = it.filter { c -> c.isDigit() || c == '.' } },
                 label = stringResource(R.string.goal_initial_amount_label),
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
+                isClearable = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
             )
 
             Spacer(modifier = Modifier.height(16.dp))
             AppHeaderH4(title = stringResource(R.string.goal_deadline_label))
 
-            Spacer(modifier = Modifier.height(8.dp))
-            Button(
-                onClick = { showDatePicker = true },
-                size = ButtonSize.M,
-                variant = ButtonVariant.SECONDARY
-            ) { Text(deadlineText) }
+            Spacer(modifier = Modifier.height(16.dp))
+            GoalDeadlineCard(
+                deadlineSet = deadlineEpochDay != null,
+                onToggle = {
+                    if (deadlineEpochDay == null) showDatePicker = true
+                    else deadlineEpochDay = null
+                }
+            )
 
             if (deadlineEpochDay != null) {
                 Spacer(modifier = Modifier.height(8.dp))
-                Button(
-                    onClick = { deadlineEpochDay = null },
-                    size = ButtonSize.M,
-                    variant = ButtonVariant.SECONDARY
-                ) { Text(stringResource(R.string.goal_deadline_remove)) }
+                AppDateField(
+                    value = deadlineText,
+                    onValueChange = {},
+                    label = stringResource(R.string.goal_deadline_date_label),
+                    modifier = Modifier.fillMaxWidth(),
+                    readOnly = true,
+                    onCalendarClick = { showDatePicker = true }
+                )
             }
         }
     }

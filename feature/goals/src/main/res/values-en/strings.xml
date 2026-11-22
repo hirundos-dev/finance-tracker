@@ -13,6 +13,7 @@
     <string name="of_target">of %s</string>
     <string name="goal_deadline_label">Deadline</string>
     <string name="goal_deadline_not_set">Set deadline</string>
+    <string name="goal_deadline_date_label">Target date</string>
     <string name="goal_deadline_remove">Remove deadline</string>
     <string name="goal_deadline_apply">Apply</string>
     <string name="goal_delete_button">Delete goal</string>
