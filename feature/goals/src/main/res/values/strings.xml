@@ -23,4 +23,5 @@
     <string name="goal_transactions_today">Сегодня</string>
     <string name="goal_transactions_yesterday">Вчера</string>
     <string name="goal_detail_more">Подробнее</string>
+    <string name="goal_quick_amount">+ %s</string>
 </resources>

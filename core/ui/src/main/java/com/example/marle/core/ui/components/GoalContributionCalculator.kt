@@ -1,6 +1,8 @@
 package com.example.marle.core.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,10 +17,13 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -39,6 +44,7 @@ import com.example.marle.core.common.formatMoney
 import com.example.marle.core.common.goalStatus
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.theme.figmaShadow
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.ui.LocalCurrency
@@ -61,6 +67,7 @@ private const val DEFAULT_MONTHLY_MINOR = 500_000L
  *   пользователя. Скрытые слои `Frame 214` и `Subheading` тоже не рисуются.
  */
 @Suppress("UNUSED_PARAMETER")
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GoalContributionCalculator(
     currentAmountMinor: Long,
@@ -83,8 +90,16 @@ fun GoalContributionCalculator(
     val closing = estimate.closingYearMonth
     val closingText = "${closing.month.getDisplayName(JavaTextStyle.FULL, Locale.getDefault())} ${closing.year}"
 
+    // Figma `widgetCount` 7298:54831: та же тень 32 / 8 / 5%, что и у financeWidget.
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .figmaShadow(
+                shape = RoundedCornerShape(Radius.xl),
+                radius = 32.dp,
+                offsetY = 8.dp,
+                alpha = 0.05f
+            ),
         shape = RoundedCornerShape(Radius.xl),
         colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
     ) {
@@ -94,7 +109,7 @@ fun GoalContributionCalculator(
             Text(
                 text = stringResource(R.string.goal_calc_monthly_label),
                 style = FinanceTypography.body2,
-                color = FinanceTheme.colors.textMuted
+                color = FinanceTheme.colors.textSoft
             )
 
             Spacer(Modifier.height(Spacing.xs))
@@ -106,25 +121,69 @@ fun GoalContributionCalculator(
                 color = FinanceTheme.colors.textDefault
             )
 
-            Spacer(Modifier.height(Spacing.md))
-
-            Slider(
-                value = monthlyMinor.toFloat(),
-                valueRange = MIN_MONTHLY_CONTRIBUTION_MINOR.toFloat()..MAX_MONTHLY_CONTRIBUTION_MINOR.toFloat(),
-                steps = 493,
-                onValueChange = { value ->
-                    // Позиции Slider — float; без приведения к шагу копейки уезжают от 50 000.
-                    monthlyMinor = (value / MONTHLY_CONTRIBUTION_STEP_MINOR).roundToLong() *
-                        MONTHLY_CONTRIBUTION_STEP_MINOR
-                }
-            )
-
-            Spacer(Modifier.height(Spacing.md))
+            // Figma `barSlider`: дорожка 8 dp и ползунок 8×30 с тенью 40/8/10%.
+            // Стандартные 4/20 не совпадают, поэтому меняем только track и thumb —
+            // жесты, шаги и семантика остаются у Material Slider.
+            // Ползунок 30 dp центрирован по дорожке, поэтому зазоры 5 + 30 + 5
+            // дают те же 40 dp, что и 16 + 8 + 16 в макете.
+            Spacer(Modifier.height(5.dp))
+            CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
+                Slider(
+                    value = monthlyMinor.toFloat(),
+                    valueRange = MIN_MONTHLY_CONTRIBUTION_MINOR.toFloat()..MAX_MONTHLY_CONTRIBUTION_MINOR.toFloat(),
+                    steps = 493,
+                    modifier = Modifier.fillMaxWidth().height(30.dp),
+                    onValueChange = { value ->
+                        // Позиции Slider — float; без приведения к шагу копейки уезжают от 50 000.
+                        monthlyMinor = (value / MONTHLY_CONTRIBUTION_STEP_MINOR).roundToLong() *
+                            MONTHLY_CONTRIBUTION_STEP_MINOR
+                    },
+                    track = { state ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(8.dp)
+                                .clip(RoundedCornerShape(Radius.full))
+                                .background(FinanceTheme.colors.neutralMuted)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(state.coercedValueAsFraction)
+                                    .height(8.dp)
+                                    .clip(RoundedCornerShape(Radius.full))
+                                    .background(FinanceTheme.colors.infoDefault)
+                            )
+                        }
+                    },
+                    thumb = {
+                        Box(
+                            modifier = Modifier
+                                .size(width = 8.dp, height = 30.dp)
+                                .figmaShadow(
+                                    shape = RoundedCornerShape(Radius.full),
+                                    radius = 40.dp,
+                                    offsetY = 8.dp,
+                                    alpha = 0.10f
+                                )
+                                .background(
+                                    FinanceTheme.colors.backgroundElevated01,
+                                    RoundedCornerShape(Radius.full)
+                                )
+                                .border(
+                                    1.dp,
+                                    FinanceTheme.colors.textDefault,
+                                    RoundedCornerShape(Radius.full)
+                                )
+                        )
+                    }
+                )
+            }
+            Spacer(Modifier.height(5.dp))
 
             Text(
                 text = stringResource(R.string.goal_calc_closing, closingText),
                 style = FinanceTypography.body2,
-                color = FinanceTheme.colors.textMuted
+                color = FinanceTheme.colors.textSoft
             )
 
             val informerText = contributionInformerText(

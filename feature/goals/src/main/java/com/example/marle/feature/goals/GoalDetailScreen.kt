@@ -144,7 +144,9 @@ private fun GoalDetailScreenContent(
                         .padding(Spacing.md),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Column {
+                    // Figma `7297:54648`: сумма 28 Bold и подпись 12 Regular
+                    // с зазором 4 dp (unit 52 = 32 + 4 + 16).
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                         MaskedAmountText(
                             text = formatMoney(currentAmountMinor, currency = currency),
                             masked = masked,
@@ -179,31 +181,41 @@ private fun GoalDetailScreenContent(
                 }
             }
 
-            GoalContributionCalculator(
-                currentAmountMinor = currentAmountMinor,
-                targetAmountMinor = goal.targetAmountMinor,
-                deadlineEpochDay = goal.deadlineEpochDay,
-                masked = masked
-            )
+            // Figma `7302:57049`: калькулятор и быстрые взносы — одна группа с зазором 8 dp.
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+            ) {
+                GoalContributionCalculator(
+                    currentAmountMinor = currentAmountMinor,
+                    targetAmountMinor = goal.targetAmountMinor,
+                    deadlineEpochDay = goal.deadlineEpochDay,
+                    masked = masked
+                )
 
-            if (!quickAmounts.isNullOrEmpty()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
-                ) {
-                    quickAmounts.forEach { amount ->
-                        Button(
-                            onClick = { onQuickContribution(amount) },
-                            modifier = Modifier.weight(1f),
-                            size = ButtonSize.S,
-                            variant = ButtonVariant.SECONDARY
-                        ) {
-                            MaskedAmountText(
-                                text = formatMoney(amount, currency = currency),
-                                masked = masked,
-                                style = FinanceTypography.label2_strong,
-                                color = FinanceTheme.colors.textDefault
-                            )
+                if (!quickAmounts.isNullOrEmpty()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+                    ) {
+                        quickAmounts.forEach { amount ->
+                            Button(
+                                onClick = { onQuickContribution(amount) },
+                                modifier = Modifier.weight(1f),
+                                size = ButtonSize.S,
+                                variant = ButtonVariant.SECONDARY,
+                                shape = RoundedCornerShape(Radius.lg)
+                            ) {
+                                MaskedAmountText(
+                                    text = stringResource(
+                                        R.string.goal_quick_amount,
+                                        formatMoney(amount, currency = currency)
+                                    ),
+                                    masked = masked,
+                                    style = FinanceTypography.h6,
+                                    color = FinanceTheme.colors.textDefault
+                                )
+                            }
                         }
                     }
                 }

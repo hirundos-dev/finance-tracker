@@ -49,10 +49,9 @@ fun Button(
     containerColor: Color? = null,
     contentColor: Color? = null,
     icon: @Composable (() -> Unit)? = null,
+    shape: Shape = RoundedCornerShape(Radius.btn),
     content: @Composable (() -> Unit)
 ) {
-    val shape: Shape = RoundedCornerShape(Radius.btn)
-
     val resolvedContainerColor = containerColor ?: when {
         showSkeleton || !enabled -> FinanceTheme.colors.statePropsDisableBg
         variant == ButtonVariant.PRIMARY -> FinanceTheme.colors.brandDefault
