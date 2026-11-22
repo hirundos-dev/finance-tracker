@@ -1,3 +1,15 @@
+### 2026-11-22 — docs: краш Room 21→20 из-за устаревшего APK на эмуляторе
+
+| | |
+|---|---|
+| 🔍 Root Cause | На `emulator-5554` был установлен APK со схемой Room v20 (identity hash `5197105a…`, 23 360 802 байт), а файл `finance_database` уже имел `user_version = 21` (создан сборкой с `MIGRATION_20_21`). Room не поддерживает даунгрейд и падал при открытии БД: `A migration from 21 to 20 was required but not found`. В исходниках `version = 21` и `MIGRATION_20_21` — ошибки кода нет. |
+| 🔧 Fix | Код не менялся. Повторно установлен актуальный `app-debug.apk` (25 086 630 байт, `RoomOpenDelegate(21, "483d2ab3…")`); даунгрейд больше не требуется. |
+| 📡 Blast Zone | Только состояние эмулятора. Миграции, схема БД, репозитории и экраны не тронуты. |
+| 🧪 Тесты и сборка | Пересборка не нужна: хэш установленного APK совпал с локальным `311EDC57…`. После запуска `logcat` — 0 событий `FATAL EXCEPTION` / `A migration from`. |
+| 👁 Визуальная проверка | `uiautomator dump` подтвердил экран целей: `Goal`, `8 days left`, `sfsdf`, суммы `5 454 ₽ / 234 345 ₽`. |
+| ⚠️ Risks | `fallbackToDestructiveMigrationOnDowngrade` осознанно не добавлен: он стёр бы данные пользователя. Если краш повторится — значит снова установлен старый APK; пересобрать с `clean` и ставить только свежий артефакт. |
+| ✅ How to Verify | 1) `adb shell pm path com.example.marle` → pull `base.apk` → хэш равен хэшу `app-debug.apk`. 2) `adb shell run-as com.example.marle dd if=databases/finance_database bs=1 skip=60 count=4` → `00 00 00 15`. 3) Запуск приложения и переход на экран целей без `FATAL EXCEPTION`. |
+
 ### 2026-11-22 — fix: прогресс, tracking и тени карточки по макету
 
 | | |
