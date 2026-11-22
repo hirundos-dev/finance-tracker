@@ -130,14 +130,16 @@
     <string name="cashback_category_all">All spending</string>
 
     <!-- Merchants: preset labels keyed by presetKey. -->
-    <string name="merchant_preset_pyaterochka">Pyaterochka</string>
-    <string name="merchant_preset_magnit">Magnit</string>
-    <string name="merchant_preset_pharmacy">Pharmacy</string>
+    <string name="merchant_preset_avito">Avito</string>
+    <string name="merchant_preset_detskiy_mir">Detskiy Mir</string>
+    <string name="merchant_preset_dodo_pizza">Dodo Pizza</string>
+    <string name="merchant_preset_fix_price">Fix Price</string>
+    <string name="merchant_preset_fns">FNS</string>
+    <string name="merchant_preset_krasnoeibeloe">Krasnoe i Beloe</string>
     <string name="merchant_preset_ozon">Ozon</string>
-    <string name="merchant_preset_wildberries">Wildberries</string>
-    <string name="merchant_preset_yandex_taxi">Yandex Taxi</string>
-    <string name="merchant_preset_coffee">Coffee</string>
-    <string name="merchant_preset_gas_station">Gas station</string>
+    <string name="merchant_preset_pyaterochka">Pyaterochka</string>
+    <string name="merchant_preset_sportmaster">Sportmaster</string>
+    <string name="merchant_preset_vkusno_i_tochka">Vkusno i Tochka</string>
 
     <!-- Entity appearance picker: icon, color, or photo. -->
     <string name="visual_picker_title">Appearance</string>

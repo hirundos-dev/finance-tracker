@@ -9,13 +9,15 @@ import com.example.marle.data.Merchant
  */
 @Composable
 fun merchantLabel(merchant: Merchant): String = when (merchant.presetKey) {
-    "pyaterochka" -> stringResource(R.string.merchant_preset_pyaterochka)
-    "magnit" -> stringResource(R.string.merchant_preset_magnit)
-    "pharmacy" -> stringResource(R.string.merchant_preset_pharmacy)
+    "avito" -> stringResource(R.string.merchant_preset_avito)
+    "detskiy_mir" -> stringResource(R.string.merchant_preset_detskiy_mir)
+    "dodo_pizza" -> stringResource(R.string.merchant_preset_dodo_pizza)
+    "fix_price" -> stringResource(R.string.merchant_preset_fix_price)
+    "fns" -> stringResource(R.string.merchant_preset_fns)
+    "krasnoeibeloe" -> stringResource(R.string.merchant_preset_krasnoeibeloe)
     "ozon" -> stringResource(R.string.merchant_preset_ozon)
-    "wildberries" -> stringResource(R.string.merchant_preset_wildberries)
-    "yandex_taxi" -> stringResource(R.string.merchant_preset_yandex_taxi)
-    "coffee" -> stringResource(R.string.merchant_preset_coffee)
-    "gas_station" -> stringResource(R.string.merchant_preset_gas_station)
+    "pyaterochka" -> stringResource(R.string.merchant_preset_pyaterochka)
+    "sportmaster" -> stringResource(R.string.merchant_preset_sportmaster)
+    "vkusno_i_tochka" -> stringResource(R.string.merchant_preset_vkusno_i_tochka)
     else -> merchant.name
 }

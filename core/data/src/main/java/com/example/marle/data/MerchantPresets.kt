@@ -9,22 +9,25 @@ data class MerchantPreset(
 )
 
 /**
- * Стартовый справочник мерчантов. `name` — каноническое (не локализованное)
- * название: подпись по [presetKey] подставляется в UI, как у кешбэка.
+ * Стартовый справочник мерчантов. Набор ровно такой же, как логотипы
+ * `merchant_*.webp` в `:core:ui`: мерчант без брендового знака в пресеты не
+ * попадает, его может добавить сам пользователь. Паритет ключей проверяет
+ * `MerchantLogoCatalogTest`.
  *
  * Имена подставляются в SQL-засев как есть, поэтому апострофы в них
- * запрещены. `iconName` — имя из `availableIcons`, `colorIndex` — индекс
- * палитры (фолбэк, пока у мерчанта нет фото).
+ * запрещены. `iconName` и `colorIndex` — фолбэк, когда картинка недоступна.
  */
 val merchantPresets: List<MerchantPreset> = listOf(
-    MerchantPreset("pyaterochka", "Пятёрочка", "пятерочка, пятерка, продукты", "ShoppingCart", 0),
-    MerchantPreset("magnit", "Магнит", "магнит, продукты, магазин", "ShoppingBasket", 1),
-    MerchantPreset("pharmacy", "Аптека", "аптека, лекарства, витамины", "LocalPharmacy", 2),
-    MerchantPreset("ozon", "Ozon", "озон, ozon, маркетплейс", "ShoppingBag", 3),
-    MerchantPreset("wildberries", "Wildberries", "вайлдберриз, wildberries, маркетплейс", "ShoppingBag", 4),
-    MerchantPreset("yandex_taxi", "Яндекс Такси", "яндекс такси, такси, yandex taxi", "DirectionsCar", 5),
-    MerchantPreset("coffee", "Кофе", "кофе, кафе, кофейня", "LocalCafe", 6),
-    MerchantPreset("gas_station", "АЗС", "азс, заправка, бензин", "LocalGasStation", 7)
+    MerchantPreset("avito", "Avito", "авито, avito", "ShoppingBag", 0),
+    MerchantPreset("detskiy_mir", "Детский мир", "детский мир, детскиймир, detskiy mir", "ShoppingBag", 0),
+    MerchantPreset("dodo_pizza", "Додо Пицца", "додо пицца, додо, dodo pizza, dodo", "ShoppingBag", 0),
+    MerchantPreset("fix_price", "Fix Price", "фикс прайс, фикс, fix price, fixprice", "ShoppingBag", 0),
+    MerchantPreset("fns", "ФНС", "фнс, налоговая", "ShoppingBag", 0),
+    MerchantPreset("krasnoeibeloe", "Красное и Белое", "красное и белое, красное&белое, красное белое", "ShoppingBag", 0),
+    MerchantPreset("ozon", "Ozon", "озон, ozon", "ShoppingBag", 0),
+    MerchantPreset("pyaterochka", "Пятёрочка", "пятерочка, пятерка", "ShoppingBag", 0),
+    MerchantPreset("sportmaster", "Спортмастер", "спортмастер, sportmaster", "ShoppingBag", 0),
+    MerchantPreset("vkusno_i_tochka", "Вкусно — и точка", "вкусно и точка, вкусно, vkusno i tochka", "ShoppingBag", 0)
 )
 
 /**

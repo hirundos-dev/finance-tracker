@@ -136,14 +136,16 @@
     <string name="cashback_category_all">Все траты</string>
 
     <!-- Мерчанты: подписи предустановок по presetKey. -->
-    <string name="merchant_preset_pyaterochka">Пятёрочка</string>
-    <string name="merchant_preset_magnit">Магнит</string>
-    <string name="merchant_preset_pharmacy">Аптека</string>
+    <string name="merchant_preset_avito">Авито</string>
+    <string name="merchant_preset_detskiy_mir">Детский мир</string>
+    <string name="merchant_preset_dodo_pizza">Додо Пицца</string>
+    <string name="merchant_preset_fix_price">Fix Price</string>
+    <string name="merchant_preset_fns">ФНС</string>
+    <string name="merchant_preset_krasnoeibeloe">Красное и Белое</string>
     <string name="merchant_preset_ozon">Ozon</string>
-    <string name="merchant_preset_wildberries">Wildberries</string>
-    <string name="merchant_preset_yandex_taxi">Яндекс Такси</string>
-    <string name="merchant_preset_coffee">Кофе</string>
-    <string name="merchant_preset_gas_station">АЗС</string>
+    <string name="merchant_preset_pyaterochka">Пятёрочка</string>
+    <string name="merchant_preset_sportmaster">Спортмастер</string>
+    <string name="merchant_preset_vkusno_i_tochka">Вкусно — и точка</string>
 
     <!-- Пикер оформления сущности: иконка, цвет или фото. -->
     <string name="visual_picker_title">Оформление</string>
