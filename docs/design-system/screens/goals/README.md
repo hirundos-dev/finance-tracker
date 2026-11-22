@@ -13,6 +13,7 @@
 | [Список операций цели](goal-transactions.md) |
 | [Логика, данные и бэкапы](logic-and-data.md) |
 | [Решения, риски и проверки](decisions-and-risks.md) |
+| [Соответствие макету Figma](figma-mapping.md) |
 
 ## Карта экранов
 
