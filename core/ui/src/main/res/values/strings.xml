@@ -32,6 +32,31 @@
     <string name="goal_completed">Цель выполнена!</string>
     <string name="goal_month_contribution">+ %1$s за месяц</string>
     <string name="goal_almost_reached">Вы почти у цели</string>
+    <string name="goal_status_completed">Цель выполнена</string>
+    <string name="goal_status_completed_on_time">Цель выполнена в срок</string>
+    <string name="goal_status_overdue">Позже срока на %1$s</string>
+    <string name="goal_status_time_left">Осталось %1$s</string>
+    <string name="goal_status_long_time">Вы давно не вносили денег</string>
+    <string name="goal_status_almost">Вы почти у цели</string>
+    <string name="goal_interval_and">и</string>
+    <plurals name="goal_interval_year">
+        <item quantity="one">%d год</item>
+        <item quantity="few">%d года</item>
+        <item quantity="many">%d лет</item>
+        <item quantity="other">%d лет</item>
+    </plurals>
+    <plurals name="goal_interval_month">
+        <item quantity="one">%d месяц</item>
+        <item quantity="few">%d месяца</item>
+        <item quantity="many">%d месяцев</item>
+        <item quantity="other">%d месяцев</item>
+    </plurals>
+    <plurals name="goal_interval_day">
+        <item quantity="one">%d день</item>
+        <item quantity="few">%d дня</item>
+        <item quantity="many">%d дней</item>
+        <item quantity="other">%d дней</item>
+    </plurals>
     <string name="clear_input">Очистить</string>
     <string name="transaction_date_picker">Открыть календарь</string>
     <string name="accessibility_expanded">Развёрнуто</string>

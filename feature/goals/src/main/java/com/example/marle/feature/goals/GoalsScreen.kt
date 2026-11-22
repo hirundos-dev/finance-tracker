@@ -1,13 +1,11 @@
 package com.example.marle.feature.goals
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,9 +17,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.example.marle.core.common.isGoalAlmostReached
-import com.example.marle.core.designsystem.theme.FinanceTypography
-import com.example.marle.core.designsystem.tokens.Spacing
+import com.example.marle.core.common.GoalStatus
+import com.example.marle.core.common.goalStatus
+import com.example.marle.core.designsystem.theme.ElevationLevel
+import com.example.marle.core.designsystem.theme.FinanceTheme
+import com.example.marle.core.designsystem.theme.MarleTheme
+import com.example.marle.core.designsystem.theme.elevationShadow
+import com.example.marle.core.presentation.GoalWithProgress
+import com.example.marle.core.presentation.GoalsViewModel
 import com.example.marle.core.ui.components.AppIcon24
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.Button
@@ -30,32 +33,30 @@ import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
 import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.EmptyState
-import com.example.marle.core.ui.components.LoadingBlock
 import com.example.marle.core.ui.components.GoalProgressCell
-import com.example.marle.core.ui.components.SwipeButtonLayoutBase
-import com.example.marle.core.ui.components.rememberSwipeState
-import com.example.marle.data.Goal
+import com.example.marle.core.ui.components.GoalStatusBanner
+import com.example.marle.core.ui.components.LoadingBlock
 import com.example.marle.core.ui.navigation.Screen
-import com.example.marle.core.designsystem.theme.ElevationLevel
-import com.example.marle.core.designsystem.theme.FinanceTheme
-import com.example.marle.core.designsystem.theme.MarleTheme
-import com.example.marle.core.designsystem.theme.elevationShadow
-import com.example.marle.core.presentation.GoalWithProgress
-import com.example.marle.core.presentation.GoalsViewModel
 import com.example.marle.core.ui.R as CoreUiR
-import com.example.marle.core.ui.components.SwipeState
+import com.example.marle.data.Goal
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GoalsScreen(
     goalsViewModel: GoalsViewModel,
-    navController: NavController
+    navController: NavController,
+    privacyHideEnabled: Boolean,
+    privacyHidden: Boolean
 ) {
     val goalsWithProgress by goalsViewModel.goalsWithProgress.collectAsStateWithLifecycle()
     GoalsScreenContent(
         navController = navController,
         goalsWithProgress = goalsWithProgress,
-        onDeleteGoal = goalsViewModel::deleteGoal
+        privacyHideEnabled = privacyHideEnabled,
+        privacyHidden = privacyHidden
     )
 }
 
@@ -64,8 +65,10 @@ fun GoalsScreen(
 private fun GoalsScreenContent(
     navController: NavController,
     goalsWithProgress: List<GoalWithProgress>?,
-    onDeleteGoal: (Goal) -> Unit
+    privacyHideEnabled: Boolean,
+    privacyHidden: Boolean
 ) {
+    val masked = privacyHideEnabled && privacyHidden
 
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
@@ -93,89 +96,66 @@ private fun GoalsScreenContent(
                     modifier = Modifier.weight(1f).fillMaxWidth()
                 )
             } else {
-                val swipeState = rememberSwipeState()
-                Box(
-                    modifier = Modifier.weight(1f)
-                ) {
+                Box(modifier = Modifier.weight(1f)) {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         items(goals, key = { it.goal.id }) { goalWithProgress ->
-                            val almostReached = isGoalAlmostReached(
-                                goalWithProgress.currentAmountMinor,
-                                goalWithProgress.goal.targetAmountMinor
+                            val goal = goalWithProgress.goal
+                            val lastContributionEpochDay =
+                                goalWithProgress.lastContributionDate?.let {
+                                    Instant.ofEpochMilli(it)
+                                        .atZone(ZoneId.systemDefault())
+                                        .toLocalDate()
+                                        .toEpochDay()
+                                }
+                            val status = goalStatus(
+                                currentMinor = goalWithProgress.currentAmountMinor,
+                                targetMinor = goal.targetAmountMinor,
+                                deadlineEpochDay = goal.deadlineEpochDay,
+                                lastContributionDate = lastContributionEpochDay,
+                                todayEpochDay = LocalDate.now().toEpochDay()
                             )
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(if (almostReached) 146.dp else 102.dp)
+                                    .height(if (status != GoalStatus.None) 146.dp else 102.dp)
                             ) {
-                                if (almostReached) {
-                                    val bannerShape = RoundedCornerShape(
-                                        topStart = 0.dp,
-                                        topEnd = 0.dp,
-                                        bottomStart = 24.dp,
-                                        bottomEnd = 24.dp
+                                if (status != GoalStatus.None) {
+                                    GoalStatusBanner(
+                                        status = status,
+                                        modifier = Modifier.align(Alignment.BottomCenter)
                                     )
-                                    Box(
-                                        modifier = Modifier
-                                            .align(Alignment.BottomCenter)
-                                            .fillMaxWidth()
-                                            .height(68.dp)
-                                            .elevationShadow(ElevationLevel.SMALL, bannerShape)
-                                            .background(FinanceTheme.colors.warningMuted, bannerShape)
-                                    ) {
-                                        Column {
-                                            Spacer(Modifier.height(20.dp))
-                                            Row(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .height(48.dp)
-                                                    .padding(horizontal = Spacing.md),
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.Rounded.Info,
-                                                    contentDescription = null,
-                                                    tint = FinanceTheme.colors.warningHard,
-                                                    modifier = Modifier.size(24.dp)
-                                                )
-                                                Spacer(Modifier.width(Spacing.sm))
-                                                Text(
-                                                    text = stringResource(CoreUiR.string.goal_almost_reached),
-                                                    style = FinanceTypography.body1,
-                                                    color = FinanceTheme.colors.textDefault
-                                                )
-                                            }
-                                        }
-                                    }
                                 }
                                 Card(
-                                    onClick = { navController.navigate(Screen.GoalTransactions(goalWithProgress.goal.id).route) { launchSingleTop = true } },
+                                    onClick = {
+                                        navController.navigate(
+                                            Screen.GoalTransactions(goal.id).route
+                                        ) { launchSingleTop = true }
+                                    },
                                     modifier = Modifier
                                         .align(Alignment.TopCenter)
                                         .fillMaxWidth()
                                         .height(102.dp)
-                                        .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
+                                        .elevationShadow(
+                                            ElevationLevel.SMALL,
+                                            RoundedCornerShape(24.dp)
+                                        ),
                                     shape = RoundedCornerShape(24.dp),
-                                    colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
-                                ) {
-                                    SwipeButtonLayoutBase(
-                                        swipeKey = goalWithProgress.goal.id,
-                                        swipeState = swipeState,
-                                        onEdit = { navController.navigate(Screen.EditGoal(goalWithProgress.goal.id).route) },
-                                        onDelete = { onDeleteGoal(goalWithProgress.goal) },
+                                    colors = CardDefaults.cardColors(
                                         containerColor = FinanceTheme.colors.backgroundElevated01
-                                    ) {
-                                        GoalProgressCell(
-                                            name = goalWithProgress.goal.name,
-                                            currentAmountMinor = goalWithProgress.currentAmountMinor,
-                                            targetAmountMinor = goalWithProgress.goal.targetAmountMinor,
-                                            monthContributionMinor = goalWithProgress.monthContributionMinor
-                                        )
-                                    }
+                                    )
+                                ) {
+                                    GoalProgressCell(
+                                        name = goal.name,
+                                        currentAmountMinor = goalWithProgress.currentAmountMinor,
+                                        targetAmountMinor = goal.targetAmountMinor,
+                                        monthContributionMinor = goalWithProgress.monthContributionMinor,
+                                        status = status,
+                                        masked = masked
+                                    )
                                 }
                             }
                         }
@@ -211,9 +191,7 @@ private fun GoalsScreenPreview() {
                         id = 1,
                         name = "Отпуск",
                         keyword = "отпуск",
-                        targetAmountMinor = 20_000_000L,
-                        iconName = "",
-                        colorIndex = 0
+                        targetAmountMinor = 20_000_000L
                     ),
                     currentAmountMinor = 8_500_000L
                 ),
@@ -227,7 +205,8 @@ private fun GoalsScreenPreview() {
                     currentAmountMinor = 0L
                 )
             ),
-            onDeleteGoal = {}
+            privacyHideEnabled = false,
+            privacyHidden = false
         )
     }
 }

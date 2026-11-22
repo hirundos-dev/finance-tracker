@@ -96,9 +96,13 @@ fun MarleNavGraph(
         }
 
         composable(Screen.Goals.route) {
+            val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
+            val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
             GoalsScreen(
                 goalsViewModel = goalsViewModel,
-                navController = navController
+                navController = navController,
+                privacyHideEnabled = privacyHideEnabled,
+                privacyHidden = privacyHidden
             )
         }
 

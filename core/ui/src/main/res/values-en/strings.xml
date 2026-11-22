@@ -32,6 +32,25 @@
     <string name="goal_completed">Goal achieved!</string>
     <string name="goal_month_contribution">+ %1$s this month</string>
     <string name="goal_almost_reached">You\'re almost there</string>
+    <string name="goal_status_completed">Goal completed</string>
+    <string name="goal_status_completed_on_time">Goal completed on time</string>
+    <string name="goal_status_overdue">Past the deadline by %1$s</string>
+    <string name="goal_status_time_left">%1$s left</string>
+    <string name="goal_status_long_time">You haven\'t contributed in a long time</string>
+    <string name="goal_status_almost">You\'re almost there</string>
+    <string name="goal_interval_and">and</string>
+    <plurals name="goal_interval_year">
+        <item quantity="one">%d year</item>
+        <item quantity="other">%d years</item>
+    </plurals>
+    <plurals name="goal_interval_month">
+        <item quantity="one">%d month</item>
+        <item quantity="other">%d months</item>
+    </plurals>
+    <plurals name="goal_interval_day">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
     <string name="clear_input">Clear</string>
     <string name="transaction_date_picker">Open calendar</string>
     <string name="accessibility_expanded">Expanded</string>
