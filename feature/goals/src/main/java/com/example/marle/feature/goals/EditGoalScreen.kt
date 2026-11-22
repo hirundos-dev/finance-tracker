@@ -38,6 +38,7 @@ import com.example.marle.core.common.parseMoneyEdit
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.ZoneOffset
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -131,8 +132,7 @@ private fun EditGoalScreenContent(
                         },
                         size = ButtonSize.L,
                         variant = ButtonVariant.PRIMARY,
-                        enabled = name.isNotBlank() && (parseMoneyEdit(targetAmount) ?: 0L) > 0 &&
-                                (initialAmount.isBlank() || parseMoneyEdit(initialAmount) != null)
+                        enabled = name.isNotBlank() && (parseMoneyEdit(targetAmount) ?: 0L) > 0
                     ) { Text(stringResource(CoreUiR.string.save)) }
                 },
                 secondaryButton = {
@@ -244,7 +244,7 @@ private fun EditGoalScreenContent(
                         onClick = {
                             datePickerState.selectedDateMillis?.let { millis ->
                                 deadlineEpochDay = Instant.ofEpochMilli(millis)
-                                    .atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()
+                                    .atZone(ZoneOffset.UTC).toLocalDate().toEpochDay()
                             }
                             showDatePicker = false
                         },
