@@ -7,7 +7,7 @@
 > `docs/history.md` (лог изменений), `docs/backlog.md` (открытые пункты),
 > `docs/figma-mcp.md` (макеты/спеки из Figma через MCP).
 >
-> Актуально на 2026-11-02.
+> Актуально на 2026-11-21.
 
 ## App Overview
 

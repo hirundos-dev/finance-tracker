@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.marle.core.common.GoalInterval
@@ -130,7 +131,9 @@ fun GoalStatusBanner(status: GoalStatus, modifier: Modifier = Modifier) {
                 Text(
                     text = text,
                     style = FinanceTypography.body1,
-                    color = FinanceTheme.colors.textDefault
+                    color = FinanceTheme.colors.textDefault,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

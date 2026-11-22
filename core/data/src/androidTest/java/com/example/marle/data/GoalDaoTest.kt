@@ -154,6 +154,43 @@ class GoalDaoTest {
     }
 
     @Test
+    fun uppercase_keyword_from_backup_matches_lowercase_note() = runTest {
+        val goalId = goalDao.insertGoal(goal(keyword = "Отпуск"))
+        val contributionDate = 1_000L
+        transactionDao.insert(
+            Transaction(
+                amountMinor = 5_000_000L,
+                category = "Накопления",
+                type = TransactionType.EXPENSE,
+                date = contributionDate,
+                note = "отпуск"
+            )
+        )
+
+        goalDao.getAllGoalsProgress(TransactionType.EXPENSE).test {
+            val progress = awaitItem()
+            progress shouldHaveSize 1
+            progress[0].id shouldBe goalId
+            progress[0].progressMinor shouldBe 5_000_000L
+            cancelAndIgnoreRemainingEvents()
+        }
+        goalDao.getGoalsMonthlyProgress(TransactionType.EXPENSE, 0L, 2_000L).test {
+            val progress = awaitItem()
+            progress shouldHaveSize 1
+            progress[0].progressMinor shouldBe 5_000_000L
+            cancelAndIgnoreRemainingEvents()
+        }
+        goalDao.getLastGoalContributions(TransactionType.EXPENSE).test {
+            val contributions = awaitItem()
+            contributions.single() shouldBe GoalLastContribution(
+                id = goalId,
+                lastContributionDate = contributionDate
+            )
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun getAllGoalsOnce_returnsInsertedGoals() = runTest {
         goalDao.insertGoal(goal(name = "Цель 1"))
         goalDao.insertGoal(goal(name = "Цель 2"))

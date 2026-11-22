@@ -58,7 +58,7 @@ interface GoalDao {
         SELECT g.id AS id,
                COALESCE(SUM(CASE WHEN t.type = :expenseType THEN t.amountMinor ELSE 0 END), 0) AS progressMinor
         FROM goals g
-        LEFT JOIN transactions t ON LOWER(t.note) = g.keyword
+        LEFT JOIN transactions t ON LOWER(t.note) = LOWER(g.keyword)
         WHERE g.keyword <> ''
         GROUP BY g.id
     """)
@@ -69,7 +69,7 @@ interface GoalDao {
         SELECT g.id AS id,
                COALESCE(SUM(CASE WHEN t.type = :expenseType THEN t.amountMinor ELSE 0 END), 0) AS progressMinor
         FROM goals g
-        LEFT JOIN transactions t ON LOWER(t.note) = g.keyword
+        LEFT JOIN transactions t ON LOWER(t.note) = LOWER(g.keyword)
             AND t.date BETWEEN :startDate AND :endDate
         WHERE g.keyword <> ''
         GROUP BY g.id
@@ -85,7 +85,7 @@ interface GoalDao {
     @Query("""
         SELECT g.id AS id, MAX(t.date) AS lastContributionDate
         FROM goals g
-        LEFT JOIN transactions t ON LOWER(t.note) = g.keyword
+        LEFT JOIN transactions t ON LOWER(t.note) = LOWER(g.keyword)
             AND t.type = :expenseType
         WHERE g.keyword <> ''
         GROUP BY g.id

@@ -58,7 +58,7 @@ interface TransactionDao {
     fun getTransactionsByCategoryAndDate(category: String, startDate: Long, endDate: Long): Flow<List<Transaction>>
 
     // 7.2 ПОЛУЧИТЬ транзакции по ключевому слову (для целей)
-    @Query("SELECT * FROM transactions WHERE LOWER(note) = :keyword ORDER BY date DESC")
+    @Query("SELECT * FROM transactions WHERE LOWER(note) = LOWER(:keyword) ORDER BY date DESC")
     fun getTransactionsByKeyword(keyword: String): Flow<List<Transaction>>
 
     @Query(

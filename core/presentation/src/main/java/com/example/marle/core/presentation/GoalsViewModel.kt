@@ -133,7 +133,9 @@ class GoalsViewModel @Inject constructor(
 
     /** Категория «Сбережения» для взноса, по ключу цели; ключ не генерируется. */
     private suspend fun ensureSavingsCategory(categories: List<Category>, keyword: String): String {
-        val savings = categories.firstOrNull { it.name == SAVINGS_CATEGORY_NAME }
+        val savings = categories.firstOrNull {
+            it.name == SAVINGS_CATEGORY_NAME && it.type == TransactionType.EXPENSE
+        }
         when {
             savings == null -> categoryRepository.addCategory(
                 Category(
