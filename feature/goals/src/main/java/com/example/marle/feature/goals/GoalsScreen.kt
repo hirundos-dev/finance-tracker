@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,12 +23,9 @@ import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.elevationShadow
 import com.example.marle.core.presentation.GoalWithProgress
 import com.example.marle.core.presentation.GoalsViewModel
-import com.example.marle.core.ui.components.AppIcon24
+import com.example.marle.core.ui.components.AddIcon
+import com.example.marle.core.ui.components.AppHeaderH1
 import com.example.marle.core.ui.components.BackIcon
-import com.example.marle.core.ui.components.Button
-import com.example.marle.core.ui.components.ButtonBar
-import com.example.marle.core.ui.components.ButtonSize
-import com.example.marle.core.ui.components.ButtonVariant
 import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.EmptyState
 import com.example.marle.core.ui.components.GoalProgressCell
@@ -73,8 +68,9 @@ private fun GoalsScreenContent(
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
         topBar = {
+            // Заголовок вынесен в контент крупным h1, как в макете `7253:61990`.
             CustomNavigationBar(
-                title = stringResource(CoreUiR.string.goals_title),
+                title = null,
                 leftIcon = { BackIcon() },
                 leftAction = { navController.popBackStack() }
             )
@@ -85,6 +81,15 @@ private fun GoalsScreenContent(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
+            AppHeaderH1(
+                title = stringResource(CoreUiR.string.goals_header),
+                trailingIcon = { AddIcon() },
+                onTrailingClick = {
+                    navController.navigate(Screen.AddGoal.route) { launchSingleTop = true }
+                },
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
+            )
+
             val goals = goalsWithProgress
             if (goals == null) {
                 LoadingBlock(modifier = Modifier.weight(1f).fillMaxWidth())
@@ -99,8 +104,13 @@ private fun GoalsScreenContent(
                 Box(modifier = Modifier.weight(1f)) {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        contentPadding = PaddingValues(
+                            start = 16.dp,
+                            end = 16.dp,
+                            top = 24.dp,
+                            bottom = 16.dp
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         items(goals, key = { it.goal.id }) { goalWithProgress ->
                             val goal = goalWithProgress.goal
@@ -161,17 +171,6 @@ private fun GoalsScreenContent(
                     }
                 }
             }
-
-            ButtonBar(
-                primaryButton = {
-                    Button(
-                        onClick = { navController.navigate(Screen.AddGoal.route) { launchSingleTop = true } },
-                        size = ButtonSize.L,
-                        variant = ButtonVariant.PRIMARY,
-                        icon = { AppIcon24(Icons.Rounded.Add, contentDescription = stringResource(CoreUiR.string.add)) }
-                    ) { Text(stringResource(R.string.goal_add_button)) }
-                }
-            )
         }
     }
 }
