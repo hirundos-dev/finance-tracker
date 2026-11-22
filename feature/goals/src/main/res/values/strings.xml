@@ -12,7 +12,6 @@
     <string name="goals_empty_description">Добавьте первую финансовую цель</string>
     <string name="goal_edit_title">Редактировать цель</string>
     <string name="of_target">из %s</string>
-    <string name="percent_completed">%d%% выполнено</string>
     <string name="goal_deadline_label">Срок</string>
     <string name="goal_deadline_not_set">Не указан</string>
     <string name="goal_deadline_remove">Убрать срок</string>
@@ -20,4 +19,6 @@
     <string name="goal_delete_button">Удалить цель</string>
     <string name="goal_delete_confirm_title">Удалить цель?</string>
     <string name="goal_delete_confirm_text">Цель «%s» будет удалена без возможности восстановления.</string>
+    <string name="goal_transactions_today">Сегодня</string>
+    <string name="goal_transactions_yesterday">Вчера</string>
 </resources>

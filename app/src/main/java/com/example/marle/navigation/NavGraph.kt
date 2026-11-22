@@ -289,6 +289,7 @@ fun MarleNavGraph(
                         goalId = goalId,
                         goalsViewModel = goalsViewModel,
                         financeViewModel = viewModel,
+                        categoriesViewModel = categoriesViewModel,
                         navController = navController,
                         privacyHideEnabled = privacyHideEnabled,
                         privacyHidden = privacyHidden
