@@ -1,14 +1,14 @@
-### 2026-11-22 — docs: краш Room 21→20 из-за устаревшего APK на эмуляторе
+### 2026-11-22 — fix: краш Room 21→20 из-за запуска старой ветки
 
 | | |
 |---|---|
-| 🔍 Root Cause | На `emulator-5554` был установлен APK со схемой Room v20 (identity hash `5197105a…`, 23 360 802 байт), а файл `finance_database` уже имел `user_version = 21` (создан сборкой с `MIGRATION_20_21`). Room не поддерживает даунгрейд и падал при открытии БД: `A migration from 21 to 20 was required but not found`. В исходниках `version = 21` и `MIGRATION_20_21` — ошибки кода нет. |
-| 🔧 Fix | Код не менялся. Повторно установлен актуальный `app-debug.apk` (25 086 630 байт, `RoomOpenDelegate(21, "483d2ab3…")`); даунгрейд больше не требуется. |
-| 📡 Blast Zone | Только состояние эмулятора. Миграции, схема БД, репозитории и экраны не тронуты. |
-| 🧪 Тесты и сборка | Пересборка не нужна: хэш установленного APK совпал с локальным `311EDC57…`. После запуска `logcat` — 0 событий `FATAL EXCEPTION` / `A migration from`. |
-| 👁 Визуальная проверка | `uiautomator dump` подтвердил экран целей: `Goal`, `8 days left`, `sfsdf`, суммы `5 454 ₽ / 234 345 ₽`. |
-| ⚠️ Risks | `fallbackToDestructiveMigrationOnDowngrade` осознанно не добавлен: он стёр бы данные пользователя. Если краш повторится — значит снова установлен старый APK; пересобрать с `clean` и ставить только свежий артефакт. |
-| ✅ How to Verify | 1) `adb shell pm path com.example.marle` → pull `base.apk` → хэш равен хэшу `app-debug.apk`. 2) `adb shell run-as com.example.marle dd if=databases/finance_database bs=1 skip=60 count=4` → `00 00 00 15`. 3) Запуск приложения и переход на экран целей без `FATAL EXCEPTION`. |
+| 🔍 Root Cause | Краш повторился, потому что приложение запускалось из `C:\Users\User\Desktop\FinanceTrackerCompose` (ветка `master`, `dcaf351`, схема Room v20), а все 26 правок «Целей» и `version = 21` были только в worktree `merchants`. БД на устройстве уже v21 (`user_version = 0x15`), Room не поддерживает даунгрейд → `A migration from 21 to 20 was required but not found`. |
+| 🔧 Fix | В Desktop-чекауте выполнен `git merge --ff-only merchants`: `master` перешёл с `dcaf351` на `0d3be1e`. Сборка из Desktop теперь тоже даёт схему v21 (`RoomOpenDelegate(21, "483d2ab…")`). APK со старой схемой больше не ставится. |
+| 📡 Blast Zone | Изменено состояние ветки `master` в основном чекауте; исходники, схема БД и данные не переписывались. `merchants` и `master` указывают на один коммит. |
+| 🧪 Тесты и сборка | `$env:JAVA_HOME='C:\Program Files\Android\Android Studio1\jbr'`; `./gradlew assembleDebug --console=plain` из Desktop — **BUILD SUCCESSFUL in 41s**, `EXIT=0`. Установленный APK `EEF105F2…` совпадает со свежесобранным; в `logcat` после запуска 0 событий `FATAL EXCEPTION` / `A migration from`. |
+| 👁 Визуальная проверка | Ранее `uiautomator dump` подтверждал экран целей (`Goal`, `8 days left`, `sfsdf`, суммы `5 454 ₽ / 234 345 ₽`); после финала APK из Desktop переустановлен, приложение запускается без краша. |
+| ⚠️ Risks | `fallbackToDestructiveMigrationOnDowngrade` осознанно не добавлен: он стёр бы данные пользователя. Если снова собрать и запустить код со старой ветки/коммита, краш вернётся — это ожидаемое поведение Room. |
+| ✅ How to Verify | 1) `git -C 'C:\Users\User\Desktop\FinanceTrackerCompose' log -1 --oneline` → тот же коммит, что и в worktree. 2) dex APK содержит `483d2ab…` и не содержит `5197105a…`. 3) `user_version` БД = `00 00 00 15`, запуск без `FATAL EXCEPTION`. |
 
 ### 2026-11-22 — fix: прогресс, tracking и тени карточки по макету
 
