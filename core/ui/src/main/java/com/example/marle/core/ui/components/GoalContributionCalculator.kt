@@ -11,7 +11,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -135,30 +136,43 @@ fun GoalContributionCalculator(
             )
             if (informerText != null) {
                 Spacer(Modifier.height(Spacing.ms))
-                val informerColor = if (estimate.isLate) {
-                    FinanceTheme.colors.warningMuted to FinanceTheme.colors.warningHard
+                // Макет `7298:56004` / `7302:56970`: фон #FFECC2 / #D8FDEA,
+                // иконка warning / check-circle 24 dp, заголовок 16 SemiBold
+                // и описание 14 Regular, padding 16, radius 20.
+                val informerBackground = if (estimate.isLate) {
+                    FinanceTheme.colors.warningMuted
                 } else {
-                    FinanceTheme.colors.successMuted to FinanceTheme.colors.successDefault
+                    FinanceTheme.colors.successMuted
+                }
+                val informerIcon = if (estimate.isLate) {
+                    Icons.Rounded.Warning
+                } else {
+                    Icons.Rounded.CheckCircle
+                }
+                val informerIconTint = if (estimate.isLate) {
+                    FinanceTheme.colors.warningDefault
+                } else {
+                    FinanceTheme.colors.successDefault
                 }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(Radius.md))
-                        .background(informerColor.first)
-                        .padding(Spacing.ms),
-                    verticalAlignment = Alignment.CenterVertically
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(informerBackground)
+                        .padding(Spacing.md),
+                    verticalAlignment = Alignment.Top
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Info,
+                        imageVector = informerIcon,
                         contentDescription = null,
-                        tint = informerColor.second,
-                        modifier = Modifier.size(20.dp)
+                        tint = informerIconTint,
+                        modifier = Modifier.size(24.dp)
                     )
-                    Spacer(Modifier.width(Spacing.sm))
+                    Spacer(Modifier.width(Spacing.ms))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = informerText,
-                            style = FinanceTypography.body2,
+                            style = FinanceTypography.h5,
                             color = FinanceTheme.colors.textDefault
                         )
                         val needed = estimate.neededMonthlyMinor
@@ -170,7 +184,7 @@ fun GoalContributionCalculator(
                                     formatMoney(needed, currency = currency)
                                 ),
                                 masked = masked,
-                                style = FinanceTypography.caption,
+                                style = FinanceTypography.body2,
                                 color = FinanceTheme.colors.textDefault
                             )
                         }

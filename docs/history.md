@@ -1,3 +1,15 @@
+### 2026-11-22 — fix: цвета и иконки статусов и информера по макету
+
+| | |
+|---|---|
+| 🔍 Root Cause | `GoalStatusBanner` красил все не-завершённые статусы в `warningMuted` и показывал `Info`, хотя в макетах `7293:…` у каждого состояния свой фон (`#E7E6FE`, `#FFECC2`, `#E5E5E5`, `#D8FDEA`) и своя иконка (`flare`, `schedule`, `check-circle-fill-24`), а при остатке дней иконки нет. Информер калькулятора также использовал `Info` и слитый 14/12 текст вместо `warning`/`check-circle` и пары 16 SemiBold + 14 Regular. |
+| 🔧 Fix | Добавлен `StatusVisual` с подбором фона/иконки/тинг-цвета по статусу; `TimeLeft` рисуется без иконки. Информер: `Warning`/`CheckCircle` 24 dp с `warningDefault`/`successDefault`, фон `warningMuted`/`successMuted`, padding 16, radius 20, заголовок `h5`, описание `body2`. Обновлены `figma-mapping.md`, `goal-detail.md`, `goals-list.md`. |
+| 📡 Blast Zone | `core:ui`: `GoalStatusBanner.kt`, `GoalContributionCalculator.kt` + docs. Сигнатуры компонентов, тексты статусов, приоритет статусов и расчёт взноса не тронуты; экраны и формы не изменены. |
+| 🧪 Тесты и сборка | `$env:JAVA_HOME='C:\Program Files\Android\Android Studio1\jbr'`; `./gradlew :core:ui:compileDebugKotlin --console=plain` — **BUILD SUCCESSFUL in 7s**, `EXIT=0`. Полный прогон — ниже в этой группе правок. |
+| 👁 Визуальная проверка | Не проводилась; сверка по Figma: цвета `productStatus` и `informer.core`, имена иконок через `getMainComponentAsync`, размеры текста 16/14. |
+| ⚠️ Risks | Точных векторных путей Figma в проекте нет — использованы ближайшие Material Icons Rounded; `flare` заменён на `AutoAwesome` (похож, но не идентичен). Это единственное осознанное визуальное отличие. |
+| ✅ How to Verify | 1) В списке целей проверить четыре состояния плашки: фиолетовая, жёлтая, серая без иконки, зелёная. 2) В калькуляторе сдвинуть слайдер до опоздания — иконка `Warning`, заголовок крупнее описания. 3) Уложиться в срок — зелёная иконка `CheckCircle`. |
+
 ### 2026-11-22 — fix: типографика суммы в калькуляторе взноса (`7298:55957`)
 
 | | |
