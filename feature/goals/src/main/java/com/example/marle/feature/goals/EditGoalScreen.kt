@@ -118,8 +118,8 @@ private fun EditGoalScreenContent(
                 title = stringResource(R.string.goal_edit_title),
                 leftIcon = { BackIcon() },
                 leftAction = { navController.popBackStack() },
-                rightIcon1 = { DeleteIcon() },
-                rightAction1 = { showDeleteDialog = true }
+                rightIcon1 = if (goal != null) { { DeleteIcon() } } else null,
+                rightAction1 = { if (goal != null) showDeleteDialog = true }
             )
         },
         bottomBar = {
