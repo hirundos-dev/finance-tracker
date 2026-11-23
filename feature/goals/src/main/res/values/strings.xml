@@ -10,7 +10,7 @@
     <string name="goal_add_button">Добавить цель</string>
     <string name="goals_empty_title">Нет целей</string>
     <string name="goals_empty_description">Добавьте первую финансовую цель</string>
-    <string name="goal_edit_title">Редактировать цель</string>
+    <string name="goal_edit_title">Изменить цель</string>
     <string name="of_target">из %s</string>
     <string name="goal_deadline_label">Срок</string>
     <string name="goal_deadline_not_set">Установить срок</string>

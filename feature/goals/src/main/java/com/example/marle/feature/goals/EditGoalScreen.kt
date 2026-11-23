@@ -27,6 +27,7 @@ import com.example.marle.core.ui.components.ButtonBar
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
 import com.example.marle.core.ui.components.CustomNavigationBar
+import com.example.marle.core.ui.components.DeleteIcon
 import com.example.marle.core.ui.components.UniversalBottomSheet
 import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.data.Goal
@@ -116,7 +117,9 @@ private fun EditGoalScreenContent(
             CustomNavigationBar(
                 title = stringResource(R.string.goal_edit_title),
                 leftIcon = { BackIcon() },
-                leftAction = { navController.popBackStack() }
+                leftAction = { navController.popBackStack() },
+                rightIcon1 = { DeleteIcon() },
+                rightAction1 = { showDeleteDialog = true }
             )
         },
         bottomBar = {
@@ -135,13 +138,6 @@ private fun EditGoalScreenContent(
                         variant = ButtonVariant.PRIMARY,
                         enabled = name.isNotBlank() && (parseMoneyEdit(targetAmount) ?: 0L) > 0
                     ) { Text(stringResource(CoreUiR.string.save)) }
-                },
-                secondaryButton = {
-                    Button(
-                        onClick = { navController.popBackStack() },
-                        size = ButtonSize.L,
-                        variant = ButtonVariant.SECONDARY
-                    ) { Text(stringResource(CoreUiR.string.cancel)) }
                 }
             )
         }
@@ -175,7 +171,7 @@ private fun EditGoalScreenContent(
                 isClearable = true
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(24.dp))
             AppHeaderH4(title = stringResource(R.string.goal_target_amount_label))
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -200,7 +196,7 @@ private fun EditGoalScreenContent(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(24.dp))
             AppHeaderH4(title = stringResource(R.string.goal_deadline_label))
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -224,14 +220,6 @@ private fun EditGoalScreenContent(
                 )
             }
 
-            if (goal != null) {
-                Spacer(modifier = Modifier.height(16.dp))
-                Button(
-                    onClick = { showDeleteDialog = true },
-                    size = ButtonSize.M,
-                    variant = ButtonVariant.SECONDARY
-                ) { Text(stringResource(R.string.goal_delete_button)) }
-            }
         }
     }
 
