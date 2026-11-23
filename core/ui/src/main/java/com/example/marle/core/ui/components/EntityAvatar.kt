@@ -1,6 +1,7 @@
 package com.example.marle.core.ui.components
 
 import android.net.Uri
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +18,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import coil3.compose.AsyncImage
 import com.example.marle.core.designsystem.tokens.Radius
@@ -41,8 +43,9 @@ fun rememberPickedImageModel(uri: String?): Any? {
 }
 
 /**
- * Единая точка отрисовки оформления: фото, иначе иконка на цветном фоне.
- * Используется в формах и списках, чтобы фото и иконка не рисовались по-разному.
+ * Единая точка отрисовки оформления: фото, иначе локальный логотип, иначе
+ * иконка на цветном фоне. Используется в формах и списках, чтобы фото, логотип
+ * и иконка не рисовались по-разному.
  */
 @Composable
 fun EntityAvatar(
@@ -53,7 +56,9 @@ fun EntityAvatar(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(Radius.lg),
     tint: Color = Color.White,
-    contentDescription: String? = null
+    contentDescription: String? = null,
+    /** Локальный логотип предустановки; используется, если фото не задано. */
+    imageRes: Int? = null
 ) {
     Box(
         modifier = modifier
@@ -65,6 +70,12 @@ fun EntityAvatar(
         when {
             imageModel != null -> AsyncImage(
                 model = imageModel,
+                contentDescription = contentDescription,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+            imageRes != null -> Image(
+                painter = painterResource(id = imageRes),
                 contentDescription = contentDescription,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()

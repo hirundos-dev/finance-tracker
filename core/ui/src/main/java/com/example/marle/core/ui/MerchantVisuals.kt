@@ -5,6 +5,7 @@ import androidx.compose.material.icons.rounded.ShoppingCart
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.example.marle.core.ui.components.merchantLogoResOrNull
 import com.example.marle.data.Merchant
 import com.example.marle.data.MerchantMatcher
 
@@ -13,7 +14,9 @@ import com.example.marle.data.MerchantMatcher
 data class MerchantVisual(
     val icon: ImageVector,
     val background: Color,
-    val imagePath: String
+    val imagePath: String,
+    /** Логотип предустановки по `presetKey`; `null` у пользовательских мерчантов. */
+    val logoRes: Int? = null
 )
 
 /**
@@ -26,7 +29,8 @@ class MerchantVisuals(merchants: List<Merchant>) {
         m.id to MerchantVisual(
             icon = availableIconsByName[m.iconName]?.icon ?: Icons.Rounded.ShoppingCart,
             background = availableColors.getOrElse(m.colorIndex) { availableColors[0] },
-            imagePath = m.imagePath
+            imagePath = m.imagePath,
+            logoRes = merchantLogoResOrNull(m.presetKey)
         )
     }
 

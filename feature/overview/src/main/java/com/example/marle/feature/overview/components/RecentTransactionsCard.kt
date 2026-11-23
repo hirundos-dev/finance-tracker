@@ -79,6 +79,7 @@ fun RecentTransactionsCard(
                     ?: categoryVisuals.iconMap[transaction.category]
                     ?: getCategoryIcon(transaction.category),
                 imageModel = imageModel,
+                imageRes = visual?.logoRes,
                 masked = masked,
                 onClick = { onTransactionClick(transaction) }
             )

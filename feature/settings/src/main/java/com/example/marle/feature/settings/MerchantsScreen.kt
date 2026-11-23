@@ -50,6 +50,7 @@ import com.example.marle.core.ui.components.EntityRow
 import com.example.marle.core.ui.components.ModalCard
 import com.example.marle.core.ui.components.ModalCardAction
 import com.example.marle.core.ui.components.ModalHero
+import com.example.marle.core.ui.components.merchantLogoResOrNull
 import com.example.marle.core.ui.components.rememberVisualImageModel
 import com.example.marle.core.ui.haptics.LocalHaptics
 import com.example.marle.core.ui.merchantLabel
@@ -138,6 +139,7 @@ private fun MerchantsScreenContent(
                             avatar = {
                                 EntityAvatar(
                                     imageModel = rememberVisualImageModel(merchant.imagePath),
+                                    imageRes = merchantLogoResOrNull(merchant.presetKey),
                                     icon = availableIconsByName[merchant.iconName]?.icon
                                         ?: Icons.Rounded.Category,
                                     background = availableColors.getOrElse(merchant.colorIndex) {

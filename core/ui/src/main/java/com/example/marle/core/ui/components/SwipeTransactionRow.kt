@@ -78,6 +78,7 @@ fun SwipeTransactionRow(
         UniversalCell(
             icon = cellIcon,
             imageModel = cellImageModel,
+            imageRes = merchantVisual?.logoRes,
             iconBackground = cellBackground,
             title = if (transaction.note.isNotEmpty()) transaction.note else transaction.category,
             subtitle = cellSubtitle,

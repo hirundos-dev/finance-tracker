@@ -41,6 +41,7 @@ fun TransactionRow(
     masked: Boolean,
     onClick: () -> Unit,
     imageModel: Any? = null,
+    imageRes: Int? = null,
     modifier: Modifier = Modifier,
 ) {
     val colors = FinanceTheme.colors
@@ -52,9 +53,10 @@ fun TransactionRow(
             .clickable(role = Role.Button, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (imageModel != null) {
+        if (imageModel != null || imageRes != null) {
             EntityAvatar(
                 imageModel = imageModel,
+                imageRes = imageRes,
                 icon = null,
                 background = colors.neutralMuted,
                 size = 48.dp

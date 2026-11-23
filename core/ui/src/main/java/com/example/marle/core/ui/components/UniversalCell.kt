@@ -1,5 +1,6 @@
 package com.example.marle.core.ui.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -14,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -41,6 +43,8 @@ fun UniversalCell(
     iconBackground: Color = FinanceTheme.colors.brandMuted,
     /** Фото оформления (файл или content://). Приоритетнее [icon]. */
     imageModel: Any? = null,
+    /** Локальный логотип предустановки. Приоритетнее [icon], но ниже [imageModel]. */
+    imageRes: Int? = null,
     subtitle: String? = null,
     valueColor: Color = FinanceTheme.colors.textDefault,
     valueContent: (@Composable () -> Unit)? = null,
@@ -78,7 +82,7 @@ fun UniversalCell(
                 ),
             verticalAlignment = if (subtitle != null) Alignment.Top else Alignment.CenterVertically
         ) {
-            if (icon != null || imageModel != null) {
+            if (icon != null || imageModel != null || imageRes != null) {
                 Box(
                     modifier = Modifier
                         .size(48.dp)
@@ -86,15 +90,20 @@ fun UniversalCell(
                         .background(iconBackground),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (imageModel != null) {
-                        AsyncImage(
+                    when {
+                        imageModel != null -> AsyncImage(
                             model = imageModel,
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize()
                         )
-                    } else {
-                        icon?.invoke()
+                        imageRes != null -> Image(
+                            painter = painterResource(id = imageRes),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        else -> icon?.invoke()
                     }
                 }
                 Spacer(modifier = Modifier.width(Spacing.sm))
