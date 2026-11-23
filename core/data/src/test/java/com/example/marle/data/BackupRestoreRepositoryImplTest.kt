@@ -343,13 +343,16 @@ class BackupRestoreRepositoryImplTest {
         merchants.inTransactionCalls.shouldNotBeEmpty()
         merchants.inTransactionCalls.filterNot { it } shouldBe emptyList()
 
+        // Старый бэкап может содержать удалённые пресеты (isCustom = 0): они не
+        // должны вернуться. Пользовательские мерчанты сохраняются поверх засева.
         val custom = Merchant(name = "Мой мерчант", keywords = "тест", isCustom = true)
         val customReport = repo.replaceAll(
-            listOf(category), listOf(transaction), listOf(goal), merchants = listOf(custom)
+            listOf(category), listOf(transaction), listOf(goal),
+            merchants = listOf(Merchant(name = "Устаревший", isCustom = false), custom)
         )
 
-        merchants.rows.map { it.name } shouldBe listOf(custom.name)
-        customReport.merchantsCount shouldBe 1
+        merchants.rows.map { it.name } shouldBe merchantPresets.map { it.name } + custom.name
+        customReport.merchantsCount shouldBe merchantPresets.size + 1
     }
 
     private class RecordingMerchantRepository(

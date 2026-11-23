@@ -785,9 +785,9 @@ class MigrationTest {
     }
 
     /**
-     * Оба пути — свежая установка (Room создаёт схему 21 и зовёт колбэки) и
-     * обновление с 19 (MIGRATION_19_20, MIGRATION_20_21) — обязаны дать один
-     * и тот же набор мерчантов. `transactions` не меняется ни в одном из путей.
+     * Оба пути — свежая установка (Room создаёт схему 23 и зовёт колбэки) и
+     * обновление с 19 всеми миграциями до 23 — обязаны дать один и тот же
+     * набор мерчантов. `transactions` не меняется ни в одном из путей.
      */
     @Test
     fun merchants_table_created_and_seeded_on_fresh_install_and_upgrade() {
@@ -812,7 +812,7 @@ class MigrationTest {
             close()
         }
         val upgraded = helper.runMigrationsAndValidate(
-            TEST_DB, 21, true, *FinanceDatabase.allMigrations()
+            TEST_DB, 23, true, *FinanceDatabase.allMigrations()
         )
         val upgradedRows = upgraded.readMerchantRows()
         val upgradedTransactionsDdl = upgraded.readTransactionsDdl()
@@ -834,11 +834,44 @@ class MigrationTest {
         transactionsDdlBefore.isEmpty() shouldBe false
     }
 
+    /**
+     * 22 -> 23: справочник заменяется целиком, потому что логотипы есть только
+     * у 10 текущих пресетов. Удалённые пресеты исчезают, пользовательские
+     * мерчанты (isCustom = 1) обязаны выжить.
+     */
+    @Test
+    fun migration_22_to_23_reseeds_presets_and_keeps_custom_merchants() {
+        val migration = FinanceDatabase.MIGRATION_22_23
+        FinanceDatabase.allMigrations().contains(migration) shouldBe true
+
+        helper.createDatabase(TEST_DB, 22).apply {
+            execSQL(
+                "INSERT INTO merchants(name, keywords, iconName, colorIndex, imagePath, presetKey, isCustom, sortOrder) " +
+                    "VALUES ('Магнит','магнит','ShoppingCart',0,'','magnit',0,0)"
+            )
+            execSQL(
+                "INSERT INTO merchants(name, keywords, iconName, colorIndex, imagePath, presetKey, isCustom, sortOrder) " +
+                    "VALUES ('Мой мерчант','моё','ShoppingBag',1,'','',1,99)"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(
+            TEST_DB, 23, true, *FinanceDatabase.allMigrations()
+        )
+        val rows = db.readMerchantRows()
+
+        rows.map { it.first }.toSet() shouldBe merchantPresets.map { it.name }.toSet() + "Мой мерчант"
+        rows.any { it.first == "Магнит" } shouldBe false
+        rows.size shouldBe merchantPresets.size + 1
+        db.close()
+    }
+
     @Test
     fun merchant_name_is_unique() {
         helper.createDatabase(TEST_DB, 19).close()
         val db = helper.runMigrationsAndValidate(
-            TEST_DB, 21, true, *FinanceDatabase.allMigrations()
+            TEST_DB, 23, true, *FinanceDatabase.allMigrations()
         )
         val existingName = merchantPresets.first().name
         shouldThrow<SQLiteConstraintException> {

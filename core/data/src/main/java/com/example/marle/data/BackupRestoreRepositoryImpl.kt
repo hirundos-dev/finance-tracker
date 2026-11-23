@@ -27,15 +27,14 @@ class BackupRestoreRepositoryImpl(
         // Замена мерчантов — в той же транзакции, что и остальные таблицы:
         // сбой вставки откатывает и очистку, и засев предустановок.
         merchantRepository.deleteAll()
-        val insertedMerchants = if (merchants == null) {
-            merchantRepository.seedPresets()
-            merchantPresets.size
-        } else {
-            var inserted = 0
-            for (merchant in merchants) {
-                if (merchantRepository.addIgnore(merchant.copy(id = 0)) != -1L) inserted++
-            }
-            inserted
+        // Пресеты всегда берём из текущей сборки: старый бэкап может нести
+        // удалённые справочники, и он не должен их вернуть. Из файла берём
+        // только пользовательские мерчанты.
+        merchantRepository.seedPresets()
+        var insertedMerchants = merchantPresets.size
+        for (merchant in merchants.orEmpty()) {
+            if (!merchant.isCustom) continue
+            if (merchantRepository.addIgnore(merchant.copy(id = 0)) != -1L) insertedMerchants++
         }
 
         var insertedCategories = 0
