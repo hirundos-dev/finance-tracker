@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_title">Задачи</string>
+    <string name="tasks_add_title">Новая задача</string>
+    <string name="tasks_edit_title">Изменить задачу</string>
+    <string name="tasks_title_label">Название</string>
+    <string name="tasks_add_button">Добавить задачу</string>
+    <string name="tasks_save_button">Сохранить</string>
+    <string name="tasks_cancel_button">Отмена</string>
+    <string name="tasks_empty">Пока нет задач</string>
+    <string name="tasks_status_todo">Сделать</string>
+    <string name="tasks_status_in_progress">В процессе</string>
+    <string name="tasks_status_idea">Идеи</string>
+    <string name="tasks_delete_button">Удалить</string>
+    <string name="tasks_move_button">Переместить</string>
+    <string name="tasks_move_title">Переместить в</string>
+    <plurals name="tasks_selected_count">
+        <item quantity="one">%d задача</item>
+        <item quantity="few">%d задачи</item>
+        <item quantity="many">%d задач</item>
+    </plurals>
+</resources>

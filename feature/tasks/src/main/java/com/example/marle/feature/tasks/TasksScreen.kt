@@ -67,7 +67,6 @@ fun TasksScreen(tasksViewModel: TasksViewModel, navController: NavController) {
         onAddTask = { title, status -> tasksViewModel.addTask(title, status) },
         onUpdateTask = { id, title, status -> tasksViewModel.updateTask(id, title, status) },
         onDeleteTasks = { ids -> tasksViewModel.deleteTasks(ids) },
-        onSetDone = { ids, done -> tasksViewModel.setDone(ids, done) },
         onMoveTasks = { ids, status -> tasksViewModel.moveTasks(ids, status) }
     )
 }
@@ -87,7 +86,6 @@ private fun TasksScreenContent(
     onAddTask: (String, TaskStatus) -> Unit,
     onUpdateTask: (Long, String, TaskStatus) -> Unit,
     onDeleteTasks: (List<Long>) -> Unit,
-    onSetDone: (List<Long>, Boolean) -> Unit,
     onMoveTasks: (List<Long>, TaskStatus) -> Unit
 ) {
     var selectedIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -203,10 +201,6 @@ private fun TasksScreenContent(
                         clearSelection()
                     },
                     onMove = { showMoveSheet = true },
-                    onDone = {
-                        onSetDone(selectedIds, true)
-                        clearSelection()
-                    },
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
                 )
             }
@@ -288,7 +282,6 @@ private fun TaskRow(
 private fun BulkActions(
     onDelete: () -> Unit,
     onMove: () -> Unit,
-    onDone: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -305,11 +298,6 @@ private fun BulkActions(
             size = ButtonSize.S,
             modifier = Modifier.weight(1f)
         ) { Text(stringResource(R.string.tasks_move_button)) }
-        Button(
-            onClick = onDone,
-            size = ButtonSize.S,
-            modifier = Modifier.weight(1f)
-        ) { Text(stringResource(R.string.tasks_done_button)) }
     }
 }
 

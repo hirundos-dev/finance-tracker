@@ -1,3 +1,14 @@
+### 2026-11-25 — fix: в режиме выбора задач осталось две кнопки
+
+| | |
+|---|---|
+| 🔍 Root Cause | `BulkActions()` в `TasksScreen.kt` рисовал три кнопки: «Удалить», «Переместить» и «Отметить выполненными». Спека требует ровно две — Delete и Move; массовая отметка выполнения удаляется. |
+| 🔧 Fix | Удалены `onSetDone` из сигнатуры `TasksScreenContent` и его передача из `TasksScreen`, параметр `onDone` и третий `Button` из `BulkActions`, строки `tasks_done_button` из ru/en. `TasksViewModel.setDone` сохранён — он нужен одиночному чекбоксу через `toggleDone`. |
+| 📡 Blast Zone | Только `feature:tasks` (`TasksScreen`, ресурсы ru/en). Одиночный чекбокс, выбор, удаление и перемещение не изменились; `core:presentation` не тронут. |
+| 🧪 Тесты и сборка | `$env:JAVA_HOME='C:\Program Files\Android\Android Studio1\jbr'`. RED: `:feature:tasks:compileDebugKotlin` → BUILD FAILED (`No parameter with name 'onSetDone' found`, `Unresolved reference 'onSetDone'`). GREEN: `:feature:tasks:compileDebugKotlin :feature:tasks:testDebugUnitTest` → BUILD SUCCESSFUL. Compose UI-тесты не добавлялись (ruling R5). |
+| ⚠️ Risks | Визуальное выравнивание двух кнопок проверено по коду (`Modifier.weight(1f)`), на устройстве не проверялось — эмулятор не подключён. |
+| ✅ How to Verify | 1) Long-click задачу: нижняя панель показывает только «Удалить» и «Переместить». 2) Обычный тап по чекбоксу по-прежнему переключает `isDone`. 3) Повторить `:feature:tasks:compileDebugKotlin :feature:tasks:testDebugUnitTest`. |
+
 ### 2026-11-25 — fix: порядок сегментов задач приведён к макету
 
 | | |
