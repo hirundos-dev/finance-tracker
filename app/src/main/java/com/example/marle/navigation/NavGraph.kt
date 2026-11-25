@@ -34,6 +34,7 @@ import com.example.marle.core.presentation.CategoriesViewModel
 import com.example.marle.core.presentation.FinanceViewModel
 import com.example.marle.core.presentation.GoalsViewModel
 import com.example.marle.core.presentation.MerchantViewModel
+import com.example.marle.core.presentation.TasksViewModel
 import com.example.marle.feature.settings.LanguageViewModel
 import com.example.marle.feature.settings.LanguageScreen
 import com.example.marle.feature.settings.ThemeScreen
@@ -53,6 +54,7 @@ import com.example.marle.core.ui.components.VisualPickerScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.marle.feature.backup.BackupViewModel
 import com.example.marle.feature.backup.BackupScreen
+import com.example.marle.feature.tasks.TasksScreen
 
 @Composable
 fun MarleNavGraph(
@@ -64,7 +66,8 @@ fun MarleNavGraph(
     backupViewModel: BackupViewModel,
     settingsViewModel: SettingsViewModel,
     cashbackViewModel: CashbackViewModel,
-    merchantViewModel: MerchantViewModel
+    merchantViewModel: MerchantViewModel,
+    tasksViewModel: TasksViewModel
 ) {
     NavHost(
         navController = navController,
@@ -79,6 +82,7 @@ fun MarleNavGraph(
                 viewModel = viewModel,
                 goalsViewModel = goalsViewModel,
                 cashbackViewModel = cashbackViewModel,
+                tasksViewModel = tasksViewModel,
                 navController = navController,
                 masked = privacyHideEnabled && privacyHidden
             )
@@ -135,6 +139,11 @@ fun MarleNavGraph(
                 MarleDestination.BACKUP -> BackupScreen(
                     navController = navController,
                     backupViewModel = backupViewModel
+                )
+
+                MarleDestination.TASKS -> TasksScreen(
+                    tasksViewModel = tasksViewModel,
+                    navController = navController
                 )
 
                 MarleDestination.ABOUT -> AboutScreen(navController = navController)

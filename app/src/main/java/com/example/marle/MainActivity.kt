@@ -42,6 +42,7 @@ import com.example.marle.core.presentation.CategoriesViewModel
 import com.example.marle.core.presentation.FinanceViewModel
 import com.example.marle.core.presentation.GoalsViewModel
 import com.example.marle.core.presentation.MerchantViewModel
+import com.example.marle.core.presentation.TasksViewModel
 import com.example.marle.feature.settings.SettingsViewModel
 import com.example.marle.feature.settings.ThemeViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -107,6 +108,7 @@ class MainActivity : ComponentActivity() {
                 val settingsViewModel: SettingsViewModel = hiltViewModel()
                 val cashbackViewModel: CashbackViewModel = hiltViewModel()
                 val merchantViewModel: MerchantViewModel = hiltViewModel()
+                val tasksViewModel: TasksViewModel = hiltViewModel()
                 val lifecycleOwner = LocalLifecycleOwner.current
                 DisposableEffect(lifecycleOwner) {
                     val observer = LifecycleEventObserver { _, event ->
@@ -135,6 +137,7 @@ class MainActivity : ComponentActivity() {
                             settingsViewModel = settingsViewModel,
                             cashbackViewModel = cashbackViewModel,
                             merchantViewModel = merchantViewModel,
+                            tasksViewModel = tasksViewModel,
                             eventHelper = eventHelper
                         )
                     }

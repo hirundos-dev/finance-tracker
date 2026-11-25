@@ -65,6 +65,7 @@ class MarleNavGraphTest {
         assertEquals("settings", Screen.Settings.route)
         assertEquals("overview_beta", Screen.OverviewBeta.route)
         assertEquals("cashback", Screen.Cashback.route)
+        assertEquals("tasks", Screen.Tasks.route)
     }
 
     @Test

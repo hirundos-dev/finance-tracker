@@ -33,4 +33,6 @@
     <string name="merchant_cannot_delete_preset">Предустановленного мерчанта нельзя удалить</string>
     <string name="merchant_save_error">Ошибка сохранения мерчанта</string>
     <string name="merchant_delete_error">Ошибка удаления мерчанта</string>
+    <string name="task_save_error">Ошибка сохранения задачи</string>
+    <string name="task_delete_error">Ошибка удаления задачи</string>
 </resources>

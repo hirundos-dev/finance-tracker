@@ -34,6 +34,7 @@ internal enum class MarleDestination(
     LANGUAGE(Screen.Language.route),
     CURRENCY(Screen.Currency.route),
     REMINDERS(Screen.Reminders.route),
+    TASKS(Screen.Tasks.route),
     OVERVIEW_BETA(Screen.OverviewBeta.route),
     CASHBACK(Screen.Cashback.route),
     ADD_CASHBACK(Screen.AddCashback.route),

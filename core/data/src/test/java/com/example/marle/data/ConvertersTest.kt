@@ -28,4 +28,19 @@ class ConvertersTest {
     fun `toTransactionType falls back to expense for empty string`() {
         converters.toTransactionType("") shouldBe TransactionType.EXPENSE
     }
+
+    @Test
+    fun `fromTaskStatus stores enum name`() {
+        converters.fromTaskStatus(TaskStatus.IN_PROGRESS) shouldBe "IN_PROGRESS"
+    }
+
+    @Test
+    fun `toTaskStatus restores known names`() {
+        converters.toTaskStatus("IDEA") shouldBe TaskStatus.IDEA
+    }
+
+    @Test
+    fun `toTaskStatus falls back to TODO for unknown value`() {
+        converters.toTaskStatus("UNKNOWN") shouldBe TaskStatus.TODO
+    }
 }

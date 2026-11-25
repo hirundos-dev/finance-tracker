@@ -13,7 +13,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Event
-import androidx.compose.material.icons.rounded.TaskAlt
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,10 +35,12 @@ import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.presentation.CashbackViewModel
 import com.example.marle.core.presentation.FinanceViewModel
 import com.example.marle.core.presentation.GoalsViewModel
+import com.example.marle.core.presentation.TasksViewModel
 import com.example.marle.core.ui.LocalCurrency
 import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.core.ui.rememberCategoryVisuals
 import com.example.marle.feature.overview.components.ActionCard
+import com.example.marle.feature.overview.components.ActiveTasksCard
 import com.example.marle.feature.overview.components.CashbackCard
 import com.example.marle.feature.overview.components.FinanceWidget
 import com.example.marle.feature.overview.components.MetricTile
@@ -54,13 +55,15 @@ import java.time.LocalDate
  * Главный экран (Figma «Главный экран», `7081:37377`): панель профиля,
  * виджет баланса, кешбэк, две плитки, задачи, недавние операции и события.
  *
- * Блоки без данных (умные траты, задачи, события) остаются пустыми и не нажимаются.
+ * Блоки без данных (умные траты, события) остаются пустыми и не нажимаются;
+ * задачи показывают первые 3 активные записи и ведут на экран задач.
  */
 @Composable
 fun OverviewScreen(
     viewModel: FinanceViewModel,
     goalsViewModel: GoalsViewModel,
     cashbackViewModel: CashbackViewModel,
+    tasksViewModel: TasksViewModel,
     navController: NavController,
     masked: Boolean,
 ) {
@@ -83,6 +86,7 @@ fun OverviewScreen(
     val categoryVisuals = rememberCategoryVisuals(categories, null)
     val merchantVisuals by viewModel.merchantVisuals.collectAsStateWithLifecycle()
     val cashbackGroups by cashbackViewModel.currentGroups.collectAsStateWithLifecycle()
+    val activeTasks by tasksViewModel.activeTasks.collectAsStateWithLifecycle()
 
     val currency = LocalCurrency.current
     val context = LocalContext.current
@@ -178,10 +182,10 @@ fun OverviewScreen(
 
             Spacer(Modifier.height(Spacing.sm))
 
-            ActionCard(
-                title = stringResource(R.string.overview_active_tasks),
-                subtitle = stringResource(R.string.overview_active_tasks_empty),
-                icon = Icons.Rounded.TaskAlt
+            ActiveTasksCard(
+                tasks = activeTasks.orEmpty(),
+                onToggle = { tasksViewModel.toggleDone(it) },
+                onOpen = { navController.navigate(Screen.Tasks.route) { launchSingleTop = true } }
             )
 
             val recent = recentTransactions

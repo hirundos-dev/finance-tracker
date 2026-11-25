@@ -63,6 +63,7 @@ dependencies {
     implementation(project(":feature:transactions"))
     implementation(project(":feature:categories"))
     implementation(project(":feature:goals"))
+    implementation(project(":feature:tasks"))
     implementation(project(":feature:cashback"))
     implementation(project(":feature:overview"))
 

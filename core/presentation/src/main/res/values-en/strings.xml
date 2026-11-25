@@ -33,4 +33,6 @@
     <string name="merchant_cannot_delete_preset">Preset merchants cannot be deleted</string>
     <string name="merchant_save_error">Error saving merchant</string>
     <string name="merchant_delete_error">Error deleting merchant</string>
+    <string name="task_save_error">Error saving task</string>
+    <string name="task_delete_error">Error deleting task</string>
 </resources>

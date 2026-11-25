@@ -25,6 +25,7 @@ sealed class Screen(val route: String, val icon: ImageVector? = null) {
     object Language : Screen("language")
     object Currency : Screen("currency")
     object Reminders : Screen("reminders")
+    object Tasks : Screen("tasks")
     object OverviewBeta : Screen("overview_beta")
     object Cashback : Screen("cashback")
     object AddCashback : Screen("add_cashback")

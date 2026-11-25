@@ -22,6 +22,7 @@ import com.example.marle.core.presentation.CategoriesViewModel
 import com.example.marle.core.presentation.FinanceViewModel
 import com.example.marle.core.presentation.GoalsViewModel
 import com.example.marle.core.presentation.MerchantViewModel
+import com.example.marle.core.presentation.TasksViewModel
 import com.example.marle.feature.settings.SettingsViewModel
 import com.example.marle.core.ui.haptics.Haptics
 import com.example.marle.core.common.FaceDownToggleGate
@@ -35,6 +36,7 @@ fun MarleApp(
     settingsViewModel: SettingsViewModel,
     cashbackViewModel: CashbackViewModel,
     merchantViewModel: MerchantViewModel,
+    tasksViewModel: TasksViewModel,
     eventHelper: EventHelper
 ) {
     val navController = rememberNavController()
@@ -92,7 +94,8 @@ fun MarleApp(
                 backupViewModel = backupViewModel,
                 settingsViewModel = settingsViewModel,
                 cashbackViewModel = cashbackViewModel,
-                merchantViewModel = merchantViewModel
+                merchantViewModel = merchantViewModel,
+                tasksViewModel = tasksViewModel
             )
 
             AppSnackbarHost(

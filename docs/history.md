@@ -1,3 +1,14 @@
+### 2026-11-25 — fix: восстановлен полный набор файлов трекера задач в ветке
+
+| | |
+|---|---|
+| 🔍 Root Cause | Коммиты по четырём пунктам спеки добавили только изменённые файлы; остальная часть MVP (`TaskDao`, `TaskRepository`, `TaskRepositoryImpl`, `feature/tasks/build.gradle.kts`, wiring в `app`/`core`/`feature:overview`, схема `24.json`) оставалась untracked/modified в worktree. На чистом `HEAD` без рабочего дерева проект не собирался: `TasksViewModel`/`TasksScreen` ссылались на несуществующие в коммите классы. |
+| 🔧 Fix | Закоммичены оставшиеся **только tasks-файлы**: DAO/repository/тест репозитория, схему v24, модуль `:feature:tasks`, маршрут и DI wiring, конвертер `TaskStatus`, строки ошибок, `OverviewScreen` с `ActiveTasksCard`, спека/план трекера. Посторонние audit-fix/backup правки (`SafeLaunch`, `BackupRestore*`, `BackupViewModel*`, `History.kt`) не стейджились. |
+| 📡 Blast Zone | Файлы перечислены в коммите; поведения не менялось — это уже существующая реализация, зафиксированная в git. Все четыре правки по спеке остаются в предыдущих коммитах. |
+| 🧪 Тесты и сборка | `$env:JAVA_HOME='C:\Program Files\Android\Android Studio1\jbr'`; `testDebugUnitTest checkModuleBoundaries assembleDebug --console=plain` → **BUILD SUCCESSFUL**, `FULL_EXIT=0`, 560 задач (1 executed, 559 up-to-date); `checkModuleBoundaries` → `BOUND_EXIT=0`. |
+| ⚠️ Risks | Промежуточные коммиты в ветке по отдельности не собираются (базовые файлы добавлены после правок); финальное дерево рабочее. Даунгрейд БД и миграции на устройстве не проверялись. |
+| ✅ How to Verify | 1) `git ls-tree -r --name-only HEAD` — все tasks-файлы присутствуют. 2) Свежий clone ветки: `./gradlew assembleDebug`. 3) `git status --short` — посторонние правки остались нетронутыми. |
+
 ### 2026-11-25 — feat: описание, тег и информер в карточке задачи
 
 | | |

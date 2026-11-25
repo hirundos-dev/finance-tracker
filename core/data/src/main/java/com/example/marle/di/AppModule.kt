@@ -24,6 +24,9 @@ import com.example.marle.data.GoalRepositoryImpl
 import com.example.marle.data.MerchantDao
 import com.example.marle.data.MerchantRepository
 import com.example.marle.data.MerchantRepositoryImpl
+import com.example.marle.data.TaskDao
+import com.example.marle.data.TaskRepository
+import com.example.marle.data.TaskRepositoryImpl
 import com.example.marle.data.TransactionDao
 import com.example.marle.data.TransactionRepository
 import com.example.marle.data.TransactionRepositoryImpl
@@ -85,6 +88,11 @@ object AppModule {
     }
 
     @Provides
+    fun provideTaskDao(database: FinanceDatabase): TaskDao {
+        return database.taskDao()
+    }
+
+    @Provides
     @Singleton
     fun provideCategoryRepository(
         categoryDao: CategoryDao
@@ -112,6 +120,12 @@ object AppModule {
     @Singleton
     fun provideGoalRepository(goalDao: GoalDao): GoalRepository {
         return GoalRepositoryImpl(goalDao)
+    }
+
+    @Provides
+    @Singleton
+    fun provideTaskRepository(taskDao: TaskDao): TaskRepository {
+        return TaskRepositoryImpl(taskDao)
     }
 
     @Provides

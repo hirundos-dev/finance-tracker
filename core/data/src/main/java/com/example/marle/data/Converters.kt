@@ -19,4 +19,18 @@ class Converters {
             TransactionType.EXPENSE  // fallback для битых данных
         }
     }
+
+    @TypeConverter
+    fun fromTaskStatus(status: TaskStatus): String {
+        return status.name
+    }
+
+    @TypeConverter
+    fun toTaskStatus(name: String): TaskStatus {
+        return try {
+            TaskStatus.valueOf(name)
+        } catch (e: IllegalArgumentException) {
+            TaskStatus.TODO  // fallback для битых данных
+        }
+    }
 }
