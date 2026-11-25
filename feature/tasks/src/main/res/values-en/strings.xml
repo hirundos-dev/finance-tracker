@@ -4,6 +4,10 @@
     <string name="tasks_add_title">New task</string>
     <string name="tasks_edit_title">Edit task</string>
     <string name="tasks_title_label">Name</string>
+    <string name="tasks_description_label">Description</string>
+    <string name="tasks_tag_label">Tag</string>
+    <string name="tasks_informer_title_label">Informer title</string>
+    <string name="tasks_informer_description_label">Informer text</string>
     <string name="tasks_add_button">Add task</string>
     <string name="tasks_save_button">Save</string>
     <string name="tasks_cancel_button">Cancel</string>

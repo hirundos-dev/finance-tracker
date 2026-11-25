@@ -4,6 +4,10 @@
     <string name="tasks_add_title">Новая задача</string>
     <string name="tasks_edit_title">Изменить задачу</string>
     <string name="tasks_title_label">Название</string>
+    <string name="tasks_description_label">Описание</string>
+    <string name="tasks_tag_label">Тег</string>
+    <string name="tasks_informer_title_label">Заголовок информера</string>
+    <string name="tasks_informer_description_label">Текст информера</string>
     <string name="tasks_add_button">Добавить задачу</string>
     <string name="tasks_save_button">Сохранить</string>
     <string name="tasks_cancel_button">Отмена</string>

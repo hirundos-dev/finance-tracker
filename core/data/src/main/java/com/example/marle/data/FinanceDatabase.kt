@@ -16,9 +16,10 @@ import com.example.marle.core.common.toMinorUnits
         Bank::class,
         CashbackCategory::class,
         CashbackEntry::class,
-        Merchant::class
+        Merchant::class,
+        Task::class
     ],
-    version = 23,
+    version = 25,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -28,6 +29,7 @@ abstract class FinanceDatabase : RoomDatabase() {
     abstract fun goalDao(): GoalDao
     abstract fun cashbackDao(): CashbackDao
     abstract fun merchantDao(): MerchantDao
+    abstract fun taskDao(): TaskDao
 
     companion object {
         const val DEFAULT_INCOME_CATEGORY = "Доход"
@@ -521,6 +523,27 @@ abstract class FinanceDatabase : RoomDatabase() {
             }
         }
 
+        /** 23 -> 24: таблица задач; финансовые сущности не затрагиваются. */
+        val MIGRATION_23_24 = object : Migration(23, 24) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS tasks (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "title TEXT NOT NULL, status TEXT NOT NULL, isDone INTEGER NOT NULL, " +
+                        "createdAtMillis INTEGER NOT NULL)"
+                )
+            }
+        }
+
+        /** 24 -> 25: опциональные поля карточки задачи; существующие строки остаются nullable. */
+        val MIGRATION_24_25 = object : Migration(24, 25) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE tasks ADD COLUMN description TEXT")
+                db.execSQL("ALTER TABLE tasks ADD COLUMN tag TEXT")
+                db.execSQL("ALTER TABLE tasks ADD COLUMN informerTitle TEXT")
+                db.execSQL("ALTER TABLE tasks ADD COLUMN informerDescription TEXT")
+            }
+        }
+
         /**
          * Все миграции в порядке применения — единственный список, чтобы
          * `AppModule` и тесты не расходились (раньше список жил только в DI,
@@ -531,7 +554,7 @@ abstract class FinanceDatabase : RoomDatabase() {
             MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11,
             MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16,
             MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21,
-            MIGRATION_21_22, MIGRATION_22_23
+            MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25
         )
 
         val seedDefaultCategory = object : RoomDatabase.Callback() {

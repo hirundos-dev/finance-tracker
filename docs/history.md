@@ -1,3 +1,14 @@
+### 2026-11-25 — feat: описание, тег и информер в карточке задачи
+
+| | |
+|---|---|
+| 🔍 Root Cause | `Task` хранил только `title`/`status`/`isDone`/`createdAtMillis`, форма и строка списка показывали одно название. По Figma `7311:87436` и спеке карточка = заголовок + опциональные описание, тег (`tag` 24 dp, `type=info`) и информер (`informer` 298×74 с заголовком и текстом); пустые поля не должны занимать место. |
+| 🔧 Fix | Добавлены четыре nullable-поля в `Task` (`description`, `tag`, `informerTitle`, `informerDescription`), миграция Room 24→25 с четырьмя `ALTER TABLE ... ADD COLUMN ... TEXT`, версия БД 25 и `25.json`. `TasksViewModel.addTask/updateTask` получили опциональные параметры с дефолтами и нормализацию `trim()`→`null` для пустых значений. `TaskRow` conditionally рисует описание, `Tag(scheme = INFO)` и информер; `TaskFormSheet` получил четыре поля ввода; добавлены подписи ru/en. |
+| 📡 Blast Zone | `core:data` (entity/схема/миграция/androidTest), `core:presentation` (VM + тесты), `feature:tasks` (экран/ресурсы). Старые вызовы VM продолжают работать благодаря дефолтным параметрам. Одиночный чекбокс, массовые действия, фильтр по сегменту и навигация не изменены. Чужие audit-fix правки не редактировались. |
+| 🧪 Тесты и сборка | `$env:JAVA_HOME='C:\Program Files\Android\Android Studio1\jbr'`. RED: `:core:presentation:testDebugUnitTest --tests '*TasksViewModelTest'` → BUILD FAILED (`No parameter with name 'description'`, `Unresolved reference 'description' on Task`). GREEN: `:core:presentation:testDebugUnitTest`, `:feature:tasks:compileDebugKotlin :feature:tasks:testDebugUnitTest`, `:core:data:compileDebugAndroidTestKotlin`, `checkModuleBoundaries` — BUILD SUCCESSFUL. `25.json` сгенерирован KSP и содержит четыре новые колонки. Инструментальный `MigrationTest.migration_24_to_25_adds_nullable_task_fields` **не запускался** — нет подключённого устройства; проверена только компиляция androidTest. |
+| ⚠️ Risks | (а) Миграция выполняется только вперёд; даунгрейд с v25 не поддерживается. (б) Информер использует `infoSoft` и скругление `Radius.md` как ближайшие токены дизайн-системы — точное совпадение с Figma на устройстве не проверено. (в) Форма теперь содержит 7 полей; на маленьких экранах может потребоваться прокрутка содержимого боттомшита. |
+| ✅ How to Verify | 1) Создать задачу со всеми четырьмя опциональными полями, перезапустить приложение — значения сохранились. 2) Создать задачу с пустыми полями: в списке нет лишних отступов, тега и информера. 3) При подключённом эмуляторе: `:core:data:connectedDebugAndroidTest --tests '*MigrationTest.migration_24_to_25_adds_nullable_task_fields'` — старая строка сохраняется, новые колонки NULL. |
+
 ### 2026-11-25 — fix: в режиме выбора задач осталось две кнопки
 
 | | |

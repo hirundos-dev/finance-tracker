@@ -882,4 +882,52 @@ class MigrationTest {
         }
         db.close()
     }
+
+    @Test
+    fun migration_23_to_24_creates_tasks_table() {
+        helper.createDatabase(TEST_DB, 23).close()
+        val db = helper.runMigrationsAndValidate(TEST_DB, 24, true, *FinanceDatabase.allMigrations())
+        val columns = mutableListOf<String>()
+        db.query("PRAGMA table_info('tasks')").use { c ->
+            val i = c.getColumnIndex("name")
+            while (c.moveToNext()) columns += c.getString(i)
+        }
+        columns.toSet() shouldBe setOf("id", "title", "status", "isDone", "createdAtMillis")
+        db.execSQL("INSERT INTO tasks(title, status, isDone, createdAtMillis) VALUES('Покупка','TODO',0,1000)")
+        db.query("SELECT title, status, isDone FROM tasks").use { c ->
+            c.moveToNext() shouldBe true
+            c.getString(0) shouldBe "Покупка"
+            c.getString(1) shouldBe "TODO"
+            c.getInt(2) shouldBe 0
+        }
+        db.close()
+    }
+
+    @Test
+    fun migration_24_to_25_adds_nullable_task_fields() {
+        val db24 = helper.createDatabase(TEST_DB, 24)
+        db24.execSQL("INSERT INTO tasks(title, status, isDone, createdAtMillis) VALUES('Покупка','TODO',0,1000)")
+        db24.close()
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 25, true, *FinanceDatabase.allMigrations())
+        val columns = mutableListOf<String>()
+        db.query("PRAGMA table_info('tasks')").use { c ->
+            val i = c.getColumnIndex("name")
+            while (c.moveToNext()) columns += c.getString(i)
+        }
+        columns.toSet() shouldBe setOf(
+            "id", "title", "status", "isDone", "createdAtMillis",
+            "description", "tag", "informerTitle", "informerDescription"
+        )
+        db.query("SELECT title, description, tag, informerTitle, informerDescription FROM tasks").use { c ->
+            c.moveToNext() shouldBe true
+            c.getString(0) shouldBe "Покупка"
+            c.isNull(1) shouldBe true
+            c.isNull(2) shouldBe true
+            c.isNull(3) shouldBe true
+            c.isNull(4) shouldBe true
+            c.moveToNext() shouldBe false
+        }
+        db.close()
+    }
 }
