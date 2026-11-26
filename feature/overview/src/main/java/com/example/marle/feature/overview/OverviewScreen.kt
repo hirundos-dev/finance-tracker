@@ -56,7 +56,7 @@ import java.time.LocalDate
  * виджет баланса, кешбэк, две плитки, задачи, недавние операции и события.
  *
  * Блоки без данных (умные траты, события) остаются пустыми и не нажимаются;
- * задачи показывают первые 3 активные записи и ведут на экран задач.
+ * блок задач показывает число «В процессе» и ведёт на экран задач.
  */
 @Composable
 fun OverviewScreen(
@@ -86,7 +86,7 @@ fun OverviewScreen(
     val categoryVisuals = rememberCategoryVisuals(categories, null)
     val merchantVisuals by viewModel.merchantVisuals.collectAsStateWithLifecycle()
     val cashbackGroups by cashbackViewModel.currentGroups.collectAsStateWithLifecycle()
-    val activeTasks by tasksViewModel.activeTasks.collectAsStateWithLifecycle()
+    val inProgressCount by tasksViewModel.inProgressCount.collectAsStateWithLifecycle()
 
     val currency = LocalCurrency.current
     val context = LocalContext.current
@@ -183,8 +183,7 @@ fun OverviewScreen(
             Spacer(Modifier.height(Spacing.sm))
 
             ActiveTasksCard(
-                tasks = activeTasks.orEmpty(),
-                onToggle = { tasksViewModel.toggleDone(it) },
+                inProgressCount = inProgressCount,
                 onOpen = { navController.navigate(Screen.Tasks.route) { launchSingleTop = true } }
             )
 

@@ -57,19 +57,30 @@ class TasksViewModelTest {
     }
 
     @Test
-    fun `activeTasks takes first three not done`() = runTest {
+    fun `inProgressCount counts only active in-progress tasks`() = runTest {
         val tasks = listOf(
-            Task(id = 1, title = "1", isDone = true),
+            Task(id = 1, title = "1", status = TaskStatus.IN_PROGRESS, isDone = true),
             Task(id = 2, title = "2", status = TaskStatus.IN_PROGRESS),
-            Task(id = 3, title = "3", isDone = true, status = TaskStatus.IDEA),
+            Task(id = 3, title = "3", status = TaskStatus.TODO),
             Task(id = 4, title = "4", status = TaskStatus.IDEA),
             Task(id = 5, title = "5", status = TaskStatus.IN_PROGRESS)
         )
         every { taskRepository.observeTasks() } returns flowOf(tasks)
         val vm = TasksViewModel(taskRepository, context, eventHelper)
 
-        vm.activeTasks.test {
-            awaitItem() shouldBe listOf(tasks[1], tasks[3], tasks[4])
+        vm.inProgressCount.test {
+            awaitItem() shouldBe 2
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `inProgressCount is zero when tasks are not loaded`() = runTest {
+        every { taskRepository.observeTasks() } returns MutableSharedFlow<List<Task>>()
+        val vm = TasksViewModel(taskRepository, context, eventHelper)
+
+        vm.inProgressCount.test {
+            awaitItem() shouldBe 0
             cancelAndIgnoreRemainingEvents()
         }
     }

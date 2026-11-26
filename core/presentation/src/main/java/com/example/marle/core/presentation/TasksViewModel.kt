@@ -46,12 +46,12 @@ class TasksViewModel @Inject constructor(
             initialValue = null
         )
 
-    val activeTasks: StateFlow<List<Task>?> = tasks
-        .map { list -> list?.filter { !it.isDone }?.take(3) }
+    val inProgressCount: StateFlow<Int> = tasks
+        .map { list -> list?.count { it.status == TaskStatus.IN_PROGRESS && !it.isDone } ?: 0 }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
-            initialValue = null
+            initialValue = 0
         )
 
     private fun String?.normalized(): String? = this?.trim()?.takeIf { it.isNotEmpty() }

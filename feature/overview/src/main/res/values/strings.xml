@@ -28,7 +28,12 @@
     <string name="overview_tile_smart_spending">Умные траты</string>
     <string name="overview_tile_smart_spending_empty">Пока нет операций</string>
     <string name="overview_active_tasks">Активные задачи</string>
-    <string name="overview_active_tasks_empty">Пока нет задач</string>
+    <plurals name="overview_tasks_in_progress">
+        <item quantity="one">задача в процессе</item>
+        <item quantity="few">задачи в процессе</item>
+        <item quantity="many">задач в процессе</item>
+        <item quantity="other">задач в процессе</item>
+    </plurals>
     <string name="overview_upcoming_events">Ближайшие события</string>
     <string name="overview_upcoming_events_subtitle">План на %1$s</string>
 

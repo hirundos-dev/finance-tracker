@@ -1,3 +1,14 @@
+### 2026-11-26 — fix: на главной число задач «В процессе» вместо списка
+
+| | |
+|---|---|
+| 🔍 Root Cause | `TasksViewModel.activeTasks` отдавал первые три незавершённые задачи любого статуса, а `ActiveTasksCard` рисовал их списком с чекбоксами; главная не показывала число задач именно в статусе «В процессе» и позволяла отмечать их выполненными прямо с главной. |
+| 🔧 Fix | `activeTasks` заменён на `inProgressCount: StateFlow<Int>` = `count { status == IN_PROGRESS && !isDone }` (0 до загрузки). `ActiveTasksCard(inProgressCount, onOpen)` вместо списка показывает заголовок, крупное число `FinanceTypography.numberXXL_strong` и plural-подпись; `Checkbox`, `onToggle` и пустая подпись удалены, карточка целиком остаётся `Role.Button`, включая ноль. `OverviewScreen` передаёт только счётчик и переход на экран задач; ru/en добавлен plural `overview_tasks_in_progress`, удалён `overview_active_tasks_empty`. |
+| 📡 Blast Zone | `TasksViewModel.kt`, `TasksViewModelTest.kt`, `ActiveTasksCard.kt`, `OverviewScreen.kt`, ru/en `strings.xml`. `ActiveTasksCard` имеет одного вызывающего (`OverviewScreen`), обновлён; `toggleDone` в VM остался для экрана задач. Информер, DAO, миграции и финансовые виджеты не тронуты. |
+| 🧪 Тесты и сборка | RED: `:core:presentation:testDebugUnitTest --tests '*TasksViewModelTest*'` → `Unresolved reference 'inProgressCount'`. GREEN: тот же тест и `:feature:overview:compileDebugKotlin` → BUILD SUCCESSFUL. Проверка отсутствия чекбоксов: `grep` по `ActiveTasksCard.kt` не находит `Checkbox`/`onToggle`. |
+| ⚠️ Risks | Счётчик обновляется при изменении списка задач из БД; при долго открытой главной изменение статуса на другом экране отразится при возврате/рекомпозиции. Нулевое состояние тоже кликабельно — это задано намеренно. |
+| ✅ How to Verify | 1) `inProgressCount counts only active in-progress tasks` — 2 из 5 задач; `inProgressCount is zero when tasks are not loaded` — 0. 2) Открыть главную: число вместо трёх строк, тап по карточке ведёт в «Задачи». 3) Отметить задачу выполненной на экране задач и вернуться: число уменьшилось. |
+
 ### 2026-11-26 — feat: информер задачи по времени в статусе
 
 | | |
