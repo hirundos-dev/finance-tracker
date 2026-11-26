@@ -1,3 +1,14 @@
+### 2026-11-26 — fix: отсчёт информера сбрасывается при смене статуса задачи
+
+| | |
+|---|---|
+| 🔍 Root Cause | После добавления `statusChangedAtMillis` ни один путь изменения статуса не обновлял поле: массовое «Переместить» писало только `status` в DAO, а форма редактирования копировала задачу без времени. Информер считал бы возраст от первого статуса, а не от перехода. |
+| 🔧 Fix | `TaskDao.setStatus` теперь принимает `changedAtMillis` и пишет его вместе со статусом; `TaskRepositoryImpl.setStatus` подставляет `System.currentTimeMillis()`, публичный контракт `TaskRepository` не меняется. `TasksViewModel.updateTask` сохраняет старое `statusChangedAtMillis`, если статус в форме не изменился, и пишет новое время только при реальной смене. `setDone` не трогает поле — отметка выполненности не перезапускает отсчёт. |
+| 📡 Blast Zone | `TaskDao.kt`, `TaskRepositoryImpl.kt`, `TasksViewModel.kt` и их unit-тесты. Вызывающие `moveTasks`/`setStatus` в `TasksScreen` не менялись (сигнатура репозитория прежняя); миграции, схема и UI не тронуты. |
+| 🧪 Тесты и сборка | RED: `TasksViewModelTest > updateTask resets statusChangedAtMillis when status changes` — AssertionError (время оставалось 456L); `TaskRepositoryImplTest > setStatus passes current time to dao` — ошибка компиляции: «Too many arguments for setStatus» (третьего параметра не было). GREEN: оба targeted-запуска BUILD SUCCESSFUL. `$env:JAVA_HOME='C:\Program Files\Android\Android Studio1\jbr'`; полный `testDebugUnitTest :core:data:connectedDebugAndroidTest` → BUILD SUCCESSFUL, 81 instrumented-тест, 0 failures, unit-тесты зелёные. |
+| ⚠️ Risks | При редактировании названия/описания без смены статуса таймер продолжает идти от прежнего перехода — это задано намеренно. Массовое «Переместить» обновляет время у всех выбранных задач, даже если статус фактически тот же (существующее поведение `setStatus`). Системное время вручную меняет отсчёт. |
+| ✅ How to Verify | 1) `updateTask resets statusChangedAtMillis when status changes` + `updateTask keeps isDone and timestamps when status is unchanged` — зелёные. 2) `setStatus passes current time to dao` проверяет значение в DAO. 3) Переместить задачу в другой сегмент и снова открыть экран: отсчёт информера начинается заново (проверка информера — Task 3). |
+
 ### 2026-11-26 — feat: время перехода задачи в статус (БД 26)
 
 | | |

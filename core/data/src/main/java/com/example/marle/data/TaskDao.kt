@@ -30,6 +30,6 @@ interface TaskDao {
     @Query("UPDATE tasks SET isDone = :done WHERE id IN (:ids)")
     suspend fun setDone(ids: List<Long>, done: Boolean)
 
-    @Query("UPDATE tasks SET status = :status WHERE id IN (:ids)")
-    suspend fun setStatus(ids: List<Long>, status: TaskStatus)
+    @Query("UPDATE tasks SET status = :status, statusChangedAtMillis = :changedAtMillis WHERE id IN (:ids)")
+    suspend fun setStatus(ids: List<Long>, status: TaskStatus, changedAtMillis: Long)
 }

@@ -72,7 +72,7 @@ class TaskRepositoryImpl(
 
     override suspend fun setStatus(ids: List<Long>, status: TaskStatus) {
         try {
-            taskDao.setStatus(ids, status)
+            taskDao.setStatus(ids, status, System.currentTimeMillis())
         } catch (e: Exception) {
             logger.log(Level.SEVERE, "setStatus failed", e)
             throw e

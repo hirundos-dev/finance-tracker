@@ -24,13 +24,24 @@ class TaskRepositoryImplTest {
     }
 
     @Test
+    fun `setStatus passes current time to dao`() = runTest {
+        val before = System.currentTimeMillis()
+
+        repository.setStatus(listOf(3), TaskStatus.IDEA)
+
+        coVerify(exactly = 1) {
+            dao.setStatus(listOf(3), TaskStatus.IDEA, match { it in before..System.currentTimeMillis() })
+        }
+    }
+
+    @Test
     fun `bulk methods delegate exact arguments`() = runTest {
         repository.setDone(listOf(1, 2), true)
         repository.setStatus(listOf(3), TaskStatus.IDEA)
         repository.deleteByIds(listOf(4, 5))
 
         coVerify { dao.setDone(listOf(1, 2), true) }
-        coVerify { dao.setStatus(listOf(3), TaskStatus.IDEA) }
+        coVerify { dao.setStatus(listOf(3), TaskStatus.IDEA, any()) }
         coVerify { dao.deleteByIds(listOf(4, 5)) }
     }
 

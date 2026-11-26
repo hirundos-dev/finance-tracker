@@ -98,6 +98,11 @@ class TasksViewModel @Inject constructor(
                     task.copy(
                         title = trimmed,
                         status = status,
+                        statusChangedAtMillis = if (task.status == status) {
+                            task.statusChangedAtMillis
+                        } else {
+                            System.currentTimeMillis()
+                        },
                         description = description.normalized(),
                         tag = tag.normalized(),
                         informerTitle = informerTitle.normalized(),

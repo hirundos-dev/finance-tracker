@@ -88,20 +88,44 @@ class TasksViewModelTest {
     }
 
     @Test
-    fun `updateTask keeps isDone and createdAtMillis`() = runTest {
+    fun `updateTask keeps isDone and timestamps when status is unchanged`() = runTest {
         val existing = Task(
             id = 1L,
             title = "Старое",
             status = TaskStatus.TODO,
             isDone = true,
-            createdAtMillis = 123L
+            createdAtMillis = 123L,
+            statusChangedAtMillis = 456L
         )
         coEvery { taskRepository.getTaskById(1L) } returns existing
 
-        viewModel.updateTask(1L, "  Новое  ", TaskStatus.IN_PROGRESS)
+        viewModel.updateTask(1L, "  Новое  ", TaskStatus.TODO)
 
         coVerify(exactly = 1) {
-            taskRepository.update(existing.copy(title = "Новое", status = TaskStatus.IN_PROGRESS))
+            taskRepository.update(existing.copy(title = "Новое"))
+        }
+        coVerify(exactly = 0) { taskRepository.insert(any()) }
+    }
+
+    @Test
+    fun `updateTask resets statusChangedAtMillis when status changes`() = runTest {
+        val existing = Task(
+            id = 1L,
+            title = "Старое",
+            status = TaskStatus.TODO,
+            createdAtMillis = 123L,
+            statusChangedAtMillis = 456L
+        )
+        coEvery { taskRepository.getTaskById(1L) } returns existing
+        val before = System.currentTimeMillis()
+
+        viewModel.updateTask(1L, "Новое", TaskStatus.IN_PROGRESS)
+
+        coVerify(exactly = 1) {
+            taskRepository.update(match {
+                it.title == "Новое" && it.status == TaskStatus.IN_PROGRESS &&
+                    it.createdAtMillis == 123L && it.statusChangedAtMillis in before..System.currentTimeMillis()
+            })
         }
         coVerify(exactly = 0) { taskRepository.insert(any()) }
     }
