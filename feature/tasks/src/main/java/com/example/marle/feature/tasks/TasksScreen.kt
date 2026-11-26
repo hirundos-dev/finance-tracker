@@ -69,11 +69,11 @@ fun TasksScreen(tasksViewModel: TasksViewModel, navController: NavController) {
         tasks = tasks,
         onBack = { navController.popBackStack() },
         onToggleDone = { task -> tasksViewModel.toggleDone(task) },
-        onAddTask = { title, status, description, tag, informerTitle, informerDescription ->
-            tasksViewModel.addTask(title, status, description, tag, informerTitle, informerDescription)
+        onAddTask = { title, status, description, tag ->
+            tasksViewModel.addTask(title, status, description, tag)
         },
-        onUpdateTask = { id, title, status, description, tag, informerTitle, informerDescription ->
-            tasksViewModel.updateTask(id, title, status, description, tag, informerTitle, informerDescription)
+        onUpdateTask = { id, title, status, description, tag ->
+            tasksViewModel.updateTask(id, title, status, description, tag)
         },
         onDeleteTasks = { ids -> tasksViewModel.deleteTasks(ids) },
         onMoveTasks = { ids, status -> tasksViewModel.moveTasks(ids, status) }
@@ -92,8 +92,8 @@ private fun TasksScreenContent(
     tasks: List<Task>?,
     onBack: () -> Unit,
     onToggleDone: (Task) -> Unit,
-    onAddTask: (String, TaskStatus, String?, String?, String?, String?) -> Unit,
-    onUpdateTask: (Long, String, TaskStatus, String?, String?, String?, String?) -> Unit,
+    onAddTask: (String, TaskStatus, String?, String?) -> Unit,
+    onUpdateTask: (Long, String, TaskStatus, String?, String?) -> Unit,
     onDeleteTasks: (List<Long>) -> Unit,
     onMoveTasks: (List<Long>, TaskStatus) -> Unit
 ) {
@@ -104,8 +104,6 @@ private fun TasksScreenContent(
     var formTitle by rememberSaveable { mutableStateOf("") }
     var formDescription by rememberSaveable { mutableStateOf("") }
     var formTag by rememberSaveable { mutableStateOf("") }
-    var formInformerTitle by rememberSaveable { mutableStateOf("") }
-    var formInformerDescription by rememberSaveable { mutableStateOf("") }
     var formStatusIndex by rememberSaveable { mutableIntStateOf(0) }
     var showMoveSheet by rememberSaveable { mutableStateOf(false) }
 
@@ -125,8 +123,6 @@ private fun TasksScreenContent(
         formTitle = task?.title.orEmpty()
         formDescription = task?.description.orEmpty()
         formTag = task?.tag.orEmpty()
-        formInformerTitle = task?.informerTitle.orEmpty()
-        formInformerDescription = task?.informerDescription.orEmpty()
         formStatusIndex = task
             ?.let { taskStatusOrder.indexOf(it.status).coerceIn(taskStatusOrder.indices) }
             ?: selectedIndex
@@ -230,26 +226,18 @@ private fun TasksScreenContent(
         title = formTitle,
         description = formDescription,
         tag = formTag,
-        informerTitle = formInformerTitle,
-        informerDescription = formInformerDescription,
         statusIndex = formStatusIndex,
         onTitleChange = { formTitle = it },
         onDescriptionChange = { formDescription = it },
         onTagChange = { formTag = it },
-        onInformerTitleChange = { formInformerTitle = it },
-        onInformerDescriptionChange = { formInformerDescription = it },
         onStatusSelect = { formStatusIndex = it },
         onSave = {
             val status = taskStatusOrder[formStatusIndex]
             val id = formTaskId
             if (id == null) {
-                onAddTask(
-                    formTitle, status, formDescription, formTag, formInformerTitle, formInformerDescription
-                )
+                onAddTask(formTitle, status, formDescription, formTag)
             } else {
-                onUpdateTask(
-                    id, formTitle, status, formDescription, formTag, formInformerTitle, formInformerDescription
-                )
+                onUpdateTask(id, formTitle, status, formDescription, formTag)
             }
             showForm = false
         },
@@ -313,9 +301,7 @@ private fun TaskRow(
                 Spacer(Modifier.height(8.dp))
                 Tag(text = it, scheme = TagColorScheme.INFO)
             }
-            val informerTitle = task.informerTitle?.takeIf { it.isNotBlank() }
-            val informerDescription = task.informerDescription?.takeIf { it.isNotBlank() }
-            if (informerTitle != null || informerDescription != null) {
+            taskInformer(task)?.let { informer ->
                 Spacer(Modifier.height(8.dp))
                 Column(
                     modifier = Modifier
@@ -324,15 +310,17 @@ private fun TaskRow(
                         .background(FinanceTheme.colors.infoSoft)
                         .padding(Spacing.sm)
                 ) {
-                    informerTitle?.let {
-                        Text(text = it, style = FinanceTypography.label1, color = FinanceTheme.colors.textDefault)
-                    }
-                    if (informerTitle != null && informerDescription != null) {
-                        Spacer(Modifier.height(4.dp))
-                    }
-                    informerDescription?.let {
-                        Text(text = it, style = FinanceTypography.body2, color = FinanceTheme.colors.textSoft)
-                    }
+                    Text(
+                        text = stringResource(informer.titleRes),
+                        style = FinanceTypography.label1,
+                        color = FinanceTheme.colors.textDefault
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(informer.descriptionRes),
+                        style = FinanceTypography.body2,
+                        color = FinanceTheme.colors.textSoft
+                    )
                 }
             }
         }
@@ -374,14 +362,10 @@ private fun TaskFormSheet(
     title: String,
     description: String,
     tag: String,
-    informerTitle: String,
-    informerDescription: String,
     statusIndex: Int,
     onTitleChange: (String) -> Unit,
     onDescriptionChange: (String) -> Unit,
     onTagChange: (String) -> Unit,
-    onInformerTitleChange: (String) -> Unit,
-    onInformerDescriptionChange: (String) -> Unit,
     onStatusSelect: (Int) -> Unit,
     onSave: () -> Unit,
     onDismiss: () -> Unit
@@ -407,18 +391,6 @@ private fun TaskFormSheet(
             value = tag,
             onValueChange = onTagChange,
             label = stringResource(R.string.tasks_tag_label)
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        AppTextField(
-            value = informerTitle,
-            onValueChange = onInformerTitleChange,
-            label = stringResource(R.string.tasks_informer_title_label)
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        AppTextField(
-            value = informerDescription,
-            onValueChange = onInformerDescriptionChange,
-            label = stringResource(R.string.tasks_informer_description_label)
         )
         Spacer(modifier = Modifier.height(16.dp))
         SegmentedControl(

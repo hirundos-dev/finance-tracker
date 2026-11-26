@@ -1,3 +1,14 @@
+### 2026-11-26 — feat: информер задачи по времени в статусе
+
+| | |
+|---|---|
+| 🔍 Root Cause | Информер показывался только если пользователь вручную ввёл `informerTitle`/`informerDescription`; само время пребывания в статусе нигде не участвовало, поэтому блок появлялся сразу и по чему угодно, а не по правилу 14/60/240 дней. |
+| 🔧 Fix | В `:feature:tasks` добавлена чистая функция `taskInformer(task, nowMillis): TaskInformer?` (пороги 14/60/240 дней от `statusChangedAtMillis`, включительная граница, `isDone` → `null`, будущее время → `null`). `TaskRow` показывает текст из новых ru/en-ресурсов только когда функция вернула результат. Поля ручного ввода удалены из формы и из `TasksViewModel.addTask/updateTask`; в ru/en удалены старые метки полей. Старые колонки БД остаются: новые задачи пишут `null`, при редактировании старые значения сохраняются, но больше не отображаются. |
+| 📡 Blast Zone | `TaskInformer.kt` (новый), `TasksScreen.kt`, `TasksViewModel.kt`, `TasksViewModelTest.kt`, `TaskInformerTest.kt` (новый), ru/en `strings.xml`. DAO/репозиторий/миграция/главный экран не тронуты; сигнатуры `addTask/updateTask` изменились, единственный вызывающий — `TasksScreen`, обновлён. |
+| 🧪 Тесты и сборка | RED: `:feature:tasks:testDebugUnitTest --tests '*TaskInformerTest*'` → `Unresolved reference: taskInformer` (и новых R-строк). GREEN: Targeted `:feature:tasks:testDebugUnitTest --tests '*TaskInformerTest*'`, `:core:presentation:testDebugUnitTest --tests '*TasksViewModelTest*'`, `:feature:tasks:compileDebugKotlin` → BUILD SUCCESSFUL. |
+| ⚠️ Risks | Информер пересчитывается только при рекомпозиции/открытии экрана: при долго открытом экране текст появится не сразу по истечении порога (тикер намеренно не добавлен). Ручная смена системного времени может показать информер раньше. Существующие задачи с ручным текстом потеряют его из вида. |
+| ✅ How to Verify | 1) `TaskInformerTest`: ровно на пороге информер есть, за 1 мс до — нет, `isDone`/будущее время/старый ручной текст — нет. 2) `TasksViewModelTest > addTask and updateTask persist optional fields` — форма больше не пишет ручной информер. 3) Открыть экран задач на эмуляторе: у недавно созданных задач блока нет (Task 5). |
+
 ### 2026-11-26 — fix: отсчёт информера сбрасывается при смене статуса задачи
 
 | | |

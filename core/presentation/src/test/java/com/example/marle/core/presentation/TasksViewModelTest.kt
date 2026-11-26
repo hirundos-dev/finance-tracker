@@ -136,32 +136,32 @@ class TasksViewModelTest {
             title = "Задача",
             status = TaskStatus.IDEA,
             description = "  Описание  ",
-            tag = "  Машина  ",
-            informerTitle = "  Позже срока  ",
-            informerDescription = "  Пора сделать  "
+            tag = "  Машина  "
         )
         coVerify(exactly = 1) {
             taskRepository.insert(match {
                 it.description == "Описание" && it.tag == "Машина" &&
-                    it.informerTitle == "Позже срока" && it.informerDescription == "Пора сделать"
+                    it.informerTitle == null && it.informerDescription == null
             })
         }
 
-        coEvery { taskRepository.getTaskById(7L) } returns Task(id = 7L, title = "Старое")
+        coEvery { taskRepository.getTaskById(7L) } returns Task(
+            id = 7L,
+            title = "Старое",
+            informerTitle = "Старый информер"
+        )
         viewModel.updateTask(
             id = 7L,
             title = "Новое",
             status = TaskStatus.TODO,
             description = "Описание",
-            tag = null,
-            informerTitle = null,
-            informerDescription = "Текст"
+            tag = null
         )
         coVerify(exactly = 1) {
             taskRepository.update(match {
                 it.id == 7L && it.title == "Новое" && it.status == TaskStatus.TODO &&
                     it.description == "Описание" && it.tag == null &&
-                    it.informerTitle == null && it.informerDescription == "Текст"
+                    it.informerTitle == "Старый информер"
             })
         }
     }

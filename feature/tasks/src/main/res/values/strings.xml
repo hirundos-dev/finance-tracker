@@ -6,8 +6,12 @@
     <string name="tasks_title_label">Название</string>
     <string name="tasks_description_label">Описание</string>
     <string name="tasks_tag_label">Тег</string>
-    <string name="tasks_informer_title_label">Заголовок информера</string>
-    <string name="tasks_informer_description_label">Текст информера</string>
+    <string name="tasks_informer_in_progress_title">Давно в работе</string>
+    <string name="tasks_informer_in_progress_description">Уже 14 дней в статусе «В процессе». Возможно, пора завершить или пересмотреть задачу.</string>
+    <string name="tasks_informer_todo_title">Давно в планах</string>
+    <string name="tasks_informer_todo_description">Уже 60 дней в статусе «Сделать». Возможно, пора взяться за задачу или убрать её.</string>
+    <string name="tasks_informer_idea_title">Идея ждёт</string>
+    <string name="tasks_informer_idea_description">Уже 240 дней в статусе «Идеи». Возможно, пора оценить идею или удалить её.</string>
     <string name="tasks_add_button">Добавить задачу</string>
     <string name="tasks_save_button">Сохранить</string>
     <string name="tasks_cancel_button">Отмена</string>
