@@ -11,6 +11,7 @@ data class Task(
     val status: TaskStatus = TaskStatus.TODO,
     val isDone: Boolean = false,
     val createdAtMillis: Long = System.currentTimeMillis(),
+    val statusChangedAtMillis: Long = System.currentTimeMillis(),
     val description: String? = null,
     val tag: String? = null,
     val informerTitle: String? = null,

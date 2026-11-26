@@ -1,3 +1,14 @@
+### 2026-11-26 — feat: время перехода задачи в статус (БД 26)
+
+| | |
+|---|---|
+| 🔍 Root Cause | Для правила информера «задача долго висит в статусе» в `Task` было только `createdAtMillis`; время перехода между сегментами нигде не сохранялось, поэтому отсчёт от смены статуса был невозможен. |
+| 🔧 Fix | Добавлено поле `Task.statusChangedAtMillis: Long` (не-null, по умолчанию текущее время). Версия Room поднята 25→26, добавлена `MIGRATION_25_26`: `ALTER TABLE tasks ADD COLUMN statusChangedAtMillis INTEGER NOT NULL DEFAULT 0` + `UPDATE tasks SET statusChangedAtMillis = createdAtMillis` (для старых строк момент перехода неизвестен). Миграция включена в `allMigrations()`, KSP сгенерировал `schemas/.../26.json`. Колонка сделана `NOT NULL DEFAULT 0`, а не nullable: иначе валидация Room отклонила бы схему относительно не-null поля entity. |
+| 📡 Blast Zone | `Task.kt`, `FinanceDatabase.kt`, новая схема 26.json, `MigrationTest.kt`. Все остальные создания `Task(...)` используют дефолт и не менялись; DAO/репозиторий/UI и финансовые сущности не тронуты. |
+| 🧪 Тесты и сборка | RED: `connectedDebugAndroidTest` с новым `migration_25_to_26_adds_status_changed_at` → `FileNotFoundException: ...26.json` (ожидаемо, схемы и миграции ещё нет). GREEN после реализации → BUILD SUCCESSFUL. `$env:JAVA_HOME='C:\Program Files\Android\Android Studio1\jbr'`; `testDebugUnitTest :core:data:connectedDebugAndroidTest` → BUILD SUCCESSFUL: 81 instrumented-тест на Pixel_10, 0 failures; все unit-тесты зелёные. Повторный запуск потребовал `--rerun-tasks`: AGP не пересобрал assets с новой схемой из кэша. |
+| ⚠️ Risks | Для уже существующих задач отсчёт идёт от `createdAtMillis`, а не от реального перехода — информер может появиться раньше, чем следует. До Task 2 время не обновляется при смене статуса. На устройстве с БД v25 нужно установить APK с `-r`, иначе Room не применит миграцию. |
+| ✅ How to Verify | 1) `migration_25_to_26_adds_status_changed_at`: колонка есть, значение = `createdAtMillis` (1000). 2) `PRAGMA user_version` после обновления → 26, четыре существующие задачи на месте. 3) `git status` не содержит чужих правок. |
+
 ### 2026-11-25 — docs: свести работу к одному каталогу и ветке
 
 | | |

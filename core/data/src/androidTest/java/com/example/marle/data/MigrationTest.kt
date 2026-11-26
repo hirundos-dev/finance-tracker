@@ -9,6 +9,7 @@ import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import org.junit.Rule
 import org.junit.Test
@@ -926,6 +927,27 @@ class MigrationTest {
             c.isNull(2) shouldBe true
             c.isNull(3) shouldBe true
             c.isNull(4) shouldBe true
+            c.moveToNext() shouldBe false
+        }
+        db.close()
+    }
+
+    @Test
+    fun migration_25_to_26_adds_status_changed_at() {
+        val db25 = helper.createDatabase(TEST_DB, 25)
+        db25.execSQL("INSERT INTO tasks(title, status, isDone, createdAtMillis) VALUES('Покупка','TODO',0,1000)")
+        db25.close()
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 26, true, *FinanceDatabase.allMigrations())
+        val columns = mutableListOf<String>()
+        db.query("PRAGMA table_info('tasks')").use { c ->
+            val i = c.getColumnIndex("name")
+            while (c.moveToNext()) columns += c.getString(i)
+        }
+        columns shouldContain "statusChangedAtMillis"
+        db.query("SELECT statusChangedAtMillis FROM tasks").use { c ->
+            c.moveToNext() shouldBe true
+            c.getLong(0) shouldBe 1000L
             c.moveToNext() shouldBe false
         }
         db.close()
