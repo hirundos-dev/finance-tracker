@@ -1,3 +1,14 @@
+### 2026-11-26 — docs: проверка счётчика «В процессе» и информера по статусу
+
+| | |
+|---|---|
+| 🔍 Root Cause | После Tasks 1–4 поведение было покрыто юнит/инструментальными тестами, но не было зафиксировано сквозной проверкой на устройстве с реальной БД v25 и новой сборкой v26. |
+| 🔧 Fix | Прогнан `testDebugUnitTest checkModuleBoundaries assembleDebug --rerun-tasks`; APK установлен на `emulator-5554` через `adb install -r`. Проверена БД приложения после запуска: `PRAGMA user_version = 26` (прочитано из файла БД через `adb exec-out run-as ... cat` + Python, т.к. `sqlite3` в shell эмулятора отсутствует). По UI dump: на главной карточка «Active tasks / 0 / tasks in progress», клик по ней открывает экран задач; чекбоксов на главной нет. В logcat после запуска не найдено `FATAL EXCEPTION`/`Migration`. |
+| 📡 Blast Zone | Только документация/проверка; код не менялся. Затронуты артефакты сборки и эмулятор `Pixel_10` (`emulator-5554`). |
+| 🧪 Тесты и сборка | `$env:JAVA_HOME='C:\Program Files\Android\Android Studio1\jbr'; .\gradlew.bat testDebugUnitTest checkModuleBoundaries assembleDebug --rerun-tasks` → BUILD SUCCESSFUL. Ранее в рамках Tasks 1–4: `:core:data:connectedDebugAndroidTest` 81 тест, 0 failures. `adb install -r ...app-debug.apk` → Success. |
+| ⚠️ Risks | Проверка UI сделана по `uiautomator dump` на эмуляторе с английской локалью; визуальная вёрстка/шрифты глазами не подтверждалась. Пороги 14/60/240 дней не проверялись искусственным состариванием БД на устройстве — покрыты `TaskInformerTest`. На момент проверки в БД были старые задачи, у которых `statusChangedAtMillis` после миграции = `createdAtMillis`. |
+| ✅ How to Verify | 1) Установить APK с `-r`, открыть приложение — нет краша, `PRAGMA user_version = 26`. 2) На главной видна карточка с числом и подписью «в процессе», тап открывает «Задачи». 3) На экране задач нет полей ввода информера; информер появляется только при достижении порога (см. `TaskInformerTest`). |
+
 ### 2026-11-26 — fix: на главной число задач «В процессе» вместо списка
 
 | | |
