@@ -39,11 +39,14 @@ import com.example.marle.data.TaskStatus
 
 private val suggestedTaskTags = listOf("Важно")
 
-@Suppress("UNUSED_PARAMETER")
 internal fun taskFormTagOptions(
     importantLabel: String,
-    usedTags: List<String> = emptyList()
-): List<String> = listOf(importantLabel)
+    currentTag: String = ""
+): List<String> {
+    val current = currentTag.trim()
+    val legacy = current.takeIf { it.isNotBlank() && it != importantLabel }
+    return listOfNotNull(importantLabel, legacy)
+}
 
 @Composable
 fun TaskFormScreen(
@@ -57,7 +60,7 @@ fun TaskFormScreen(
     var tag by rememberSaveable { mutableStateOf("") }
     var statusIndex by rememberSaveable { mutableIntStateOf(0) }
 
-    val availableTags = taskFormTagOptions(suggestedTaskTags.first())
+    val availableTags = taskFormTagOptions(suggestedTaskTags.first(), tag)
 
     LaunchedEffect(taskId) {
         val id = taskId ?: return@LaunchedEffect

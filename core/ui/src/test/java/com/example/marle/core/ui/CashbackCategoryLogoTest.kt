@@ -22,9 +22,9 @@ class CashbackCategoryLogoTest {
     }
 
     @Test
-    fun `category photo wins over matched merchant logo`() {
+    fun `category photo wins over explicit and matched logos`() {
         resolveCategoryImageRes("visuals/cat.jpg", null, 42) shouldBe null
         resolveCategoryImageRes("", null, 42) shouldBe 42
-        resolveCategoryImageRes("visuals/cat.jpg", 7, 42) shouldBe 7
+        resolveCategoryImageRes("visuals/cat.jpg", 7, 42) shouldBe null
     }
 }

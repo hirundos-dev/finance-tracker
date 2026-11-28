@@ -312,7 +312,7 @@ Expected: FAIL — `Unresolved reference: merchantPresetKeyByLabel`.
 
 - [ ] **Step 4: Подключить лого к аватару и списку**
 
-`CategoryAvatar(category)`: `imageRes = if (category.imagePath.isBlank()) cashbackCategoryLogoRes(category) else null` — фото имеет приоритет. Ядро `CategoryAvatar` получает `imageRes` и передаёт его в `EntityAvatar`.
+`CategoryAvatar(category)`: `matchedLogo` считается только при пустом `imagePath`; итоговый `imageRes = resolveCategoryImageRes(category.imagePath, imageRes, matchedLogo)`, где фото имеет приоритет и над подстановкой, и над явным `imageRes`. Ядро `CategoryAvatar` получает `imageRes` и передаёт его в `EntityAvatar`.
 `CashbackCategoryCard` (`CashbackScreen.kt:133`): добавить `CategoryAvatar(category = group.category, size = 40.dp)` перед `Text` — теперь лого видно и в списке кешбэка.
 
 - [ ] **Step 5: GREEN-проверка и коммит**

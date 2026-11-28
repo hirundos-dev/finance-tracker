@@ -25,12 +25,12 @@ import com.example.marle.core.ui.bankStackWidthPx
 import com.example.marle.core.ui.buildAvatarRowLayout
 import kotlin.math.roundToInt
 
-/** Своё фото категории важнее подставленного логотипа мерчанта. */
+/** Своё фото категории важнее и подставленного, и явного логотипа. */
 internal fun resolveCategoryImageRes(
     imagePath: String,
     imageRes: Int?,
     matchedLogoRes: Int?
-): Int? = imageRes ?: if (imagePath.isBlank()) matchedLogoRes else null
+): Int? = if (imagePath.isNotBlank()) null else imageRes ?: matchedLogoRes
 
 /**
  * Кружок категории кешбэка: фото, иначе иконка на цветном фоне.

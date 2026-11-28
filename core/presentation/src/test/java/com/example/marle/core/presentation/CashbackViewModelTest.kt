@@ -261,6 +261,17 @@ class CashbackViewModelTest {
     }
 
     @Test
+    fun `updateCategoryVisuals keeps old photo when database write fails`() = runTest {
+        coEvery { repository.getCategory(7) } returns
+            groceries.copy(id = 7, imagePath = "visuals/old.jpg")
+        coEvery { repository.updateCategoryVisuals(any(), any(), any(), any()) } throws RuntimeException("db")
+
+        viewModel.updateCategoryVisuals(7, "Pets", 5, imagePath = "")
+
+        coVerify(exactly = 0) { visualStore.delete(any()) }
+    }
+
+    @Test
     fun `addCustomBank passes the name and the selected color to the repository`() = runTest {
         viewModel.addCustomBank(name = "Тинькофф", iconName = "", colorIndex = 3)
         coVerify { repository.addCustomBank(name = "Тинькофф", iconName = "", colorIndex = 3, imagePath = "") }
@@ -297,6 +308,16 @@ class CashbackViewModelTest {
 
         coVerify { visualStore.delete("visuals/old.jpg") }
         coVerify { repository.updateBankVisuals(10, "Wallet", 2, "visuals/new.jpg") }
+    }
+
+    @Test
+    fun `updateBankVisuals keeps old photo when database write fails`() = runTest {
+        coEvery { repository.getBank(10) } returns vtb.copy(imagePath = "visuals/old.jpg")
+        coEvery { repository.updateBankVisuals(any(), any(), any(), any()) } throws RuntimeException("db")
+
+        viewModel.updateBankVisuals(10, "Wallet", 2, imagePath = "")
+
+        coVerify(exactly = 0) { visualStore.delete(any()) }
     }
 
     @Test

@@ -1,3 +1,14 @@
+### 2026-11-28 — fix: устранить findings повторного ревью
+
+| | |
+|---|---|
+| 🔍 Root Cause | Повторное ревью нашло: при правке задачи с устаревшим произвольным тегом чип не показывался, но тег молча сохранялся; новый тест фиксировал приоритет явного `imageRes` над фото, которого нет в рендере; для `updateCategoryVisuals`/`updateBankVisuals` не было failure-тестов; в плане осталась устаревшая формула `imageRes`; у `taskFormTagOptions` был мёртвый параметр. |
+| 🔧 Fix | `taskFormTagOptions(importantLabel, currentTag)` возвращает только «Важно» плюс непустой легаси-тег текущей задачи — он виден чипом и снимается повторным нажатием. `resolveCategoryImageRes` теперь отдаёт приоритет фото и над подставленным, и над явным логотипом, что совпадает с `EntityAvatar`. Добавлены симметричные тесты «старое фото живо при падении записи» для visuals-методов. План, KDoc и подпись теста приведены к коду. |
+| 📡 Blast Zone | `:feature:tasks` (`TaskFormScreen`, `TaskFormTagsTest`), `:core:ui` (`CategoryAvatar`, `CashbackCategoryLogoTest`), `:core:presentation` (`CashbackViewModelTest`), план. Сигнатуры ViewModel, БД и навигация не меняются. |
+| 🧪 Тесты и сборка | RED: `TaskFormTagsTest` — `Argument type mismatch: String but List<String> was expected`; `CashbackCategoryLogoTest` — `expected:<null> but was:<7>`; failure-тесты visuals прошли сразу, потому что код уже был исправлен первым fix-pass (это регрессионные guards, а не RED). GREEN: targeted `--tests` → BUILD SUCCESSFUL, exit 0; полный прогон зафиксирован ниже. |
+| ⚠️ Risks | Легаси-тег теперь виден в форме, но по-прежнему недоступен для ввода: это компромисс между требованием «только Важно» и сохранением данных существующих задач. Приоритет фото над явным `imageRes` не влияет на текущие экраны — такой комбинации нет ни у одного вызывающего. |
+| ✅ How to Verify | 1) `:feature:tasks:testDebugUnitTest --tests '*TaskFormTagsTest*'` → BUILD SUCCESSFUL. 2) `:core:ui:testDebugUnitTest --tests '*CashbackCategoryLogoTest*'` → BUILD SUCCESSFUL. 3) `:core:presentation:testDebugUnitTest --tests '*CashbackViewModelTest*'` → BUILD SUCCESSFUL. 4) На эмуляторе: редактирование задачи с легаси-тегом показывает чип «Важно» и чип со старым значением; повторное нажатие снимает легаси-тег. |
+
 ### 2026-11-28 — docs: повторный полный прогон после правок ревью
 
 | | |
