@@ -557,14 +557,18 @@ abstract class FinanceDatabase : RoomDatabase() {
         }
 
         /**
-         * 26 -> 27: справочник мерчантов вырос с 10 до 22 логотипов. Как и в
-         * [MIGRATION_22_23], схема не меняется: старые пресеты удаляются и
-         * засеваются заново тем же идемпотентным `merchantSeedSql()`. Мерчанты
-         * пользователя (`isCustom = 1`, включая переименованные пресеты) живы.
+         * 26 -> 27: справочник мерчантов вырос с 10 до 22 логотипов. Схема не
+         * меняется. Пресеты с ключами из нового каталога сохраняются вместе с
+         * правками ключевых слов и оформления (`isCustom = 0` не означает, что
+         * пользователь ничего не менял); удаляются только ключи, которых в
+         * каталоге больше нет. Затем досеваются недостающие пресеты.
          */
         val MIGRATION_26_27 = object : Migration(26, 27) {
             override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL("DELETE FROM `merchants` WHERE `isCustom` = 0")
+                val currentKeys = merchantPresets.joinToString(",") { "'${it.presetKey}'" }
+                db.execSQL(
+                    "DELETE FROM `merchants` WHERE `isCustom` = 0 AND `presetKey` NOT IN ($currentKeys)"
+                )
                 merchantSeedSql().forEach(db::execSQL)
             }
         }

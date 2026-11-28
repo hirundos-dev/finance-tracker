@@ -16,4 +16,14 @@ class NavigationTest {
         routes shouldContain Screen.EditCashbackCategory.routePattern
         MarleDestination.EDIT_CASHBACK_CATEGORY.arguments.single().name shouldBe "id"
     }
+
+    @Test
+    fun `task form routes are registered`() {
+        val routes = MarleDestination.entries.map { it.route }
+
+        routes shouldContain Screen.Tasks.route
+        routes shouldContain Screen.AddTask.route
+        routes shouldContain Screen.EditTask.routePattern
+        MarleDestination.EDIT_TASK.arguments.single().name shouldBe "id"
+    }
 }

@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,10 +16,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -43,26 +39,25 @@ import com.example.marle.data.TaskStatus
 
 private val suggestedTaskTags = listOf("Важно")
 
+@Suppress("UNUSED_PARAMETER")
+internal fun taskFormTagOptions(
+    importantLabel: String,
+    usedTags: List<String> = emptyList()
+): List<String> = listOf(importantLabel)
+
 @Composable
 fun TaskFormScreen(
     taskId: Long?,
     tasksViewModel: TasksViewModel,
     navController: NavController
 ) {
-    val tasks by tasksViewModel.tasks.collectAsStateWithLifecycle()
     var loaded by rememberSaveable { mutableStateOf(taskId == null) }
     var title by rememberSaveable { mutableStateOf("") }
     var description by rememberSaveable { mutableStateOf("") }
     var tag by rememberSaveable { mutableStateOf("") }
     var statusIndex by rememberSaveable { mutableIntStateOf(0) }
-    var showCustomTagField by rememberSaveable { mutableStateOf(false) }
 
-    val availableTags = remember(tasks) {
-        val used = tasks.orEmpty()
-            .mapNotNull { it.tag?.trim()?.takeIf(String::isNotBlank) }
-            .distinct()
-        (suggestedTaskTags + used).distinct()
-    }
+    val availableTags = taskFormTagOptions(suggestedTaskTags.first())
 
     LaunchedEffect(taskId) {
         val id = taskId ?: return@LaunchedEffect
@@ -75,7 +70,6 @@ fun TaskFormScreen(
         description = task.description.orEmpty()
         tag = task.tag.orEmpty()
         statusIndex = taskStatusOrder.indexOf(task.status).coerceIn(taskStatusOrder.indices)
-        showCustomTagField = tag.isNotBlank() && tag !in availableTags
         loaded = true
     }
 
@@ -152,35 +146,9 @@ fun TaskFormScreen(
                         Chip(
                             text = availableTag,
                             selected = selected,
-                            onClick = {
-                                tag = if (selected) "" else availableTag
-                                showCustomTagField = false
-                            }
+                            onClick = { tag = if (selected) "" else availableTag }
                         )
                     }
-                    if (tag.isNotBlank() && tag !in availableTags) {
-                        Chip(
-                            text = tag,
-                            selected = true,
-                            onClick = { showCustomTagField = !showCustomTagField }
-                        )
-                    }
-                    Chip(
-                        text = "",
-                        selected = false,
-                        onClick = { showCustomTagField = !showCustomTagField },
-                        leadingIcon = Icons.Rounded.Add
-                    )
-                }
-                if (showCustomTagField) {
-                    AppTextField(
-                        value = tag,
-                        onValueChange = { tag = it },
-                        label = stringResource(R.string.tasks_tag_label),
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        isClearable = true
-                    )
                 }
             }
 

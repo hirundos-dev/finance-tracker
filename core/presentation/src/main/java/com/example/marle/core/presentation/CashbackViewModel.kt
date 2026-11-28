@@ -180,7 +180,6 @@ class CashbackViewModel @Inject constructor(
             val previous = repository.getCategory(category.id)
             val previousPath = previous?.imagePath.orEmpty()
             val finalPath = resolvePhotoPath(previousPath, if (clearImage) "" else null, newImageUri)
-            if (previousPath.isNotEmpty() && previousPath != finalPath) visualStore.delete(previousPath)
             repository.updateCategory(
                 id = category.id,
                 name = trimmedName,
@@ -189,6 +188,7 @@ class CashbackViewModel @Inject constructor(
                 colorIndex = category.colorIndex,
                 imagePath = finalPath
             )
+            if (previousPath.isNotEmpty() && previousPath != finalPath) visualStore.delete(previousPath)
             eventHelper.sendEvent(
                 UiEvent.ShowSnackbar(context.getString(R.string.cashback_category_updated), SnackbarType.SUCCESS)
             )
@@ -219,8 +219,8 @@ class CashbackViewModel @Inject constructor(
         viewModelScope.safeLaunch(eventHelper, context.getString(R.string.cashback_save_error)) {
             val previousPath = repository.getCategory(id)?.imagePath.orEmpty()
             val finalPath = resolvePhotoPath(previousPath, imagePath, imageUri)
-            if (previousPath.isNotEmpty() && previousPath != finalPath) visualStore.delete(previousPath)
             repository.updateCategoryVisuals(id, iconName, colorIndex, finalPath)
+            if (previousPath.isNotEmpty() && previousPath != finalPath) visualStore.delete(previousPath)
         }
     }
 
@@ -235,8 +235,8 @@ class CashbackViewModel @Inject constructor(
         viewModelScope.safeLaunch(eventHelper, context.getString(R.string.cashback_save_error)) {
             val previousPath = repository.getBank(id)?.imagePath.orEmpty()
             val finalPath = resolvePhotoPath(previousPath, imagePath, imageUri)
-            if (previousPath.isNotEmpty() && previousPath != finalPath) visualStore.delete(previousPath)
             repository.updateBankVisuals(id, iconName, colorIndex, finalPath)
+            if (previousPath.isNotEmpty() && previousPath != finalPath) visualStore.delete(previousPath)
         }
     }
 

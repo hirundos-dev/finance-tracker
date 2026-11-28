@@ -14,9 +14,9 @@ internal fun merchantPresetKeyByLabel(label: String, aliases: List<Pair<String, 
     aliases.firstOrNull { (_, candidate) -> candidate.equals(label.trim(), ignoreCase = true) }?.first
 
 /**
- * Логотип мерчанта для категории кешбэка с совпадающим названием. Фото категории
- * и пользовательские имена не подходят под алиасы, поэтому подстановка не
- * перезаписывает ни фото, ни имя пользователя.
+ * Логотип мерчанта для категории кешбэка с совпадающим названием. Приоритет
+ * своего фото и пользовательского имени определяется в `CategoryAvatar`: эта
+ * функция только подбирает ключ по названию.
  */
 @Composable
 fun cashbackCategoryLogoRes(category: CashbackCategory): Int? {

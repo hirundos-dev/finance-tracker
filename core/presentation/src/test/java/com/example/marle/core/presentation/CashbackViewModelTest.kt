@@ -331,6 +331,26 @@ class CashbackViewModelTest {
     }
 
     @Test
+    fun `updateCategory keeps old photo when database write fails`() = runTest {
+        coEvery { repository.getCategory(1) } returns groceries.copy(imagePath = "visuals/old.jpg")
+        coEvery { repository.updateCategory(any(), any(), any(), any(), any(), any()) } throws RuntimeException("db")
+
+        viewModel.updateCategory(groceries.copy(name = "Продукты 2"), clearImage = true) shouldBe false
+
+        coVerify(exactly = 0) { visualStore.delete(any()) }
+    }
+
+    @Test
+    fun `updateCategory rejects duplicate name`() = runTest {
+        viewModel.categories.test {
+            awaitItem()
+            viewModel.updateCategory(groceries.copy(name = "Красота")) shouldBe false
+            coVerify(exactly = 0) { repository.updateCategory(any(), any(), any(), any(), any(), any()) }
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun `repository error sends a snackbar event`() = runTest {
         viewModel.events.test {
             errorFlow.emit(Unit)

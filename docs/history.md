@@ -1,3 +1,47 @@
+### 2026-11-28 — docs: повторный полный прогон после правок ревью
+
+| | |
+|---|---|
+| 🔍 Root Cause | После fix-pass нужно подтвердить, что все модули, границы, сборка и миграции остаются зелёными. |
+| 🔧 Fix | Код не менялся. Повторён полный набор команд одной invocation с `--rerun`. |
+| 📡 Blast Zone | `testDebugUnitTest`, `checkModuleBoundaries`, `compileDebugKotlin`, `assembleDebug`, `:core:data:connectedDebugAndroidTest`, эмулятор `Pixel_10` / Android 17. |
+| 🧪 Тесты и сборка | `./gradlew.bat testDebugUnitTest checkModuleBoundaries compileDebugKotlin assembleDebug :core:data:connectedDebugAndroidTest --rerun` → BUILD SUCCESSFUL, exit 0; 83 instrumented-теста, 0 провалов; `:checkModuleBoundaries` выполнен. |
+| ⚠️ Risks | Figma Desktop Bridge по-прежнему не подключён; 4-й подзаголовок карточки и финальные теги формы не сверены с макетом напрямую. Визуальная проверка формы на эмуляторе выполнена по UI-иерархии. |
+| ✅ How to Verify | 1) Открыть лог `final-fixpass-suite.log`: `BUILD SUCCESSFUL`, `EXIT=0`. 2) В логе есть `:checkModuleBoundaries` и `Finished 83 tests`. 3) `docs/history.md` содержит записи всех правок. |
+
+### 2026-11-28 — fix: закрыть findings финального ревью
+
+| | |
+|---|---|
+| 🔍 Root Cause | Финальное ревью нашло непокрытые тестами контракты: дубликат имени категории кешбэка и приоритет фото над логотипом; сверх того старое фото удалялось до подтверждения записи в БД, KDoc `cashbackCategoryLogoRes` обещал проверку, которой там нет, а тесты не проверяли все 22 локализации и task-роуты. |
+| 🔧 Fix | Добавлены тесты дубликата имени, приоритета фото, всех 22 локализаций и task-роутов. Логика приоритета вынесена в чистую функцию `resolveCategoryImageRes`, KDoc уточнён. Удаление старого фото перенесено после успешной записи в БД во всех трёх методах `CashbackViewModel`. |
+| 📡 Blast Zone | `:core:ui` (`CategoryAvatar`, `CashbackCategoryLogo`, 2 теста), `:core:presentation` (`CashbackViewModel`, `CashbackViewModelTest`), `:app` (`NavigationTest`). Публичные сигнатуры, БД-схема, навигационные маршруты и форма задач не меняются. |
+| 🧪 Тесты и сборка | RED: `CashbackCategoryLogoTest` — `Unresolved reference 'resolveCategoryImageRes'`; `CashbackViewModelTest` — `AssertionError` на удалении фото до записи; дубликат сначала упал из-за отсутствия подписки на `categories` (тест исправлен подпиской Turbine). GREEN: targeted `--tests` → BUILD SUCCESSFUL, exit 0; полный suite зафиксирован в записи финальной проверки ниже. |
+| ⚠️ Risks | `resolveCategoryImageRes` — внутренняя функция, поведение на экранах не меняется. Перенос удаления после записи означает, что при падении `visualStore.delete` файл останется на диске, но БД уже обновлена: `File.delete()` не бросает исключений, риск минимален. Канонический тег «Важно» и 22 `stringResource` на аватарку оставлены как есть — это осознанные компромиссы, зафиксированные в ledger. |
+| ✅ How to Verify | 1) `:core:ui:testDebugUnitTest --tests '*CashbackCategoryLogoTest*' --tests '*EntityLabelsTest*'` → BUILD SUCCESSFUL. 2) `:core:presentation:testDebugUnitTest --tests '*CashbackViewModelTest*'` → BUILD SUCCESSFUL. 3) `:app:testDebugUnitTest --tests '*NavigationTest*'` → BUILD SUCCESSFUL. |
+
+### 2026-11-28 — fix: оставить в форме задач только тег «Важно»
+
+| | |
+|---|---|
+| 🔍 Root Cause | `TaskFormScreen` строил список тегов как `suggestedTaskTags + теги всех задач` и показывал чип «+» с полем ввода, поэтому требование «только Важно» не выполнялось: пользователь мог создать произвольный тег. |
+| 🔧 Fix | `taskFormTagOptions` возвращает только «Важно» и игнорирует использованные теги; удалены чип «+», поле кастомного тега, состояние `showCustomTagField` и сборка `usedTags`. Старые произвольные теги у существующих задач не перезаписываются, но больше не предлагаются в форме. |
+| 📡 Blast Zone | `:feature:tasks` — только `TaskFormScreen.kt` и новый `TaskFormTagsTest.kt`. `TasksViewModel`, БД, навигация и остальные экраны не тронуты. |
+| 🧪 Тесты и сборка | RED: `:feature:tasks:testDebugUnitTest --tests '*TaskFormTagsTest*'` → BUILD FAILED (`expected:<[Важно]> but was:<[Важно, Срочно, Дом]>`). GREEN: тот же тест → BUILD SUCCESSFUL; полный прогон после всех правок зафиксирован в записи финальной проверки ниже. |
+| ⚠️ Risks | Каноническое значение тега оставлено русским «Важно» в обеих локалях: это данные задачи, а не перевод, и локализация не должна менять сохранённый тег. Compose UI-тестов в модуле нет, поэтому удаление элементов проверено компиляцией, чистым тестом опций и визуальным прогоном на эмуляторе. |
+| ✅ How to Verify | 1) Экран задач → «+»: в блоке «Тег» ровно один чип «Важно», чипа «+» и поля ввода нет. 2) Создать задачу с «Важно» и открыть её повторно — тег выбран. 3) `:feature:tasks:testDebugUnitTest --tests '*TaskFormTagsTest*'` → BUILD SUCCESSFUL. |
+
+### 2026-11-28 — fix: сохранить правки предустановленных мерчантов при миграции 26→27
+
+| | |
+|---|---|
+| 🔍 Root Cause | `MIGRATION_26_27` удаляла все строки `merchants` с `isCustom = 0`. В v26 форма позволяла редактировать ключевые слова, иконку, цвет и фото предустановки, не выставляя `isCustom`, поэтому при обновлении правки пользователя молча терялись. |
+| 🔧 Fix | Миграция удаляет только пресеты, чьего `presetKey` нет в новом каталоге (в 26→27 таких нет), и досевает недостающие пресеты через `merchantSeedSql()`. Строки с актуальными ключами сохраняются вместе с пользовательскими ключевыми словами и оформлением. Тест миграции дополнен проверкой `presetKey`, `keywords` и `isCustom` у пользовательской строки. |
+| 📡 Blast Zone | `:core:data`: `FinanceDatabase.MIGRATION_26_27` и `MigrationTest`. Схема БД, DAO, VIEW-модели и CSV/бэкап-контракты не меняются; свежая установка по-прежнему засевает 22 мерчанта. |
+| 🧪 Тесты и сборка | RED: `:core:data:connectedDebugAndroidTest` → `migration_26_to_27_keeps_visual_edits_of_existing_presets` FAILED (`expected:<мои ключи> but was:<озон, ozon>`). GREEN: 83 теста на `Pixel_10`, BUILD SUCCESSFUL, exit 0. |
+| ⚠️ Risks | Пресеты с ключами, исчезнувшими из каталога, по-прежнему удаляются вместе с правками (в этой миграции таких ключей нет). Если пользователь создал мерчант с именем нового пресета, `INSERT OR IGNORE` пропускает засев — это поведение сохранилось с прежней версии миграции. |
+| ✅ How to Verify | 1) `:core:data:connectedDebugAndroidTest` → 83 теста, 0 провалов. 2) На БД v26 с изменённым пресетом `ozon` после обновления `user_version=27`, ключевые слова и путь фото сохранены. 3) Свежая установка: 22 мерчанта с логотипами. |
+
 ### 2026-11-28 — docs: итоговая проверка ветки и ограничения визуального прогона
 
 | | |

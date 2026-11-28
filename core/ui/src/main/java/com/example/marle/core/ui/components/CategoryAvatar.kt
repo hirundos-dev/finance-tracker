@@ -25,6 +25,13 @@ import com.example.marle.core.ui.bankStackWidthPx
 import com.example.marle.core.ui.buildAvatarRowLayout
 import kotlin.math.roundToInt
 
+/** Своё фото категории важнее подставленного логотипа мерчанта. */
+internal fun resolveCategoryImageRes(
+    imagePath: String,
+    imageRes: Int?,
+    matchedLogoRes: Int?
+): Int? = imageRes ?: if (imagePath.isBlank()) matchedLogoRes else null
+
 /**
  * Кружок категории кешбэка: фото, иначе иконка на цветном фоне.
  * Не кнопка — нажимается карточка целиком, поэтому ни ripple, ни тач-таргета здесь нет.
@@ -37,8 +44,8 @@ fun CategoryAvatar(
     imageRes: Int? = null
 ) {
     val (background, foreground) = cashbackCategoryColorsOf(category)
-    // Своё фото категории важнее подставленного логотипа мерчанта.
-    val logoRes = imageRes ?: if (category.imagePath.isBlank()) cashbackCategoryLogoRes(category) else null
+    val matchedLogo = if (imageRes == null && category.imagePath.isBlank()) cashbackCategoryLogoRes(category) else null
+    val logoRes = resolveCategoryImageRes(category.imagePath, imageRes, matchedLogo)
     CategoryAvatar(
         icon = cashbackCategoryIcon(category),
         background = background,

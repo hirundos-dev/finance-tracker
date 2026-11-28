@@ -980,6 +980,37 @@ class MigrationTest {
         rows.map { it.first }.toSet() shouldBe merchantPresets.map { it.name }.toSet() + "Мой Ozon"
         rows.any { it.first == "Удалённый" } shouldBe false
         rows.size shouldBe merchantPresets.size + 1
+        rows.single { it.first == "Мой Ozon" }.second shouldBe "ozon"
+        db.query("SELECT keywords, isCustom FROM merchants WHERE name = 'Мой Ozon'").use { c ->
+            c.moveToNext() shouldBe true
+            c.getString(0) shouldBe "озон"
+            c.getInt(1) shouldBe 1
+        }
+        db.close()
+    }
+
+    /** Пользователь мог править ключевые слова и оформление предустановки, оставаясь `isCustom = 0`. */
+    @Test
+    fun migration_26_to_27_keeps_visual_edits_of_existing_presets() {
+        helper.createDatabase(TEST_DB, 26).apply {
+            execSQL(
+                "INSERT INTO merchants(name, keywords, iconName, colorIndex, imagePath, presetKey, isCustom, sortOrder) " +
+                    "VALUES ('Ozon','мои ключи','Star',3,'visuals/ozon.jpg','ozon',0,7)"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 27, true, *FinanceDatabase.allMigrations())
+        val ozon = db.readMerchantRows().single { it.first == "Ozon" }
+        ozon.second shouldBe "ozon"
+        ozon.third shouldBe "мои ключи"
+        db.query("SELECT iconName, colorIndex, imagePath, isCustom FROM merchants WHERE presetKey = 'ozon'").use { c ->
+            c.moveToNext() shouldBe true
+            c.getString(0) shouldBe "Star"
+            c.getInt(1) shouldBe 3
+            c.getString(2) shouldBe "visuals/ozon.jpg"
+            c.getInt(3) shouldBe 0
+        }
         db.close()
     }
 }

@@ -1,5 +1,6 @@
 package com.example.marle.core.ui
 
+import com.example.marle.core.ui.components.resolveCategoryImageRes
 import io.kotest.matchers.shouldBe
 import org.junit.Test
 
@@ -18,5 +19,12 @@ class CashbackCategoryLogoTest {
     @Test
     fun `unknown label has no logo`() {
         merchantPresetKeyByLabel("Нет такого", listOf("ozon" to "Ozon")) shouldBe null
+    }
+
+    @Test
+    fun `category photo wins over matched merchant logo`() {
+        resolveCategoryImageRes("visuals/cat.jpg", null, 42) shouldBe null
+        resolveCategoryImageRes("", null, 42) shouldBe 42
+        resolveCategoryImageRes("visuals/cat.jpg", 7, 42) shouldBe 7
     }
 }

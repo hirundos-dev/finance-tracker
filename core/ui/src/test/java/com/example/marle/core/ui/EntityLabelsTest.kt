@@ -1,6 +1,8 @@
 package com.example.marle.core.ui
 
+import com.example.marle.data.merchantPresets
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import org.junit.Test
 
 class EntityLabelsTest {
@@ -25,5 +27,12 @@ class EntityLabelsTest {
         localizedMerchantLabelRes("avito") shouldBe R.string.merchant_preset_avito
         localizedCashbackCategoryLabelRes("all") shouldBe R.string.cashback_category_all
         localizedMerchantLabelRes("unknown") shouldBe null
+    }
+
+    @Test
+    fun `every merchant preset has a localized label`() {
+        merchantPresets.forEach { preset ->
+            localizedMerchantLabelRes(preset.presetKey) shouldNotBe null
+        }
     }
 }
