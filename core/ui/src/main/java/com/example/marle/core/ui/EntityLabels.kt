@@ -15,6 +15,18 @@ fun localizedMerchantLabelRes(presetKey: String): Int? = when (presetKey) {
     "pyaterochka" -> R.string.merchant_preset_pyaterochka
     "sportmaster" -> R.string.merchant_preset_sportmaster
     "vkusno_i_tochka" -> R.string.merchant_preset_vkusno_i_tochka
+    "aliexpress" -> R.string.merchant_preset_aliexpress
+    "baucenter" -> R.string.merchant_preset_baucenter
+    "bristol" -> R.string.merchant_preset_bristol
+    "centralMarket" -> R.string.merchant_preset_central_market
+    "dns" -> R.string.merchant_preset_dns
+    "emex" -> R.string.merchant_preset_emex
+    "liberty" -> R.string.merchant_preset_liberty
+    "rigla" -> R.string.merchant_preset_rigla
+    "spar" -> R.string.merchant_preset_spar
+    "vkusvill" -> R.string.merchant_preset_vkusvill
+    "wildberries" -> R.string.merchant_preset_wildberries
+    "zdravcity" -> R.string.merchant_preset_zdravcity
     else -> null
 }
 

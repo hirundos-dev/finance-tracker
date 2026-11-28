@@ -27,7 +27,19 @@ val merchantPresets: List<MerchantPreset> = listOf(
     MerchantPreset("ozon", "Ozon", "озон, ozon", "ShoppingBag", 0),
     MerchantPreset("pyaterochka", "Пятёрочка", "пятерочка, пятерка", "ShoppingBag", 0),
     MerchantPreset("sportmaster", "Спортмастер", "спортмастер, sportmaster", "ShoppingBag", 0),
-    MerchantPreset("vkusno_i_tochka", "Вкусно — и точка", "вкусно и точка, вкусно, vkusno i tochka", "ShoppingBag", 0)
+    MerchantPreset("vkusno_i_tochka", "Вкусно — и точка", "вкусно и точка, вкусно, vkusno i tochka", "ShoppingBag", 0),
+    MerchantPreset("aliexpress", "AliExpress", "алиэкспресс, aliexpress, ali express", "ShoppingBag", 0),
+    MerchantPreset("baucenter", "Бауцентр", "бауцентр, baucenter", "ShoppingBag", 0),
+    MerchantPreset("bristol", "Бристоль", "бристоль, bristol", "ShoppingBag", 0),
+    MerchantPreset("centralMarket", "Центральный рынок", "центральный рынок, central market", "ShoppingBag", 0),
+    MerchantPreset("dns", "DNS", "dns, днс", "ShoppingBag", 0),
+    MerchantPreset("emex", "Емекс", "емекс, emex", "ShoppingBag", 0),
+    MerchantPreset("liberty", "Либерти", "либерти, liberty", "ShoppingBag", 0),
+    MerchantPreset("rigla", "Ригла", "ригла, rigla", "ShoppingBag", 0),
+    MerchantPreset("spar", "SPAR", "спар, spar", "ShoppingBag", 0),
+    MerchantPreset("vkusvill", "ВкусВилл", "вкусвилл, вкус вилл, vkusvill", "ShoppingBag", 0),
+    MerchantPreset("wildberries", "Wildberries", "вайлдберриз, wildberries", "ShoppingBag", 0),
+    MerchantPreset("zdravcity", "ЗдравСити", "здравсити, здрав сити, zdravcity", "ShoppingBag", 0)
 )
 
 /**

@@ -952,4 +952,34 @@ class MigrationTest {
         }
         db.close()
     }
+
+    /**
+     * 26 -> 27: справочник пополняется 12 новыми логотипами. Пресеты заменяются
+     * целиком, но пользовательские мерчанты (включая переименованные — они уже
+     * `isCustom = 1`) обязаны выжить.
+     */
+    @Test
+    fun migration_26_to_27_reseeds_logos_and_keeps_custom_merchants() {
+        val migration = FinanceDatabase.MIGRATION_26_27
+        FinanceDatabase.allMigrations().contains(migration) shouldBe true
+
+        helper.createDatabase(TEST_DB, 26).apply {
+            execSQL(
+                "INSERT INTO merchants(name, keywords, iconName, colorIndex, imagePath, presetKey, isCustom, sortOrder) " +
+                    "VALUES ('Мой Ozon','озон','ShoppingBag',0,'','ozon',1,99)"
+            )
+            execSQL(
+                "INSERT INTO merchants(name, keywords, iconName, colorIndex, imagePath, presetKey, isCustom, sortOrder) " +
+                    "VALUES ('Удалённый','x','ShoppingBag',0,'','old',0,98)"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 27, true, *FinanceDatabase.allMigrations())
+        val rows = db.readMerchantRows()
+        rows.map { it.first }.toSet() shouldBe merchantPresets.map { it.name }.toSet() + "Мой Ozon"
+        rows.any { it.first == "Удалённый" } shouldBe false
+        rows.size shouldBe merchantPresets.size + 1
+        db.close()
+    }
 }

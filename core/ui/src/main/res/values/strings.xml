@@ -146,6 +146,18 @@
     <string name="merchant_preset_pyaterochka">Пятёрочка</string>
     <string name="merchant_preset_sportmaster">Спортмастер</string>
     <string name="merchant_preset_vkusno_i_tochka">Вкусно — и точка</string>
+    <string name="merchant_preset_aliexpress">AliExpress</string>
+    <string name="merchant_preset_baucenter">Бауцентр</string>
+    <string name="merchant_preset_bristol">Бристоль</string>
+    <string name="merchant_preset_central_market">Центральный рынок</string>
+    <string name="merchant_preset_dns">DNS</string>
+    <string name="merchant_preset_emex">Емекс</string>
+    <string name="merchant_preset_liberty">Либерти</string>
+    <string name="merchant_preset_rigla">Ригла</string>
+    <string name="merchant_preset_spar">SPAR</string>
+    <string name="merchant_preset_vkusvill">ВкусВилл</string>
+    <string name="merchant_preset_wildberries">Wildberries</string>
+    <string name="merchant_preset_zdravcity">ЗдравСити</string>
 
     <!-- Пикер оформления сущности: иконка, цвет или фото. -->
     <string name="visual_picker_title">Оформление</string>

@@ -81,14 +81,22 @@ val generateBankLogoMap = tasks.register("generateBankLogoMap") {
             )
         }
 
-        val merchantKeys = files
+        // AAPT2 разрешает в именах файлов ресурсов только [a-z0-9_], поэтому
+        // centralMarket хранится как merchant_centralmarket.webp, а ключ в БД
+        // остаётся camelCase, как и в справочнике пресетов.
+        val merchantPresetKeyOverrides = mapOf("centralmarket" to "centralMarket")
+        val merchantResources = files
             .filter { it.name.startsWith("merchant_") && it.name.endsWith(".webp") }
-            .map { it.name.removePrefix("merchant_").removeSuffix(".webp") }
-            .sorted()
-        check(merchantKeys.isNotEmpty()) { "В ${logoDir.asFile} нет файлов merchant_*.webp" }
+            .associate { file ->
+                val fileNameKey = file.name.removePrefix("merchant_").removeSuffix(".webp")
+                val presetKey = merchantPresetKeyOverrides[fileNameKey] ?: fileNameKey
+                presetKey to "merchant_$fileNameKey"
+            }
+        check(merchantResources.isNotEmpty()) { "В ${logoDir.asFile} нет файлов merchant_*.webp" }
 
+        val merchantKeys = merchantResources.keys.sorted()
         val merchantEntries = merchantKeys.joinToString("\n") { key ->
-            "    \"$key\" -> R.drawable.merchant_$key"
+            "    \"$key\" -> R.drawable.${merchantResources.getValue(key)}"
         }
         val merchantKeyList = merchantKeys.joinToString(",\n") { key ->
             "    \"$key\""

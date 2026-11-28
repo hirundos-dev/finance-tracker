@@ -140,6 +140,18 @@
     <string name="merchant_preset_pyaterochka">Pyaterochka</string>
     <string name="merchant_preset_sportmaster">Sportmaster</string>
     <string name="merchant_preset_vkusno_i_tochka">Vkusno i Tochka</string>
+    <string name="merchant_preset_aliexpress">AliExpress</string>
+    <string name="merchant_preset_baucenter">Baucenter</string>
+    <string name="merchant_preset_bristol">Bristol</string>
+    <string name="merchant_preset_central_market">Central Market</string>
+    <string name="merchant_preset_dns">DNS</string>
+    <string name="merchant_preset_emex">Emex</string>
+    <string name="merchant_preset_liberty">Liberty</string>
+    <string name="merchant_preset_rigla">Rigla</string>
+    <string name="merchant_preset_spar">SPAR</string>
+    <string name="merchant_preset_vkusvill">VkusVill</string>
+    <string name="merchant_preset_wildberries">Wildberries</string>
+    <string name="merchant_preset_zdravcity">ZdravCity</string>
 
     <!-- Entity appearance picker: icon, color, or photo. -->
     <string name="visual_picker_title">Appearance</string>

@@ -1,3 +1,14 @@
+### 2026-11-28 — feat: 12 логотипов мерчантов и миграция БД 27
+
+| | |
+|---|---|
+| 🔍 Root Cause | В справочнике было 10 мерчантов, для которых есть логотипы; 12 брендов из репозитория `hirundos-dev/Logos` не показывали картинку и не определялись по ключевым словам. |
+| 🔧 Fix | Добавлены 12 файлов `merchant_*.webp` (все валидные RIFF/WEBP), 12 записей в `merchantPresets` с ключевыми словами, 12 локализованных подписей RU/EN и ветвей в `localizedMerchantLabelRes`. Версия Room поднята 26→27, `MIGRATION_26_27` удаляет предустановленные строки и повторно засевает справочник идемпотентным `merchantSeedSql()`; пользовательские мерчанты (`isCustom = 1`) сохраняются. Экспортирована схема `27.json`. Ключ `centralMarket` сохранён в camelCase: файл лежит в нижнем регистре (`merchant_centralmarket.webp`), а `:core:ui:generateBankLogoMap` получил явное соответствие имени файла ключу БД — AAPT2 запрещает заглавные буквы в именах ресурсов. |
+| 📡 Blast Zone | :core:ui (ресурсы, строки, подписи, кодогенератор), :core:data (пресеты, БД, схема, инструментальный тест). Финансовые таблицы и схема операций не меняются: миграция только перезасевает `merchants`. Старые тесты на версии 19–26 продолжают проходить на полной цепочке миграций. |
+| 🧪 Тесты и сборка | RED: `:core:data:compileDebugAndroidTestKotlin` → `Unresolved reference 'MIGRATION_26_27'` (плюс генератор уже видел 22 файла при 10 пресетах). GREEN: `:core:ui:testDebugUnitTest --tests '*MerchantLogoCatalogTest*' --tests '*EntityLabelsTest*' :app:testDebugUnitTest --tests '*CashbackPresetsTest*' :core:data:compileDebugAndroidTestKotlin :app:compileDebugKotlin` → BUILD SUCCESSFUL; `:core:data:connectedDebugAndroidTest` на `Pixel_10` → 82 теста, 0 провалов, включая новый `migration_26_to_27_reseeds_logos_and_keeps_custom_merchants`. Попытка собрать с `merchant_TestUppercase.webp` подтвердила ограничение AAPT2. Флаг `--tests` не поддерживается задачами `compileDebugAndroidTestKotlin`/`connectedDebugAndroidTest` в этой версии AGP, поэтому прогон целиком. |
+| ⚠️ Risks | При обновлении все ещё существующие предустановленные мерчанты заменяются: если пользователь переименовал предустановку, она стала `isCustom = 1` и выживет под новым именем, а исходное имя будет засеяно заново (возможны два похожих мерчанта). Визуально логотипы на экране эмулятора не проверялись — проверен только паритет ключей и засев БД. |
+| ✅ How to Verify | 1) `:core:ui:generateBankLogoMap` печатает `22 merchant logos`, `MerchantLogoCatalogTest` зелёный. 2) APK с версией 27: в справочнике 22 мерчанта, у Wildberries/ВкусВилл/etc. их логотипы. 3) Обновление с v26 через все миграции: кастомный мерчант жив, старый удалённый пресет отсутствует. |
+
 ### 2026-11-28 — feat: единое правило имени для предустановок
 
 | | |
