@@ -35,6 +35,7 @@ import com.example.marle.core.ui.components.AddIcon
 import com.example.marle.core.ui.components.AppHeaderH1
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.BankAvatarStack
+import com.example.marle.core.ui.components.CategoryAvatar
 import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.EmptyState
 import com.example.marle.core.ui.components.Segment
@@ -141,6 +142,7 @@ internal fun CashbackCategoryCard(group: CashbackGroup, modifier: Modifier = Mod
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.md)
     ) {
+        CategoryAvatar(category = group.category, size = 40.dp)
         Text(
             text = cashbackCategoryLabel(group.category),
             style = FinanceTypography.h5,

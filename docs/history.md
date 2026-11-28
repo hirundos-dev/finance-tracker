@@ -1,3 +1,14 @@
+### 2026-11-28 — feat: лого мерчанта в аватаре категории кешбэка
+
+| | |
+|---|---|
+| 🔍 Root Cause | После Task 2 логотипы 22 мерчантов лежали в `:core:ui`, но категории кешбэка по-прежнему рисовали только иконку на цветном фоне: сопоставления «название категории → пресет мерчанта» не было, а `CategoryAvatar` умел только фото/иконку. |
+| 🔧 Fix | Добавлен `CashbackCategoryLogo.kt`: чистая `merchantPresetKeyByLabel(label, aliases)` (поиск по второму элементу пары с `trim` + `ignoreCase`) и `@Composable cashbackCategoryLogoRes(category)`, которая строит алиасы из 22 пресетов (локализованная подпись, `preset.name`, `presetKey.replace('_',' ')`) и возвращает `merchantLogoResOrNull(key)`. `CategoryAvatar(category)` получил последний параметр `imageRes: Int? = null`; если фото категории нет, подставляется найденный логотип. Ядро `CategoryAvatar` пробрасывает `imageRes` в `EntityAvatar`, где приоритет остаётся у фото. В `CashbackCategoryCard` добавлен аватар 40 dp перед названием. |
+| 📡 Blast Zone | `:core:ui` (новые файлы, `CategoryAvatar` и оба его вызова, включая `CategoryAvatarRow` в виджете — стопка тоже получила логотипы), `:feature:cashback` (карточка списка). Сигнатуры публичных функций расширены только дефолтными параметрами — все прежние вызовы компилируются без правок. DAO/БД/навигация не тронуты. |
+| 🧪 Тесты и сборка | RED: `:core:ui:testDebugUnitTest --tests '*CashbackCategoryLogoTest*'` → `Unresolved reference 'merchantPresetKeyByLabel'` (3 ошибки). GREEN: тот же тест плюс `:feature:cashback:compileDebugKotlin :feature:overview:compileDebugKotlin` → BUILD SUCCESSFUL. |
+| ⚠️ Risks | `@Composable cashbackCategoryLogoRes` покрыт только компиляцией и опосредованно — юнит-тест проверяет чистый matcher; соответствие конкретных пар «Продукты → ВкусВилл» и т.п. на эмуляторе визуально не проверялось. Переименованная категория (`isCustom = true`) под алиасы не попадёт — это ожидаемо: имя пользователя важнее подстановки. Фото категории по-прежнему выигрывает у логотипа. |
+| ✅ How to Verify | 1) Юнит-тест `CashbackCategoryLogoTest` — 3/3 зелёные. 2) Открыть «Кешбэк»: у категорий с совпадающими названиями мерчантов виден логотип в кружке 40 dp вместо цветной иконки. 3) У категории со своим фото остаётся фото; у переименованной — иконка/своё фото. |
+
 ### 2026-11-28 — feat: 12 логотипов мерчантов и миграция БД 27
 
 | | |

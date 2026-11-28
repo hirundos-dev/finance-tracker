@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.Dp
 import com.example.marle.data.CashbackCategory
 import com.example.marle.core.ui.cashbackCategoryColorsOf
 import com.example.marle.core.ui.cashbackCategoryIcon
+import com.example.marle.core.ui.cashbackCategoryLogoRes
 import com.example.marle.core.ui.bankStackWidthPx
 import com.example.marle.core.ui.buildAvatarRowLayout
 import kotlin.math.roundToInt
@@ -29,15 +30,23 @@ import kotlin.math.roundToInt
  * Не кнопка — нажимается карточка целиком, поэтому ни ripple, ни тач-таргета здесь нет.
  */
 @Composable
-fun CategoryAvatar(category: CashbackCategory, size: Dp, modifier: Modifier = Modifier) {
+fun CategoryAvatar(
+    category: CashbackCategory,
+    size: Dp,
+    modifier: Modifier = Modifier,
+    imageRes: Int? = null
+) {
     val (background, foreground) = cashbackCategoryColorsOf(category)
+    // Своё фото категории важнее подставленного логотипа мерчанта.
+    val logoRes = imageRes ?: if (category.imagePath.isBlank()) cashbackCategoryLogoRes(category) else null
     CategoryAvatar(
         icon = cashbackCategoryIcon(category),
         background = background,
         foreground = foreground,
         size = size,
         modifier = modifier,
-        imageModel = rememberVisualImageModel(category.imagePath)
+        imageModel = rememberVisualImageModel(category.imagePath),
+        imageRes = logoRes
     )
 }
 
@@ -49,16 +58,18 @@ fun CategoryAvatar(
     foreground: Color,
     size: Dp,
     modifier: Modifier = Modifier,
-    imageModel: Any? = null
+    imageModel: Any? = null,
+    imageRes: Int? = null
 ) {
-    if (imageModel != null) {
+    if (imageModel != null || imageRes != null) {
         EntityAvatar(
             imageModel = imageModel,
             icon = null,
             background = background,
             size = size,
             modifier = modifier,
-            shape = CircleShape
+            shape = CircleShape,
+            imageRes = imageRes
         )
         return
     }
