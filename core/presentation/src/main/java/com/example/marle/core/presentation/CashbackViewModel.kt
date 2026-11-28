@@ -18,6 +18,7 @@ import com.example.marle.utils.buildCashbackGroups
 import com.example.marle.utils.cashbackPeriod
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -148,6 +149,53 @@ class CashbackViewModel @Inject constructor(
                 )
             }
         }
+    }
+
+    /**
+     * Правка имени и оформления категории. Переименованная предустановка становится
+     * своей (`isCustom = true`), но сохраняет `presetKey` — логотип и локализация
+     * остаются доступными. @return `true`, если сохранено; `false` при дубликате
+     * или ошибке (snackbar уже отправлен).
+     */
+    suspend fun updateCategory(
+        category: CashbackCategory,
+        newImageUri: Uri? = null,
+        clearImage: Boolean = false
+    ): Boolean = try {
+        val trimmedName = category.name.trim()
+        val duplicate = categories.value.orEmpty().any {
+            it.name == trimmedName && it.id != category.id
+        }
+        if (duplicate) {
+            eventHelper.sendEvent(
+                UiEvent.ShowSnackbar(context.getString(R.string.cashback_category_exists), SnackbarType.WARNING)
+            )
+            false
+        } else {
+            val previous = repository.getCategory(category.id)
+            val previousPath = previous?.imagePath.orEmpty()
+            val finalPath = resolvePhotoPath(previousPath, if (clearImage) "" else null, newImageUri)
+            if (previousPath.isNotEmpty() && previousPath != finalPath) visualStore.delete(previousPath)
+            repository.updateCategory(
+                id = category.id,
+                name = trimmedName,
+                isCustom = category.isCustom || trimmedName != previous?.name,
+                iconName = category.iconName,
+                colorIndex = category.colorIndex,
+                imagePath = finalPath
+            )
+            eventHelper.sendEvent(
+                UiEvent.ShowSnackbar(context.getString(R.string.cashback_category_updated), SnackbarType.SUCCESS)
+            )
+            true
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        eventHelper.sendEvent(
+            UiEvent.ShowSnackbar(context.getString(R.string.cashback_save_error), SnackbarType.ERROR)
+        )
+        false
     }
 
     /**

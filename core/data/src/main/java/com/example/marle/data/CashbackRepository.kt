@@ -36,6 +36,14 @@ interface CashbackRepository {
         colorIndex: Int,
         imagePath: String = ""
     )
+    suspend fun updateCategory(
+        id: Long,
+        name: String,
+        isCustom: Boolean,
+        iconName: String,
+        colorIndex: Int,
+        imagePath: String = ""
+    )
     suspend fun updateBankVisuals(
         id: Long,
         iconName: String,

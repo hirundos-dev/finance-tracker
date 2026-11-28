@@ -24,6 +24,7 @@
     <string name="cashback_bank_exists">A bank with this name already exists. Change the name</string>
     <string name="cashback_bank_deleted">Bank deleted</string>
     <string name="cashback_category_added">Category added</string>
+    <string name="cashback_category_updated">Category updated</string>
     <string name="cashback_category_exists">A category with this name already exists. Change the name</string>
     <string name="cashback_category_deleted">Category deleted</string>
     <string name="merchant_added">Merchant added</string>

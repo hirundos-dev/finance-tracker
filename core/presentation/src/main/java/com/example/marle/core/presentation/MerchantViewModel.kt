@@ -95,7 +95,8 @@ class MerchantViewModel @Inject constructor(
             )
             false
         } else {
-            val previousPath = merchantRepository.getById(merchant.id)?.imagePath.orEmpty()
+            val previous = merchantRepository.getById(merchant.id)
+            val previousPath = previous?.imagePath.orEmpty()
             val savedPath = newImageUri?.let { visualStore.save(it) }.orEmpty()
             val imagePath = when {
                 savedPath.isNotEmpty() -> {
@@ -112,7 +113,8 @@ class MerchantViewModel @Inject constructor(
                 merchant.copy(
                     name = trimmedName,
                     keywords = normalizeKeywords(merchant.keywords),
-                    imagePath = imagePath
+                    imagePath = imagePath,
+                    isCustom = merchant.isCustom || trimmedName != previous?.name
                 )
             )
             eventHelper.sendEvent(

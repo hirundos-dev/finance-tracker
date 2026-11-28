@@ -96,6 +96,17 @@ interface CashbackDao {
     @Query("UPDATE cashback_categories SET iconName = :iconName, colorIndex = :colorIndex, imagePath = :imagePath WHERE id = :id")
     suspend fun updateCategoryVisuals(id: Long, iconName: String, colorIndex: Int, imagePath: String)
 
+    /** Правка имени вместе с оформлением; `presetKey` остаётся прежним. */
+    @Query("UPDATE cashback_categories SET name = :name, isCustom = :isCustom, iconName = :iconName, colorIndex = :colorIndex, imagePath = :imagePath WHERE id = :id")
+    suspend fun updateCategory(
+        id: Long,
+        name: String,
+        isCustom: Boolean,
+        iconName: String,
+        colorIndex: Int,
+        imagePath: String
+    )
+
     /** Правка визуала банка: иконка, цвет и фото, без перезаписи имени и логотипа. */
     @Query("UPDATE banks SET iconName = :iconName, colorIndex = :colorIndex, imagePath = :imagePath WHERE id = :id")
     suspend fun updateBankVisuals(id: Long, iconName: String, colorIndex: Int, imagePath: String)

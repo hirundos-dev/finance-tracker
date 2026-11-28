@@ -304,6 +304,17 @@ class CashbackViewModelTest {
     }
 
     @Test
+    fun `updateCategory renames preset and keeps preset key`() = runTest {
+        viewModel.updateCategory(groceries.copy(name = "Продукты 2")) shouldBe true
+        coVerify {
+            repository.updateCategory(
+                id = 1L, name = "Продукты 2", isCustom = true,
+                iconName = any(), colorIndex = any(), imagePath = any()
+            )
+        }
+    }
+
+    @Test
     fun `repository error sends a snackbar event`() = runTest {
         viewModel.events.test {
             errorFlow.emit(Unit)

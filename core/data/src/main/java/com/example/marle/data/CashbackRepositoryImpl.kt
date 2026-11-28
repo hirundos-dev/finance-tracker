@@ -143,6 +143,23 @@ class CashbackRepositoryImpl(
         }
     }
 
+    override suspend fun updateCategory(
+        id: Long,
+        name: String,
+        isCustom: Boolean,
+        iconName: String,
+        colorIndex: Int,
+        imagePath: String
+    ) {
+        runCatching {
+            cashbackDao.updateCategory(id, name, isCustom, iconName, colorIndex, imagePath)
+        }.onFailure { e ->
+            logger.log(Level.SEVERE, "updateCategory failed", e)
+            _onError.tryEmit(Unit)
+            throw e
+        }
+    }
+
     override suspend fun updateBankVisuals(id: Long, iconName: String, colorIndex: Int, imagePath: String) {
         runCatching {
             cashbackDao.updateBankVisuals(id, iconName, colorIndex, imagePath)

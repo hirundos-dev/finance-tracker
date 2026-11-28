@@ -16,6 +16,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.slot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
@@ -241,5 +242,30 @@ class MerchantViewModelTest {
     @Test
     fun `getById delegates to repository`() = runTest {
         viewModel.getById(1L) shouldBe merchant
+    }
+
+    @Test
+    fun `update marks renamed preset as custom but keeps preset key`() = runTest {
+        val preset = merchant.copy(presetKey = "avito", isCustom = false)
+
+        viewModel.update(preset.copy(name = "Новый"), newImageUri = null, clearImage = false) shouldBe true
+
+        val slot = slot<Merchant>()
+        coVerify { merchantRepository.update(capture(slot)) }
+        slot.captured.name shouldBe "Новый"
+        slot.captured.isCustom shouldBe true
+        slot.captured.presetKey shouldBe "avito"
+    }
+
+    @Test
+    fun `update keeps preset flag when only visuals change`() = runTest {
+        val preset = merchant.copy(presetKey = "avito", isCustom = false)
+
+        viewModel.update(preset) shouldBe true
+
+        val slot = slot<Merchant>()
+        coVerify { merchantRepository.update(capture(slot)) }
+        slot.captured.isCustom shouldBe false
+        slot.captured.presetKey shouldBe "avito"
     }
 }
