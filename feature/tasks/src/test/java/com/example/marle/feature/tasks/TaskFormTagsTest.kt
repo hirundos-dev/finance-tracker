@@ -13,6 +13,7 @@ class TaskFormTagsTest {
     @Test
     fun `legacy tag stays visible so editing cannot silently drop it`() {
         taskFormTagOptions("Важно", "Срочно") shouldBe listOf("Важно", "Срочно")
+        taskFormTagOptions("Важно", "  Срочно  ") shouldBe listOf("Важно", "Срочно")
         taskFormTagOptions("Важно", "Важно") shouldBe listOf("Важно")
     }
 }

@@ -1,3 +1,25 @@
+### 2026-11-28 — docs: финальный прогон после третьего ревью
+
+| | |
+|---|---|
+| 🔍 Root Cause | Подтвердить, что два краевых исправления не сломали сборку, границы и миграции. |
+| 🔧 Fix | Код не менялся; полный набор команд повторён с `--rerun`. |
+| 📡 Blast Zone | `testDebugUnitTest`, `checkModuleBoundaries`, `compileDebugKotlin`, `assembleDebug`, `:core:data:connectedDebugAndroidTest`, эмулятор `Pixel_10` / Android 17. |
+| 🧪 Тесты и сборка | `./gradlew.bat testDebugUnitTest checkModuleBoundaries compileDebugKotlin assembleDebug :core:data:connectedDebugAndroidTest --rerun` → BUILD SUCCESSFUL, exit 0; `Finished 83 tests on Pixel_10`, `:checkModuleBoundaries` выполнен. |
+| ⚠️ Risks | Figma-проверка по-прежнему недоступна (Desktop Bridge не подключён); визуальные выводы — по UI-иерархии и пиксельному анализу. |
+| ✅ How to Verify | 1) Лог `final-review3-suite.log`: `BUILD SUCCESSFUL`, `EXIT=0`. 2) В логе есть `:checkModuleBoundaries` и `Finished 83 tests`. |
+
+### 2026-11-28 — fix: выровнять краевые случаи легаси-тега и фото
+
+| | |
+|---|---|
+| 🔍 Root Cause | Повторное ревью нашло два краевых случая: тег задачи с крайними пробелами давал чип без выделения и требовал два нажатия для сброса; `resolveCategoryImageRes` считал `" "` пустым путём, тогда как `rememberVisualImageModel` строил по нему `File` и показывал фото. |
+| 🔧 Fix | Тег при загрузке задачи нормализуется `task.tag?.trim().orEmpty()`. Предикат фото заменён на `imagePath.isNotEmpty()`, совпадающий с `isNullOrEmpty()` в `rememberVisualImageModel`; добавлен тест на путь `" "`. |
+| 📡 Blast Zone | `:feature:tasks` (`TaskFormScreen`) и `:core:ui` (`CategoryAvatar`, `CashbackCategoryLogoTest`). Остальные модули, БД и навигация не тронуты. |
+| 🧪 Тесты и сборка | RED: `CashbackCategoryLogoTest` → `expected:<null> but was:<7>` для `" "`. GREEN: targeted `--tests` → BUILD SUCCESSFUL, exit 0; полный прогон зафиксирован отдельной записью. |
+| ⚠️ Risks | Нормализация тега при загрузке меняет только пробельные значения легаси-задач; обычные теги уже сохраняются обрезанными. Путь `" "` остается невалидным, но теперь последовательно трактуется как фото во всех слоях. |
+| ✅ How to Verify | 1) `:core:ui:testDebugUnitTest --tests '*CashbackCategoryLogoTest*'` → BUILD SUCCESSFUL. 2) `:feature:tasks:testDebugUnitTest --tests '*TaskFormTagsTest*'` → BUILD SUCCESSFUL. 3) Форма задачи с тегом `"  Срочно  "` показывает выделенный чип «Срочно», снимаемый одним нажатием. |
+
 ### 2026-11-28 — docs: финальный прогон после второго fix-pass
 
 | | |

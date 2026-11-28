@@ -30,7 +30,7 @@ internal fun resolveCategoryImageRes(
     imagePath: String,
     imageRes: Int?,
     matchedLogoRes: Int?
-): Int? = if (imagePath.isNotBlank()) null else imageRes ?: matchedLogoRes
+): Int? = if (imagePath.isNotEmpty()) null else imageRes ?: matchedLogoRes
 
 /**
  * Кружок категории кешбэка: фото, иначе иконка на цветном фоне.

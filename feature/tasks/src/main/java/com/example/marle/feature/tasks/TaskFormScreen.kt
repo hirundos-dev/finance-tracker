@@ -71,7 +71,7 @@ fun TaskFormScreen(
         }
         title = task.title
         description = task.description.orEmpty()
-        tag = task.tag.orEmpty()
+        tag = task.tag?.trim().orEmpty()
         statusIndex = taskStatusOrder.indexOf(task.status).coerceIn(taskStatusOrder.indices)
         loaded = true
     }
