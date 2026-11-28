@@ -129,6 +129,31 @@ class CashbackCalcTest {
     }
 
     @Test
+    fun `all spending category stays first with the lowest percent`() {
+        val bank = Bank(id = 10, name = "ВТБ")
+        val allSpending = CashbackCategory(id = 1, name = "Все траты", presetKey = "all")
+        val medicine = CashbackCategory(id = 2, name = "Медицина", presetKey = "medicine")
+        val groups = buildCashbackGroups(
+            listOf(
+                CashbackEntryRow(bank = bank, category = allSpending, percent = 1.0),
+                CashbackEntryRow(bank = bank, category = medicine, percent = 10.0)
+            )
+        )
+
+        sortGroupsByBestPercent(groups).first().category.presetKey shouldBe "all"
+    }
+
+    @Test
+    fun `sortCategoriesWithAllFirst preserves the rest of the order`() {
+        val a = CashbackCategory(id = 1, name = "A")
+        val all = CashbackCategory(id = 2, name = "Все траты", presetKey = "all")
+        val b = CashbackCategory(id = 3, name = "B")
+        val c = CashbackCategory(id = 4, name = "C")
+
+        sortCategoriesWithAllFirst(listOf(a, all, b, c)).map { it.id } shouldBe listOf(all.id, a.id, b.id, c.id)
+    }
+
+    @Test
     fun `format percent uses the locale separator and drops the trailing fraction`() {
         formatPercent(5.0, ru) shouldBe "5%"
         formatPercent(1.5, ru) shouldBe "1,5%"

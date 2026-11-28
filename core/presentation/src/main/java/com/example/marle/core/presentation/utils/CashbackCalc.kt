@@ -45,10 +45,18 @@ fun buildCashbackGroups(rows: List<CashbackEntryRow>): List<CashbackGroup> =
         }
         .sortedBy { it.category.name.lowercase() }
 
-/** Порядок для виджета: самая выгодная категория первой, при равенстве — по алфавиту. */
+/** Стабильная перестановка: «Все траты» всегда первая, остальные — как пришли. */
+fun sortCategoriesWithAllFirst(categories: List<CashbackCategory>): List<CashbackCategory> =
+    categories.filter { it.presetKey == "all" } + categories.filterNot { it.presetKey == "all" }
+
+/**
+ * Порядок для виджета и списка: «Все траты» первой независимо от процента,
+ * дальше — самая выгодная категория, при равенстве — по алфавиту.
+ */
 fun sortGroupsByBestPercent(groups: List<CashbackGroup>): List<CashbackGroup> =
     groups.sortedWith(
-        compareByDescending<CashbackGroup> { group -> group.banks.maxOfOrNull { it.percent } ?: 0.0 }
+        compareBy<CashbackGroup> { it.category.presetKey != "all" }
+            .thenByDescending { group -> group.banks.maxOfOrNull { it.percent } ?: 0.0 }
             .thenBy { it.category.name.lowercase() }
     )
 

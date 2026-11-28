@@ -42,6 +42,7 @@ class CashbackViewModelTest {
 
     private val groceries = CashbackCategory(id = 1, name = "Продукты", presetKey = "groceries")
     private val beauty = CashbackCategory(id = 2, name = "Красота", presetKey = "beauty")
+    private val allSpending = CashbackCategory(id = 3, name = "Все траты", presetKey = "all")
     private val vtb = Bank(id = 10, name = "ВТБ", presetKey = "vtb", logoKey = "logo_vtb")
     private val alfa = Bank(id = 11, name = "Альфа-Банк", presetKey = "alfa", logoKey = "logo_alfa")
 
@@ -73,7 +74,7 @@ class CashbackViewModelTest {
         errorFlow = MutableSharedFlow()
         every { repository.onError } returns errorFlow
         every { repository.observeBanks() } returns flowOf(listOf(vtb, alfa))
-        every { repository.observeCategories() } returns flowOf(listOf(groceries, beauty))
+        every { repository.observeCategories() } returns flowOf(listOf(groceries, allSpending, beauty))
         every { repository.observeEntries(any(), any()) } answers {
             val year = firstArg<Int>()
             val month = secondArg<Int>()
@@ -144,6 +145,14 @@ class CashbackViewModelTest {
                             entries[0].month == nextPeriod.month
                 }
             )
+        }
+    }
+
+    @Test
+    fun `categories keeps all spending first`() = runTest {
+        viewModel.categories.test {
+            awaitItem()!!.first().presetKey shouldBe "all"
+            cancelAndIgnoreRemainingEvents()
         }
     }
 

@@ -1,3 +1,14 @@
+### 2026-11-28 — fix: «Все траты» всегда первая в кешбэке
+
+| | |
+|---|---|
+| 🔍 Root Cause | `sortGroupsByBestPercent` сортировал только по убыванию процента, поэтому категория «Все траты» с низким процентом уезжала вниз списка и виджета; `CashbackViewModel.categories` отдавал категории в порядке БД, из-за чего новый редактор категорий показывал бы другой порядок. |
+| 🔧 Fix | Добавлена стабильная `sortCategoriesWithAllFirst(categories)`: все записи с `presetKey == "all"` переносятся в начало без изменения порядка остальных; `CashbackViewModel.categories` применяет её до `stateIn`. `sortGroupsByBestPercent` получил первый критерий `compareBy { it.category.presetKey != "all" }`, после которого сохранились прежние `thenByDescending(percent)` и `thenBy(name)` — экран и виджет теперь сортируют одинаково. |
+| 📡 Blast Zone | `:core:presentation` (`CashbackCalc`, `CashbackViewModel` и оба теста). Потребители `sortGroupsByBestPercent` — `CashbackScreen` и виджет в `:feature:overview` — компилируются без правок и получают новый порядок автоматически. DAO, БД, навигация и другие фичи не тронуты. |
+| 🧪 Тесты и сборка | RED: `:core:presentation:testDebugUnitTest --tests '*CashbackCalcTest*' --tests '*CashbackViewModelTest*'` → `Unresolved reference: sortCategoriesWithAllFirst` и падение ожидания «все траты первая». GREEN: тот же набор плюс `:feature:overview:compileDebugKotlin :feature:cashback:compileDebugKotlin` → BUILD SUCCESSFUL. |
+| ⚠️ Risks | Порядок «Все траты» завязан на `presetKey == "all"`; если предустановку переименовать, `presetKey` сохраняется (Task 1), поэтому категория останется первой. Пользовательская категория с ключом `all` тоже попадёт в начало — таких записей seeding не создаёт. Визуально на эмуляторе порядок не проверялся. |
+| ✅ How to Verify | 1) Тесты `CashbackCalcTest` и `CashbackViewModelTest` зелёные. 2) На экране «Кешбэк» «Все траты» первая даже при 1% против 10% у «Медицины». 3) В виджете бета-обзора та же категория первая. |
+
 ### 2026-11-28 — feat: лого мерчанта в аватаре категории кешбэка
 
 | | |

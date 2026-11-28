@@ -16,6 +16,7 @@ import com.example.marle.core.common.SnackbarType
 import com.example.marle.core.common.UiEvent
 import com.example.marle.utils.buildCashbackGroups
 import com.example.marle.utils.cashbackPeriod
+import com.example.marle.utils.sortCategoriesWithAllFirst
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
@@ -73,6 +74,7 @@ class CashbackViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     val categories: StateFlow<List<CashbackCategory>?> = repository.observeCategories()
+        .map(::sortCategoriesWithAllFirst)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     init {
