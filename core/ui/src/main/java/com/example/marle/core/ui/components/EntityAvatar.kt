@@ -6,7 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -21,7 +21,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import coil3.compose.AsyncImage
-import com.example.marle.core.designsystem.tokens.Radius
 import java.io.File
 
 /**
@@ -54,7 +53,7 @@ fun EntityAvatar(
     background: Color,
     size: Dp,
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(Radius.lg),
+    shape: Shape = CircleShape,
     tint: Color = Color.White,
     contentDescription: String? = null,
     /** Локальный логотип предустановки; используется, если фото не задано. */

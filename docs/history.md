@@ -1,3 +1,14 @@
+### 2026-11-28 — refactor: круг — форма иконки/картинки по умолчанию
+
+| | |
+|---|---|
+| 🔍 Root Cause | `EntityAvatar` по умолчанию обрезал фото/лого/иконку по `RoundedCornerShape(Radius.lg)`, а три хардкодных слота (`UniversalCell`, fallback `TransactionRow`, плитки `VisualPicker`) рисовали скруглённый квадрат в обход этого дефолта — оформление сущностей расходилось с требованием «круг по умолчанию». |
+| 🔧 Fix | Дефолт `EntityAvatar.shape` заменён на `CircleShape` (сигнатура и все вызовы не изменились). Слот аватара 48 dp в `UniversalCell`, fallback-иконка 48 dp в `TransactionRow` и плитки `IconCell`/`PhotoCell`/`MorePhotosCell` в `VisualPicker` теперь тоже `CircleShape`. Карточка `UniversalCell`, сама строка транзакции (`Radius.btn`), `PickerSection` и цветовые кружки пикера не тронуты. |
+| 📡 Blast Zone | `:core:ui` (`EntityAvatar`, `UniversalCell`, `VisualPicker`) и `:feature:overview` (`TransactionRow`). Все вызовы `EntityAvatar` в репозитории проверены: явных не-круговых `shape =` нет, поэтому смена дефолта действует везде. Сборка `:app:compileDebugKotlin` проходит. БД, бизнес-логика и навигация не менялись. |
+| 🧪 Тесты и сборка | RED-проверка grep до правки: 1 совпадение в `EntityAvatar`, 2 в `UniversalCell` (дефолт + карточка), 1 в `TransactionRow`. GREEN: `:core:ui:compileDebugKotlin :feature:overview:compileDebugKotlin :app:compileDebugKotlin` → BUILD SUCCESSFUL; повторный grep — только карточка `UniversalCell` осталась `Radius.lg`. Промежуточно сборка упала на `Unresolved reference 'CircleShape'` в `EntityAvatar` (импорт отсутствовал), после добавления импорта зелёная. |
+| ⚠️ Risks | Визуально на эмуляторе форма аватаров не проверялась — подтверждены только компиляция и grep. Явно переданный `shape` у других вызывающих сохраняет свою форму (таких вызовов сейчас нет). Плитки пикера стали кругом, а не скруглённым квадратом — это ожидаемое изменение внешнего вида. |
+| ✅ How to Verify | 1) Сборка трёх модулей зелёная. 2) В настройках/списках аватары мерчантов, категорий и транзакций выглядят кругами. 3) В пикере визуала плитки иконки/фото/«ещё» — круги; карточки и строка транзакции остаются скруглёнными прямоугольниками. |
+
 ### 2026-11-28 — fix: «Все траты» всегда первая в кешбэке
 
 | | |

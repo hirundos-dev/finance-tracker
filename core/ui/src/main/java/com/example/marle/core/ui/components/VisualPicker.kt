@@ -268,7 +268,7 @@ private fun IconCell(
     Box(
         modifier = Modifier
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(Radius.md))
+            .clip(CircleShape)
             .background(color)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
@@ -312,7 +312,7 @@ private fun PhotoCell(uri: Uri, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(Radius.md))
+            .clip(CircleShape)
             .clickable(onClick = onClick)
     ) {
         AsyncImage(
@@ -329,7 +329,7 @@ private fun MorePhotosCell(onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(Radius.md))
+            .clip(CircleShape)
             .background(FinanceTheme.colors.backgroundSurface03)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
