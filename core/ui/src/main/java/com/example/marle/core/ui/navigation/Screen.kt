@@ -26,6 +26,13 @@ sealed class Screen(val route: String, val icon: ImageVector? = null) {
     object Currency : Screen("currency")
     object Reminders : Screen("reminders")
     object Tasks : Screen("tasks")
+    object AddTask : Screen("add_task")
+
+    data class EditTask(val id: Long) : Screen("edit_task/$id") {
+        companion object {
+            const val routePattern = "edit_task/{id}"
+        }
+    }
     object OverviewBeta : Screen("overview_beta")
     object Cashback : Screen("cashback")
     object AddCashback : Screen("add_cashback")

@@ -87,6 +87,7 @@ fun OverviewScreen(
     val merchantVisuals by viewModel.merchantVisuals.collectAsStateWithLifecycle()
     val cashbackGroups by cashbackViewModel.currentGroups.collectAsStateWithLifecycle()
     val inProgressCount by tasksViewModel.inProgressCount.collectAsStateWithLifecycle()
+    val hasBacklogTasks by tasksViewModel.hasBacklogTasks.collectAsStateWithLifecycle()
 
     val currency = LocalCurrency.current
     val context = LocalContext.current
@@ -184,6 +185,7 @@ fun OverviewScreen(
 
             ActiveTasksCard(
                 inProgressCount = inProgressCount,
+                hasBacklogTasks = hasBacklogTasks,
                 onOpen = { navController.navigate(Screen.Tasks.route) { launchSingleTop = true } }
             )
 

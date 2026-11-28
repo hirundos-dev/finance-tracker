@@ -54,6 +54,7 @@ import com.example.marle.core.ui.components.VisualPickerScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.marle.feature.backup.BackupViewModel
 import com.example.marle.feature.backup.BackupScreen
+import com.example.marle.feature.tasks.TaskFormScreen
 import com.example.marle.feature.tasks.TasksScreen
 
 @Composable
@@ -145,6 +146,21 @@ fun MarleNavGraph(
                     tasksViewModel = tasksViewModel,
                     navController = navController
                 )
+
+                MarleDestination.ADD_TASK -> TaskFormScreen(
+                    taskId = null,
+                    tasksViewModel = tasksViewModel,
+                    navController = navController
+                )
+
+                MarleDestination.EDIT_TASK -> {
+                    val id = backStackEntry.arguments?.getLong("id") ?: return@marleScreens
+                    TaskFormScreen(
+                        taskId = id,
+                        tasksViewModel = tasksViewModel,
+                        navController = navController
+                    )
+                }
 
                 MarleDestination.ABOUT -> AboutScreen(navController = navController)
 

@@ -54,6 +54,14 @@ class TasksViewModel @Inject constructor(
             initialValue = 0
         )
 
+    val hasBacklogTasks: StateFlow<Boolean> = tasks
+        .map { list -> list?.any { !it.isDone && it.status != TaskStatus.IN_PROGRESS } ?: false }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = false
+        )
+
     private fun String?.normalized(): String? = this?.trim()?.takeIf { it.isNotEmpty() }
 
     fun addTask(
@@ -135,4 +143,6 @@ class TasksViewModel @Inject constructor(
             taskRepository.setStatus(ids, status)
         }
     }
+
+    suspend fun getTaskById(id: Long): Task? = taskRepository.getTaskById(id)
 }

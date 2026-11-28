@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -39,12 +40,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.theme.figmaShadow
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.presentation.TasksViewModel
 import com.example.marle.core.ui.components.AddIcon
 import com.example.marle.core.ui.components.AppHeaderH1
-import com.example.marle.core.ui.components.AppTextField
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.Button
 import com.example.marle.core.ui.components.ButtonSize
@@ -57,6 +58,7 @@ import com.example.marle.core.ui.components.SegmentedControl
 import com.example.marle.core.ui.components.Tag
 import com.example.marle.core.ui.components.TagColorScheme
 import com.example.marle.core.ui.components.UniversalBottomSheet
+import com.example.marle.core.ui.navigation.Screen
 import com.example.marle.data.Task
 import com.example.marle.data.TaskStatus
 
@@ -69,19 +71,15 @@ fun TasksScreen(tasksViewModel: TasksViewModel, navController: NavController) {
         tasks = tasks,
         onBack = { navController.popBackStack() },
         onToggleDone = { task -> tasksViewModel.toggleDone(task) },
-        onAddTask = { title, status, description, tag ->
-            tasksViewModel.addTask(title, status, description, tag)
-        },
-        onUpdateTask = { id, title, status, description, tag ->
-            tasksViewModel.updateTask(id, title, status, description, tag)
-        },
+        onAddTask = { navController.navigate(Screen.AddTask.route) },
+        onEditTask = { id -> navController.navigate(Screen.EditTask(id).route) },
         onDeleteTasks = { ids -> tasksViewModel.deleteTasks(ids) },
         onMoveTasks = { ids, status -> tasksViewModel.moveTasks(ids, status) }
     )
 }
 
 @Composable
-private fun statusLabel(status: TaskStatus): String = when (status) {
+internal fun statusLabel(status: TaskStatus): String = when (status) {
     TaskStatus.TODO -> stringResource(R.string.tasks_status_todo)
     TaskStatus.IN_PROGRESS -> stringResource(R.string.tasks_status_in_progress)
     TaskStatus.IDEA -> stringResource(R.string.tasks_status_idea)
@@ -92,19 +90,13 @@ private fun TasksScreenContent(
     tasks: List<Task>?,
     onBack: () -> Unit,
     onToggleDone: (Task) -> Unit,
-    onAddTask: (String, TaskStatus, String?, String?) -> Unit,
-    onUpdateTask: (Long, String, TaskStatus, String?, String?) -> Unit,
+    onAddTask: () -> Unit,
+    onEditTask: (Long) -> Unit,
     onDeleteTasks: (List<Long>) -> Unit,
     onMoveTasks: (List<Long>, TaskStatus) -> Unit
 ) {
     var selectedIndex by rememberSaveable { mutableIntStateOf(0) }
     var selectedIds by rememberSaveable { mutableStateOf(emptyList<Long>()) }
-    var showForm by rememberSaveable { mutableStateOf(false) }
-    var formTaskId by rememberSaveable { mutableStateOf<Long?>(null) }
-    var formTitle by rememberSaveable { mutableStateOf("") }
-    var formDescription by rememberSaveable { mutableStateOf("") }
-    var formTag by rememberSaveable { mutableStateOf("") }
-    var formStatusIndex by rememberSaveable { mutableIntStateOf(0) }
     var showMoveSheet by rememberSaveable { mutableStateOf(false) }
 
     val selectionMode = selectedIds.isNotEmpty()
@@ -116,17 +108,6 @@ private fun TasksScreenContent(
 
     fun toggleSelection(id: Long) {
         selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id
-    }
-
-    fun openForm(task: Task?) {
-        formTaskId = task?.id
-        formTitle = task?.title.orEmpty()
-        formDescription = task?.description.orEmpty()
-        formTag = task?.tag.orEmpty()
-        formStatusIndex = task
-            ?.let { taskStatusOrder.indexOf(it.status).coerceIn(taskStatusOrder.indices) }
-            ?: selectedIndex
-        showForm = true
     }
 
     Scaffold(
@@ -147,7 +128,7 @@ private fun TasksScreenContent(
             AppHeaderH1(
                 title = stringResource(R.string.tasks_title),
                 trailingIcon = { AddIcon() },
-                onTrailingClick = { openForm(null) },
+                onTrailingClick = onAddTask,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
             )
             SegmentedControl(
@@ -197,7 +178,7 @@ private fun TasksScreenContent(
                             selected = task.id in selectedIds,
                             selectionMode = selectionMode,
                             onClick = {
-                                if (selectionMode) toggleSelection(task.id) else openForm(task)
+                                if (selectionMode) toggleSelection(task.id) else onEditTask(task.id)
                             },
                             onLongClick = { toggleSelection(task.id) },
                             onCheckboxClick = {
@@ -220,30 +201,6 @@ private fun TasksScreenContent(
         }
     }
 
-    TaskFormSheet(
-        isOpen = showForm,
-        titleRes = if (formTaskId == null) R.string.tasks_add_title else R.string.tasks_edit_title,
-        title = formTitle,
-        description = formDescription,
-        tag = formTag,
-        statusIndex = formStatusIndex,
-        onTitleChange = { formTitle = it },
-        onDescriptionChange = { formDescription = it },
-        onTagChange = { formTag = it },
-        onStatusSelect = { formStatusIndex = it },
-        onSave = {
-            val status = taskStatusOrder[formStatusIndex]
-            val id = formTaskId
-            if (id == null) {
-                onAddTask(formTitle, status, formDescription, formTag)
-            } else {
-                onUpdateTask(id, formTitle, status, formDescription, formTag)
-            }
-            showForm = false
-        },
-        onDismiss = { showForm = false }
-    )
-
     TaskMoveSheet(
         isOpen = showMoveSheet,
         onDismiss = { showMoveSheet = false },
@@ -264,71 +221,95 @@ private fun TaskRow(
     onLongClick: () -> Unit,
     onCheckboxClick: () -> Unit
 ) {
-    Row(
+    val shape = RoundedCornerShape(24.dp)
+    val informer = taskInformer(task)
+    Column(
         modifier = Modifier
             .fillMaxWidth()
+            .figmaShadow(shape = shape, radius = 40.dp, offsetY = 8.dp, alpha = 0.1f)
+            .clip(shape)
+            .background(FinanceTheme.colors.backgroundElevated01)
             .then(
                 if (selected && selectionMode) {
                     Modifier.border(
                         width = 2.dp,
                         color = FinanceTheme.colors.brandDefault,
-                        shape = RoundedCornerShape(Radius.md)
+                        shape = shape
                     )
                 } else {
                     Modifier
                 }
             )
-            .padding(12.dp),
-        verticalAlignment = Alignment.Top
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(if (informer != null) 10.dp else 0.dp)
     ) {
-        Column(
+        Row(
             modifier = Modifier
-                .weight(1f)
-                .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = task.title,
-                style = FinanceTypography.label1,
-                color = FinanceTheme.colors.textDefault,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            task.description?.takeIf { it.isNotBlank() }?.let {
-                Spacer(Modifier.height(4.dp))
-                Text(text = it, style = FinanceTypography.body2, color = FinanceTheme.colors.textSoft)
-            }
-            task.tag?.takeIf { it.isNotBlank() }?.let {
-                Spacer(Modifier.height(8.dp))
-                Tag(text = it, scheme = TagColorScheme.INFO)
-            }
-            taskInformer(task)?.let { informer ->
-                Spacer(Modifier.height(8.dp))
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(Radius.md))
-                        .background(FinanceTheme.colors.infoSoft)
-                        .padding(Spacing.sm)
-                ) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(vertical = 12.dp)
+                    .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = stringResource(informer.titleRes),
+                        text = task.title,
                         style = FinanceTypography.label1,
-                        color = FinanceTheme.colors.textDefault
+                        color = FinanceTheme.colors.textDefault,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = stringResource(informer.descriptionRes),
-                        style = FinanceTypography.body2,
-                        color = FinanceTheme.colors.textSoft
-                    )
+                    task.description?.takeIf { it.isNotBlank() }?.let {
+                        Text(
+                            text = it,
+                            style = FinanceTypography.body2,
+                            color = FinanceTheme.colors.textSoft,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+                task.tag?.takeIf { it.isNotBlank() }?.let {
+                    Tag(text = it, scheme = TagColorScheme.INFO)
                 }
             }
+            Spacer(modifier = Modifier.width(12.dp))
+            Box(
+                modifier = Modifier.padding(vertical = 20.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Checkbox(
+                    selected = if (selectionMode) selected else task.isDone,
+                    onClick = onCheckboxClick
+                )
+            }
         }
-        Spacer(modifier = Modifier.width(8.dp))
-        Checkbox(
-            selected = if (selectionMode) selected else task.isDone,
-            onClick = onCheckboxClick
-        )
+        informer?.let {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp)
+                    .clip(RoundedCornerShape(Radius.btn))
+                    .background(FinanceTheme.colors.warningSoft)
+                    .padding(Spacing.md)
+            ) {
+                Text(
+                    text = stringResource(it.titleRes),
+                    style = FinanceTypography.label1,
+                    color = FinanceTheme.colors.textDefault
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(it.descriptionRes),
+                    style = FinanceTypography.body2,
+                    color = FinanceTheme.colors.textSoft
+                )
+            }
+        }
     }
 }
 
@@ -355,66 +336,7 @@ private fun BulkActions(
     }
 }
 
-@Composable
-private fun TaskFormSheet(
-    isOpen: Boolean,
-    titleRes: Int,
-    title: String,
-    description: String,
-    tag: String,
-    statusIndex: Int,
-    onTitleChange: (String) -> Unit,
-    onDescriptionChange: (String) -> Unit,
-    onTagChange: (String) -> Unit,
-    onStatusSelect: (Int) -> Unit,
-    onSave: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    UniversalBottomSheet(
-        isOpen = isOpen,
-        onDismiss = onDismiss,
-        title = stringResource(titleRes)
-    ) {
-        AppTextField(
-            value = title,
-            onValueChange = onTitleChange,
-            label = stringResource(R.string.tasks_title_label)
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        AppTextField(
-            value = description,
-            onValueChange = onDescriptionChange,
-            label = stringResource(R.string.tasks_description_label)
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        AppTextField(
-            value = tag,
-            onValueChange = onTagChange,
-            label = stringResource(R.string.tasks_tag_label)
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        SegmentedControl(
-            segments = taskStatusOrder.map { Segment(label = statusLabel(it)) },
-            selectedIndex = statusIndex,
-            onSelect = onStatusSelect
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(
-                onClick = onDismiss,
-                size = ButtonSize.M,
-                variant = ButtonVariant.SECONDARY,
-                modifier = Modifier.weight(1f)
-            ) { Text(stringResource(R.string.tasks_cancel_button)) }
-            Button(
-                onClick = onSave,
-                size = ButtonSize.M,
-                enabled = title.isNotBlank(),
-                modifier = Modifier.weight(1f)
-            ) { Text(stringResource(R.string.tasks_save_button)) }
-        }
-    }
-}
+
 
 @Composable
 private fun TaskMoveSheet(

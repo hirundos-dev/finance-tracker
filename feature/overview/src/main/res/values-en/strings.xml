@@ -25,9 +25,11 @@
     <string name="overview_tile_smart_spending_empty">No transactions yet</string>
     <string name="overview_active_tasks">Active tasks</string>
     <plurals name="overview_tasks_in_progress">
-        <item quantity="one">task in progress</item>
-        <item quantity="other">tasks in progress</item>
+        <item quantity="one">%d task in progress</item>
+        <item quantity="other">%d tasks in progress</item>
     </plurals>
+    <string name="overview_tasks_empty">No tasks yet</string>
+    <string name="overview_tasks_take_new">No tasks in progress, pick a new one</string>
     <string name="overview_upcoming_events">Upcoming events</string>
     <string name="overview_upcoming_events_subtitle">Plan for %1$s</string>
 

@@ -29,11 +29,13 @@
     <string name="overview_tile_smart_spending_empty">Пока нет операций</string>
     <string name="overview_active_tasks">Активные задачи</string>
     <plurals name="overview_tasks_in_progress">
-        <item quantity="one">задача в процессе</item>
-        <item quantity="few">задачи в процессе</item>
-        <item quantity="many">задач в процессе</item>
-        <item quantity="other">задач в процессе</item>
+        <item quantity="one">%d задача в работе</item>
+        <item quantity="few">%d задачи в работе</item>
+        <item quantity="many">%d задач в работе</item>
+        <item quantity="other">%d задач в работе</item>
     </plurals>
+    <string name="overview_tasks_empty">Задач пока нет</string>
+    <string name="overview_tasks_take_new">Задач нет, можно взять новые</string>
     <string name="overview_upcoming_events">Ближайшие события</string>
     <string name="overview_upcoming_events_subtitle">План на %1$s</string>
 
