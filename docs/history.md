@@ -1,3 +1,14 @@
+### 2026-11-28 — docs: финальный прогон после второго fix-pass
+
+| | |
+|---|---|
+| 🔍 Root Cause | Требовалось подтвердить, что правки по второму ревью не сломали сборку, границы модулей и миграции. |
+| 🔧 Fix | Код не менялся. Полный набор команд повторён одной invocation с `--rerun`. |
+| 📡 Blast Zone | `testDebugUnitTest`, `checkModuleBoundaries`, `compileDebugKotlin`, `assembleDebug`, `:core:data:connectedDebugAndroidTest`, эмулятор `Pixel_10` / Android 17. |
+| 🧪 Тесты и сборка | `./gradlew.bat testDebugUnitTest checkModuleBoundaries compileDebugKotlin assembleDebug :core:data:connectedDebugAndroidTest --rerun` → BUILD SUCCESSFUL, exit 0; `Finished 83 tests on Pixel_10`, 0 провалов; `:checkModuleBoundaries` выполнен. APK установлен, легаси-тег визуально подтверждён чипом в форме задачи. |
+| ⚠️ Risks | Figma Desktop Bridge по-прежнему не подключён; 4-й подзаголовок карточки и список тегов по макету не сверены напрямую. Модель не принимает изображения — визуальные выводы сделаны по UI-иерархии `uiautomator`. |
+| ✅ How to Verify | 1) Лог `final-review2-suite.log`: `BUILD SUCCESSFUL`, `EXIT=0`. 2) В логе есть `:checkModuleBoundaries` и `Finished 83 tests`. 3) Форма задачи с легаси-тегом показывает оба чипа. |
+
 ### 2026-11-28 — fix: устранить findings повторного ревью
 
 | | |
