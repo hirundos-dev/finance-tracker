@@ -6,13 +6,8 @@ import java.util.Locale
 
 class MerchantPresetsTest {
 
-    @Test
-    fun preset_keys_are_exactly_the_available_logo_keys() {
-        merchantPresets.map { it.presetKey }.toSet() shouldBe setOf(
-            "avito", "detskiy_mir", "dodo_pizza", "fix_price", "fns",
-            "krasnoeibeloe", "ozon", "pyaterochka", "sportmaster", "vkusno_i_tochka"
-        )
-    }
+    // Паритет ключей с наборами merchant_*.webp проверяет MerchantLogoCatalogTest
+    // в :core:ui — там список логотипов первичен, а не скопирован вручную здесь.
 
     @Test
     fun every_preset_has_name_and_keywords() {

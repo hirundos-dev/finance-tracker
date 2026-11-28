@@ -1,3 +1,14 @@
+### 2026-11-28 — test: убрать устаревшую проверку списка ключей мерчантов
+
+| | |
+|---|---|
+| 🔍 Root Cause | `MerchantPresetsTest.preset_keys_are_exactly_the_available_logo_keys` жёстко ожидал 10 ключей, а Task 2 добавил 12 логотипов — полный прогон `testDebugUnitTest` падал на 111-м тесте. Паритет ключей с ресурсами уже проверяет `MerchantLogoCatalogTest` в `:core:ui`, где список логотипов первичен. |
+| 🔧 Fix | Удалена дублирующая проверка с захардкоженным списком; оставлены тесты на непустые имена/ключевые слова и уникальность ключевых слов. Ни production-код, ни данные не менялись. |
+| 📡 Blast Zone | Только `core/data/src/test/.../MerchantPresetsTest.kt`. `:core:ui:MerchantLogoCatalogTest` остаётся единственным авторитетным местом паритета ключей; миграция 26→27 и засев не тронуты. |
+| 🧪 Тесты и сборка | RED: `:core:data:testDebugUnitTest` — 111 tests, 1 failed (`expected 10 keys, was 22`). GREEN: `:core:data:testDebugUnitTest --rerun :core:ui:testDebugUnitTest --rerun` → BUILD SUCCESSFUL, exit 0. |
+| ⚠️ Risks | Утрачена проверка точного состава ключей внутри `:core:data` в изоляции от `:core:ui`; это покрывается `:core:ui` тестом и instrumented-тестами миграции (82/82). Других рисков не найдено. |
+| ✅ How to Verify | 1) `./gradlew.bat :core:data:testDebugUnitTest --rerun :core:ui:testDebugUnitTest --rerun`. 2) Полный `testDebugUnitTest` в финальном прогоне Task 7. |
+
 ### 2026-11-28 — fix: имя предустановленного мерчанта редактируется в форме
 
 | | |
