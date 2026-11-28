@@ -8,6 +8,7 @@ import android.hardware.SensorManager
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.marle.feature.settings.R
+import com.example.marle.data.CashbackRepository
 import com.example.marle.data.CategoryRepository
 import com.example.marle.data.MerchantRepository
 import com.example.marle.data.UserPreferencesRepository
@@ -34,6 +35,7 @@ class SettingsViewModel @Inject constructor(
     private val userPreferencesRepository: UserPreferencesRepository,
     private val categoryRepository: CategoryRepository,
     private val merchantRepository: MerchantRepository,
+    private val cashbackRepository: CashbackRepository,
     @ApplicationContext private val context: Context,
     private val eventHelper: EventHelper
 ) : ViewModel() {
@@ -67,6 +69,14 @@ class SettingsViewModel @Inject constructor(
         )
 
     val merchantsCount: StateFlow<Int> = merchantRepository.observeAll()
+        .map { it.size }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = 0
+        )
+
+    val cashbackCategoriesCount: StateFlow<Int> = cashbackRepository.observeCategories()
         .map { it.size }
         .stateIn(
             scope = viewModelScope,

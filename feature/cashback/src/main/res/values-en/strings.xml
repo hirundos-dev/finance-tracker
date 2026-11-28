@@ -8,6 +8,12 @@
     <string name="cashback_add_title">Cashback</string>
     <string name="cashback_add_bank">Add bank</string>
     <string name="cashback_add_category">Add category</string>
+    <string name="cashback_categories_title">Cashback categories</string>
+    <string name="cashback_categories_search_placeholder">Category name</string>
+    <string name="cashback_categories_empty_title">No categories yet</string>
+    <string name="cashback_categories_empty_hint">Add a category to set up cashback</string>
+    <string name="cashback_categories_new_title">New category</string>
+    <string name="cashback_categories_edit_title">Cashback category</string>
     <string name="cashback_edit_category">Icon and color</string>
     <string name="cashback_save">Save</string>
     <string name="cashback_cancel">Cancel</string>

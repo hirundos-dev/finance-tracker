@@ -4,6 +4,8 @@ import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import com.example.marle.data.CashbackCategory
+import com.example.marle.data.CashbackRepository
 import com.example.marle.data.CategoryRepository
 import com.example.marle.data.Merchant
 import com.example.marle.data.MerchantRepository
@@ -40,6 +42,7 @@ class SettingsViewModelTest {
     private lateinit var repository: UserPreferencesRepository
     private lateinit var categoryRepository: CategoryRepository
     private lateinit var merchantRepository: MerchantRepository
+    private lateinit var cashbackRepository: CashbackRepository
     private lateinit var context: Context
     private lateinit var eventHelper: EventHelper
     private lateinit var viewModel: SettingsViewModel
@@ -50,6 +53,13 @@ class SettingsViewModelTest {
         repository = mockk(relaxed = true)
         categoryRepository = mockk(relaxed = true)
         merchantRepository = mockk(relaxed = true)
+        cashbackRepository = mockk(relaxed = true)
+        every { cashbackRepository.observeCategories() } returns flowOf(
+            listOf(
+                CashbackCategory(id = 1, name = "Все траты", presetKey = "all"),
+                CashbackCategory(id = 2, name = "Продукты", presetKey = "groceries")
+            )
+        )
         every { repository.privacyHideEnabled } returns MutableStateFlow(false)
         every { repository.privacyHintNever } returns MutableStateFlow(false)
         every { merchantRepository.observeAll() } returns flowOf(
@@ -63,7 +73,7 @@ class SettingsViewModelTest {
         every { context.getSystemService(Context.SENSOR_SERVICE) } returns null
         every { context.getString(any()) } returns "stub"
         eventHelper = EventHelper()
-        viewModel = SettingsViewModel(repository, categoryRepository, merchantRepository, context, eventHelper)
+        viewModel = SettingsViewModel(repository, categoryRepository, merchantRepository, cashbackRepository, context, eventHelper)
     }
 
     @After
@@ -84,6 +94,16 @@ class SettingsViewModelTest {
         runCurrent()
 
         viewModel.merchantsCount.value shouldBe 3
+
+        job.cancel()
+    }
+
+    @Test
+    fun `cashbackCategoriesCount reflects cashback repository state`() = runTest {
+        val job = launch { viewModel.cashbackCategoriesCount.collect { } }
+        runCurrent()
+
+        viewModel.cashbackCategoriesCount.value shouldBe 2
 
         job.cancel()
     }
@@ -117,7 +137,7 @@ class SettingsViewModelTest {
     fun `privacyHideEnabled reflects repository state`() = runTest {
         val stateFlow = MutableStateFlow(false)
         every { repository.privacyHideEnabled } returns stateFlow
-        val vm = SettingsViewModel(repository, categoryRepository, merchantRepository, context, eventHelper)
+        val vm = SettingsViewModel(repository, categoryRepository, merchantRepository, cashbackRepository, context, eventHelper)
 
         val job = launch { vm.privacyHideEnabled.collect { } }
         runCurrent()
@@ -151,7 +171,7 @@ class SettingsViewModelTest {
         every { sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY) } returns mockk<Sensor>(relaxed = true)
         val stateFlow = MutableStateFlow(false)
         every { repository.privacyHideEnabled } returns stateFlow
-        val vm = SettingsViewModel(repository, categoryRepository, merchantRepository, context, eventHelper)
+        val vm = SettingsViewModel(repository, categoryRepository, merchantRepository, cashbackRepository, context, eventHelper)
 
         vm.onAppBackgrounded()
         stateFlow.value = true
@@ -176,7 +196,7 @@ class SettingsViewModelTest {
         every { sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY) } returns mockk<Sensor>(relaxed = true)
         val stateFlow = MutableStateFlow(false)
         every { repository.privacyHideEnabled } returns stateFlow
-        val vm = SettingsViewModel(repository, categoryRepository, merchantRepository, context, eventHelper)
+        val vm = SettingsViewModel(repository, categoryRepository, merchantRepository, cashbackRepository, context, eventHelper)
 
         vm.onAppForegrounded()
         stateFlow.value = true

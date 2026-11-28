@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Archive
+import androidx.compose.material.icons.rounded.CardGiftcard
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.CurrencyExchange
@@ -59,7 +60,8 @@ private val BackupDateFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 @Composable
 fun SettingsScreen(
     navController: NavController,
-    settingsViewModel: SettingsViewModel
+    settingsViewModel: SettingsViewModel,
+    cashbackCategoriesCount: Int = 0
 ) {
     val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
     val themeMode by settingsViewModel.themeMode.collectAsStateWithLifecycle()
@@ -77,6 +79,7 @@ fun SettingsScreen(
         currency = currency,
         lastBackupAtEpochDay = lastBackupAtEpochDay,
         categoriesCount = categoriesCount,
+        cashbackCategoriesCount = cashbackCategoriesCount,
         merchantsCount = merchantsCount,
         appVersion = settingsViewModel.appVersion,
         onPrivacyHideToggle = { settingsViewModel.setPrivacyHideEnabled(!privacyHideEnabled) }
@@ -93,6 +96,7 @@ private fun SettingsScreenContent(
     currency: Currency,
     lastBackupAtEpochDay: Long,
     categoriesCount: Int,
+    cashbackCategoriesCount: Int,
     merchantsCount: Int,
     appVersion: String,
     onPrivacyHideToggle: () -> Unit
@@ -195,6 +199,16 @@ private fun SettingsScreenContent(
                         onClick = { navController.navigate(Screen.Categories.route) }
                     )
                     SettingsRow(
+                        title = stringResource(R.string.settings_row_cashback_categories),
+                        subtitle = pluralStringResource(
+                            R.plurals.settings_cashback_categories_count,
+                            cashbackCategoriesCount,
+                            cashbackCategoriesCount
+                        ),
+                        icon = Icons.Rounded.CardGiftcard,
+                        onClick = { navController.navigate(Screen.CashbackCategories.route) }
+                    )
+                    SettingsRow(
                         title = stringResource(R.string.settings_row_merchants),
                         subtitle = pluralStringResource(
                             R.plurals.settings_merchants_count,
@@ -252,6 +266,7 @@ private fun SettingsScreenPreview() {
             currency = Currency.RUB,
             lastBackupAtEpochDay = LocalDate.of(2026, 11, 8).toEpochDay(),
             categoriesCount = 15,
+            cashbackCategoriesCount = 11,
             merchantsCount = 8,
             appVersion = "1.0",
             onPrivacyHideToggle = {}

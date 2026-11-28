@@ -9,6 +9,12 @@
     <string name="cashback_add_title">Кешбэк</string>
     <string name="cashback_add_bank">Добавить банк</string>
     <string name="cashback_add_category">Добавить категорию</string>
+    <string name="cashback_categories_title">Категории кешбека</string>
+    <string name="cashback_categories_search_placeholder">Название категории</string>
+    <string name="cashback_categories_empty_title">Категорий пока нет</string>
+    <string name="cashback_categories_empty_hint">Добавьте категорию, чтобы настроить кешбэк</string>
+    <string name="cashback_categories_new_title">Новая категория</string>
+    <string name="cashback_categories_edit_title">Категория кешбека</string>
     <string name="cashback_edit_category">Иконка и цвет</string>
     <string name="cashback_save">Сохранить</string>
     <string name="cashback_cancel">Отмена</string>

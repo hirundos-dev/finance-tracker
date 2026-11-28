@@ -17,6 +17,8 @@ import com.example.marle.feature.goals.GoalsScreen
 
 import com.example.marle.feature.cashback.AddCashbackScreen
 import com.example.marle.feature.cashback.CashbackScreen
+import com.example.marle.feature.cashback.CashbackCategoriesScreen
+import com.example.marle.feature.cashback.CashbackCategoryFormScreen
 
 import com.example.marle.feature.overview.Dashboard
 import com.example.marle.feature.overview.OverviewScreen
@@ -120,9 +122,12 @@ fun MarleNavGraph(
         }
 
         composable(Screen.Settings.route) {
+            val cashbackCategoriesCount by settingsViewModel.cashbackCategoriesCount
+                .collectAsStateWithLifecycle()
             SettingsScreen(
                 navController = navController,
-                settingsViewModel = settingsViewModel
+                settingsViewModel = settingsViewModel,
+                cashbackCategoriesCount = cashbackCategoriesCount
             )
         }
 
@@ -213,6 +218,26 @@ fun MarleNavGraph(
                     navController = navController,
                     viewModel = cashbackViewModel
                 )
+
+                MarleDestination.CASHBACK_CATEGORIES -> CashbackCategoriesScreen(
+                    navController = navController,
+                    viewModel = cashbackViewModel
+                )
+
+                MarleDestination.ADD_CASHBACK_CATEGORY -> CashbackCategoryFormScreen(
+                    categoryId = null,
+                    viewModel = cashbackViewModel,
+                    navController = navController
+                )
+
+                MarleDestination.EDIT_CASHBACK_CATEGORY -> {
+                    val id = backStackEntry.arguments?.getLong("id") ?: return@marleScreens
+                    CashbackCategoryFormScreen(
+                        categoryId = id,
+                        viewModel = cashbackViewModel,
+                        navController = navController
+                    )
+                }
 
                 MarleDestination.CATEGORY_TRANSACTIONS -> {
                     val name = backStackEntry.arguments?.getString("name") ?: ""

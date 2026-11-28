@@ -13,6 +13,11 @@
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d items</item>
     </plurals>
+    <string name="settings_row_cashback_categories">Cashback categories</string>
+    <plurals name="settings_cashback_categories_count">
+        <item quantity="one">%1$d category</item>
+        <item quantity="other">%1$d categories</item>
+    </plurals>
     <string name="settings_row_merchants">Merchants</string>
     <plurals name="settings_merchants_count">
         <item quantity="one">%1$d merchant</item>

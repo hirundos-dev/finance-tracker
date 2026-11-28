@@ -15,6 +15,13 @@
         <item quantity="many">%1$d элементов</item>
         <item quantity="other">%1$d элемента</item>
     </plurals>
+    <string name="settings_row_cashback_categories">Категории кешбека</string>
+    <plurals name="settings_cashback_categories_count">
+        <item quantity="one">%1$d категория</item>
+        <item quantity="few">%1$d категории</item>
+        <item quantity="many">%1$d категорий</item>
+        <item quantity="other">%1$d категории</item>
+    </plurals>
     <string name="settings_row_merchants">Мерчанты</string>
     <plurals name="settings_merchants_count">
         <item quantity="one">%1$d мерчант</item>

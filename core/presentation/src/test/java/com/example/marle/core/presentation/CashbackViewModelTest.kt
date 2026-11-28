@@ -97,6 +97,13 @@ class CashbackViewModelTest {
     }
 
     @Test
+    fun `getCategory reads the category from repository`() = runTest {
+        coEvery { repository.getCategory(1L) } returns groceries
+
+        viewModel.getCategory(1L) shouldBe groceries
+    }
+
+    @Test
     fun `selectedGroups builds groups of the current month on start`() = runTest {
         viewModel.selectedGroups.test {
             awaitItem() shouldBe buildCashbackGroups(currentRows)

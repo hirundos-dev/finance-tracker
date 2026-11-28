@@ -1,3 +1,14 @@
+### 2026-11-28 — feat: редактор категорий кешбека в настройках
+
+| | |
+|---|---|
+| 🔍 Root Cause | Категории кешбека можно было только выбирать в визарде и править иконку/цвет, но нельзя было зайти в сущность и изменить имя; отдельной строки «Категории кешбека» в настройках не было. |
+| 🔧 Fix | Добавлены экраны `CashbackCategoriesScreen` (список с поиском, удалением только для своих, «Все траты» первая из потока `CashbackViewModel.categories`) и `CashbackCategoryFormScreen` (имя, `VisualSelectionRow`, «Сохранить», удаление). Имя редактируется и у предустановки: `updateCategory` сам ставит `isCustom = true` при изменении имени, сохраняя `presetKey`. Создание закрывает форму только после появления категории в потоке (дубликат не теряет правки), правка — только при `true` от ViewModel. В настройках добавлена строка «Категории кешбека» со счётчиком между «Категориями» и «Мерчантами»; маршруты `cashback_categories`, `add_cashback_category`, `edit_cashback_category/{id}` зарегистрированы в реестре `MarleDestination`. |
+| 📡 Blast Zone | `Screen.kt`, `MarleDestination`, `NavGraph`, `SettingsViewModel`/`SettingsScreen`, `CashbackViewModel`, строки RU/EN, два новых экрана в `:feature:cashback`. `SettingsViewModel` получил шестой параметр `CashbackRepository` — обновлены его тесты. Существующие экраны кешбэка и визард не менялись; БД и миграции не тронуты. |
+| 🧪 Тесты и сборка | RED: `:app:testDebugUnitTest --tests '*NavigationTest*'` → `Unresolved reference 'CashbackCategories'/'AddCashbackCategory'/'EditCashbackCategory'/'EDIT_CASHBACK_CATEGORY'`. GREEN: `:feature:cashback:compileDebugKotlin :feature:settings:compileDebugKotlin :core:presentation:compileDebugKotlin :app:compileDebugKotlin` и тесты `*NavigationTest*`, `*SettingsViewModelTest*`, `*CashbackViewModelTest*` → BUILD SUCCESSFUL. |
+| ⚠️ Risks | Визуально экраны на эмуляторе не проверялись — подтверждена компиляция и контракт навигации. `addCustomCategory` остался fire-and-forget: форма закрывается по потоку категорий, поэтому при очень медленной БД возможна задержка. Переименованную предустановку можно удалить — принятый побочный эффект единого правила имени. |
+| ✅ How to Verify | 1) Настройки → «Категории кешбека» → первая «Все траты», тап открывает форму. 2) Смена имени предустановки и «Сохранить» → новое имя в списке, визарде и виджете; логотип остаётся. 3) Дубликат имени не закрывает форму и показывает предупреждение. |
+
 ### 2026-11-28 — refactor: круг — форма иконки/картинки по умолчанию
 
 | | |

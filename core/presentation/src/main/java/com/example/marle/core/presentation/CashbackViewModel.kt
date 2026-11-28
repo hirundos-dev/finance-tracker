@@ -134,6 +134,9 @@ class CashbackViewModel @Inject constructor(
         }
     }
 
+    /** Категория для формы правки: чтение из БД, а не из потока списка. */
+    suspend fun getCategory(id: Long): CashbackCategory? = repository.getCategory(id)
+
     fun addCustomCategory(name: String, iconName: String, colorIndex: Int, imageUri: Uri? = null) {
         val trimmed = name.trim()
         if (trimmed.isEmpty()) return
