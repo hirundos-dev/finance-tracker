@@ -50,7 +50,6 @@ import com.example.marle.core.ui.components.ModalCardAction
 import com.example.marle.core.ui.components.ModalHero
 import com.example.marle.core.ui.components.VisualSelectionRow
 import com.example.marle.core.ui.haptics.LocalHaptics
-import com.example.marle.core.ui.merchantLabel
 import com.example.marle.core.ui.openVisualPicker
 import com.example.marle.core.ui.rememberVisualSelectionResult
 import com.example.marle.data.Merchant
@@ -144,9 +143,6 @@ private fun MerchantFormScreenContent(
         filledForMerchantId = current.id
     }
 
-    val isPreset = merchant != null && !merchant.isCustom
-    val presetLabel = if (merchant != null) merchantLabel(merchant) else ""
-
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
         topBar = {
@@ -195,9 +191,9 @@ private fun MerchantFormScreenContent(
                                         pickedImageUri == null && imagePath.isEmpty() && current.imagePath.isNotEmpty()
                                     onSave(
                                         current.copy(
-                                            // У предустановки каноническое имя не меняется —
-                                            // пользователь правит только ключевые слова и оформление.
-                                            name = if (current.isCustom) name.trim() else current.name,
+                                            // ViewModel сам помечает переименованную предустановку
+                                            // как свою, сохраняя presetKey для подписи и логотипа.
+                                            name = name.trim(),
                                             keywords = keywords,
                                             iconName = selectedIconName,
                                             colorIndex = selectedColorIndex,
@@ -212,7 +208,7 @@ private fun MerchantFormScreenContent(
                         },
                         size = ButtonSize.L,
                         variant = ButtonVariant.PRIMARY,
-                        enabled = isPreset || name.isNotBlank()
+                        enabled = name.isNotBlank()
                     ) { Text(stringResource(CoreUiR.string.save)) }
                 },
                 secondaryButton = {
@@ -235,12 +231,11 @@ private fun MerchantFormScreenContent(
                 .verticalScroll(rememberScrollState())
         ) {
             AppTextField(
-                value = if (isPreset) presetLabel else name,
+                value = name,
                 onValueChange = { name = it },
                 label = stringResource(R.string.merchant_form_name_label),
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                enabled = !isPreset
+                singleLine = true
             )
 
             Spacer(modifier = Modifier.height(12.dp))
