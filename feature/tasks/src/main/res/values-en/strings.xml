@@ -6,6 +6,7 @@
     <string name="tasks_title_label">Name</string>
     <string name="tasks_description_label">Description</string>
     <string name="tasks_tag_label">Tag</string>
+    <string name="tasks_new_tag_label">New tag</string>
     <string name="tasks_status_label">Status</string>
     <string name="tasks_informer_in_progress_title">Stuck in progress</string>
     <string name="tasks_informer_in_progress_description">14 days in progress already. Consider finishing or reviewing this task.</string>

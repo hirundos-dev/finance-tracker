@@ -1,3 +1,14 @@
+### 2026-11-30 — feat: плюсик своего тега и статус «Сделать» в форме задачи
+
+| | |
+|---|---|
+| 🔍 Root Cause | Figma `Palka UI` / `7379:86251` «Новая задача» задаёт icon-only плюсик сразу после чипа «Важно» и выбранный статус «Сделать». В `TaskFormScreen` плюсика не было, а `statusIndex` инициализировался нулём → выбран «В процессе», хотя модель `Task.status` по умолчанию `TODO`. |
+| 🔧 Fix | В строке «Тег» добавлен `AddTagChip` (40×40、`neutralMuted` `#e5e5e5`、`Radius.md`、`Icons.Rounded.Add`, как плюсик категорий), открывающий `AppTextField` для своего тега; введённый текст через `onValueChange = { tag = it }` сразу становится выбранным тегом и чипом (легаси-тег по-прежнему сохраняется `taskFormTagOptions`). Статус новой задачи инициализируется `taskStatusOrder.indexOf(TaskStatus.TODO)`. Добавлены строки `tasks_new_tag_label` (ru/en). Редактирование существующей задачи не изменилось. |
+| 📡 Blast Zone | Только `feature/tasks`: `TaskFormScreen.kt`, `values/strings.xml`, `values-en/strings.xml`, новый `TaskFormInlineTagTest`. `core/ui`, модель `Task`, БД, репозитории и навигация не тронуты; общие компоненты переиспользованы без изменений. |
+| 🧪 Тесты и сборка | RED: два новых теста упали (`TaskFormInlineTagTest`, `2 tests completed, 2 failed`, `task-form-red.log`). GREEN: `:feature:tasks:testDebugUnitTest` BUILD SUCCESSFUL (`task-form-green.log`). Полный прогон `testDebugUnitTest checkModuleBoundaries compileDebugKotlin assembleDebug` → BUILD SUCCESSFUL, EXIT=0, `Границы модулей соблюдены: 15 модулей` (`task-form-suite.log`). |
+| ⚠️ Risks | Тест структурный (проверяет проводку в исходнике), а не Compose-клики: в `feature:tasks` нет compose-test зависимостей, добавлять их без обсуждения нельзя. Блок «Срок» из макета не реализован — это отдельная задача с миграцией БД и форматом бэкапа. Фон экрана `#fafafa` в макете против `#f5f5f5` в токене не менялся: правка токена затронула бы все экраны. |
+| ✅ How to Verify | 1) Логи `task-form-red.log` / `task-form-green.log`: RED → GREEN. 2) Лог `task-form-suite.log`: BUILD SUCCESSFUL, EXIT=0, границы модулей соблюдены. 3) Открыть «Новая задача»: выбран «Сделать», тап по плюсику после «Важно» открывает поле «Новый тег», введённое значение сохраняется в задаче. |
+
 ### 2026-11-30 — fix: вернуть плюсик новой категории на экран добавления операции
 
 | | |
