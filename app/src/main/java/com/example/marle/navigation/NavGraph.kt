@@ -139,6 +139,7 @@ fun MarleNavGraph(
                 MarleDestination.ADD_TRANSACTION -> AddTransaction(
                     financeViewModel = viewModel,
                     categoriesViewModel = categoriesViewModel,
+                    onAddCategory = { navController.navigate(Screen.AddCategory.route) },
                     onSaved = { navController.popBackStack() }
                 )
 

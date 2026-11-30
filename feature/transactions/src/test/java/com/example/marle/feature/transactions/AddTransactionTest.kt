@@ -3,9 +3,20 @@ package com.example.marle.feature.transactions
 import com.example.marle.core.common.toMinorUnits
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import org.junit.Test
 
 class AddTransactionTest {
+
+    @Test
+    fun `add transaction wires add-category chip after category chips`() {
+        val source = java.io.File("src/main/java/com/example/marle/feature/transactions/AddTransaction.kt").readText()
+        val content = source.substring(source.indexOf("private fun AddTransactionContent("))
+        val signature = content.substringBefore("{")
+
+        signature shouldContain "onAddCategory: () -> Unit"
+        (content.indexOf("AddCategoryChip") > content.indexOf("ChipFlow(")) shouldBe true
+    }
 
     // ---- evaluateExpression ----
 

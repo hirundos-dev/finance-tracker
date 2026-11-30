@@ -215,7 +215,8 @@ fun <T> ChipFlow(
     selectedItem: T?,
     onItemClick: (T) -> Unit,
     modifier: Modifier = Modifier,
-    textMapper: (T) -> String = { it.toString() }
+    textMapper: (T) -> String = { it.toString() },
+    trailingContent: @Composable () -> Unit = {}
 ) {
     ChipsBar(
         modifier = modifier.fillMaxWidth(),
@@ -229,6 +230,7 @@ fun <T> ChipFlow(
                 onClick = { onItemClick(item) }
             )
         }
+        trailingContent()
     }
 }
 

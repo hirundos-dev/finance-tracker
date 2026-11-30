@@ -1,3 +1,14 @@
+### 2026-11-30 — fix: вернуть плюсик новой категории на экран добавления операции
+
+| | |
+|---|---|
+| 🔍 Root Cause | `AddTransactionContent` отображал только `ChipFlow` категорий и не имел обработчика `onAddCategory`: плюсик добавления новой категории на экране «Новая запись» отсутствовал (`git log -S 'AddIcon' -- '*AddTransaction*'` пуст). Figma `Palka UI` задаёт icon-only чип 40×40, `#e5e5e5`, тёмный `Add` — после чипов категорий. |
+| 🔧 Fix | `ChipFlow` получил необязательный `trailingContent` (по умолчанию пустой); `AddTransaction`/`AddTransactionContent` пробрасывают `onAddCategory`; после чипов рисуется `AddCategoryChip` 40×40 с `neutralMuted` (`#e5e5e5`), `Radius.md`, `Icons.Rounded.Add` и `contentDescription = Добавить`; `NavGraph` ведёт на `Screen.AddCategory.route`. Остальной UI не тронут. |
+| 📡 Blast Zone | `core/ui` (`ChipFlow` — новый параметр с дефолтом, остальные вызывающие не меняются), `feature/transactions` (экран + превью + тест), `app` (один вызов в `NavGraph`). `Chip`, `ChipsBar`, репозитории и БД не тронуты. |
+| 🧪 Тесты и сборка | RED: новый тест в `AddTransactionTest` упал (`17 tests completed, 1 failed`, `add-plus-red.log`). GREEN: `:feature:transactions:testDebugUnitTest` BUILD SUCCESSFUL (`add-plus-green.log`). Полный прогон `testDebugUnitTest checkModuleBoundaries compileDebugKotlin assembleDebug :core:data:connectedDebugAndroidTest --rerun` → BUILD SUCCESSFUL, EXIT=0, `Границы модулей соблюдены: 15 модулей`, `Finished 85 tests on Pixel_10(AVD) - 17` (`add-plus-suite.log`). |
+| ⚠️ Risks | Тест структурный (проверяет наличие и порядок проводки в исходнике), а не Compose-кликов: в `feature:transactions` нет compose-test зависимостей, добавить их без обсуждения нельзя. Живой клик проверен вручную на эмуляторе: дамп UI показал «Доход», «234» и «Добавить» на экране «Новая запись», тап открыл «Новая категория». contentDescription — «Добавить» (общая строка `core:ui`), а не «Добавить категорию». |
+| ✅ How to Verify | 1) Логи `add-plus-red.log` / `add-plus-green.log`: RED → GREEN. 2) Лог `add-plus-suite.log`: BUILD SUCCESSFUL, EXIT=0, 85 instrumented-тестов. 3) На эмуляторе открыть «Новая запись», тапнуть плюсик после чипов → форма «Новая категория». |
+
 ### 2026-11-30 — fix: вернуть предустановленную категорию «Доход» миграцией 27→28
 
 | | |
