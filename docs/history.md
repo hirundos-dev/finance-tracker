@@ -1,3 +1,14 @@
+### 2026-11-30 — fix: вернуть предустановленную категорию «Доход» миграцией 27→28
+
+| | |
+|---|---|
+| 🔍 Root Cause | `BackupRestoreRepositoryImpl.replaceAll()` вызывает `categoryRepository.clearAll()` и вставляет только категории из бэкапа. Если в файле не было «Дохода», предустановленная категория исчезала навсегда: UI запрещает удалять `isDefault=1`, а нового засева после restore нет. Выгрузка БД с `user_version=27` подтвердила: `categories` содержала только пользовательскую `('234','EXPENSE',0)`, доходов — 0. |
+| 🔧 Fix | Версия БД 27→28, миграция `MIGRATION_27_28` вставляет «Доход» (`INCOME`, `isDefault=1`, `TrendingUp`, `colorIndex=0`) через `INSERT ... SELECT ... WHERE NOT EXISTS`, если нет категории с таким именем и нет другого предустановленного дохода. Миграция зарегистрирована в `allMigrations()`; экспортирована схема `28.json`. |
+| 📡 Blast Zone | `:core:data` — `FinanceDatabase` и instrumented-тесты миграций. Сигнатуры репозиториев, UI, навигация и бизнес-логика не тронуты. Схема 28 идентична 27 (только данные), поэтому все предыдущие миграции и свежая установка работают как прежде. |
+| 🧪 Тесты и сборка | RED: два теста в `MigrationTest` упали с `FileNotFoundException: ...FinanceDatabase/28.json`. GREEN: `:core:data:connectedDebugAndroidTest` с фильтром `MigrationTest` → `Finished 28 tests`, BUILD SUCCESSFUL, exit 0. Полный прогон `testDebugUnitTest checkModuleBoundaries compileDebugKotlin assembleDebug` → BUILD SUCCESSFUL, exit 0; `:checkModuleBoundaries` выполнен. |
+| ⚠️ Risks | Миграция сработает только при обновлении с версии 27; пользователи, у которых уже стоит 28, выгоду не получат (но у них «Доход» уже есть). Если пользователь создал категорию с именем «Доход» другого типа, вставка намеренно пропускается из-за unique index на имя — предустановленного дохода в этом случае не будет. Пользовательские категории и переименованный «Доход» не изменяются (покрыто тестами). |
+| ✅ How to Verify | 1) Лог `migration-28-red.log`: оба новых теста упали до правки. 2) Лог `migration-28-green.log`: `Finished 28 tests`, BUILD SUCCESSFUL. 3) Лог `migration28-suite.log`: BUILD SUCCESSFUL, `EXIT=0`, есть `:checkModuleBoundaries`. |
+
 ### 2026-11-28 — docs: финальный прогон после третьего ревью
 
 | | |

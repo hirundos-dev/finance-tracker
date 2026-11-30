@@ -1013,4 +1013,59 @@ class MigrationTest {
         }
         db.close()
     }
+
+    /**
+     * 27 -> 28: после восстановления бэкапа предустановленный «Доход» мог исчезнуть
+     * (clearAll + вставка только категорий из бэкапа). Миграция возвращает его,
+     * не задевая пользовательские категории.
+     */
+    @Test
+    fun migration_27_to_28_restores_missing_default_income() {
+        helper.createDatabase(TEST_DB, 27).apply {
+            execSQL(
+                "INSERT INTO categories(name, keywords, type, isDefault, iconName, colorIndex, imagePath) " +
+                    "VALUES('Мои траты','магазин','EXPENSE',0,'ShoppingBag',1,'')"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 28, true, *FinanceDatabase.allMigrations())
+        db.query("SELECT name, type, isDefault, iconName, colorIndex FROM categories WHERE name = 'Доход'").use { c ->
+            c.moveToNext() shouldBe true
+            c.getString(0) shouldBe "Доход"
+            c.getString(1) shouldBe "INCOME"
+            c.getInt(2) shouldBe 1
+            c.getString(3) shouldBe "TrendingUp"
+            c.getInt(4) shouldBe 0
+            c.moveToNext() shouldBe false
+        }
+        db.query("SELECT name FROM categories").use { c ->
+            val names = mutableListOf<String>()
+            while (c.moveToNext()) names += c.getString(0)
+            names shouldContain "Мои траты"
+            names.size shouldBe 2
+        }
+        db.close()
+    }
+
+    /** Переименованный «Доход» остаётся одним(default-)доходом, без дубликата. */
+    @Test
+    fun migration_27_to_28_keeps_existing_income_category() {
+        helper.createDatabase(TEST_DB, 27).apply {
+            execSQL(
+                "INSERT INTO categories(name, keywords, type, isDefault, iconName, colorIndex, imagePath) " +
+                    "VALUES('Зарплата','оклад','INCOME',1,'TrendingUp',0,'')"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 28, true, *FinanceDatabase.allMigrations())
+        db.query("SELECT name, keywords FROM categories WHERE type = 'INCOME'").use { c ->
+            c.moveToNext() shouldBe true
+            c.getString(0) shouldBe "Зарплата"
+            c.getString(1) shouldBe "оклад"
+            c.moveToNext() shouldBe false
+        }
+        db.close()
+    }
 }
