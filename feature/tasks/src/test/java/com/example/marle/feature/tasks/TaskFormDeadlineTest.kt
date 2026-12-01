@@ -28,6 +28,13 @@ class TaskFormDeadlineTest {
     }
 
     @Test
+    fun `deadline date picker opens sheet fully expanded`() {
+        val sheet = form.substringAfter("if (showDatePicker)")
+
+        sheet shouldContain "skipPartiallyExpanded = true"
+    }
+
+    @Test
     fun `deadline strings exist in both locales`() {
         val ru = File("src/main/res/values/strings.xml").readText()
         val en = File("src/main/res/values-en/strings.xml").readText()

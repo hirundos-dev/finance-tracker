@@ -1,3 +1,14 @@
+### 2026-12-01 — fix: календарь срока задачи открывается развёрнутой шторкой
+
+| | |
+|---|---|
+| 🔍 Root Cause | `UniversalBottomSheet` по умолчанию `skipPartiallyExpanded = false`: календарь срока в форме задачи открывался наполовину, кнопки «Отмена»/«Применить» оказывались ниже видимой области и требовали свайпа вверх. При ручной проверке на эмуляторе без свайпа шторка показывала только дату и сетку дней. |
+| 🔧 Fix | В вызове шторки календаря срока добавлен `skipPartiallyExpanded = true`. Остальные параметры (`isScrollable = false`, `fillMaxHeight = true`) не изменены. |
+| 📡 Blast Zone | Только `feature/tasks`: `TaskFormScreen.kt` и структурный тест в `TaskFormDeadlineTest.kt`. Компонент `core/ui/UniversalBottomSheet` и календарь формы целей не тронуты. |
+| 🧪 Тесты и сборка | RED: новый тест упал (`17 tests completed, 1 failed`, `ux-bg-red.log`). GREEN: `:feature:tasks:testDebugUnitTest` BUILD SUCCESSFUL (`ux-bg-green.log`). Полный прогон `testDebugUnitTest checkModuleBoundaries compileDebugKotlin assembleDebug` → BUILD SUCCESSFUL, EXIT=0 (`ux-bg-suite.log`). На Pixel_10 / Android 17 после тапа по переключателю «Срок» кнопки «Отмена»/«Применить» видны сразу, без свайпа. |
+| ⚠️ Risks | Поведение шторки изменено только в форме задач; в форме целей осталось прежним (полураскрытие). Тест структурный, Compose-клики не покрыты: compose-test зависимостей в `feature:tasks` нет. |
+| ✅ How to Verify | 1) Логи `ux-bg-red.log` / `ux-bg-green.log`: RED → GREEN. 2) Лог `ux-bg-suite.log`: BUILD SUCCESSFUL, EXIT=0. 3) Открыть «Новая задача» → включить «Срок»: шторка календаря сразу во весь экран, кнопки «Отмена»/«Применить» видимы. |
+
 ### 2026-12-01 — fix: фон светлой темы приведён к #FAFAFA из макета
 
 | | |

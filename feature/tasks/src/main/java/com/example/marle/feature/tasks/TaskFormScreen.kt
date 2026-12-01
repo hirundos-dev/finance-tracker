@@ -258,6 +258,7 @@ fun TaskFormScreen(
         UniversalBottomSheet(
             isOpen = showDatePicker,
             onDismiss = { showDatePicker = false },
+            skipPartiallyExpanded = true,
             isScrollable = false,
             fillMaxHeight = true,
             title = stringResource(R.string.tasks_deadline_label)
