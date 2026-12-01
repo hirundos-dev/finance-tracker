@@ -1,3 +1,14 @@
+### 2026-12-01 — fix: привести режим выбора задач к макету
+
+| | |
+|---|---|
+| 🔍 Root Cause | Figma `Palka UI` / `7342:21135`: в режиме выделения слева крестик, по центру «2 элемента» 16/24 SemiBold `textDefault`, выбранные карточки имеют только зелёную обводку при снятом чекбоксе, внизу две кнопки 160×56 (серая вторичная «Удалить», зелёная первичная «Переместить»). В коде счётчик был отдельным `Text` под сегментами в `textSoft` и с формулировкой «N задачи», слева была стрелка, чекбокс становился зелёным, а обе кнопки были `ButtonSize.S` и primary. |
+| 🔧 Fix | `CustomNavigationBar` в режиме выделения получил `title = pluralStringResource(tasks_selected_count)` и `CloseIcon()` (тап сбрасывает выделение); отдельный `Text` со счётчиком удалён. Плюрал изменён на «элемент/элемента/элементов» (en: item/items). `Checkbox` теперь всегда показывает `task.isDone` — выделение передаётся только обводкой карточки. `BulkActions` переведена на `ButtonBar(orientation = HORIZONTAL)` с `ButtonSize.L`: «Удалить» — `SECONDARY`, «Переместить» — `PRIMARY`; зазор 8, поля 16/8 и прозрачный фон даёт сам `ButtonBar`. |
+| 📡 Blast Zone | Только `feature/tasks`: `TasksScreen.kt`, `values/strings.xml`, `values-en/strings.xml`, новый `TasksSelectionModeTest`. `core/ui` (`CustomNavigationBar`, `ButtonBar`, `Button`, `Checkbox`) использованы без изменений; ViewModel, БД, навигация и остальные экраны не тронуты. |
+| 🧪 Тесты и сборка | RED: четыре новых теста упали (`TasksSelectionModeTest`, `4 tests completed, 4 failed`, `selection-red.log`). GREEN: `:feature:tasks:testDebugUnitTest` BUILD SUCCESSFUL (`selection-green.log`). Полный прогон `testDebugUnitTest checkModuleBoundaries compileDebugKotlin assembleDebug` → BUILD SUCCESSFUL, EXIT=0, `Границы модулей соблюдены: 15 модулей` (`selection-suite.log`). |
+| ⚠️ Risks | Тесты структурные (проверяют проводку в исходнике), Compose-клики не покрыты: в `feature:tasks` нет compose-test зависимостей. Действие крестика — сброс выделения (в макете поведение не задано); на эмуляторе вручную не проверялось. Фон `#fafafa` против токена `#f5f5f5` и блок «Срок» формы задачи остаются отдельными задачами. |
+| ✅ How to Verify | 1) Логи `selection-red.log` / `selection-green.log`: RED → GREEN. 2) Лог `selection-suite.log`: BUILD SUCCESSFUL, EXIT=0. 3) Выделить задачу долгим тапом: крестик и «N элемента» в верхней панели, чекбокс сохраняет состояние «выполнено», внизу серая «Удалить» и зелёная «Переместить» высотой 56. |
+
 ### 2026-11-30 — feat: плюсик своего тега и статус «Сделать» в форме задачи
 
 | | |

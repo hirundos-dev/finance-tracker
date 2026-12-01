@@ -47,10 +47,13 @@ import com.example.marle.core.presentation.TasksViewModel
 import com.example.marle.core.ui.components.AddIcon
 import com.example.marle.core.ui.components.AppHeaderH1
 import com.example.marle.core.ui.components.BackIcon
+import com.example.marle.core.ui.components.BarOrientation
 import com.example.marle.core.ui.components.Button
+import com.example.marle.core.ui.components.ButtonBar
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
 import com.example.marle.core.ui.components.Checkbox
+import com.example.marle.core.ui.components.CloseIcon
 import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.EmptyState
 import com.example.marle.core.ui.components.Segment
@@ -114,9 +117,13 @@ private fun TasksScreenContent(
         containerColor = FinanceTheme.colors.backgroundSurface02,
         topBar = {
             CustomNavigationBar(
-                title = null,
-                leftIcon = { BackIcon() },
-                leftAction = onBack
+                title = if (selectionMode) pluralStringResource(
+                    R.plurals.tasks_selected_count,
+                    selectedIds.size,
+                    selectedIds.size
+                ) else null,
+                leftIcon = { if (selectionMode) CloseIcon() else BackIcon() },
+                leftAction = { if (selectionMode) clearSelection() else onBack() }
             )
         }
     ) { paddingValues ->
@@ -140,18 +147,6 @@ private fun TasksScreenContent(
                 },
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)
             )
-            if (selectionMode) {
-                Text(
-                    text = pluralStringResource(
-                        R.plurals.tasks_selected_count,
-                        selectedIds.size,
-                        selectedIds.size
-                    ),
-                    style = FinanceTypography.label1,
-                    color = FinanceTheme.colors.textSoft,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)
-                )
-            }
             if (visibleTasks.isEmpty()) {
                 EmptyState(
                     title = stringResource(R.string.tasks_empty),
@@ -194,8 +189,7 @@ private fun TasksScreenContent(
                         onDeleteTasks(selectedIds)
                         clearSelection()
                     },
-                    onMove = { showMoveSheet = true },
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                    onMove = { showMoveSheet = true }
                 )
             }
         }
@@ -283,7 +277,7 @@ private fun TaskRow(
                 contentAlignment = Alignment.Center
             ) {
                 Checkbox(
-                    selected = if (selectionMode) selected else task.isDone,
+                    selected = task.isDone,
                     onClick = onCheckboxClick
                 )
             }
@@ -316,24 +310,25 @@ private fun TaskRow(
 @Composable
 private fun BulkActions(
     onDelete: () -> Unit,
-    onMove: () -> Unit,
-    modifier: Modifier = Modifier
+    onMove: () -> Unit
 ) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Button(
-            onClick = onDelete,
-            size = ButtonSize.S,
-            modifier = Modifier.weight(1f)
-        ) { Text(stringResource(R.string.tasks_delete_button)) }
-        Button(
-            onClick = onMove,
-            size = ButtonSize.S,
-            modifier = Modifier.weight(1f)
-        ) { Text(stringResource(R.string.tasks_move_button)) }
-    }
+    ButtonBar(
+        orientation = BarOrientation.HORIZONTAL,
+        secondaryButton = {
+            Button(
+                onClick = onDelete,
+                size = ButtonSize.L,
+                variant = ButtonVariant.SECONDARY
+            ) { Text(stringResource(R.string.tasks_delete_button)) }
+        },
+        primaryButton = {
+            Button(
+                onClick = onMove,
+                size = ButtonSize.L,
+                variant = ButtonVariant.PRIMARY
+            ) { Text(stringResource(R.string.tasks_move_button)) }
+        }
+    )
 }
 
 

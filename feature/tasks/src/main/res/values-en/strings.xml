@@ -25,7 +25,7 @@
     <string name="tasks_move_button">Move</string>
     <string name="tasks_move_title">Move to</string>
     <plurals name="tasks_selected_count">
-        <item quantity="one">%d task</item>
-        <item quantity="other">%d tasks</item>
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
     </plurals>
 </resources>

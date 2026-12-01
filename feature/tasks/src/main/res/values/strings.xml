@@ -25,8 +25,8 @@
     <string name="tasks_move_button">Переместить</string>
     <string name="tasks_move_title">Переместить в</string>
     <plurals name="tasks_selected_count">
-        <item quantity="one">%d задача</item>
-        <item quantity="few">%d задачи</item>
-        <item quantity="many">%d задач</item>
+        <item quantity="one">%d элемент</item>
+        <item quantity="few">%d элемента</item>
+        <item quantity="many">%d элементов</item>
     </plurals>
 </resources>
