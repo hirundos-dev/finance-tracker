@@ -1,3 +1,14 @@
+### 2026-12-01 — docs: версия БД 29 в справочнике проекта
+
+| | |
+|---|---|
+| 🔍 Root Cause | `docs/about.md` сообщал «Current version: 23, 22 миграции», хотя после миграции срока БД имеет версию 29 и 28 зарегистрированных миграций. Расхождение сохранялось и до этой правки (реальная версия была 28). |
+| 🔧 Fix | Одна строка: `Current version: **29**. 28 миграций (v1 → v29).` Код, схема и тесты не тронуты. |
+| 📡 Blast Zone | Только документация; на сборку и поведение приложения не влияет. |
+| 🧪 Тесты и сборка | Не требуются (docs-only). Полный прогон после смежных правок: `testDebugUnitTest checkModuleBoundaries compileDebugKotlin assembleDebug` — BUILD SUCCESSFUL, EXIT=0 (`ux-bg-suite.log`). |
+| ⚠️ Risks | None identified. |
+| ✅ How to Verify | 1) Открыть `docs/about.md`, раздел Database: версия 29, 28 миграций. 2) Сверить с `version = 29` и 28 константами `MIGRATION_*` в `FinanceDatabase.kt`. |
+
 ### 2026-12-01 — fix: календарь срока задачи открывается развёрнутой шторкой
 
 | | |
