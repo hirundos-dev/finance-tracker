@@ -1701,3 +1701,35 @@ Medium, тогда как `strong=yes` в Figma — SemiBold.
 
 **Fix:** удалить функцию, data class и их тесты одним коммитом, проверить
  `:core:presentation:compileDebugKotlin` и тесты модуля.
+
+## 21. Карточки на `backgroundSurface01` без тени — 2026-12-01
+
+Осталось после перевода 11 карточек на `backgroundElevated01` + `light/shadow-1`
+(`docs/history.md`, 2026-12-01). Ниже — контейнеры, которые по виду являются
+карточками, но их заливка совпадает с фоном экрана (`#FAFAFA`), поэтому границу
+держит только тень.
+
+### 21.1 Тело `GoalDeadlineCard` и карточки срока в форме задачи
+**Status:** quick-fix
+**Источник:** `feature/goals/.../GoalDeadlineCard.kt:46`, `feature/tasks/.../TaskFormScreen.kt:308`
+
+**Проблема:** у обеих карточек уже есть `figmaShadow(style = SHADOW_1)`, но фон —
+`backgroundSurface01` (`#FAFAFA`), то есть тот же, что у экрана под ними. В Figma
+карточка на плоскости — `elevated/01` (`#FFFFFF`), поэтому сейчас карточка
+читается только по тени.
+
+**Fix:** заменить `backgroundSurface01` на `backgroundElevated01` в двух местах,
+сверить с макетами сроков, добавить структурные проверки в существующие тесты
+`:feature:goals` / `:feature:tasks`.
+
+### 21.2 Прочие `backgroundSurface01` — проверить перед правкой
+**Status:** idea
+**Источник:** `:core:ui` (`BottomSheet`, `ButtonBar`, `FloatingTabBar`, `ShimmerEffect`, `UniversalCell`, `ActionCard`)
+
+**Проблема:** `surface/01` — это плоскости (секции, бары, ячейки внутри карточки),
+по `docs/design-system/foundations/theming.md` им `elevated/01` не положен.
+`core/ui/ActionCard` на экранах не используется (только превью), `BottomSheet`
+по макету без тени.
+
+**Fix:** ничего не менять без макета; при появлении `core/ui/ActionCard` на экране —
+перевести на `elevated01` + `SHADOW_1` вместе с превью.

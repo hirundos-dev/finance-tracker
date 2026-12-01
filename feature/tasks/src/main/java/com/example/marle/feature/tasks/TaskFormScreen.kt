@@ -37,6 +37,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.marle.core.common.DateMask
+import com.example.marle.core.designsystem.theme.FigmaShadowStyle
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.theme.figmaShadow
@@ -303,7 +304,7 @@ private fun TaskDeadlineCard(
         modifier = modifier
             .fillMaxWidth()
             .height(72.dp)
-            .figmaShadow(shape = shape, radius = 32.dp, offsetY = 8.dp, alpha = 0.05f)
+            .figmaShadow(shape = shape, style = FigmaShadowStyle.SHADOW_1)
             .background(FinanceTheme.colors.backgroundSurface01, shape)
             .padding(horizontal = Spacing.md, vertical = 4.dp),
         contentAlignment = Alignment.CenterStart

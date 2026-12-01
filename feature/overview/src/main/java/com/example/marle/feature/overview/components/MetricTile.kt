@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.marle.core.designsystem.theme.FigmaShadowStyle
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.theme.figmaShadow
@@ -52,7 +53,7 @@ fun MetricTile(
     Row(
         modifier = modifier
             .height(72.dp)
-            .figmaShadow(shape = shape, radius = 32.dp, offsetY = 8.dp, alpha = 0.05f)
+            .figmaShadow(shape = shape, style = FigmaShadowStyle.SHADOW_1)
             .clip(shape)
             .background(colors.backgroundElevated01)
             .then(

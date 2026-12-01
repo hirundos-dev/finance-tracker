@@ -4,32 +4,39 @@ import io.kotest.matchers.string.shouldContain
 import org.junit.Test
 import java.io.File
 
-private const val CASHBACK_CARD_SOURCE =
-    "src/main/java/com/example/marle/feature/overview/components/CashbackCard.kt"
-private const val METRIC_TILE_SOURCE =
-    "src/main/java/com/example/marle/feature/overview/components/MetricTile.kt"
+private const val COMPONENTS =
+    "src/main/java/com/example/marle/feature/overview/components"
 
 class OverviewCardShadowTest {
 
-    private fun source(path: String) = File(path).readText().replace(Regex("\\s+"), " ")
+    private fun source(name: String) =
+        File("$COMPONENTS/$name").readText().replace(Regex("\\s+"), " ")
 
     @Test
     fun `cashback card uses figma shadow`() {
-        val card = source(CASHBACK_CARD_SOURCE)
+        val card = source("CashbackCard.kt")
 
-        card shouldContain "figmaShadow("
-        card shouldContain "radius = 32.dp"
-        card shouldContain "offsetY = 8.dp"
-        card shouldContain "alpha = 0.05f"
+        card shouldContain "figmaShadow(shape = shape, style = FigmaShadowStyle.SHADOW_1)"
     }
 
     @Test
     fun `metric tile uses figma shadow`() {
-        val tile = source(METRIC_TILE_SOURCE)
+        val tile = source("MetricTile.kt")
 
-        tile shouldContain "figmaShadow("
-        tile shouldContain "radius = 32.dp"
-        tile shouldContain "offsetY = 8.dp"
-        tile shouldContain "alpha = 0.05f"
+        tile shouldContain "figmaShadow(shape = shape, style = FigmaShadowStyle.SHADOW_1)"
+    }
+
+    @Test
+    fun `recent transactions card uses figma shadow`() {
+        val card = source("RecentTransactionsCard.kt")
+
+        card shouldContain "figmaShadow(shape = shape, style = FigmaShadowStyle.SHADOW_1)"
+    }
+
+    @Test
+    fun `action card uses figma shadow`() {
+        val card = source("ActionCard.kt")
+
+        card shouldContain "figmaShadow(shape = shape, style = FigmaShadowStyle.SHADOW_1)"
     }
 }

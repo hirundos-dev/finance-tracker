@@ -41,9 +41,11 @@ import com.example.marle.core.ui.components.AppHeaderH1
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.Switch
+import com.example.marle.core.designsystem.theme.FigmaShadowStyle
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.theme.figmaShadow
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import androidx.core.content.ContextCompat
@@ -149,10 +151,13 @@ private fun RemindersScreenContent(
                 subtitle = stringResource(R.string.reminders_subtitle)
             )
 
+            val shape = RoundedCornerShape(Radius.btn)
             Surface(
-                shape = RoundedCornerShape(Radius.btn),
-                color = FinanceTheme.colors.backgroundSurface01,
-                modifier = Modifier.fillMaxWidth()
+                shape = shape,
+                color = FinanceTheme.colors.backgroundElevated01,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .figmaShadow(shape = shape, style = FigmaShadowStyle.SHADOW_1)
             ) {
                 Column(
                     modifier = Modifier.padding(vertical = Spacing.xs, horizontal = Spacing.md)

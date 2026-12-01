@@ -190,19 +190,35 @@ fun Modifier.elevationShadow(
 enum class ElevationLevel { SMALL, MEDIUM, LARGE }
 
 /**
+ * Тени Figma (`effect styles`): у всех одна геометрия — dy = 8, spread 0,
+ * цвет `#393939`; отличаются только blur и alpha. В тёмной теме alpha = 0,
+ * поэтому [figmaShadow] там ничего не рисует.
+ *
+ * Источник: `docs/design-system/foundations/elevation.md`.
+ */
+enum class FigmaShadowStyle(
+    val radius: Dp,
+    val offsetY: Dp,
+    val alpha: Float
+) {
+    NONE(0.dp, 0.dp, 0f),
+    SHADOW_1(32.dp, 8.dp, 0.05f),
+    SHADOW_2(40.dp, 8.dp, 0.10f),
+    SHADOW_3(50.dp, 8.dp, 0.15f),
+}
+
+/**
  * Тень Figma с независимыми радиусом размытия и смещением: у elevation они
  * связаны, поэтому пару `radius 40 / offsetY 8` (карточка цели) или
- * `32 / 8` (financeWidget) стандартной elevation не получить.
+ * `32 / 8` (карточка на плоскости) стандартной elevation не получить.
  */
 @Composable
 fun Modifier.figmaShadow(
     shape: RoundedCornerShape,
-    radius: Dp,
-    offsetY: Dp,
-    alpha: Float
+    style: FigmaShadowStyle
 ): Modifier {
-    if (isDarkTheme()) return this
-    val shadowColor = ShadowColor.copy(alpha = alpha)
+    if (isDarkTheme() || style == FigmaShadowStyle.NONE) return this
+    val shadowColor = ShadowColor.copy(alpha = style.alpha)
     return this.drawBehind {
         val corner = shape.topStart.toPx(size, this)
         val path = Path().apply {
@@ -219,7 +235,12 @@ fun Modifier.figmaShadow(
         drawIntoCanvas { canvas ->
             val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = android.graphics.Color.WHITE
-                setShadowLayer(radius.toPx(), 0f, offsetY.toPx(), shadowColor.toArgb())
+                setShadowLayer(
+                    style.radius.toPx(),
+                    0f,
+                    style.offsetY.toPx(),
+                    shadowColor.toArgb()
+                )
             }
             canvas.nativeCanvas.drawPath(path.asAndroidPath(), paint)
         }

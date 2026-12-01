@@ -20,6 +20,26 @@ spread 0, цвет `#393939`; отличаются только blur и alpha. �
 
 Считать «shadow-1 = elevation 4 dp» нельзя: blur 32 и dy 8 Material сам не соберёт.
 
+Стили перенесены в enum `FigmaShadowStyle` (`Theme.kt`):
+
+```kotlin
+enum class FigmaShadowStyle(val radius: Dp, val offsetY: Dp, val alpha: Float) {
+    NONE(0.dp, 0.dp, 0f),
+    SHADOW_1(32.dp, 8.dp, 0.05f),
+    SHADOW_2(40.dp, 8.dp, 0.10f),
+    SHADOW_3(50.dp, 8.dp, 0.15f),
+}
+
+Modifier.figmaShadow(shape = shape, style = FigmaShadowStyle.SHADOW_1)
+```
+
+Модификатор ставится **перед** `clip`/`background`, иначе тень обрежется. В тёмной теме
+и при `NONE` он возвращает модификатор без изменений. Токены проверяет
+`FigmaShadowStyleTest` в `:core:designsystem`.
+
+Карточки в светлой теме: `backgroundElevated01` (`#FFFFFF`) + `SHADOW_1` — так в макете
+сделаны «Настройки», «Уведомления», «Кешбэк» и итоговая настройка кешбэка.
+
 ## Долг макета
 
 - В коллекциях **нет** токенов цвета тени: `#393939` лежит в стиле напрямую, не привязан

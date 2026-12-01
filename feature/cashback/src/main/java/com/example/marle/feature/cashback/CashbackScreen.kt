@@ -40,8 +40,10 @@ import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.EmptyState
 import com.example.marle.core.ui.components.Segment
 import com.example.marle.core.ui.components.SegmentedControl
+import com.example.marle.core.designsystem.theme.FigmaShadowStyle
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.theme.figmaShadow
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.utils.CashbackBankPill
@@ -132,12 +134,14 @@ private fun CashbackGroupList(groups: List<CashbackGroup>?, onAdd: () -> Unit) {
 
 @Composable
 internal fun CashbackCategoryCard(group: CashbackGroup, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(Radius.lg)
     Row(
         modifier = modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 66.dp)
-            .clip(RoundedCornerShape(Radius.lg))
-            .background(FinanceTheme.colors.backgroundSurface01)
+            .figmaShadow(shape = shape, style = FigmaShadowStyle.SHADOW_1)
+            .clip(shape)
+            .background(FinanceTheme.colors.backgroundElevated01)
             .padding(Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.md)

@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.marle.core.designsystem.theme.FigmaShadowStyle
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.theme.MarleTheme
@@ -40,9 +41,7 @@ fun GoalDeadlineCard(
             .height(72.dp)
             .figmaShadow(
                 shape = DeadlineShape,
-                radius = 32.dp,
-                offsetY = 8.dp,
-                alpha = 0.05f
+                style = FigmaShadowStyle.SHADOW_1
             )
             .background(FinanceTheme.colors.backgroundSurface01, DeadlineShape)
             .padding(horizontal = Spacing.md, vertical = 4.dp),

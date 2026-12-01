@@ -73,7 +73,9 @@ import com.example.marle.core.ui.components.rememberVisualImageModel
 import com.example.marle.core.ui.haptics.LocalHaptics
 import com.example.marle.core.ui.openVisualPicker
 import com.example.marle.core.ui.rememberVisualSelectionResult
+import com.example.marle.core.designsystem.theme.FigmaShadowStyle
 import com.example.marle.core.designsystem.theme.FinanceTheme
+import com.example.marle.core.designsystem.theme.figmaShadow
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.presentation.CashbackViewModel
@@ -796,11 +798,13 @@ private fun FinalStep(
 
 @Composable
 private fun WizardCard(content: @Composable () -> Unit) {
+    val shape = RoundedCornerShape(Radius.lg)
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Radius.lg))
-            .background(FinanceTheme.colors.backgroundSurface01)
+            .figmaShadow(shape = shape, style = FigmaShadowStyle.SHADOW_1)
+            .clip(shape)
+            .background(FinanceTheme.colors.backgroundElevated01)
             .padding(horizontal = Spacing.md, vertical = Spacing.xs)
     ) {
         content()

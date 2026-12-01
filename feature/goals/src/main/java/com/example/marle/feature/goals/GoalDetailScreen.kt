@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.marle.core.common.formatMoney
+import com.example.marle.core.designsystem.theme.FigmaShadowStyle
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.theme.figmaShadow
@@ -130,9 +131,7 @@ private fun GoalDetailScreenContent(
                     .fillMaxWidth()
                     .figmaShadow(
                         shape = RoundedCornerShape(Radius.xl),
-                        radius = 32.dp,
-                        offsetY = 8.dp,
-                        alpha = 0.05f
+                        style = FigmaShadowStyle.SHADOW_1
                     ),
                 shape = RoundedCornerShape(Radius.xl),
                 colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)

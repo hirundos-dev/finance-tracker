@@ -42,6 +42,7 @@ import com.example.marle.core.common.MONTHLY_CONTRIBUTION_STEP_MINOR
 import com.example.marle.core.common.estimateGoalContribution
 import com.example.marle.core.common.formatMoney
 import com.example.marle.core.common.goalStatus
+import com.example.marle.core.designsystem.theme.FigmaShadowStyle
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.theme.figmaShadow
@@ -96,9 +97,7 @@ fun GoalContributionCalculator(
             .fillMaxWidth()
             .figmaShadow(
                 shape = RoundedCornerShape(Radius.xl),
-                radius = 32.dp,
-                offsetY = 8.dp,
-                alpha = 0.05f
+                style = FigmaShadowStyle.SHADOW_1
             ),
         shape = RoundedCornerShape(Radius.xl),
         colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
@@ -161,9 +160,7 @@ fun GoalContributionCalculator(
                                 .size(width = 8.dp, height = 30.dp)
                                 .figmaShadow(
                                     shape = RoundedCornerShape(Radius.full),
-                                    radius = 40.dp,
-                                    offsetY = 8.dp,
-                                    alpha = 0.10f
+                                    style = FigmaShadowStyle.SHADOW_2
                                 )
                                 .background(
                                     FinanceTheme.colors.backgroundElevated01,

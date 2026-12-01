@@ -30,9 +30,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.marle.core.designsystem.theme.FigmaShadowStyle
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.theme.figmaShadow
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 
@@ -56,12 +58,15 @@ fun SettingsGroupCard(
             style = FinanceTypography.h3,
             color = FinanceTheme.colors.textDefault
         )
+        val shape = RoundedCornerShape(Radius.btn)
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(Radius.btn)),
+                .figmaShadow(shape = shape, style = FigmaShadowStyle.SHADOW_1)
+                .clip(shape),
+            shape = shape,
             colors = CardDefaults.cardColors(
-                containerColor = FinanceTheme.colors.backgroundSurface01
+                containerColor = FinanceTheme.colors.backgroundElevated01
             ),
             elevation = CardDefaults.cardElevation(0.dp)
         ) {

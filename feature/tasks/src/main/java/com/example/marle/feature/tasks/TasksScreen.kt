@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.example.marle.core.designsystem.theme.FigmaShadowStyle
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.theme.figmaShadow
@@ -220,7 +221,7 @@ private fun TaskRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .figmaShadow(shape = shape, radius = 40.dp, offsetY = 8.dp, alpha = 0.1f)
+            .figmaShadow(shape = shape, style = FigmaShadowStyle.SHADOW_2)
             .clip(shape)
             .background(FinanceTheme.colors.backgroundElevated01)
             .then(

@@ -20,8 +20,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.example.marle.core.common.formatMoney
+import com.example.marle.core.designsystem.theme.FigmaShadowStyle
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.theme.figmaShadow
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.ui.CategoryVisuals
@@ -52,10 +54,12 @@ fun RecentTransactionsCard(
 ) {
     val colors = FinanceTheme.colors
     val currency = LocalCurrency.current
+    val shape = RoundedCornerShape(Radius.xl)
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Radius.xl))
+            .figmaShadow(shape = shape, style = FigmaShadowStyle.SHADOW_1)
+            .clip(shape)
             .background(colors.backgroundElevated01)
             .padding(Spacing.md)
     ) {

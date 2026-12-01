@@ -40,6 +40,9 @@ dependencies {
 
     implementation(libs.kotlinx.coroutines.android)
 
+    testImplementation(libs.junit)
+    testImplementation(libs.kotest.assertions.core.jvm)
+
     androidTestImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)

@@ -21,8 +21,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.marle.core.designsystem.theme.FigmaShadowStyle
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.theme.figmaShadow
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 
@@ -38,11 +40,13 @@ fun ActionCard(
     modifier: Modifier = Modifier,
 ) {
     val colors = FinanceTheme.colors
+    val shape = RoundedCornerShape(Radius.btn)
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(76.dp)
-            .clip(RoundedCornerShape(Radius.btn))
+            .figmaShadow(shape = shape, style = FigmaShadowStyle.SHADOW_1)
+            .clip(shape)
             .background(colors.backgroundElevated01)
             .padding(horizontal = Spacing.md),
         verticalAlignment = Alignment.CenterVertically

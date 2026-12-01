@@ -17,6 +17,7 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.marle.core.common.GoalStatus
 import com.example.marle.core.common.goalStatus
+import com.example.marle.core.designsystem.theme.FigmaShadowStyle
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.figmaShadow
@@ -151,9 +152,7 @@ private fun GoalsScreenContent(
                                         .height(102.dp)
                                         .figmaShadow(
                                             shape = RoundedCornerShape(24.dp),
-                                            radius = 40.dp,
-                                            offsetY = 8.dp,
-                                            alpha = 0.10f
+                                            style = FigmaShadowStyle.SHADOW_2
                                         ),
                                     shape = RoundedCornerShape(24.dp),
                                     colors = CardDefaults.cardColors(
