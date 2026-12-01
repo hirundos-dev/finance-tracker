@@ -37,6 +37,7 @@ Figma: `7138:22957` (целевой), `7139:72972` (максимум), `7139:729
 | Фон бейджа | `neutralMuted` |
 | Текст бейджа | `textMuted`, `FinanceTypography.numberXL_strong` |
 | Радиус карточки | `Radius.btn` = 20 |
+| Тень карточки | `figmaShadow(radius = 32.dp, offsetY = 8.dp, alpha = 0.05f)` |
 | Нахлёт стопки | −16 dp (шаг 24) |
 
 ## Состояния

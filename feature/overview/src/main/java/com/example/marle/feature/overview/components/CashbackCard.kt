@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.theme.figmaShadow
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.ui.buildAvatarRowLayout
@@ -53,6 +54,7 @@ fun CashbackCard(
     modifier: Modifier = Modifier,
 ) {
     val colors = FinanceTheme.colors
+    val shape = RoundedCornerShape(Radius.btn)
     val sorted = remember(groups) { sortGroupsByBestPercent(groups) }
     val layout = buildAvatarRowLayout(sorted.size, maxSlots = 4)
     val description = if (sorted.isEmpty()) {
@@ -65,7 +67,8 @@ fun CashbackCard(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 92.dp)
-            .clip(RoundedCornerShape(Radius.btn))
+            .figmaShadow(shape = shape, radius = 32.dp, offsetY = 8.dp, alpha = 0.05f)
+            .clip(shape)
             .background(colors.backgroundElevated01)
             .clickable(role = Role.Button, onClick = onOpen)
             .padding(Spacing.md),

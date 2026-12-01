@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.theme.figmaShadow
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 
@@ -47,10 +48,12 @@ fun MetricTile(
     onClick: (() -> Unit)? = null,
 ) {
     val colors = FinanceTheme.colors
+    val shape = RoundedCornerShape(Radius.xl)
     Row(
         modifier = modifier
             .height(72.dp)
-            .clip(RoundedCornerShape(Radius.xl))
+            .figmaShadow(shape = shape, radius = 32.dp, offsetY = 8.dp, alpha = 0.05f)
+            .clip(shape)
             .background(colors.backgroundElevated01)
             .then(
                 if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick)

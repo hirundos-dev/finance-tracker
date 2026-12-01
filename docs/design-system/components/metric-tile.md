@@ -31,6 +31,7 @@ Figma: плитки 160×72 в ряду `7081:37434` (`7231:85656` — цель,
 | Заголовок | `textDefault`, `FinanceTypography.h5` |
 | Подпись | `textMuted`, `FinanceTypography.caption` |
 | Радиус | `Radius.xl` = 24 |
+| Тень | `figmaShadow(radius = 32.dp, offsetY = 8.dp, alpha = 0.05f)` |
 
 ## Состояния
 

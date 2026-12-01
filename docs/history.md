@@ -1,3 +1,14 @@
+### 2026-12-01 — fix: тени карточек кешбэка и плиток главного экрана
+
+| | |
+|---|---|
+| 🔍 Root Cause | У `CashbackCard` и обеих `MetricTile` на главном экране не было shadow-модификатора: при первичной сборке Overview тени Figma не перенесли из-за несовпадения эффектов с `ElevationTokens` (`docs/history.md`, 2026-11-08), а позже точечно добавили только в `ActiveTasksCard`/карточки целей. После смены фона с `#F5F5F5` на `#FAFAFA` отсутствие тени стало заметнее: белая карточка отличается от фона всего на 5/255. |
+| 🔧 Fix | В `CashbackCard` форма вынесена в `RoundedCornerShape(Radius.btn)`, в `MetricTile` — в `RoundedCornerShape(Radius.xl)`; в обеих цепочках перед `clip` добавлен `figmaShadow(shape = shape, radius = 32.dp, offsetY = 8.dp, alpha = 0.05f)`. Для структурных тестов в `:feature:overview` добавлены `testImplementation` JUnit/Kotest. Обновлены `metric-tile.md` и `cashback-card.md`. |
+| 📡 Blast Zone | Только `:feature:overview`: два компонента и новый `OverviewCardShadowTest`. `figmaShadow` уже используется в задачах/целях и в тёмной теме остаётся no-op. `RecentTransactionsCard` и `feature/overview/ActionCard` не тронуты; `core/ui/ActionCard` и остальные экраны не затронуты. |
+| 🧪 Тесты и сборка | RED: `:feature:overview:testDebugUnitTest` — `2 tests completed, 2 failed` (`overview-shadow-red.log`). GREEN после правки — BUILD SUCCESSFUL (`overview-shadow-green.log`). Полный прогон `testDebugUnitTest checkModuleBoundaries compileDebugKotlin assembleDebug` — BUILD SUCCESSFUL, EXIT=0, `Границы модулей соблюдены: 15 модулей` (`overview-shadow-suite.log`). На Pixel_10 / Android 17: слева от карточки кешбэка пиксель `#F5F5F5` на x=36 против `#FFFFFF` на x=42, под карточкой — `#F2F2F2` с затуханием; у плиток тень также видна. |
+| ⚠️ Risks | Тень выходит за границы карточки; при плотном ряде две плитки могут перекрываться тенью, но alpha 5% делает это незаметным. В тёмной теме тень по-прежнему отключена намеренно. Остальные карточки Overview без тени — это отдельный долг, не расширял задачу. |
+| ✅ How to Verify | 1) `./gradlew :feature:overview:testDebugUnitTest` — 2/2 зелёные. 2) Полный suite — BUILD SUCCESSFUL, EXIT=0. 3) Открыть главный экран в светлой теме: у кешбэка и обеих плиток есть мягкая тень снизу и по бокам. |
+
 ### 2026-12-01 — docs: версия БД 29 в справочнике проекта
 
 | | |
