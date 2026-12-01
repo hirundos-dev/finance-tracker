@@ -289,7 +289,7 @@ val LightTheme = SemanticColors(
 
     // background
     backgroundSurface01 = ColorPrimitives.Gray50,
-    backgroundSurface02 = ColorPrimitives.Gray100,
+    backgroundSurface02 = ColorPrimitives.Gray50,
     backgroundSurface03 = ColorPrimitives.Gray200,
 
     backgroundElevated01 = ColorPrimitives.Gray0,

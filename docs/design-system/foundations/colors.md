@@ -166,7 +166,7 @@
 | `elements/inverted` | `textInverted` | `#fafafa` | `#1c1b20` |
 | `background/none` | `backgroundNone` | `#ffffff` | `#111014` |
 | `background/surface/01` | `backgroundSurface01` | `#fafafa` | `#111014` |
-| `background/surface/02` | `backgroundSurface02` | `#f5f5f5` | `#111014` |
+| `background/surface/02` | `backgroundSurface02` | `#fafafa` | `#111014` |
 | `background/surface/03` | `backgroundSurface03` | `#e5e5e5` | `#111014` |
 | `background/elevated/01` | `backgroundElevated01` | `#ffffff` | `#1c1b20` |
 | `background/elevated/02` | `backgroundElevated02` | `#ffffff` | `#2d2c33` |

@@ -1,3 +1,14 @@
+### 2026-12-01 — fix: фон светлой темы приведён к #FAFAFA из макета
+
+| | |
+|---|---|
+| 🔍 Root Cause | Figma `Palka UI` (`7379:86251`) задаёт фон экрана `#FAFAFA`, а `LightTheme.backgroundSurface02` в `Theme.kt` был `ColorPrimitives.Gray100` = `#F5F5F5`. Все экраны берут фон через этот токен (`MarleTheme` → `Surface`, `Scaffold.containerColor`). |
+| 🔧 Fix | Одна строка в светлой теме: `backgroundSurface02 = ColorPrimitives.Gray50` (`#FAFAFA`). Тёмная тема (`Gray999`) не тронута. Обновлён `docs/design-system/foundations/colors.md`. |
+| 📡 Blast Zone | `:core:designsystem` — только значение токена; `:core:ui` и все фичи читают его без изменений. `backgroundSurface01` уже `#FAFAFA`, тень/обводка и текст остались прежними; контраст текста `ColorContrastTest` не затронут. |
+| 🧪 Тесты и сборка | RED: новый `LightThemeBackgroundTest` упал (`10 tests completed, 1 failed`, `ux-bg-red.log`). GREEN: `:core:designsystem:testDebugUnitTest` + `:feature:tasks:testDebugUnitTest` BUILD SUCCESSFUL (`ux-bg-green.log`). Полный прогон `testDebugUnitTest checkModuleBoundaries compileDebugKotlin assembleDebug` → BUILD SUCCESSFUL, EXIT=0, `Границы модулей соблюдены: 15 модулей` (`ux-bg-suite.log`). На Pixel_10 / Android 17 пиксель фона главного экрана = `250,250,250`. |
+| ⚠️ Risks | Фон и `backgroundSurface01` теперь одного тона: границы карточек держатся на тени/обводке. Это сознательное решение владельца (backlog 11.41 закрыт «закрыть и забыть»). Все экраны вручную не обойдены, тёмная тема не перепроверялась. |
+| ✅ How to Verify | 1) Логи `ux-bg-red.log` / `ux-bg-green.log`: RED → GREEN. 2) Лог `ux-bg-suite.log`: BUILD SUCCESSFUL, EXIT=0. 3) Светлая тема на устройстве: фон `#FAFAFA` (пиксель 250,250,250). |
+
 ### 2026-12-01 — feat: срок задачи в форме и миграция 28→29
 
 | | |
