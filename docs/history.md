@@ -1,3 +1,14 @@
+### 2026-12-01 — feat: срок задачи в форме и миграция 28→29
+
+| | |
+|---|---|
+| 🔍 Root Cause | Figma `Palka UI` / `7379:86251` «Новая задача» задаёт блок «Срок» — карточку 328×72 с текстом «Установить срок» и выключенным switch. У модели `Task` не было поля срока, в форме не было ни карточки, ни календаря, поэтому дату сохранить было некуда. Задачи не участвуют в бэкапе, формат CSV/XLSX/JSON менять не требовалось. |
+| 🔧 Fix | Добавлен `Task.deadlineEpochDay: Long? = null` (`LocalDate.toEpochDay()`, как у `Goal`); версия БД 28→29 и `MIGRATION_28_29` (`ALTER TABLE tasks ADD COLUMN deadlineEpochDay INTEGER`, nullable — старые задачи остаются без срока), зарегистрирована в `allMigrations()`, экспортирована схема `29.json`. `TasksViewModel.addTask/updateTask` приняли `deadlineEpochDay` с дефолтом `null`. В `TaskFormScreen` добавлены состояние срока, карточка с `Switch` (вкл — календарь, выкл — очистка), `DatePicker` в `UniversalBottomSheet` и поле даты; строки `tasks_deadline_*` добавлены в ru/en. |
+| 📡 Blast Zone | `:core:data` (`Task`, `FinanceDatabase`, схема, новый instrumented-тест миграции), `:core:presentation` (`TasksViewModel`, новый тест), `:feature:tasks` (форма, строки, новый структурный тест). `TaskDao`, репозитории, бэкап, остальные экраны и границы модулей не тронуты: старые вызовы ViewModel работают благодаря дефолтному аргументу. |
+| 🧪 Тесты и сборка | RED: structural-тесты и тест ViewModel упали до правки (`deadline-red.log`, `deadline-red-structural.log`); новый instrumented-тест миграции написан вместе с RED. GREEN: `:core:data:testDebugUnitTest :core:presentation:testDebugUnitTest :feature:tasks:testDebugUnitTest` BUILD SUCCESSFUL (`deadline-green3.log`). Полный прогон `testDebugUnitTest checkModuleBoundaries compileDebugKotlin assembleDebug` → BUILD SUCCESSFUL, EXIT=0 (`deadline-suite.log`). На эмуляторе Pixel_10 / Android 17: `MigrationTest` — 29 instrumented-тестов, BUILD SUCCESSFUL, EXIT=0 (`deadline-migration-connected.log`). |
+| ⚠️ Risks | Тесты проводки структурные (читают исходник), Compose-клики не покрыты: в `feature:tasks` нет compose-test зависимостей, добавлять без обсуждения нельзя. Живой UI на эмуляторе не проверялся. Дата хранится как epochDay, отображается через системный часовой пояс — при смене пояса дата может сдвинуться на сутки. `docs/about.md` сообщает устаревшую версию БД 23 (было и до этой правки) — отдельная задача. |
+| ✅ How to Verify | 1) Логи `deadline-red*.log` / `deadline-green3.log`: RED → GREEN. 2) Лог `deadline-suite.log`: BUILD SUCCESSFUL, EXIT=0; `deadline-migration-connected.log`: 29 тестов на Pixel_10. 3) Открыть «Новая задача»: карточка «Установить срок», включение switch открывает календарь, «Применить» показывает дату, выключение очищает срок; после сохранения и переоткрытия дата остаётся. |
+
 ### 2026-12-01 — fix: привести режим выбора задач к макету
 
 | | |

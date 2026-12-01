@@ -14,6 +14,8 @@ data class Task(
     val statusChangedAtMillis: Long = System.currentTimeMillis(),
     val description: String? = null,
     val tag: String? = null,
+    /** Дата срока без времени: LocalDate.toEpochDay(). */
+    val deadlineEpochDay: Long? = null,
     val informerTitle: String? = null,
     val informerDescription: String? = null
 )

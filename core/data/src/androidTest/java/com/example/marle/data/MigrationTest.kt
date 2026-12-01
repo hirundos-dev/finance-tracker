@@ -1068,4 +1068,29 @@ class MigrationTest {
         }
         db.close()
     }
+
+    /** 28 -> 29: срок задачи — nullable-колонка, старые задачи остаются без срока. */
+    @Test
+    fun migration_28_to_29_adds_nullable_task_deadline() {
+        helper.createDatabase(TEST_DB, 28).apply {
+            execSQL(
+                "INSERT INTO tasks(title, status, isDone, createdAtMillis, statusChangedAtMillis) " +
+                    "VALUES('Старая задача','TODO',0,1000,1000)"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 29, true, *FinanceDatabase.allMigrations())
+        db.query("PRAGMA table_info('tasks')").use { c ->
+            val columns = mutableListOf<String>()
+            while (c.moveToNext()) columns += c.getString(1)
+            columns shouldContain "deadlineEpochDay"
+        }
+        db.query("SELECT title, deadlineEpochDay FROM tasks").use { c ->
+            c.moveToNext() shouldBe true
+            c.getString(0) shouldBe "Старая задача"
+            c.isNull(1) shouldBe true
+        }
+        db.close()
+    }
 }

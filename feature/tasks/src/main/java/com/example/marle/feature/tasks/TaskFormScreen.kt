@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,8 +18,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,14 +36,20 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.marle.core.common.DateMask
 import com.example.marle.core.designsystem.theme.FinanceTheme
+import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.theme.figmaShadow
 import com.example.marle.core.designsystem.tokens.Radius
+import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.presentation.TasksViewModel
+import com.example.marle.core.ui.components.AppDateField
 import com.example.marle.core.ui.components.AppHeaderH4
 import com.example.marle.core.ui.components.AppIcon24
 import com.example.marle.core.ui.components.AppTextField
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.BarBackground
+import com.example.marle.core.ui.components.BarOrientation
 import com.example.marle.core.ui.components.Button
 import com.example.marle.core.ui.components.ButtonBar
 import com.example.marle.core.ui.components.ButtonSize
@@ -47,8 +57,14 @@ import com.example.marle.core.ui.components.ButtonVariant
 import com.example.marle.core.ui.components.Chip
 import com.example.marle.core.ui.components.ChipsBar
 import com.example.marle.core.ui.components.CustomNavigationBar
+import com.example.marle.core.ui.components.Switch
+import com.example.marle.core.ui.components.UniversalBottomSheet
 import com.example.marle.core.ui.R as CoreUiR
 import com.example.marle.data.TaskStatus
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
 
 private val suggestedTaskTags = listOf("Важно")
 
@@ -61,6 +77,7 @@ internal fun taskFormTagOptions(
     return listOfNotNull(importantLabel, legacy)
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TaskFormScreen(
     taskId: Long?,
@@ -73,8 +90,15 @@ fun TaskFormScreen(
     var tag by rememberSaveable { mutableStateOf("") }
     var isAddingTag by rememberSaveable { mutableStateOf(false) }
     var statusIndex by rememberSaveable { mutableIntStateOf(taskStatusOrder.indexOf(TaskStatus.TODO)) }
+    var deadlineEpochDay by rememberSaveable { mutableStateOf<Long?>(null) }
+    var showDatePicker by rememberSaveable { mutableStateOf(false) }
 
     val availableTags = taskFormTagOptions(suggestedTaskTags.first(), tag)
+    val deadlineText = deadlineEpochDay?.let {
+        DateMask.formatMillis(
+            LocalDate.ofEpochDay(it).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        )
+    } ?: stringResource(R.string.tasks_deadline_not_set)
 
     LaunchedEffect(taskId) {
         val id = taskId ?: return@LaunchedEffect
@@ -87,6 +111,7 @@ fun TaskFormScreen(
         description = task.description.orEmpty()
         tag = task.tag?.trim().orEmpty()
         statusIndex = taskStatusOrder.indexOf(task.status).coerceIn(taskStatusOrder.indices)
+        deadlineEpochDay = task.deadlineEpochDay
         loaded = true
     }
 
@@ -112,9 +137,15 @@ fun TaskFormScreen(
                             val desc = description.trim().takeIf { it.isNotEmpty() }
                             val taskTag = tag.trim().takeIf { it.isNotEmpty() }
                             if (isNew) {
-                                tasksViewModel.addTask(title, status, desc, taskTag)
+                                tasksViewModel.addTask(
+                                    title, status, desc, taskTag,
+                                    deadlineEpochDay = deadlineEpochDay
+                                )
                             } else {
-                                tasksViewModel.updateTask(taskId, title, status, desc, taskTag)
+                                tasksViewModel.updateTask(
+                                    taskId, title, status, desc, taskTag,
+                                    deadlineEpochDay = deadlineEpochDay
+                                )
                             }
                             navController.popBackStack()
                         },
@@ -193,7 +224,100 @@ fun TaskFormScreen(
                 }
             }
 
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                AppHeaderH4(title = stringResource(R.string.tasks_deadline_label))
+                TaskDeadlineCard(
+                    deadlineSet = deadlineEpochDay != null,
+                    onToggle = {
+                        if (deadlineEpochDay == null) showDatePicker = true
+                        else deadlineEpochDay = null
+                    }
+                )
+                if (deadlineEpochDay != null) {
+                    AppDateField(
+                        value = deadlineText,
+                        onValueChange = {},
+                        label = stringResource(R.string.tasks_deadline_date_label),
+                        modifier = Modifier.fillMaxWidth(),
+                        readOnly = true,
+                        onCalendarClick = { showDatePicker = true }
+                    )
+                }
+            }
+
             Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+
+    if (showDatePicker) {
+        val datePickerState = rememberDatePickerState(
+            initialSelectedDateMillis = deadlineEpochDay?.let {
+                LocalDate.ofEpochDay(it).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            } ?: System.currentTimeMillis()
+        )
+        UniversalBottomSheet(
+            isOpen = showDatePicker,
+            onDismiss = { showDatePicker = false },
+            isScrollable = false,
+            fillMaxHeight = true,
+            title = stringResource(R.string.tasks_deadline_label)
+        ) {
+            DatePicker(state = datePickerState)
+            Spacer(modifier = Modifier.height(16.dp))
+            ButtonBar(
+                orientation = BarOrientation.HORIZONTAL,
+                primaryButton = {
+                    Button(
+                        onClick = {
+                            datePickerState.selectedDateMillis?.let { millis ->
+                                deadlineEpochDay = Instant.ofEpochMilli(millis)
+                                    .atZone(ZoneOffset.UTC).toLocalDate().toEpochDay()
+                            }
+                            showDatePicker = false
+                        },
+                        size = ButtonSize.L,
+                        variant = ButtonVariant.PRIMARY
+                    ) { Text(stringResource(R.string.tasks_deadline_apply)) }
+                },
+                secondaryButton = {
+                    Button(
+                        onClick = { showDatePicker = false },
+                        size = ButtonSize.L,
+                        variant = ButtonVariant.SECONDARY
+                    ) { Text(stringResource(CoreUiR.string.cancel)) }
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun TaskDeadlineCard(
+    deadlineSet: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val shape = RoundedCornerShape(20.dp)
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(72.dp)
+            .figmaShadow(shape = shape, radius = 32.dp, offsetY = 8.dp, alpha = 0.05f)
+            .background(FinanceTheme.colors.backgroundSurface01, shape)
+            .padding(horizontal = Spacing.md, vertical = 4.dp),
+        contentAlignment = Alignment.CenterStart
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.tasks_deadline_not_set),
+                style = FinanceTypography.body1,
+                color = FinanceTheme.colors.textDefault,
+                modifier = Modifier.weight(1f)
+            )
+            Switch(checked = deadlineSet, onClick = onToggle)
         }
     }
 }

@@ -8,6 +8,10 @@
     <string name="tasks_tag_label">Тег</string>
     <string name="tasks_new_tag_label">Новый тег</string>
     <string name="tasks_status_label">Статус</string>
+    <string name="tasks_deadline_label">Срок</string>
+    <string name="tasks_deadline_not_set">Установить срок</string>
+    <string name="tasks_deadline_date_label">Дата срока</string>
+    <string name="tasks_deadline_apply">Применить</string>
     <string name="tasks_informer_in_progress_title">Давно в работе</string>
     <string name="tasks_informer_in_progress_description">Уже 14 дней в статусе «В процессе». Возможно, пора завершить или пересмотреть задачу.</string>
     <string name="tasks_informer_todo_title">Давно в планах</string>

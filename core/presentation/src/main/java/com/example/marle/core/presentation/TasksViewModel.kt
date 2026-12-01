@@ -69,6 +69,7 @@ class TasksViewModel @Inject constructor(
         status: TaskStatus,
         description: String? = null,
         tag: String? = null,
+        deadlineEpochDay: Long? = null,
     ) {
         val trimmed = title.trim()
         if (trimmed.isBlank()) return
@@ -78,7 +79,8 @@ class TasksViewModel @Inject constructor(
                     title = trimmed,
                     status = status,
                     description = description.normalized(),
-                    tag = tag.normalized()
+                    tag = tag.normalized(),
+                    deadlineEpochDay = deadlineEpochDay
                 )
             )
         }
@@ -90,6 +92,7 @@ class TasksViewModel @Inject constructor(
         status: TaskStatus,
         description: String? = null,
         tag: String? = null,
+        deadlineEpochDay: Long? = null,
     ) {
         val trimmed = title.trim()
         if (trimmed.isBlank()) return
@@ -106,7 +109,8 @@ class TasksViewModel @Inject constructor(
                             System.currentTimeMillis()
                         },
                         description = description.normalized(),
-                        tag = tag.normalized()
+                        tag = tag.normalized(),
+                        deadlineEpochDay = deadlineEpochDay
                     )
                 )
             }
