@@ -34,6 +34,20 @@ class TaskRepositoryImpl(
         throw e
     }
 
+    override suspend fun getAllOnce(): List<Task> = try {
+        taskDao.getAllOnce()
+    } catch (e: Exception) {
+        logger.log(Level.SEVERE, "getAllOnce failed", e)
+        throw e
+    }
+
+    override suspend fun insertAll(tasks: List<Task>): Int = try {
+        taskDao.insertAll(tasks).count { it != -1L }
+    } catch (e: Exception) {
+        logger.log(Level.SEVERE, "insertAll failed", e)
+        throw e
+    }
+
     override suspend fun update(task: Task) {
         try {
             taskDao.update(task)
@@ -48,6 +62,15 @@ class TaskRepositoryImpl(
             taskDao.deleteById(id)
         } catch (e: Exception) {
             logger.log(Level.SEVERE, "deleteById failed", e)
+            throw e
+        }
+    }
+
+    override suspend fun clearAll() {
+        try {
+            taskDao.deleteAll()
+        } catch (e: Exception) {
+            logger.log(Level.SEVERE, "clearAll failed", e)
             throw e
         }
     }

@@ -46,6 +46,28 @@ class TaskRepositoryImplTest {
     }
 
     @Test
+    fun `clearAll delegates to dao`() = runTest {
+        repository.clearAll()
+
+        coVerify(exactly = 1) { dao.deleteAll() }
+    }
+
+    @Test
+    fun `insertAll returns number of actually inserted tasks`() = runTest {
+        coEvery { dao.insertAll(any()) } returns listOf(1L, -1L, 2L)
+
+        repository.insertAll(listOf(Task(title = "a"), Task(title = "b"))) shouldBe 2
+    }
+
+    @Test
+    fun `getAllOnce returns dao tasks`() = runTest {
+        val tasks = listOf(Task(id = 1, title = "a"), Task(id = 2, title = "b"))
+        coEvery { dao.getAllOnce() } returns tasks
+
+        repository.getAllOnce() shouldBe tasks
+    }
+
+    @Test
     fun `write errors are rethrown after logging`() = runTest {
         coEvery { dao.insert(any()) } throws IllegalStateException("db locked")
 

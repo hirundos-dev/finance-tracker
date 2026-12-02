@@ -8,6 +8,8 @@ import com.example.marle.data.CashbackCategory
 import com.example.marle.data.Category
 import com.example.marle.data.Goal
 import com.example.marle.data.Merchant
+import com.example.marle.data.Task
+import com.example.marle.data.TaskStatus
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
 import org.w3c.dom.Document
@@ -53,9 +55,11 @@ object XlsxReader {
         val cashbackCategories = mutableListOf<CashbackCategory>()
         val cashbackEntries = mutableListOf<CashbackBackupEntry>()
         val merchants = mutableListOf<Merchant>()
+        val tasks = mutableListOf<Task>()
         var recognized = 0
         var cashbackSheets = 0
         var merchantsSheets = 0
+        var tasksSheets = 0
 
         for ((name, rid) in readWorkbook(parseXml(workbookBytes))) {
             val target = rels[rid] ?: continue
@@ -64,6 +68,7 @@ object XlsxReader {
             val doc = parseXml(sheetBytes)
             when (name.trim().lowercase()) {
                 "merchants" -> { recognized++; merchantsSheets++; merchants += parseMerchants(doc, shared, errors) }
+                "tasks" -> { recognized++; tasksSheets++; tasks += parseTasks(doc, shared, errors) }
                 "categories" -> { recognized++; categories += parseCategories(doc, shared, errors) }
                 "transactions" -> { recognized++; transactions += parseTransactions(doc, shared, errors) }
                 "goals" -> { recognized++; goals += parseGoals(doc, shared, errors) }
@@ -92,7 +97,9 @@ object XlsxReader {
             categories, transactions, goals, errors,
             cashback = cashback,
             merchants = merchants,
-            hasMerchants = merchantsSheets > 0
+            hasMerchants = merchantsSheets > 0,
+            tasks = tasks,
+            hasTasks = tasksSheets > 0
         )
     }
 
@@ -207,6 +214,29 @@ object XlsxReader {
             sortOrder = intOf(row["sortorder"])
         )
     }
+
+    private fun parseTasks(doc: Document, shared: List<String>, errors: MutableList<String>): List<Task> =
+        dataRows(doc, shared).mapNotNull { row ->
+            val title = str(row["title"]).trim()
+            if (title.isEmpty()) {
+                errors += "tasks row skipped"
+                return@mapNotNull null
+            }
+            val createdAt = longOf(row["createdatmillis"]) ?: 0L
+            Task(
+                id = 0,
+                title = title,
+                status = taskStatusOf(str(row["status"])),
+                isDone = boolValueOf(row["isdone"]),
+                createdAtMillis = createdAt,
+                statusChangedAtMillis = longOf(row["statuschangedatmillis"]) ?: createdAt,
+                description = str(row["description"]).ifEmpty { null },
+                tag = str(row["tag"]).ifEmpty { null },
+                deadlineEpochDay = longOf(row["deadlineepochday"]),
+                informerTitle = str(row["informertitle"]).ifEmpty { null },
+                informerDescription = str(row["informerdescription"]).ifEmpty { null }
+            )
+        }
 
     private fun parseCategories(doc: Document, shared: List<String>, errors: MutableList<String>): List<Category> =
         dataRows(doc, shared).mapNotNull { row ->
@@ -424,6 +454,13 @@ object XlsxReader {
         null -> true
     }
 
+    /** `true` — число ≠ 0 или строка «true»; отсутствие — `false`. */
+    private fun boolValueOf(value: CellValue?): Boolean = when (value) {
+        is CellValue.Num -> value.value != 0.0
+        is CellValue.Str -> value.value.trim().equals("true", ignoreCase = true)
+        null -> false
+    }
+
     private fun doubleOf(value: CellValue): Double = when (value) {
         is CellValue.Num -> value.value
         is CellValue.Str -> value.value.trim().replace(',', '.').toDoubleOrNull() ?: Double.NaN
@@ -431,6 +468,9 @@ object XlsxReader {
 
     private fun typeOf(value: String): TransactionType =
         if (value.equals("INCOME", ignoreCase = true)) TransactionType.INCOME else TransactionType.EXPENSE
+
+    private fun taskStatusOf(value: String): TaskStatus =
+        TaskStatus.entries.firstOrNull { it.name.equals(value.trim(), ignoreCase = true) } ?: TaskStatus.TODO
 
     // --- DOM helpers ---
 

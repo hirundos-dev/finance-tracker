@@ -21,6 +21,7 @@ class BackupRestoreRepositoryImplTest {
     private val goalRepository = mockk<GoalRepository>(relaxed = true)
     private val cashbackDao = mockk<CashbackDao>(relaxed = true)
     private val merchantRepository = mockk<MerchantRepository>(relaxed = true)
+    private val taskRepository = mockk<TaskRepository>(relaxed = true)
     private val runner = RecordingTransactionRunner()
 
     private val repository = BackupRestoreRepositoryImpl(
@@ -29,7 +30,8 @@ class BackupRestoreRepositoryImplTest {
         categoryRepository = categoryRepository,
         goalRepository = goalRepository,
         cashbackDao = cashbackDao,
-        merchantRepository = merchantRepository
+        merchantRepository = merchantRepository,
+        taskRepository = taskRepository
     )
 
     private val callsInsideTransaction = mutableListOf<Pair<String, Boolean>>()
@@ -43,6 +45,13 @@ class BackupRestoreRepositoryImplTest {
         date = 1000L
     )
     private val goal = Goal(name = "Отпуск", keyword = "отпуск", targetAmountMinor = 10_000_000L)
+    private val task = Task(
+        title = "Позвонить",
+        status = TaskStatus.IN_PROGRESS,
+        createdAtMillis = 1_000L,
+        statusChangedAtMillis = 2_000L,
+        tag = "Работа"
+    )
 
     private val cashbackBank = Bank(name = "Мой банк", isCustom = true)
     private val cashbackCategory = CashbackCategory(name = "Кофе", isCustom = true)
@@ -72,11 +81,16 @@ class BackupRestoreRepositoryImplTest {
         coEvery { transactionRepository.clearAll() } answers { record("clearTransactions") }
         coEvery { categoryRepository.clearAll() } answers { record("clearCategories") }
         coEvery { goalRepository.clearAll() } answers { record("clearGoals") }
+        coEvery { taskRepository.clearAll() } answers { record("clearTasks") }
         coEvery { categoryRepository.addCategory(any()) } answers { record("addCategory") }
         coEvery { goalRepository.addGoal(any()) } answers { record("addGoal") }
         coEvery { transactionRepository.insertAllOrIgnore(any()) } answers {
             record("insertTransactions")
             insertedIds
+        }
+        coEvery { taskRepository.insertAll(any()) } answers {
+            record("insertTasks")
+            1
         }
     }
 
@@ -108,6 +122,39 @@ class BackupRestoreRepositoryImplTest {
 
         coVerify { goalRepository.clearAll() }
         coVerify(exactly = 0) { goalRepository.addGoal(any()) }
+    }
+
+    @Test
+    fun `replaceAll replaces tasks inside the same transaction`() = runTest {
+        stubSuccessfulWrites()
+
+        val report = repository.replaceAll(
+            categories = listOf(category),
+            transactions = listOf(transaction),
+            goals = listOf(goal),
+            tasks = listOf(task)
+        )
+
+        coVerify { taskRepository.clearAll() }
+        coVerify { taskRepository.insertAll(listOf(task)) }
+        report.tasksCount shouldBe 1
+        callsInsideTransaction
+            .filter { it.first == "clearTasks" || it.first == "insertTasks" }
+            .all { it.second } shouldBe true
+    }
+
+    @Test
+    fun `replaceAll leaves tasks untouched when backup has no tasks block`() = runTest {
+        stubSuccessfulWrites()
+
+        repository.replaceAll(
+            categories = listOf(category),
+            transactions = listOf(transaction),
+            goals = listOf(goal)
+        )
+
+        coVerify(exactly = 0) { taskRepository.clearAll() }
+        coVerify(exactly = 0) { taskRepository.insertAll(any()) }
     }
 
     @Test
@@ -332,7 +379,8 @@ class BackupRestoreRepositoryImplTest {
             categoryRepository = categoryRepository,
             goalRepository = goalRepository,
             cashbackDao = cashbackDao,
-            merchantRepository = merchants
+            merchantRepository = merchants,
+            taskRepository = taskRepository
         )
         merchants.rows += Merchant(name = "Устаревший")
 

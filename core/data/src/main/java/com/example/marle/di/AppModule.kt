@@ -154,7 +154,8 @@ object AppModule {
         categoryRepository: CategoryRepository,
         goalRepository: GoalRepository,
         cashbackDao: CashbackDao,
-        merchantRepository: MerchantRepository
+        merchantRepository: MerchantRepository,
+        taskRepository: TaskRepository
     ): BackupRestoreRepository {
         return BackupRestoreRepositoryImpl(
             transactionRunner = transactionRunner,
@@ -162,7 +163,8 @@ object AppModule {
             categoryRepository = categoryRepository,
             goalRepository = goalRepository,
             cashbackDao = cashbackDao,
-            merchantRepository = merchantRepository
+            merchantRepository = merchantRepository,
+            taskRepository = taskRepository
         )
     }
 

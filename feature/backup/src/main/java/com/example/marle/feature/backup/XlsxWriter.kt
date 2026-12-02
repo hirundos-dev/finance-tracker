@@ -7,6 +7,7 @@ import com.example.marle.data.CashbackCategory
 import com.example.marle.data.Category
 import com.example.marle.data.Goal
 import com.example.marle.data.Merchant
+import com.example.marle.data.Task
 import com.example.marle.data.Transaction
 import java.io.ByteArrayOutputStream
 import java.math.BigDecimal
@@ -15,8 +16,8 @@ import java.util.zip.ZipOutputStream
 
 /**
  * Минимальный OOXML-писатель: шесть листов (Categories/Transactions/Goals и три
- * листа кешбэка) плюс седьмой `Merchants`, если он запрошен; текст — inline-строки
- * (Excel их не исполняет как формулы),
+ * листа кешбэка), седьмой `Merchants`, если он запрошен, и восьмой `Tasks`.
+ * Текст — inline-строки (Excel их не исполняет как формулы),
  * числа — числовые ячейки, даты — serial-значения со стилем. Без внешних зависимостей.
  */
 object XlsxWriter {
@@ -33,7 +34,8 @@ object XlsxWriter {
         transactions: List<Transaction>,
         goals: List<Goal> = emptyList(),
         cashback: CashbackBackupData = CashbackBackupData(),
-        merchants: List<Merchant>? = null
+        merchants: List<Merchant>? = null,
+        tasks: List<Task> = emptyList()
     ): ByteArray {
         val hasMerchantsSheet = merchants != null
         val parts = linkedMapOf(
@@ -49,7 +51,8 @@ object XlsxWriter {
             "xl/worksheets/sheet3.xml" to goalsSheet(goals),
             "xl/worksheets/sheet4.xml" to cashbackBanksSheet(cashback.banks),
             "xl/worksheets/sheet5.xml" to cashbackCategoriesSheet(cashback.categories),
-            "xl/worksheets/sheet6.xml" to cashbackEntriesSheet(cashback.entries)
+            "xl/worksheets/sheet6.xml" to cashbackEntriesSheet(cashback.entries),
+            "xl/worksheets/sheet8.xml" to tasksSheet(tasks)
         )
         if (merchants != null) {
             parts["xl/worksheets/sheet7.xml"] = merchantsSheet(merchants)
@@ -150,6 +153,22 @@ object XlsxWriter {
         }
     )
 
+    private fun tasksSheet(tasks: List<Task>): String = sheet(
+        header = listOf(
+            "title", "status", "isDone", "createdAtMillis", "statusChangedAtMillis",
+            "description", "tag", "deadlineEpochDay", "informerTitle", "informerDescription"
+        ),
+        rows = tasks.map { t ->
+            listOf(
+                Cell.Text(t.title), Cell.Text(t.status.name), Cell.Text(t.isDone.toString()),
+                Cell.Number(t.createdAtMillis.toDouble()), Cell.Number(t.statusChangedAtMillis.toDouble()),
+                Cell.Text(t.description.orEmpty()), Cell.Text(t.tag.orEmpty()),
+                t.deadlineEpochDay?.let { Cell.Number(it.toDouble()) } ?: Cell.Empty,
+                Cell.Text(t.informerTitle.orEmpty()), Cell.Text(t.informerDescription.orEmpty())
+            )
+        }
+    )
+
     private fun sheet(header: List<String>, rows: List<List<Cell>>): String {
         val sb = StringBuilder()
         sb.append(XML_DECL)
@@ -220,6 +239,7 @@ object XlsxWriter {
         "<Override PartName=\"/xl/worksheets/sheet5.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>" +
         "<Override PartName=\"/xl/worksheets/sheet6.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>" +
         (if (includeMerchants) "<Override PartName=\"/xl/worksheets/sheet7.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>" else "") +
+        "<Override PartName=\"/xl/worksheets/sheet8.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>" +
         "<Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\"/>" +
         "<Override PartName=\"/docProps/core.xml\" ContentType=\"application/vnd.openxmlformats-package.core-properties+xml\"/>" +
         "<Override PartName=\"/docProps/app.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.extended-properties+xml\"/>" +
@@ -241,6 +261,7 @@ object XlsxWriter {
         "<sheet name=\"CashbackCategories\" sheetId=\"5\" r:id=\"rId5\"/>" +
         "<sheet name=\"CashbackEntries\" sheetId=\"6\" r:id=\"rId6\"/>" +
         (if (includeMerchants) "<sheet name=\"Merchants\" sheetId=\"7\" r:id=\"rId8\"/>" else "") +
+        "<sheet name=\"Tasks\" sheetId=\"8\" r:id=\"rId9\"/>" +
         "</sheets></workbook>"
 
     private fun workbookRels(includeMerchants: Boolean): String = XML_DECL +
@@ -252,6 +273,7 @@ object XlsxWriter {
         "<Relationship Id=\"rId5\" Type=\"$NS_REL/worksheet\" Target=\"worksheets/sheet5.xml\"/>" +
         "<Relationship Id=\"rId6\" Type=\"$NS_REL/worksheet\" Target=\"worksheets/sheet6.xml\"/>" +
         (if (includeMerchants) "<Relationship Id=\"rId8\" Type=\"$NS_REL/worksheet\" Target=\"worksheets/sheet7.xml\"/>" else "") +
+        "<Relationship Id=\"rId9\" Type=\"$NS_REL/worksheet\" Target=\"worksheets/sheet8.xml\"/>" +
         "<Relationship Id=\"rId7\" Type=\"$NS_REL/styles\" Target=\"styles.xml\"/>" +
         "</Relationships>"
 

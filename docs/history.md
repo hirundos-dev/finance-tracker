@@ -1,3 +1,14 @@
+### 2026-12-02 — feat: задачи в ручном бэкапе JSON/ZIP, CSV и XLSX
+
+| | |
+|---|---|
+| 🔍 Root Cause | Бэкап собирал категории, транзакции, цели, кешбэк, мерчантов и настройки, но не читал `TaskRepository` и не имел секций/листов задач ни в одном формате. Поэтому после restore или import задачи не возвращались, хотя схема БД для них уже была. |
+| 🔧 Fix | В `TaskDao`/`TaskRepository` добавлены `getAllOnce`, `insertAll`, `clearAll` (без изменения схемы). `BackupData` получил `tasks` и `hasTasks`; `BackupManager` пишет/читает массив `tasks` (JSON и ZIP), `CSVHelper` — секцию `#TASKS`, `XlsxWriter`/`XlsxReader` — лист `Tasks`; все поля `Task` сохраняются, `status` парсится терпимо к регистру. `BackupViewModel` передаёт задачи во все экспорты, при restore кладёт их в ту же транзакцию `BackupRestoreRepository.replaceAll` (задачи заменяются только если блок был в файле, старые бэкапы их не трогают), при import добавляет отсутствующие, сравнивая `title + createdAtMillis`. Версия JSON-формата оставлена 3: добавление задач обратно совместимо, новые поля читаются опционально. |
+| 📡 Blast Zone | `:core:data` — `TaskDao`, `TaskRepository(Impl)`, `BackupRestoreRepository(Impl)`, DI `AppModule`; `:feature:backup` — `BackupManager`, `CSVHelper`, `XlsxWriter`, `XlsxReader`, `XlsxHelper`, `BackupViewModel`. Схема Room, миграции, навигация и UI-экраны не менялись. `restoreAll` теперь принимает бэкап только с задачами; остальные guard-условия прежние. |
+| 🧪 Тесты и сборка | RED→GREEN: новые `BackupTasksFormatTest` (JSON/CSV/XLSX round-trip и чтение старых файлов без задач), тесты `TaskRepositoryImplTest`, `BackupRestoreRepositoryImplTest` (замена задач в транзакции, нет блока — не трогать), `BackupViewModelTest` (restore/import задач). Полный прогон `testDebugUnitTest checkModuleBoundaries compileDebugKotlin assembleDebug` — BUILD SUCCESSFUL, EXIT=0, `Границы модулей соблюдены: 15 модулей`. |
+| ⚠️ Risks | Импорт считает задачу дублем по паре `title + createdAtMillis`: две разные задачи с одинаковым названием и временем создания будут пропущены. В CSV/JSON нет ID задач — после restore они получают новые автоинкрементные ID. Старые приложения, читающие бэкап, проигнорируют неизвестный массив `tasks`, но остальные данные восстановят. |
+| ✅ How to Verify | 1) `./gradlew testDebugUnitTest checkModuleBoundaries compileDebugKotlin assembleDebug` — BUILD SUCCESSFUL. 2) Экспортировать JSON/ZIP, CSV и XLSX с задачами и восстановить каждый файл — задачи на месте, без дублей. 3) Восстановить бэкап без блока задач — существующие задачи остаются. |
+
 ### 2026-12-02 — fix: убран аватар категории из списка кешбэка
 
 | | |

@@ -9,7 +9,8 @@ class BackupRestoreRepositoryImpl(
     private val categoryRepository: CategoryRepository,
     private val goalRepository: GoalRepository,
     private val cashbackDao: CashbackDao,
-    private val merchantRepository: MerchantRepository
+    private val merchantRepository: MerchantRepository,
+    private val taskRepository: TaskRepository
 ) : BackupRestoreRepository {
 
     override suspend fun replaceAll(
@@ -18,7 +19,8 @@ class BackupRestoreRepositoryImpl(
         goals: List<Goal>,
         cashback: CashbackBackupData?,
         cashbackFrom: YearMonth?,
-        merchants: List<Merchant>?
+        merchants: List<Merchant>?,
+        tasks: List<Task>?
     ): RestoreReport = transactionRunner.runInTransaction {
         transactionRepository.clearAll()
         categoryRepository.clearAll()
@@ -72,13 +74,22 @@ class BackupRestoreRepositoryImpl(
             0
         }
 
+        // null — в файле не было блока задач (старый бэкап): не трогаем текущие.
+        val insertedTasks = if (tasks != null) {
+            taskRepository.clearAll()
+            taskRepository.insertAll(tasks.map { it.copy(id = 0) })
+        } else {
+            0
+        }
+
         RestoreReport(
             categoriesCount = insertedCategories,
             transactionsCount = insertedTransactions,
             goalsCount = insertedGoals,
             duplicates = transactions.size - insertedTransactions,
             cashbackCount = insertedCashback,
-            merchantsCount = insertedMerchants
+            merchantsCount = insertedMerchants,
+            tasksCount = insertedTasks
         )
     }
 

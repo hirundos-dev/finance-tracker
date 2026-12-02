@@ -33,6 +33,8 @@ import com.example.marle.data.CashbackBackupData
 import com.example.marle.data.CashbackBackupEntry
 import com.example.marle.data.CashbackCategory
 import com.example.marle.data.Merchant
+import com.example.marle.data.Task
+import com.example.marle.data.TaskStatus
 
 object BackupManager {
 
@@ -57,12 +59,13 @@ object BackupManager {
         goals: List<Goal> = emptyList(),
         cashback: CashbackBackupData? = null,
         settings: BackupSettings? = null,
-        merchants: List<Merchant>? = null
+        merchants: List<Merchant>? = null,
+        tasks: List<Task> = emptyList()
     ): String? {
         return try {
             val fileName = "backup_${System.currentTimeMillis()}.json"
 
-            val json = buildJSON(categories, transactions, goals, cashback, settings, merchants)
+            val json = buildJSON(categories, transactions, goals, cashback, settings, merchants, tasks)
 
             val saved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 saveToMediaStore(context, json, fileName)
@@ -231,7 +234,8 @@ object BackupManager {
         goals: List<Goal>,
         cashback: CashbackBackupData? = null,
         settings: BackupSettings? = null,
-        merchants: List<Merchant>? = null
+        merchants: List<Merchant>? = null,
+        tasks: List<Task> = emptyList()
     ): String {
         val root = JSONObject()
 
@@ -280,6 +284,24 @@ object BackupManager {
             goalsArray.put(obj)
         }
         root.put("goals", goalsArray)
+
+        val tasksArray = JSONArray()
+        for (task in tasks) {
+            tasksArray.put(
+                JSONObject()
+                    .put("title", task.title)
+                    .put("status", task.status.name)
+                    .put("isDone", task.isDone)
+                    .put("createdAtMillis", task.createdAtMillis)
+                    .put("statusChangedAtMillis", task.statusChangedAtMillis)
+                    .put("description", task.description)
+                    .put("tag", task.tag)
+                    .put("deadlineEpochDay", task.deadlineEpochDay)
+                    .put("informerTitle", task.informerTitle)
+                    .put("informerDescription", task.informerDescription)
+            )
+        }
+        root.put("tasks", tasksArray)
 
         if (cashback != null) {
             root.put("cashback", cashback.toJson())
@@ -379,7 +401,7 @@ object BackupManager {
         // конфиг) раньше молча превращался в пустой BackupData, а в режиме
         // RESTORE пустой разбор стирал базу. Настоящий бэкап всегда содержит
         // хотя бы один из этих ключей — buildJSON пишет все три.
-        val knownKeys = listOf("categories", "transactions", "goals", "cashback", "settings", "merchants")
+        val knownKeys = listOf("categories", "transactions", "goals", "cashback", "settings", "merchants", "tasks")
         if (knownKeys.none { root.has(it) }) {
             throw IllegalArgumentException("Not a marle backup file")
         }
@@ -469,6 +491,36 @@ object BackupManager {
             }
         }
 
+        val tasksArray = root.optJSONArray("tasks")
+        val tasks = mutableListOf<Task>()
+        if (tasksArray != null) {
+            for (i in 0 until tasksArray.length()) {
+                val obj = tasksArray.optJSONObject(i) ?: continue
+                val title = obj.optString("title", "")
+                if (title.isBlank()) continue
+                val createdAt = obj.optLong("createdAtMillis", 0L)
+                tasks.add(
+                    Task(
+                        id = 0,
+                        title = title,
+                        status = parseTaskStatus(obj.optString("status", TaskStatus.TODO.name)),
+                        isDone = obj.optBoolean("isDone", false),
+                        createdAtMillis = createdAt,
+                        statusChangedAtMillis = obj.optLong("statusChangedAtMillis", createdAt),
+                        description = obj.optStringOrNull("description"),
+                        tag = obj.optStringOrNull("tag"),
+                        deadlineEpochDay = if (obj.has("deadlineEpochDay") && !obj.isNull("deadlineEpochDay")) {
+                            obj.getLong("deadlineEpochDay")
+                        } else {
+                            null
+                        },
+                        informerTitle = obj.optStringOrNull("informerTitle"),
+                        informerDescription = obj.optStringOrNull("informerDescription")
+                    )
+                )
+            }
+        }
+
         return BackupData(
             categories = categories,
             transactions = transactions,
@@ -476,7 +528,9 @@ object BackupManager {
             cashback = parseCashback(root),
             settings = parseSettings(root),
             merchants = merchants,
-            hasMerchants = merchantsArray != null
+            hasMerchants = merchantsArray != null,
+            tasks = tasks,
+            hasTasks = tasksArray != null
         )
     }
 
@@ -579,6 +633,12 @@ object BackupManager {
 
     private fun JSONObject.optIntOrNull(key: String): Int? =
         if (has(key) && !isNull(key)) getInt(key) else null
+
+    private fun JSONObject.optStringOrNull(key: String): String? =
+        if (has(key) && !isNull(key)) getString(key) else null
+
+    private fun parseTaskStatus(value: String): TaskStatus =
+        TaskStatus.entries.firstOrNull { it.name.equals(value, ignoreCase = true) } ?: TaskStatus.TODO
 
     private fun JSONObject.moneyMinor(primary: String, legacy: String): Long =
         if (has(primary)) getLong(primary)
