@@ -1710,7 +1710,7 @@ Medium, тогда как `strong=yes` в Figma — SemiBold.
 держит только тень.
 
 ### 21.1 Тело `GoalDeadlineCard` и карточки срока в форме задачи
-**Status:** quick-fix
+**Status:** done (2026-12-02, `docs/history.md` — «строки истории и плашки срока»)
 **Источник:** `feature/goals/.../GoalDeadlineCard.kt:46`, `feature/tasks/.../TaskFormScreen.kt:308`
 
 **Проблема:** у обеих карточек уже есть `figmaShadow(style = SHADOW_1)`, но фон —
@@ -1724,12 +1724,14 @@ Medium, тогда как `strong=yes` в Figma — SemiBold.
 
 ### 21.2 Прочие `backgroundSurface01` — проверить перед правкой
 **Status:** idea
-**Источник:** `:core:ui` (`BottomSheet`, `ButtonBar`, `FloatingTabBar`, `ShimmerEffect`, `UniversalCell`, `ActionCard`)
+**Источник:** `:core:ui` (`BottomSheet`, `ButtonBar`, `FloatingTabBar`, `ShimmerEffect`, `ActionCard`)
 
 **Проблема:** `surface/01` — это плоскости (секции, бары, ячейки внутри карточки),
 по `docs/design-system/foundations/theming.md` им `elevated/01` не положен.
-`core/ui/ActionCard` на экранах не используется (только превью), `BottomSheet`
-по макету без тени.
+`UniversalCell` больше не в списке: 2026-12-02 его строки переведены на
+`elevated01`, иначе внутри белых карточек они читались серыми
+(`docs/history.md`). `core/ui/ActionCard` на экранах не используется (только
+превью), `BottomSheet` по макету без тени.
 
 **Fix:** ничего не менять без макета; при появлении `core/ui/ActionCard` на экране —
 перевести на `elevated01` + `SHADOW_1` вместе с превью.

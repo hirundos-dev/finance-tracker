@@ -35,6 +35,11 @@ class TaskFormDeadlineTest {
     }
 
     @Test
+    fun `deadline plate body is elevated like other cards`() {
+        form shouldContain ".background(FinanceTheme.colors.backgroundElevated01, shape)"
+    }
+
+    @Test
     fun `deadline strings exist in both locales`() {
         val ru = File("src/main/res/values/strings.xml").readText()
         val en = File("src/main/res/values-en/strings.xml").readText()

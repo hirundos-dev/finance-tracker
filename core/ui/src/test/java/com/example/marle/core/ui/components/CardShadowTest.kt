@@ -26,4 +26,11 @@ class CardShadowTest {
         picker shouldContain ".background(FinanceTheme.colors.backgroundElevated01)"
         picker shouldContain ".figmaShadow(shape = shape, style = FigmaShadowStyle.SHADOW_1)"
     }
+
+    @Test
+    fun `universal cell is elevated so rows do not paint grey inside white cards`() {
+        val cell = source("UniversalCell.kt")
+
+        cell shouldContain "containerColor = FinanceTheme.colors.backgroundElevated01"
+    }
 }

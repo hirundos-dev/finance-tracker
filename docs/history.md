@@ -1,3 +1,14 @@
+### 2026-12-02 — fix: строки истории и плашки срока — белые elevated01
+
+| | |
+|---|---|
+| 🔍 Root Cause | Строка операции `UniversalCell` — это `Card` с `containerColor = backgroundSurface01` (`#FAFAFA`), а карточка дня на «Истории операций» — `backgroundElevated01` (`#FFFFFF`). Внутри белой карточки каждая операция оставалась серой, поэтому блок читался серым. Плашки срока `GoalDeadlineCard` и карточка «Срок» в `TaskFormScreen` тоже были на `backgroundSurface01` — их тело совпадало с фоном `#FAFAFA`, хотя в Figma это `elevated/01` (`#FFFFFF`). |
+| 🔧 Fix | `UniversalCell`: `containerColor` → `backgroundElevated01`. `GoalDeadlineCard` и `TaskFormScreen.TaskDeadlineCard`: `.background(backgroundSurface01, …)` → `.background(backgroundElevated01, …)`; `figmaShadow(SHADOW_1)` уже был. Форма, размеры, отступы и поведение не менялись. Структурные проверки: `CardShadowTest` (+1 тест), новый `GoalDeadlineCardTest` (2 теста), `TaskFormDeadlineTest` (+1 тест); в `:feature:goals` добавлены `testImplementation` JUnit/Kotest. |
+| 📡 Blast Zone | `:core:ui` (`UniversalCell` — история, категории, главный и бета-дашборд), `:feature:goals` (`GoalDeadlineCard`), `:feature:tasks` (`TaskDeadlineCard`) — только цвет контейнера. `MetricTile` «Цель» на главном уже был на `elevated01`, его не трогали. Схема БД, ViewModel, навигация и тексты не затронуты. |
+| 🧪 Тесты и сборка | RED: `:core:ui` — 46 тестов, 1 failed; `:feature:tasks` — 18/1; `:feature:goals` — 2/1 (`plate-red.log`). GREEN после правки — все три модуля BUILD SUCCESSFUL (`plate-green.log`). Полный прогон `testDebugUnitTest checkModuleBoundaries compileDebugKotlin assembleDebug` — BUILD SUCCESSFUL, EXIT=0, 1m 22s (`plate-suite.log`). Pixel_10 / Android 17, светлая тема: карточка дня в «Истории операций» y≈895–1105 — `#FFFFFF`, строка операции y=975 — `#FFFFFF`, фон `#FAFAFA`; плитка «Цель» на главном y=1040–1160 — `#FFFFFF`; плашка срока в форме новой цели y≈1260–1440 — `#FFFFFF`, по краям тень `#F7F7F7…F4F4F4`. |
+| ⚠️ Risks | `UniversalCell` используется и вне истории: отдельные строки на экране категорий и в бета-дашборде теперь тоже белые. Внутри белых карточек они различимы только за счёт содержимого и `xsmall`-тени — визуальный обход всех таких экранов не делался. Тесты структурные: Compose-test зависимостей в этих модулях нет. |
+| ✅ How to Verify | 1) Логи `plate-red.log` / `plate-green.log`: 3 падения → 0. 2) Лог `plate-suite.log`: BUILD SUCCESSFUL, EXIT=0. 3) Светлая тема: «История операций» — карточка дня и строки операции `#FFFFFF`; главный экран — плитка «Цель» `#FFFFFF`; «Новая цель» — плашка срока `#FFFFFF`. |
+
 ### 2026-12-01 — fix: карточки интерфейса переведены на elevated01 + тень Figma
 
 | | |

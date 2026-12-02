@@ -68,7 +68,7 @@ fun UniversalCell(
             .fillMaxWidth()
             .clip(RoundedCornerShape(Radius.lg)),
         colors = CardDefaults.cardColors(
-            containerColor = FinanceTheme.colors.backgroundSurface01
+            containerColor = FinanceTheme.colors.backgroundElevated01
         ),
         elevation = CardDefaults.cardElevation(FinanceTheme.elevations.xsmall)
     ) {

@@ -305,7 +305,7 @@ private fun TaskDeadlineCard(
             .fillMaxWidth()
             .height(72.dp)
             .figmaShadow(shape = shape, style = FigmaShadowStyle.SHADOW_1)
-            .background(FinanceTheme.colors.backgroundSurface01, shape)
+            .background(FinanceTheme.colors.backgroundElevated01, shape)
             .padding(horizontal = Spacing.md, vertical = 4.dp),
         contentAlignment = Alignment.CenterStart
     ) {

@@ -43,7 +43,7 @@ fun GoalDeadlineCard(
                 shape = DeadlineShape,
                 style = FigmaShadowStyle.SHADOW_1
             )
-            .background(FinanceTheme.colors.backgroundSurface01, DeadlineShape)
+            .background(FinanceTheme.colors.backgroundElevated01, DeadlineShape)
             .padding(horizontal = Spacing.md, vertical = 4.dp),
         contentAlignment = Alignment.CenterStart
     ) {
