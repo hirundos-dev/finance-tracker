@@ -1,6 +1,7 @@
 package com.example.marle.feature.cashback
 
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
 import org.junit.Test
 import java.io.File
 
@@ -17,6 +18,11 @@ class CashbackCardShadowTest {
 
         screen shouldContain ".background(FinanceTheme.colors.backgroundElevated01)"
         screen shouldContain ".figmaShadow(shape = shape, style = FigmaShadowStyle.SHADOW_1)"
+    }
+
+    @Test
+    fun `cashback category card has no category avatar`() {
+        source("CashbackScreen.kt") shouldNotContain "CategoryAvatar"
     }
 
     @Test

@@ -1,3 +1,14 @@
+### 2026-12-02 — fix: убран аватар категории из списка кешбэка
+
+| | |
+|---|---|
+| 🔍 Root Cause | В `CashbackCategoryCard` перед названием стоял `CategoryAvatar(category, 40.dp)`. Он появился 2026-11-28 в `5abc222` вместе с подстановкой логотипов мерчантов, поэтому после обновления сборки в списке кешбэка появился дополнительный кружок, которого не было раньше. Это не регрессия правки фона от `15339c3`: та меняла только `UniversalCell` и плашки срока. |
+| 🔧 Fix | Удалён вызов `CategoryAvatar` из `CashbackCategoryCard` и неиспользуемый импорт в `CashbackScreen.kt`. Компонент `CategoryAvatar`, подстановка логотипов мерчантов и их использование в виджете главного, визарде и списке категорий кешбэка оставлены без изменений. Строка теперь начинается с названия категории и банковских пилюль справа. Структурный тест `CashbackCardShadowTest`: добавлена проверка, что в `CashbackScreen.kt` больше нет `CategoryAvatar`. |
+| 📡 Blast Zone | `:feature:cashback` — только `CashbackCategoryCard` в `CashbackScreen.kt` и его unit-тест. `:core:ui` (`CategoryAvatar`, `CashbackCategoryLogo`), `feature/overview` (виджет кешбэка), визард и экран настроек категорий не тронуты. Сигнатуры, навигация, БД и ViewModel не менялись. |
+| 🧪 Тесты и сборка | RED: `:feature:cashback:testDebugUnitTest --tests '*CashbackCardShadowTest*'` — 3 теста, 1 failed (`cashback category card has no category avatar`, `cashback-avatar-red.log`). GREEN после удаления — тот же тест BUILD SUCCESSFUL (`cashback-avatar-green.log`). Полный прогон `testDebugUnitTest checkModuleBoundaries compileDebugKotlin assembleDebug` — BUILD SUCCESSFUL, EXIT=0, 14s (`cashback-avatar-suite.log`). На Pixel_10 после установки APK: в списке кешбэка текст начинается с левого паддинга карточки (`x=84`), аватар 40 dp слева отсутствует; банковские пилюли справа на месте. |
+| ⚠️ Risks | Если аватар в списке был нужен по обновлённому макету, это продуктовый откат: вернуть можно одной строкой и импортом. Логотипы мерчантов по-прежнему видны в виджете на главном, визарде и списке категорий кешбэка. Тест структурный, потому что в `:feature:cashback` нет unit-инфраструктуры для проверки отсутствия composable; instrumented `CashbackPillTest` не запускался. |
+| ✅ How to Verify | 1) `./gradlew :feature:cashback:testDebugUnitTest --tests '*CashbackCardShadowTest*'` — 3/3. 2) Полный прогон — BUILD SUCCESSFUL. 3) Открыть «Кешбэк»: в каждой карточке слева сразу название категории, без кружка с иконкой/логотипом; справа — прежние пилюли банков с процентами. |
+
 ### 2026-12-02 — fix: строки истории и плашки срока — белые elevated01
 
 | | |
