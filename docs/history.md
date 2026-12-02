@@ -1,3 +1,14 @@
+### 2026-12-02 — fix: логотип мерчанта в виджете кешбэка
+
+| | |
+|---|---|
+| 🔍 Root Cause | `CashbackCard` на главном рисовал стопку аватаров вручную: `Box` + `Icon(cashbackCategoryIcon(...))`. Подстановка логотипа мерчанта живёт в `CategoryAvatar` → `cashbackCategoryLogoRes` и вызывалась только в списке «Категории кешбэка» и форме добавления. Поэтому виджет всегда показывал иконку категории и не показывал ни логотип мерчанта, ни своё фото категории. |
+| 🔧 Fix | В `CashbackCard` блок `Box + Icon` заменён на `CategoryAvatar(category = group.category, size = 40.dp)`; лишние импорты (`Icon`, `cashbackCategoryIcon`, `cashbackCategoryColorsOf`, `size`) удалены. `CategoryAvatar` даёт те же цвета и иконку 24dp в кружке 40dp, но сначала проверяет фото категории и логотип мерчанта по совпадению названия. Геометрия стопки, сортировка, бейдж `+N` и клик по карточке не менялись. |
+| 📡 Blast Zone | `:feature:overview` — только `CashbackCard.kt` и новый структурный тест `CashbackWidgetAvatarTest`. `:core:ui` (`CategoryAvatar`, `cashbackCategoryLogoRes`, `EntityAvatar`), список категорий кешбэка, визард и экран мерчантов не тронуты. Публичные сигнатуры и DI не менялись. |
+| 🧪 Тесты и сборка | RED→GREEN: `CashbackWidgetAvatarTest` сначала упал на отсутствии `CategoryAvatar` и наличии `imageVector = cashbackCategoryIcon`, после правки прошёл. Полный прогон `testDebugUnitTest checkModuleBoundaries compileDebugKotlin assembleDebug` — BUILD SUCCESSFUL. |
+| ⚠️ Risks | Логотип подставляется только при совпадении названия категории с мерчантом из справочника (Ozon, Пятёрочка, Wildberries и т.д.); преднастроенные «Продукты», «АЗС», «Все траты» остаются с иконкой. Фото/логотип рисуются через `EntityAvatar` с `ContentScale.Crop`, поэтому неквадратное фото обрежется по кругу. |
+| ✅ How to Verify | 1) `./gradlew :feature:overview:testDebugUnitTest` — зелёный. 2) На главном в виджете «Кешбек» у категории, названной как мерчант, виден его логотип; у остальных — иконка. 3) Стопка, нахлёст и бейдж `+N` выглядят как раньше. |
+
 ### 2026-12-02 — feat: задачи в ручном бэкапе JSON/ZIP, CSV и XLSX
 
 | | |

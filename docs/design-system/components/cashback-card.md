@@ -16,7 +16,7 @@ Figma: `7138:22957` (целевой), `7139:72972` (максимум), `7139:729
 | Заголовок «Кешбек» | 16/24 SemiBold, одна строка `Ellipsis` | — |
 | Описание | 12/16, максимум 2 строки `Ellipsis` | 4 от заголовка |
 | Текстовый блок | всё доступное место слева (`weight(1f)`) | 8 до стопки |
-| Аватар категории | 40, радиус 999, иконка 24 | шаг 24 (нахлёст 16) |
+| Аватар категории (`CategoryAvatar`) | 40, радиус 999; фото → логотип мерчанта → иконка 24 | шаг 24 (нахлёст 16) |
 | Бейдж «+N» | высота 40, ширина от 40, радиус 999 | padding по 6, тот же нахлёт 16 |
 
 Категории сортируются `sortGroupsByBestPercent`, подписи берутся из
@@ -33,7 +33,8 @@ Figma: `7138:22957` (целевой), `7139:72972` (максимум), `7139:729
 | Заголовок | `textDefault`, `FinanceTypography.h5` |
 | Описание | `textSoft`, `FinanceTypography.caption` |
 | Фон и иконка аватара | `cashbackCategoryColorsOf(category)` (Theme-aware) |
-| Иконка категории | `cashbackCategoryIcon(category)` |
+| Фото / логотип аватара | `CategoryAvatar`: фото категории, иначе логотип мерчанта по совпадению названия (`cashbackCategoryLogoRes`), иначе иконка |
+| Иконка категории (фолбэк) | `cashbackCategoryIcon(category)` |
 | Фон бейджа | `neutralMuted` |
 | Текст бейджа | `textMuted`, `FinanceTypography.numberXL_strong` |
 | Радиус карточки | `Radius.btn` = 20 |

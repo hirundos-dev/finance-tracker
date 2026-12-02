@@ -11,12 +11,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -34,9 +32,8 @@ import com.example.marle.core.designsystem.theme.figmaShadow
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.ui.buildAvatarRowLayout
-import com.example.marle.core.ui.cashbackCategoryColorsOf
-import com.example.marle.core.ui.cashbackCategoryIcon
 import com.example.marle.core.ui.cashbackCategoryLabel
+import com.example.marle.core.ui.components.CategoryAvatar
 import com.example.marle.feature.overview.R
 import com.example.marle.utils.CashbackGroup
 import com.example.marle.utils.sortGroupsByBestPercent
@@ -102,21 +99,7 @@ fun CashbackCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 sorted.take(layout.visible).forEach { group ->
-                    val (background, foreground) = cashbackCategoryColorsOf(group.category)
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(background),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = cashbackCategoryIcon(group.category),
-                            contentDescription = null,
-                            tint = foreground,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
+                    CategoryAvatar(category = group.category, size = 40.dp)
                 }
                 if (layout.overflow > 0) {
                     Box(
