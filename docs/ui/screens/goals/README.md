@@ -12,7 +12,6 @@
 | [Формы создания и редактирования](goal-form.md) |
 | [Список операций цели](goal-transactions.md) |
 | [Логика, данные и бэкапы](logic-and-data.md) |
-| [Решения, риски и проверки](decisions-and-risks.md) |
 | [Соответствие макету Figma](figma-mapping.md) |
 
 ## Карта экранов
@@ -52,4 +51,5 @@
 - Дизайн и принятые решения до реализации: спека `2026-11-21-goals-redesign-design` (архив процесса, `.superpowers/archive/`, вне git).
 - План задач: `2026-11-21-goals-redesign` (там же).
 - Итог проверки: `docs/history.md`, записи 2026-11-21 и 2026-11-22.
-- Рабочие записи ревью и рулингов перенесены в [decisions-and-risks.md](decisions-and-risks.md).
+- Рабочие записи ревью и рулингов — [`docs/archive/goals-decisions-and-risks-2026-11.md`](../../../archive/goals-decisions-and-risks-2026-11.md)
+  (исторический артефакт, не поддерживается).

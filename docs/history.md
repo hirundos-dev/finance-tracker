@@ -1,3 +1,25 @@
+### 2026-12-03 — chore: почистить MCP и плагины OpenCode
+
+| | |
+|---|---|
+| 🔍 Root Cause | Плагин `tbd` написан под API V1 и падал на каждом старте (`Missing key at ["default"]`); три Figma-интеграции (`figma-console`, `figma-bridge`, локальный `figma`) дублировали друг друга на 197 инструментов; глобальный конфиг был размазан по `opencode.json` + `opencode.jsonc` с четырьмя `.bak`-копиями; `@tarquinen/opencode-dcp` стоял в `package.json`, но нигде не подключался. |
+| 🔧 Fix | В проектном `opencode.json` убраны `tbd`, `plugin` → `plugins`, удалён локальный `figma` MCP. Глобальный конфиг слит в один `opencode.jsonc` (оставлены `pencil` и `codegraph`), `figma-bridge` убран, `.bak*` вынесены в `%TEMP%\opencode\opencode-config-backup-2026-12-03`. Документация Figma переведена на `figma-console` (`docs/design-system/tooling.md`), старый `figma-mcp.md` — в архив. |
+| 📡 Blast Zone | Только конфигурация OpenCode и доки: `opencode.json`, `~/.config/opencode/opencode.jsonc`, `docs/design-system/tooling.md`, `docs/archive/figma-opencode-mcp-2026-12.md`. Код приложения, Gradle и БД не тронуты. |
+| 🧪 Проверки | Лог: `config.updated`, `mcp connected` (codegraph, pencil), `loading plugin` без `tbd`; ошибок загрузки нет. `git grep figma-bridge` по живым докам — пусто. |
+| ⚠️ Risks | `figma-console` работает только при подключённом Desktop Bridge plugin; без него чтение токенов недоступно. `opencode-dcp` остался установленным, но не подключённым. Глобальный конфиг вне git — восстанавливается из бэкапа в `%TEMP%`. |
+| ✅ How to Verify | 1) Перезапустить OpenCode — в логе нет `failed to load plugin`. 2) `figma_get_variables` отвечает или явно просит Desktop Bridge. 3) `pencil` и `codegraph` подключены, лишних Figma-серверов нет. |
+
+### 2026-12-03 — docs: разделить дизайн-систему и UI приложения
+
+| | |
+|---|---|
+| 🔍 Root Cause | `docs/design-system/` смешивал универсальные токены и специфику приложения: каталог компонентов главного экрана (8 файлов) и спеку фичи «Цели» (7 файлов). `goals/decisions-and-risks.md` был процессным логом ревью, а `figma-mcp.md` описывал уже выведенный сервер. Из-за этого дизайн-система не могла читаться как модель, не привязанная к экрану. |
+| 🔧 Fix | В `design-system/` остались `foundations/*`, `best-practices.md`, `tooling.md` и новый `patterns.md` (состояния, формы, оверлеи, навигация, числа, доступность). Компоненты и экраны целей перенесены в `docs/ui/{components,screens/goals}`; процессный лог и старый Figma-док — в `docs/archive/`. Ссылки, `AGENTS.md` и каталоги обновлены, в списке модулей добавлен `tasks`. |
+| 📡 Blast Zone | Только `docs/` и `AGENTS.md`; код, схема БД и зависимости не менялись. Внутренние ссылки живых доков проверены. |
+| 🧪 Проверки | Скрипт обхода Markdown: 0 битых относительных ссылок. `git grep` по старым путям (`design-system/components`, `design-system/screens`, `figma-mcp.md`) — пусто. |
+| ⚠️ Risks | Содержимое перенесённых спек не переписано — менялись только пути и шапки; исторические ссылки внутри архивных файлов не поддерживаются. `patterns.md` — новые правила, код им ещё не проверен. |
+| ✅ How to Verify | 1) `docs/design-system/` содержит только foundations, patterns, best-practices, tooling. 2) `docs/ui/` открывается из `AGENTS.md`. 3) В Obsidian все ссылки кликаются. |
+
 ### 2026-12-03 — docs: навести порядок в документации
 
 | | |

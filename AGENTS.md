@@ -10,18 +10,19 @@
 | Архитектура и решения (ADR) | `adr/` — индекс `adr/README.md`, основное `adr/0001-architecture-mvvm-udf.md` |
 | Карта архитектуры: слои, модули, инварианты, конвенции | `docs/architecture.md` — границы модулей в `docs/architecture/module-boundaries.md` |
 | Что строим и зачем (продукт и фичи) | `docs/prd/` — `product.md` + `app/*.md`, шаблон `_template.md` |
-| Как выглядит UI (компоненты, токены, экраны) | `docs/design-system/README.md` |
+| Дизайн-система: токены, правила, паттерны (универсальные) | `docs/design-system/README.md` |
+| UI приложения: компоненты и экраны конкретных фич | `docs/ui/README.md` |
 | Лог изменений — читать в начале сессии | `docs/history.md` (текущий месяц), архив — `docs/archive/history-*.md` |
 | Открытые пункты, идеи и техдолг (включая security-находки) | `docs/backlog.md` — закрытые пункты в `docs/archive/backlog-done.md` |
 | Протокол любой правки кода | `docs/safe-fix.md` |
-| Figma/макеты через MCP | `docs/figma-mcp.md` |
+| Figma/токены через MCP | `docs/design-system/tooling.md` |
 | Планы и спеки сложных фич (процесс, не документация) | рабочий архив `.superpowers/archive/` (вне git): `plans/YYYY-MM-DD-тема.md`, `specs/YYYY-MM-DD-тема-design.md` |
 | Скилы проекта (подгружаются агентом) | `.opencode/skills/<id>/SKILL.md` |
 | Кастомные команды | `.opencode/commands/<name>.md` → `/имя` |
-| Спека экранов целей | `docs/design-system/screens/goals/README.md` |
+| Спека экранов целей | `docs/ui/screens/goals/README.md` |
 | Версии зависимостей | `gradle/libs.versions.toml` |
 | Исходники приложения | `app/src/main/java/com/example/marle/` (Application, MainActivity, MarleApp, NavGraph, SplashScreen) |
-| Модули | `core/` (`common`, `designsystem`, `ui`, `data`, `presentation`) и `feature/` (`settings`, `backup`, `reminders`, `transactions`, `categories`, `goals`, `cashback`, `overview`) — список в `settings.gradle.kts` |
+| Модули | `core/` (`common`, `designsystem`, `ui`, `data`, `presentation`) и `feature/` (`settings`, `backup`, `reminders`, `transactions`, `categories`, `goals`, `tasks`, `cashback`, `overview`) — список в `settings.gradle.kts` |
 
 Доступные скилы: `code-review-checklist`, `delivery-planning`, `git-diff-analysis`,
 `kotlin-patterns`, `kotlin-testing`, `ponytail`, `requirements-spec`, `sasha`

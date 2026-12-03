@@ -4,7 +4,7 @@
 `:core:ui` — отдельной задачей.
 
 Код: `feature/overview/src/main/java/com/example/marle/feature/overview/`.
-Токены и правила — в `foundations/`.
+Токены, правила и паттерны — в [`docs/design-system/`](../../design-system/README.md).
 
 | Компонент | Файл | Figma | Статус |
 |---|---|---|---|

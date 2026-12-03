@@ -2,22 +2,25 @@
 
 ## Откуда брать значения
 
-MCP `figma-bridge`, файл Figma **Palka UI**.
+MCP `figma-console`, файл Figma **Palka UI**. Сервер — `npx figma-console-mcp`
+(проект `opencode.json`), чтение переменных идёт через Desktop Bridge plugin,
+подключённый к открытому файлу.
 
 ```
-list_files()                  → fileKey (меняется: файл не сохранён, ключ вида unsaved-…)
-get_variable_defs(fileKey)    → все 4 коллекции, значения по режимам
-get_styles(fileKey)           → текстовые стили, эффекты, заливки, сетки
-get_node(fileKey, nodeId)     → геометрия, паддинги, заливки конкретного узла
+figma_get_variables()                 → коллекции, режимы, значения токенов
+figma_get_styles()                    → текстовые стили, эффекты, заливки, сетки
+figma_get_component()                 → свойства и спецификация компонента
+figma_get_component_for_development() → дерево с boundVariables и токенами
+figma_take_screenshot()               → визуальная проверка состояния
 ```
 
-Цвета приходят как `{r,g,b,a}` в 0…1 — в hex переводить `round(x*255)`.
-Семантика приходит как `VARIABLE_ALIAS` на `simple/*`; разворачивать по id.
-Узлы (`get_node`) **не отдают** `boundVariables` — привязку определять по значению
-и по режиму, а не по API.
+`figma_get_design_system_kit` — один вызов вместо трёх, если нужен весь набор
+(токены + стили + компоненты). Для точечного обновления лучше отдельные инструменты:
+ответ kit большой.
 
-Если `get_variable_defs` падает с `Unable to establish connection to Figma` — плагин
-отвалился, значения уже полученные не терять, дожать после переподключения.
+Если инструмент отвечает, что Desktop Bridge не подключён — открыть файл в Figma
+Desktop и запустить плагин; уже полученные значения не терять, дожать после
+переподключения.
 
 ## Порядок обновления
 
