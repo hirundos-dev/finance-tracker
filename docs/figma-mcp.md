@@ -150,6 +150,6 @@ Plugin API таймлайн не отдаёт, но Figma Motion экспорт�
 ## Ссылки
 
 - Инструмент: `C:\Users\User\tools\figma-opencode-mcp\` (README.md, docs/architecture.md)
-- Скрины/данные проекта — `docs/audit/2026-09-09-code-audit.md`, дизайн-спецификации —
+- Скрины/данные проекта — `docs/archive/audit-2026-09/report-2026-09-09-code-audit.md`, дизайн-спецификации —
   `.superpowers/archive/superpowers/specs/`
 - История внедрения компонентов по спекам — `docs/history.md`
