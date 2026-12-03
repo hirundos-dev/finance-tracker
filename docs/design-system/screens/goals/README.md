@@ -49,7 +49,7 @@
 ## Источники
 
 - Макеты: [Palka UI, фрейм `7305:87086`](https://www.figma.com/design/BTkfAm8ZYJXQIAGYTnWWsQ/Palka-UI?node-id=7305-87086&t=LhMTXGzUAQ4lPXI4-4).
-- Дизайн и принятые решения до реализации: `.superpowers/archive/superpowers/specs/2026-11-21-goals-redesign-design.md`.
-- План задач: `.superpowers/archive/superpowers/plans/2026-11-21-goals-redesign.md`.
+- Дизайн и принятые решения до реализации: спека `2026-11-21-goals-redesign-design` (архив процесса, `.superpowers/archive/`, вне git).
+- План задач: `2026-11-21-goals-redesign` (там же).
 - Итог проверки: `docs/history.md`, записи 2026-11-21 и 2026-11-22.
 - Рабочие записи ревью и рулингов перенесены в [decisions-and-risks.md](decisions-and-risks.md).

@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | 🔍 Root Cause | 60% документации (97 файлов, 1.46 MB) — процессные артефакты superpowers, которые не поддерживаются; `history.md` дорос до 565 KB, `backlog.md` — до 231 KB при 91 закрытом пункте; `about.md` противоречил коду (схема v21 против v29). |
-| 🔧 Fix | Планы/спеки/аудиты → `.superpowers/archive/` (вне git); history и backlog разбиты на живые файлы + `docs/archive/history-2026-10-11.md` и `backlog-done.md`; `improvement.md` влит в backlog (12.32); openspec выведен (`module-boundaries` → `docs/architecture/`); `about.md` заменён страницей `docs/architecture.md`; PRD получил `README.md`, `_template.md`, `product.md`. |
+| 🔧 Fix | Планы/спеки/аудиты → `.superpowers/archive/` (вне git); history и backlog разбиты на живые файлы + `docs/archive/history-2026-10.md`, `history-2026-11.md` и `backlog-done.md`; `improvement.md` влит в backlog (12.32); openspec выведен (`module-boundaries` → `docs/architecture/`); `about.md` заменён страницей `docs/architecture.md`; PRD получил `README.md`, `_template.md`, `product.md`. |
 | 📡 Blast Zone | Только документация и комментарии: `docs/`, `AGENTS.md`, `adr/0001`, `.opencode/*`, `.gitignore`, строки в `build.gradle.kts`, `MigrationTest.kt`, `proguard-rules.pro`. Код приложения, схема БД и зависимости не менялись. |
 | 🧪 Проверки | `checkModuleBoundaries` не запущен: в окружении нет рабочего JDK (JBR без `lib/jvm.cfg`) — проблема предсуществующая. Синтаксис `build.gradle.kts` проверен чтением. `git grep` — живых ссылок на удалённые файлы не осталось. |
-| ⚠️ Risks | `.superpowers/archive/` вне git: `git clean -xfd` его удалит, но содержимое восстанавливается из коммита `22b06be`. Правка строки в `build.gradle.kts` не проверена сборкой. |
+| ⚠️ Risks | `.superpowers/archive/` вне git: `git clean -xfd` его удалит, но содержимое восстанавливается из коммита `655d713~1` (97 файлов `docs/superpowers`). Правка строки в `build.gradle.kts` не проверена сборкой. |
 | ✅ How to Verify | 1) `git grep -nE 'docs/about\.md|openspec|docs/superpowers'` → пусто. 2) Размеры: `history.md` ≈ 37 KB, `backlog.md` ≈ 56 KB. 3) В Obsidian виден `docs/` без `superpowers`. |
 
 ### 2026-12-02 — fix: логотип мерчанта в виджете кешбэка
@@ -132,4 +132,5 @@
 
 ---
 
-> Записи за октябрь–ноябрь 2026 — `docs/archive/history-2026-10-11.md`.
+> Записи за октябрь–ноябрь 2026 — `docs/archive/history-2026-11.md` (ноябрь),
+> `docs/archive/history-2026-10.md` (октябрь).
