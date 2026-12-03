@@ -5,16 +5,11 @@
     "AGENTS.md",
     "docs/safe-fix.md"
   ],
-  "plugin": ["superpowers@git+https://github.com/obra/superpowers.git","tbd@git+https://github.com/makzimi/tbd.git", "opencode-websearch"],
+  "plugins": ["superpowers@git+https://github.com/obra/superpowers.git", "opencode-websearch"],
   "skills": {
     "paths": [".opencode/skills"]
   },
   "mcp": {
-    "figma": {
-      "type": "local",
-      "command": ["node", "C:/Users/User/tools/figma-opencode-mcp/dist/index.js"],
-      "enabled": true
-    },
     "figma-console": {
       "type": "local",
       "command": ["npx", "-y", "figma-console-mcp@1.46.0"],
