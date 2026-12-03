@@ -62,6 +62,15 @@ Every response with a fix must include:
 
 ✅ How to Verify — 1–3 concrete steps to confirm the fix works.
 
+## Phase 4a — Writing the `docs/history.md` entry
+
+One entry per fix, newest on top, **at most 10 lines**: date + type, root cause in one
+sentence, files touched, checks run, residual risk. Full reasoning, diffs and log excerpts
+belong in the commit body — `history.md` is a searchable index, not an archive.
+
+The live file keeps the current month only. On the 1st of each month, move older entries to
+`docs/archive/history-YYYY-MM.md`; archived files are never edited again.
+
 ## Phase 5 — If you are unsure
 
 If the fix is non-obvious or touches critical logic — propose, do not apply. Show the diff and explain trade-offs before making changes. Explicitly state uncertainty: "I'm not 100% sure this won't affect X — please check." Prefer reversible changes — a fallback or guard clause is safer than a rewrite.
