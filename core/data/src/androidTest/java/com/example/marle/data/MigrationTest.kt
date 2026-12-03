@@ -348,7 +348,7 @@ class MigrationTest {
         // по трём presetKey). Кросс-модульный «сторож» имени в каталоге иконок (:core:ui)
         // проверен unit-тестом в :app (CashbackPresetsTest,
         // `every preset icon name exists in the icon catalog`): :core:data
-        // не может зависеть от UI-модулей (openspec/specs/module-boundaries/spec.md).
+        // не может зависеть от UI-модулей (docs/architecture/module-boundaries.md).
 
         // Своя категория осталась без иконки — UI покажет фолбэк, как и раньше.
         val customCursor = db.query("SELECT iconName, colorIndex FROM cashback_categories WHERE isCustom = 1")

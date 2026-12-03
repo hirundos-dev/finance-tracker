@@ -47,7 +47,7 @@
 ### Навигация
 
 - Compose Navigation; маршруты — sealed class `Screen` (`navigation/Screen.kt`),
-  граф — `navigation/NavGraph.kt`. Актуальный список — `docs/about.md`.
+  граф — `navigation/NavGraph.kt`. Актуальный список — `docs/architecture.md`.
 
 ## Consequences
 

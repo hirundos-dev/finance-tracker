@@ -8,12 +8,14 @@
 | Что | Где |
 |-----|-----|
 | Архитектура и решения (ADR) | `adr/` — индекс `adr/README.md`, основное `adr/0001-architecture-mvvm-udf.md` |
-| Полный справочник проекта: структура, экраны, навигация, компоненты, дизайн-система, БД, конвенции, тесты | `docs/about.md` |
-| Лог изменений — читать в начале сессии | `docs/history.md` |
+| Карта архитектуры: слои, модули, инварианты, конвенции | `docs/architecture.md` — границы модулей в `docs/architecture/module-boundaries.md` |
+| Что строим и зачем (продукт и фичи) | `docs/prd/` — `product.md` + `app/*.md`, шаблон `_template.md` |
+| Как выглядит UI (компоненты, токены, экраны) | `docs/design-system/README.md` |
+| Лог изменений — читать в начале сессии | `docs/history.md` (текущий месяц), архив — `docs/archive/history-*.md` |
 | Открытые пункты, идеи и техдолг (включая security-находки) | `docs/backlog.md` — закрытые пункты в `docs/archive/backlog-done.md` |
 | Протокол любой правки кода | `docs/safe-fix.md` |
 | Figma/макеты через MCP | `docs/figma-mcp.md` |
-| Планы и спеки | `docs/superpowers/plans/`, `docs/superpowers/specs/` — имена `YYYY-MM-DD-тема.md` и `YYYY-MM-DD-тема-design.md` |
+| Планы и спеки сложных фич (процесс, не документация) | рабочий архив `.superpowers/archive/` (вне git): `plans/YYYY-MM-DD-тема.md`, `specs/YYYY-MM-DD-тема-design.md` |
 | Скилы проекта (подгружаются агентом) | `.opencode/skills/<id>/SKILL.md` |
 | Кастомные команды | `.opencode/commands/<name>.md` → `/имя` |
 | Спека экранов целей | `docs/design-system/screens/goals/README.md` |
@@ -65,7 +67,7 @@
 ```
 
 Перед коммитом прогонять `./gradlew testDebugUnitTest` (и, где уместно,
-`compileDebugKotlin`). Правила границ модулей — `openspec/specs/module-boundaries/spec.md`;
+`compileDebugKotlin`). Правила границ модулей — `docs/architecture/module-boundaries.md`;
 их нарушение валит `checkModuleBoundaries`.
 
 ## Git & Commits
