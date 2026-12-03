@@ -15,7 +15,8 @@
       "command": ["npx", "-y", "figma-console-mcp@1.46.0"],
       "enabled": true,
       "environment": {
-        "ENABLE_MCP_APPS": "true"
+        "ENABLE_MCP_APPS": "true",
+        "FIGMA_ACCESS_TOKEN": "{env:FIGMA_ACCESS_TOKEN}"
       }
     }
   },
