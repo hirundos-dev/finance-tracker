@@ -3,17 +3,13 @@
 Продуктовая память проекта: что строим и зачем. Реализацию здесь не описываем —
 для неё есть `docs/architecture.md`, `docs/design-system/` и код.
 
-| Документ | Что | Статус |
-|---|---|---|
-| [product.md](product.md) | PRD приложения целиком | In progress |
-| [app/cashback.md](app/cashback.md) | Кешбэк | In progress |
-| [app/todo.md](app/todo.md) | Задачи | In progress |
-| [app/settings.md](app/settings.md) | Настройки | In progress |
+**Где искать**
+- Продукт целиком — `product.md`.
+- Фича — `app/<фича>.md`; имя файла равно имени фичи (как у модуля `:feature:*`).
+- Файла нет — PRD ещё не написан, брать `_template.md`.
 
-Новая фича: скопировать `_template.md` в `app/<фича>.md`, заполнить и добавить строку
-в таблицу выше.
-
-**Статусы:** `Draft` → `In progress` → `Done` (или `Dropped`).
+Реестра нет: статус лежит в самом PRD первой строкой (`**Статус:**`),
+`Draft` → `In progress` → `Done` (или `Dropped`).
 
 **Правила**
 - PRD — про намерение, а не про код: без миграций, классов и номеров строк.
