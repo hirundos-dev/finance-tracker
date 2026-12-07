@@ -1,3 +1,14 @@
+### 2026-12-07 — fix: выровнять strong-типографику с Figma
+
+| | |
+|---|---|
+| 🔍 Root Cause | `caption_strong`, `label1_strong`, `label2_strong` были Medium, у `label2_strong` line-height 16; в Figma — SemiBold, у `label2_strong` 14/20. |
+| 🔧 Fix | В `Type.kt` три стиля переведены на SemiBold; `label2_strong` — 14/20. `h6` уже совпадал. |
+| 📡 Blast Zone | Все потребители `label1_strong` (9 файлов) и `label2_strong` (5), включая чип кешбэка; `caption_strong` — глобально. Логика и размеры вне текста не тронуты. |
+| 🧪 Проверки | `git diff --check` чисто; значения сверены с Figma-таблицей `typography.md`. Компиляция недоступна: JDK сломан. |
+| ⚠️ Risks | Визуальный прогон не выполнен; возможны сдвиги строк из-за line-height 20 у `label2_strong`. |
+| ✅ How to Verify | Открыть экран кешбэка: подписи чипов и кнопок — SemiBold 14/20; `caption_strong` — SemiBold 12/16. |
+
 ### 2026-12-07 — chore: убрать мусор из репозитория
 
 | | |
