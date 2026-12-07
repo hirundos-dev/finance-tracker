@@ -42,21 +42,9 @@
     <!-- Виджет кешбэка -->
     <string name="cashback_widget_empty">Добавьте категории, чтобы извлечь максимальную выгоду из кешбэков</string>
     <string name="cashback_widget_title">Кешбек</string>
-    <string name="cashback_widget_range">%1$s – %2$s</string>
-    <string name="cashback_widget_summary">%1$s · %2$s · %3$s</string>
     <plurals name="transactions_count_percent">
         <item quantity="one">%d операция • %d%%</item>
         <item quantity="few">%d операции • %d%%</item>
         <item quantity="other">%d операций • %d%%</item>
-    </plurals>
-    <plurals name="cashback_widget_categories">
-        <item quantity="one">%d вариант</item>
-        <item quantity="few">%d варианта</item>
-        <item quantity="other">%d вариантов</item>
-    </plurals>
-    <plurals name="cashback_widget_banks">
-        <item quantity="one">%d банк</item>
-        <item quantity="few">%d банка</item>
-        <item quantity="other">%d банков</item>
     </plurals>
 </resources>

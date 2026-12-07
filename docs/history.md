@@ -1,3 +1,14 @@
+### 2026-12-07 — chore: удалить мёртвые CashbackSummary и строки
+
+| | |
+|---|---|
+| 🔍 Root Cause | `CashbackSummary` и `buildCashbackSummary` остались от старой сводки виджета и использовались только тестами; строки `cashback_widget_range/summary` и плюралы `cashback_widget_categories/banks` не использовались в Kotlin. |
+| 🔧 Fix | Удалены data class, функция и 3 теста в `CashbackCalcTest`; из `values/strings.xml` и `values-en/strings.xml` убраны 4 ресурса. `parsePercentInput` и `transactions_count_percent` сохранены. |
+| 📡 Blast Zone | Только `core/presentation` и ресурсы `feature/overview`. Код виджета, БД и навигация не тронуты. |
+| 🧪 Проверки | `git grep buildCashbackSummary` и поиск удалённых строк — 0 совпадений; `git diff --check` чисто. Компиляция недоступна: JDK сломан. |
+| ⚠️ Risks | Если внешний модуль (не в репозитории) использовал `CashbackSummary`, он сломается; в проекте ссылок нет. |
+| ✅ How to Verify | `git grep -n 'CashbackSummary\|cashback_widget_range\|cashback_widget_summary'` — пусто; `:core:presentation` компилируется после починки JDK. |
+
 ### 2026-12-07 — fix: поправить компоненты по бэклогу
 
 | | |

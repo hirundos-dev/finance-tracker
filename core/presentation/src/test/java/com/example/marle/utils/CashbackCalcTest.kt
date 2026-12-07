@@ -174,47 +174,4 @@ class CashbackCalcTest {
         parsePercentInput(",") shouldBe null
         parsePercentInput("abc") shouldBe null
     }
-
-    @Test
-    fun `summary of empty groups has zero counts and undefined range`() {
-        val summary = buildCashbackSummary(emptyList())
-
-        summary.categoryCount shouldBe 0
-        summary.bankCount shouldBe 0
-        summary.minPercent shouldBe null
-        summary.maxPercent shouldBe null
-    }
-
-    @Test
-    fun `summary counts categories and distinct banks across groups`() {
-        val summary = buildCashbackSummary(
-            buildCashbackGroups(
-                listOf(
-                    row("Сбербанк", "Продукты", 5.0),
-                    row("Т-Банк", "Продукты", 3.0),
-                    row("Сбербанк", "Транспорт", 7.0)
-                )
-            )
-        )
-
-        summary.categoryCount shouldBe 2
-        summary.bankCount shouldBe 2
-        summary.minPercent shouldBe 3.0
-        summary.maxPercent shouldBe 7.0
-    }
-
-    @Test
-    fun `summary range spans min and max across all groups`() {
-        val summary = buildCashbackSummary(
-            buildCashbackGroups(
-                listOf(
-                    row("Сбербанк", "Продукты", 1.5),
-                    row("Т-Банк", "Транспорт", 5.0)
-                )
-            )
-        )
-
-        summary.minPercent shouldBe 1.5
-        summary.maxPercent shouldBe 5.0
-    }
 }

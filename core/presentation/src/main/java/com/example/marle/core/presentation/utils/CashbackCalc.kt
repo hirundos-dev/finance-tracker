@@ -82,28 +82,3 @@ fun buildBankPills(banks: List<BankPercent>): List<CashbackBankPill> =
  */
 fun parsePercentInput(raw: String): Double? =
     parseAmountEdit(raw)?.takeIf { it in 0.0..100.0 }
-
-/**
- * Числа для строки-сводки виджета: сколько категорий, сколько разных банков
- * и какой разброс процентов. `null`-проценты в разброс не попадают;
- * при пустом списке разброс не определён — оба поля `null`.
- */
-data class CashbackSummary(
-    val categoryCount: Int,
-    val bankCount: Int,
-    val minPercent: Double?,
-    val maxPercent: Double?
-)
-
-fun buildCashbackSummary(groups: List<CashbackGroup>): CashbackSummary {
-    val percents = groups.flatMap { group -> group.banks.map { it.percent } }
-    return CashbackSummary(
-        categoryCount = groups.size,
-        bankCount = groups.flatMap { group -> group.banks }
-            .map { it.bank.id }
-            .distinct()
-            .size,
-        minPercent = percents.minOrNull(),
-        maxPercent = percents.maxOrNull()
-    )
-}
