@@ -1,3 +1,14 @@
+### 2026-12-07 — chore: убрать мусор из репозитория
+
+| | |
+|---|---|
+| 🔍 Root Cause | В git лежали локальный лог Kotlin daemon, черновик палитры, 5 старых планов и 20 команд, ссылающихся на отсутствующих агентов `everything-claude-code:*`; рядом — неиспользуемый `@opencode-ai/plugin`, артефакты specs-cli и 1,58 ГБ `build/`. |
+| 🔧 Fix | Удалён `.kotlin/errors/*.log` (+ `/.kotlin/` в `.gitignore`); планы и 20 ECC-команд перенесены в `.superpowers/archive/` (вне git), оставлены `harness-audit`, `ponytail`, `quality-gate`; светлые hex из `pal.txt` записаны в `colors.md` как кандидат, файл удалён; удалены `config/`, `specs/`, `data/`, `.opencode/node_modules` и `package*.json`; `docs/prd/app/todo.md` → `tasks.md`; снесены все `build/` (1,58 ГБ). |
+| 📡 Blast Zone | Только гигиена репозитория и доки: `.gitignore`, `.opencode/{plans,commands}`, `pal.txt`, `docs/design-system/foundations/colors.md`, `docs/prd/app/tasks.md`. Код приложения, схема БД, Gradle-конфиги и навигация не тронуты. |
+| 🧪 Проверки | `git status` — только ожидаемые удаления/изменения, посторонних файлов нет; `git grep todo.md` — только история/архив; в `colors.md` добавлены 3 значения, ссылки не менялись. |
+| ⚠️ Risks | Планы и ECC-команды после коммита есть только в `.superpowers/archive/` (вне git): `git clean -xfd` их удалит, восстановление — из истории git до этого коммита. PRD-статусы `cashback`/`settings`/`tasks` оставлены `In progress`: экраны подключены в `NavGraph`, решение о `Done` — продуктовое. |
+| ✅ How to Verify | 1) В `.opencode/commands` — 3 файла. 2) `pal.txt`, `config/`, `specs/`, `data/`, `.opencode/node_modules` отсутствуют. 3) `docs/prd/app/` — `tasks.md` без `todo.md`. 4) `Get-ChildItem -Recurse -Directory -Filter build` — 0. |
+
 ### 2026-12-07 — docs: вернуть компоненты в дизайн-систему
 
 | | |

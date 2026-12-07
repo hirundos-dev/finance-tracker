@@ -39,3 +39,6 @@ local.properties
 # Артефакты сборки модулей (мультимодульная структура): /build покрывает только корень.
 /core/*/build/
 /feature/*/build/
+
+# Логи Kotlin daemon (локальные): в git не нужны.
+/.kotlin/
