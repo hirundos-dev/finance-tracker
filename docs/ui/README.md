@@ -8,7 +8,7 @@
 | Раздел | Что описывает |
 |---|---|
 | [screens/overview.md](screens/overview.md) | главный экран: композиция, данные, состояния |
-| [screens/goals/](screens/goals/README.md) | экраны фичи «Цели»: поведение, данные, макеты |
+| [screens/goals.md](screens/goals.md) | экраны фичи «Цели»: поведение, данные, макеты |
 
 ## Правила
 

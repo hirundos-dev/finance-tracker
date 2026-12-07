@@ -19,7 +19,7 @@
 | Планы и спеки сложных фич (процесс, не документация) | рабочий архив `.superpowers/archive/` (вне git): `plans/YYYY-MM-DD-тема.md`, `specs/YYYY-MM-DD-тема-design.md` |
 | Скилы проекта (подгружаются агентом) | `.opencode/skills/<id>/SKILL.md` |
 | Кастомные команды | `.opencode/commands/<name>.md` → `/имя` |
-| Спека экранов целей | `docs/ui/screens/goals/README.md` |
+| Спека экранов целей | `docs/ui/screens/goals.md` |
 | Версии зависимостей | `gradle/libs.versions.toml` |
 | Исходники приложения | `app/src/main/java/com/example/marle/` (Application, MainActivity, MarleApp, NavGraph, SplashScreen) |
 | Модули | `core/` (`common`, `designsystem`, `ui`, `data`, `presentation`) и `feature/` (`settings`, `backup`, `reminders`, `transactions`, `categories`, `goals`, `tasks`, `cashback`, `overview`) — список в `settings.gradle.kts` |
