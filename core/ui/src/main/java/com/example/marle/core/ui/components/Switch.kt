@@ -45,11 +45,22 @@ fun Switch(
     val haptics = LocalHaptics.current
     val trackColor by animateColorAsState(
         targetValue = when {
-            !enabled -> FinanceTheme.colors.neutralMuted
+            // Figma `switch` (`7121:37238`): disabled — `state-props/disable-bg` в обеих позициях.
+            !enabled -> FinanceTheme.colors.statePropsDisableBg
             checked -> FinanceTheme.colors.brandDefault
             else -> FinanceTheme.colors.neutralMuted
         },
         label = "switchTrack"
+    )
+
+    // Кружок — `semantic/static/light` (белый в обеих темах) и `disable-content` у disabled.
+    val thumbColor by animateColorAsState(
+        targetValue = if (enabled) {
+            FinanceTheme.colors.staticLight
+        } else {
+            FinanceTheme.colors.statePropsDisableText
+        },
+        label = "switchThumb"
     )
 
     val thumbOffset by animateDpAsState(
@@ -81,7 +92,7 @@ fun Switch(
                     .offset { IntOffset(thumbOffset.roundToPx(), 0) }
                     .size(SwitchThumbSize)
                     .clip(CircleShape)
-                    .background(FinanceTheme.colors.backgroundSurface01)
+                    .background(thumbColor)
             )
         }
 

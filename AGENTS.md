@@ -8,18 +8,21 @@
 | Что | Где |
 |-----|-----|
 | Архитектура и решения (ADR) | `adr/` — индекс `adr/README.md`, основное `adr/0001-architecture-mvvm-udf.md` |
-| Полный справочник проекта: структура, экраны, навигация, компоненты, дизайн-система, БД, конвенции, тесты | `docs/about.md` |
-| Лог изменений — читать в начале сессии | `docs/history.md` |
-| Открытые пункты и идеи | `docs/backlog.md` |
+| Карта архитектуры: слои, модули, инварианты, конвенции | `docs/architecture.md` — границы модулей в `docs/architecture/module-boundaries.md` |
+| Что строим и зачем (продукт и фичи) | `docs/prd/` — `product.md` + `app/*.md`, шаблон `_template.md` |
+| Дизайн-система: токены, компоненты, правила, паттерны | `docs/design-system/README.md` |
+| UI приложения: экраны конкретных фич | `docs/ui/README.md` |
+| Лог изменений — читать в начале сессии | `docs/history.md` (текущий месяц), архив — `docs/archive/history-*.md` |
+| Открытые пункты, идеи и техдолг (включая security-находки) | `docs/backlog.md` — закрытые пункты в `docs/archive/backlog-done.md` |
 | Протокол любой правки кода | `docs/safe-fix.md` |
-| Предложения и отчёты об уязвимостях | `docs/improvement.md` |
-| Figma/макеты через MCP | `docs/figma-mcp.md` |
-| Планы и спеки | `docs/superpowers/plans/`, `docs/superpowers/specs/` — имена `YYYY-MM-DD-тема.md` и `YYYY-MM-DD-тема-design.md` |
+| Figma/токены через MCP | `docs/design-system/tooling.md` |
+| Планы и спеки сложных фич (процесс, не документация) | рабочий архив `.superpowers/archive/` (вне git): `plans/YYYY-MM-DD-тема.md`, `specs/YYYY-MM-DD-тема-design.md` |
 | Скилы проекта (подгружаются агентом) | `.opencode/skills/<id>/SKILL.md` |
 | Кастомные команды | `.opencode/commands/<name>.md` → `/имя` |
+| Спека экранов целей | `docs/ui/screens/goals.md` |
 | Версии зависимостей | `gradle/libs.versions.toml` |
 | Исходники приложения | `app/src/main/java/com/example/marle/` (Application, MainActivity, MarleApp, NavGraph, SplashScreen) |
-| Модули | `core/` (`common`, `designsystem`, `ui`, `data`, `presentation`) и `feature/` (`settings`, `backup`, `reminders`, `transactions`, `categories`, `goals`, `cashback`, `overview`) — список в `settings.gradle.kts` |
+| Модули | `core/` (`common`, `designsystem`, `ui`, `data`, `presentation`) и `feature/` (`settings`, `backup`, `reminders`, `transactions`, `categories`, `goals`, `tasks`, `cashback`, `overview`) — список в `settings.gradle.kts` |
 
 Доступные скилы: `code-review-checklist`, `delivery-planning`, `git-diff-analysis`,
 `kotlin-patterns`, `kotlin-testing`, `ponytail`, `requirements-spec`, `sasha`
@@ -51,7 +54,7 @@
 1. **Phase 1 — Root Cause:** обязательно читать затронутые файлы; при баге установи причину по коду/конфигурации/логам; отделяй факты от предположений.
 2. **Phase 2 — Минимальный fix:** наименьшее изменение, устраняющее причину, без попутных рефакторингов.
 3. **Phase 3 — Self-check:** проверяй результат пропорционально риску; явно указывай выполненные проверки, непроверенное и оставшиеся риски.
-4. **Phase 4 — Запись в `docs/history.md`.**
+4. **Phase 4 — Запись в `docs/history.md`** — кратко, ≤ 10 строк; детали (диффы, логи, рассуждения) — в теле коммита. Живой файл держит только текущий месяц, старое уезжает в `docs/archive/history-YYYY-MM.md`.
 
 **Без Phase 1–4 ни строчки.** Change-log не обновлён — fix не завершён.
 
@@ -65,7 +68,7 @@
 ```
 
 Перед коммитом прогонять `./gradlew testDebugUnitTest` (и, где уместно,
-`compileDebugKotlin`). Правила границ модулей — `openspec/specs/module-boundaries/spec.md`;
+`compileDebugKotlin`). Правила границ модулей — `docs/architecture/module-boundaries.md`;
 их нарушение валит `checkModuleBoundaries`.
 
 ## Git & Commits

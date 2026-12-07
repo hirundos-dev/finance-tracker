@@ -1,139 +1,119 @@
 package com.example.marle.core.ui.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material3.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.marle.core.ui.R
+import com.example.marle.core.common.formatMoney
+import com.example.marle.core.common.goalProgressFraction
 import com.example.marle.core.designsystem.theme.FinanceTheme
-import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
-import com.example.marle.core.designsystem.tokens.Radius
+import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.ui.LocalCurrency
-import com.example.marle.core.common.formatMoney
-import com.example.marle.core.ui.components.AppIcon16
-import com.example.marle.core.ui.components.AppIcon24
-import com.example.marle.core.ui.components.ProgressBar
+import com.example.marle.core.ui.R
 
+/**
+ * Содержимое карточки цели из Figma `7262:82237` — 330×102, отступ 16:
+ * заголовок 18/24, строка «текущая / целевая» 14/20 и взнос за месяц 12/16,
+ * полоса прогресса 8 с radius 999. Плашка статуса рисуется вызывающим
+ * экраном поверх нижней части карточки (Figma `7275:83166`).
+ */
 @Composable
 fun GoalProgressCell(
     name: String,
-    keyword: String,
-    /** Текущая сумма в минорных единицах (копейках). */
     currentAmountMinor: Long,
-    /** Целевая сумма в минорных единицах (копейках). */
     targetAmountMinor: Long,
-    icon: ImageVector,
-    iconBackgroundColor: Color,
+    monthContributionMinor: Long,
+    masked: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    val progress = if (targetAmountMinor > 0) {
-        (currentAmountMinor.toDouble() / targetAmountMinor).coerceIn(0.0, 1.0).toFloat()
-    } else 0f
-    val isCompleted = progress >= 1f
+    val progress = goalProgressFraction(currentAmountMinor, targetAmountMinor)
+    val currency = LocalCurrency.current
 
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = FinanceTheme.colors.backgroundSurface01
-        ),
-        elevation = CardDefaults.cardElevation(FinanceTheme.elevations.xsmall)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(102.dp)
+            .padding(Spacing.md)
     ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = name,
+                style = FinanceTypography.h4,
+                color = FinanceTheme.colors.textDefault,
+                maxLines = 1,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+        }
+
+        Spacer(Modifier.height(10.dp))
+
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(Spacing.lg),
-            verticalAlignment = Alignment.Top
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(Radius.lg))
-                    .background(iconBackgroundColor),
-                contentAlignment = Alignment.Center
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                AppIcon24(
-                    imageVector = icon,
-                    contentDescription = name,
-                    tint = Color.White
+                MaskedAmountText(
+                    text = formatMoney(currentAmountMinor, currency = currency),
+                    masked = masked,
+                    style = FinanceTypography.numberM_strong,
+                    color = FinanceTheme.colors.textDefault
+                )
+                Text(
+                    text = "/",
+                    style = FinanceTypography.numberM,
+                    color = FinanceTheme.colors.textMuted,
+                    modifier = Modifier.padding(horizontal = 2.dp)
+                )
+                MaskedAmountText(
+                    text = formatMoney(targetAmountMinor, currency = currency),
+                    masked = masked,
+                    style = FinanceTypography.numberM,
+                    color = FinanceTheme.colors.textMuted
                 )
             }
-
-            Spacer(modifier = Modifier.width(Spacing.sm))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = name,
-                        style = FinanceTypography.label1,
-                        color = FinanceTheme.colors.textDefault,
-                        maxLines = 1
-                    )
-                    if (isCompleted) {
-                        Spacer(modifier = Modifier.width(Spacing.xs))
-                        AppIcon16(
-                            imageVector = Icons.Rounded.CheckCircle,
-                            contentDescription = null,
-                            tint = FinanceTheme.colors.successDefault
-                        )
-                    }
-                }
-                Text(
-                    text = keyword,
-                    style = FinanceTypography.caption,
-                    color = FinanceTheme.colors.textSoft
-                )
-
-                Spacer(modifier = Modifier.height(Spacing.sm))
-
+            if (monthContributionMinor > 0) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (isCompleted) {
-                        Text(
-                            text = stringResource(R.string.goal_completed),
-                            style = FinanceTypography.caption,
-                            color = FinanceTheme.colors.successDefault
-                        )
-                    } else {
-                        Text(
-                            text = formatMoney(currentAmountMinor, currency = LocalCurrency.current),
-                            style = FinanceTypography.caption,
-                            color = FinanceTheme.colors.textSoft
-                        )
-                    }
-                    Text(
-                        text = formatMoney(targetAmountMinor, currency = LocalCurrency.current),
+                    MaskedAmountText(
+                        text = stringResource(
+                            R.string.goal_month_contribution,
+                            formatMoney(monthContributionMinor, currency = currency)
+                        ),
+                        masked = masked,
                         style = FinanceTypography.caption,
-                        color = FinanceTheme.colors.textSoft
+                        color = FinanceTheme.colors.successDefault
                     )
                 }
-
-                Spacer(modifier = Modifier.height(Spacing.xs))
-
-                ProgressBar(
-                    progress = progress,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp),
-                    color = FinanceTheme.colors.successSoft,
-                    trackColor = FinanceTheme.colors.backgroundSurface03
-                )
             }
         }
+
+        Spacer(Modifier.height(8.dp))
+
+        ProgressBar(
+            progress = progress,
+            modifier = Modifier.fillMaxWidth(),
+            color = FinanceTheme.colors.infoDefault,
+            trackColor = FinanceTheme.colors.neutralMuted
+        )
     }
 }
 
@@ -143,11 +123,22 @@ private fun GoalProgressCellPreview() {
     MarleTheme {
         GoalProgressCell(
             name = "Накопления",
-            keyword = "Отпуск",
             currentAmountMinor = 4_500_000L,
             targetAmountMinor = 10_000_000L,
-            icon = Icons.Rounded.CheckCircle,
-            iconBackgroundColor = FinanceTheme.colors.successDefault
+            monthContributionMinor = 1_000_000L
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun GoalProgressCellPreview_Almost() {
+    MarleTheme {
+        GoalProgressCell(
+            name = "Отпуск",
+            currentAmountMinor = 9_500_000L,
+            targetAmountMinor = 10_000_000L,
+            monthContributionMinor = 500_000L
         )
     }
 }
@@ -158,11 +149,9 @@ private fun GoalProgressCellPreview_Completed() {
     MarleTheme {
         GoalProgressCell(
             name = "Новая машина",
-            keyword = "Авто",
-            currentAmountMinor = 200_000_000L,
-            targetAmountMinor = 200_000_000L,
-            icon = Icons.Rounded.CheckCircle,
-            iconBackgroundColor = FinanceTheme.colors.brandDefault
+            currentAmountMinor = 10_000_000L,
+            targetAmountMinor = 10_000_000L,
+            monthContributionMinor = 0L
         )
     }
 }

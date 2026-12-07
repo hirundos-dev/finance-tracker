@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="reminders_section_idle">Remind to record entries</string>
-    <string name="reminders_section_idle_subtitle">When there have been no entries for longer than the threshold</string>
-    <string name="reminders_section_backup">Remind about backups</string>
-    <string name="reminders_section_backup_subtitle">When the last export was longer ago than the threshold</string>
+    <string name="reminders_title">Notifications</string>
+    <string name="reminders_subtitle">Reminders about important actions</string>
+    <string name="reminders_row_idle">Record transaction history</string>
+    <string name="reminders_row_backup">Create a backup</string>
     <string name="reminders_channel_name">Reminders</string>
     <string name="reminder_idle_title">No recent entries</string>
     <string name="reminder_idle_text">Don\'t forget to record your latest income and expenses</string>

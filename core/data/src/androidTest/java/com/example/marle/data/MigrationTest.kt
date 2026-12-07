@@ -1,11 +1,15 @@
 package com.example.marle.data
 
+import android.database.sqlite.SQLiteConstraintException
+import androidx.room.Room
 import androidx.room.testing.MigrationTestHelper
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import org.junit.Rule
 import org.junit.Test
@@ -344,7 +348,7 @@ class MigrationTest {
         // по трём presetKey). Кросс-модульный «сторож» имени в каталоге иконок (:core:ui)
         // проверен unit-тестом в :app (CashbackPresetsTest,
         // `every preset icon name exists in the icon catalog`): :core:data
-        // не может зависеть от UI-модулей (openspec/specs/module-boundaries/spec.md).
+        // не может зависеть от UI-модулей (docs/architecture/module-boundaries.md).
 
         // Своя категория осталась без иконки — UI покажет фолбэк, как и раньше.
         val customCursor = db.query("SELECT iconName, colorIndex FROM cashback_categories WHERE isCustom = 1")
@@ -398,6 +402,10 @@ class MigrationTest {
             .use { c ->
                 while (c.moveToNext()) freshIcons[c.getString(0)] = c.getString(1)
             }
+        var freshBanks = 0
+        fresh.openHelper.readableDatabase.query("SELECT COUNT(*) FROM banks").use { c ->
+            if (c.moveToFirst()) freshBanks = c.getInt(0)
+        }
         fresh.close()
 
         // Путь 2: обновление до 15 из БД 14, засеянной так же, как версия 13.
@@ -413,8 +421,10 @@ class MigrationTest {
             }
         upgraded.close()
 
-        // свежая установка реально засеяла преднастройки
+        // свежая установка реально засеяла преднастройки (банки тоже — их
+        // INSERT молча терял из-за NOT NULL-колонок, добавленных в 17/18)
         freshIcons.size shouldBe cashbackCategoryPresets.size
+        freshBanks shouldBe bankPresets.size
         // и картинка совпала с обновлением
         upgradedIcons shouldBe freshIcons
         // и ни одна иконка не пустая — иначе оба пути согласованно «сломаны»
@@ -529,6 +539,558 @@ class MigrationTest {
             c.getLong(0) shouldBe 1L
         }
 
+        db.close()
+    }
+
+    @Test
+    fun migration_16_to_17_adds_image_path_to_visual_entities() {
+        helper.createDatabase(TEST_DB, 16).apply {
+            execSQL(
+                "INSERT INTO categories (name, keywords, type, isDefault, iconName, colorIndex) " +
+                    "VALUES ('Еда', '', 'EXPENSE', 0, 'Restaurant', 0)"
+            )
+            execSQL(
+                "INSERT INTO cashback_categories (name, presetKey, isCustom, iconName, colorIndex) " +
+                    "VALUES ('Продукты', '', 0, '', -1)"
+            )
+            execSQL(
+                "INSERT INTO banks (name, presetKey, colorIndex, logoKey, isCustom) " +
+                    "VALUES ('Тинькофф', '', 0, '', 0)"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 17, true, FinanceDatabase.MIGRATION_16_17)
+
+        // Фото появляется у всех трёх сущностей сразу: пустая строка = фото нет.
+        listOf("categories", "cashback_categories", "banks").forEach { table ->
+            db.query("SELECT imagePath FROM $table").use { c ->
+                c.moveToFirst() shouldBe true
+                c.getString(0) shouldBe ""
+            }
+        }
+
+        db.close()
+    }
+
+    @Test
+    fun migration_17_to_18_adds_bank_icon_name() {
+        helper.createDatabase(TEST_DB, 17).apply {
+            execSQL(
+                "INSERT INTO banks (name, presetKey, colorIndex, logoKey, isCustom, imagePath) " +
+                    "VALUES ('Тинькофф', '', 3, '', 1, '')"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 18, true, FinanceDatabase.MIGRATION_17_18)
+
+        // Иконка не выбирается миграцией: пустая строка = остаётся логотип/буква.
+        db.query("SELECT iconName, name FROM banks").use { c ->
+            c.moveToFirst() shouldBe true
+            c.getString(0) shouldBe ""
+            c.getString(1) shouldBe "Тинькофф"
+        }
+
+        db.close()
+    }
+
+    @Test
+    fun migration_18_to_19_restores_missing_presets() {
+        helper.createDatabase(TEST_DB, 18).apply {
+            // сущности пользователя должны пережить повторный засев
+            execSQL(
+                "INSERT INTO banks (name, presetKey, colorIndex, logoKey, isCustom, imagePath, iconName) " +
+                    "VALUES ('Мой банк', '', 0, '', 1, '', '')"
+            )
+            execSQL(
+                "INSERT INTO cashback_categories (name, presetKey, isCustom, iconName, colorIndex, imagePath) " +
+                    "VALUES ('Моя категория', '', 1, '', -1, '')"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 19, true, FinanceDatabase.MIGRATION_18_19)
+
+        db.query("SELECT COUNT(*) FROM banks WHERE isCustom = 0").use { c ->
+            c.moveToFirst() shouldBe true
+            c.getInt(0) shouldBe bankPresets.size
+        }
+        db.query("SELECT COUNT(*) FROM cashback_categories WHERE isCustom = 0").use { c ->
+            c.moveToFirst() shouldBe true
+            c.getInt(0) shouldBe cashbackCategoryPresets.size
+        }
+        db.query("SELECT name FROM banks WHERE isCustom = 1").use { c ->
+            c.moveToFirst() shouldBe true
+            c.getString(0) shouldBe "Мой банк"
+        }
+        db.query("SELECT name FROM cashback_categories WHERE isCustom = 1").use { c ->
+            c.moveToFirst() shouldBe true
+            c.getString(0) shouldBe "Моя категория"
+        }
+        // и повторный засев не создаёт дублей
+        cashbackSeedSql(withVisuals = true).forEach { db.execSQL(it) }
+        db.query("SELECT COUNT(*) FROM banks").use { c ->
+            c.moveToFirst() shouldBe true
+            c.getInt(0) shouldBe bankPresets.size + 1
+        }
+        db.query("SELECT COUNT(*) FROM cashback_categories").use { c ->
+            c.moveToFirst() shouldBe true
+            c.getInt(0) shouldBe cashbackCategoryPresets.size + 1
+        }
+
+        db.close()
+    }
+
+    private fun SupportSQLiteDatabase.readMerchantRows(): List<Triple<String, String, String>> =
+        query("SELECT name, presetKey, keywords FROM merchants").use { c ->
+            val rows = mutableListOf<Triple<String, String, String>>()
+            while (c.moveToNext()) {
+                rows += Triple(c.getString(0), c.getString(1), c.getString(2))
+            }
+            rows
+        }
+
+    private fun SupportSQLiteDatabase.readTransactionsDdl(): String =
+        query("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'transactions'").use { c ->
+            if (c.moveToFirst()) c.getString(0) else ""
+        }
+
+    private fun SupportSQLiteDatabase.readGoalsColumns(): List<Triple<String, String, Int>> =
+        query("PRAGMA table_info('goals')").use { c ->
+            val columns = mutableListOf<Triple<String, String, Int>>()
+            while (c.moveToNext()) {
+                columns += Triple(c.getString(1), c.getString(2), c.getInt(3))
+            }
+            columns
+        }
+
+    /**
+     * 20 -> 21: срок цели добавляется как NULL, оформление (иконка/цвет)
+     * удаляется, а данные сохраняются. Миграция обязана быть в general
+     * списке — иначе обновление с 20 упадёт до запуска валидации схемы.
+     */
+    @Test
+    fun migration_20_to_21_goals_deadline_and_no_visuals() {
+        val migration = FinanceDatabase.MIGRATION_20_21
+        FinanceDatabase.allMigrations().contains(migration) shouldBe true
+
+        helper.createDatabase(TEST_DB, 20).apply {
+            execSQL(
+                "INSERT INTO goals (name, keyword, targetAmountMinor, initialAmountMinor, iconName, colorIndex) " +
+                    "VALUES ('Отпуск', 'отпуск', 25000000, 1500000, 'Flight', 1)"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(
+            TEST_DB, 21, true, *FinanceDatabase.allMigrations()
+        )
+
+        db.query(
+            "SELECT id, name, keyword, targetAmountMinor, initialAmountMinor, deadlineEpochDay FROM goals"
+        ).use { c ->
+            c.moveToFirst() shouldBe true
+            c.getString(1) shouldBe "Отпуск"
+            c.getString(2) shouldBe "отпуск"
+            c.getLong(3) shouldBe 25_000_000L
+            c.getLong(4) shouldBe 1_500_000L
+            c.isNull(5) shouldBe true
+            c.moveToNext() shouldBe false
+        }
+        db.query("PRAGMA table_info('goals')").use { c ->
+            val columns = mutableListOf<String>()
+            while (c.moveToNext()) columns += c.getString(1)
+            columns shouldBe listOf(
+                "id", "name", "keyword", "targetAmountMinor", "initialAmountMinor", "deadlineEpochDay"
+            )
+        }
+        db.close()
+    }
+
+    /**
+     * 21 -> 22: дата создания добавляется как NULL. Старые цели без взносов
+     * не должны получать плашку «давно не вносили» сразу после обновления.
+     */
+    @Test
+    fun migration_21_to_22_goals_created_at_is_null() {
+        val migration = FinanceDatabase.MIGRATION_21_22
+        FinanceDatabase.allMigrations().contains(migration) shouldBe true
+
+        helper.createDatabase(TEST_DB, 21).apply {
+            execSQL(
+                "INSERT INTO goals (name, keyword, targetAmountMinor, initialAmountMinor, deadlineEpochDay) " +
+                    "VALUES ('Отпуск', 'отпуск', 25000000, 1500000, 20135)"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(
+            TEST_DB, 22, true, *FinanceDatabase.allMigrations()
+        )
+
+        db.query(
+            "SELECT name, targetAmountMinor, initialAmountMinor, deadlineEpochDay, createdAtEpochDay FROM goals"
+        ).use { c ->
+            c.moveToFirst() shouldBe true
+            c.getString(0) shouldBe "Отпуск"
+            c.getLong(1) shouldBe 25_000_000L
+            c.getLong(2) shouldBe 1_500_000L
+            c.getLong(3) shouldBe 20_135L
+            c.isNull(4) shouldBe true
+            c.moveToNext() shouldBe false
+        }
+        db.query("PRAGMA table_info('goals')").use { c ->
+            val columns = mutableListOf<String>()
+            while (c.moveToNext()) columns += c.getString(1)
+            columns shouldBe listOf(
+                "id", "name", "keyword", "targetAmountMinor", "initialAmountMinor",
+                "deadlineEpochDay", "createdAtEpochDay"
+            )
+        }
+        db.close()
+    }
+
+    /**
+     * Свежая установка и обновление с 20 должны дать одинаковую схему goals:
+     * иначе один из путей создаёт колонки с другим порядком/типами.
+     */
+    @Test
+    fun fresh_install_and_upgrade_agree_on_goals_22() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val freshDbName = "${TEST_DB}-goals-fresh"
+        context.deleteDatabase(freshDbName)
+
+        val fresh = Room.databaseBuilder(context, FinanceDatabase::class.java, freshDbName)
+            .addMigrations(*FinanceDatabase.allMigrations())
+            .addCallback(FinanceDatabase.seedDefaultCategory)
+            .addCallback(FinanceDatabase.seedCashbackPresets)
+            .addCallback(FinanceDatabase.seedMerchants)
+            .allowMainThreadQueries()
+            .build()
+        val freshColumns = fresh.openHelper.readableDatabase.readGoalsColumns()
+        fresh.close()
+
+        helper.createDatabase(TEST_DB, 20).close()
+        val upgraded = helper.runMigrationsAndValidate(
+            TEST_DB, 22, true, *FinanceDatabase.allMigrations()
+        )
+        val upgradedColumns = upgraded.readGoalsColumns()
+        upgraded.close()
+
+        freshColumns.map { it.first } shouldBe listOf(
+            "id", "name", "keyword", "targetAmountMinor", "initialAmountMinor",
+            "deadlineEpochDay", "createdAtEpochDay"
+        )
+        upgradedColumns shouldBe freshColumns
+    }
+
+    /**
+     * Оба пути — свежая установка (Room создаёт схему 23 и зовёт колбэки) и
+     * обновление с 19 всеми миграциями до 23 — обязаны дать один и тот же
+     * набор мерчантов. `transactions` не меняется ни в одном из путей.
+     */
+    @Test
+    fun merchants_table_created_and_seeded_on_fresh_install_and_upgrade() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val freshDbName = "${TEST_DB}-merchants-fresh"
+        context.deleteDatabase(freshDbName)
+
+        val fresh = Room.databaseBuilder(context, FinanceDatabase::class.java, freshDbName)
+            .addMigrations(*FinanceDatabase.allMigrations())
+            .addCallback(FinanceDatabase.seedDefaultCategory)
+            .addCallback(FinanceDatabase.seedCashbackPresets)
+            .addCallback(FinanceDatabase.seedMerchants)
+            .allowMainThreadQueries()
+            .build()
+        val freshRows = fresh.openHelper.readableDatabase.readMerchantRows()
+        val freshTransactionsDdl = fresh.openHelper.readableDatabase.readTransactionsDdl()
+        fresh.close()
+
+        var transactionsDdlBefore = ""
+        helper.createDatabase(TEST_DB, 19).apply {
+            transactionsDdlBefore = readTransactionsDdl()
+            close()
+        }
+        val upgraded = helper.runMigrationsAndValidate(
+            TEST_DB, 23, true, *FinanceDatabase.allMigrations()
+        )
+        val upgradedRows = upgraded.readMerchantRows()
+        val upgradedTransactionsDdl = upgraded.readTransactionsDdl()
+        upgraded.close()
+
+        listOf(freshRows, upgradedRows).forEach { rows ->
+            rows.size shouldBe merchantPresets.size
+            rows.map { it.first }.toSet() shouldBe merchantPresets.map { it.name }.toSet()
+            rows.forEach { (name, presetKey, keywords) ->
+                name.isEmpty() shouldBe false
+                presetKey.isEmpty() shouldBe false
+                keywords.isEmpty() shouldBe false
+            }
+        }
+        upgradedRows.toSet() shouldBe freshRows.toSet()
+        // схема операций не тронута ни свежим созданием, ни миграцией
+        freshTransactionsDdl shouldBe transactionsDdlBefore
+        upgradedTransactionsDdl shouldBe transactionsDdlBefore
+        transactionsDdlBefore.isEmpty() shouldBe false
+    }
+
+    /**
+     * 22 -> 23: справочник заменяется целиком, потому что логотипы есть только
+     * у 10 текущих пресетов. Удалённые пресеты исчезают, пользовательские
+     * мерчанты (isCustom = 1) обязаны выжить.
+     */
+    @Test
+    fun migration_22_to_23_reseeds_presets_and_keeps_custom_merchants() {
+        val migration = FinanceDatabase.MIGRATION_22_23
+        FinanceDatabase.allMigrations().contains(migration) shouldBe true
+
+        helper.createDatabase(TEST_DB, 22).apply {
+            execSQL(
+                "INSERT INTO merchants(name, keywords, iconName, colorIndex, imagePath, presetKey, isCustom, sortOrder) " +
+                    "VALUES ('Магнит','магнит','ShoppingCart',0,'','magnit',0,0)"
+            )
+            execSQL(
+                "INSERT INTO merchants(name, keywords, iconName, colorIndex, imagePath, presetKey, isCustom, sortOrder) " +
+                    "VALUES ('Мой мерчант','моё','ShoppingBag',1,'','',1,99)"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(
+            TEST_DB, 23, true, *FinanceDatabase.allMigrations()
+        )
+        val rows = db.readMerchantRows()
+
+        rows.map { it.first }.toSet() shouldBe merchantPresets.map { it.name }.toSet() + "Мой мерчант"
+        rows.any { it.first == "Магнит" } shouldBe false
+        rows.size shouldBe merchantPresets.size + 1
+        db.close()
+    }
+
+    @Test
+    fun merchant_name_is_unique() {
+        helper.createDatabase(TEST_DB, 19).close()
+        val db = helper.runMigrationsAndValidate(
+            TEST_DB, 23, true, *FinanceDatabase.allMigrations()
+        )
+        val existingName = merchantPresets.first().name
+        shouldThrow<SQLiteConstraintException> {
+            db.execSQL(
+                "INSERT INTO merchants(name, keywords, iconName, colorIndex, imagePath, presetKey, isCustom, sortOrder) " +
+                    "VALUES ('$existingName', 'дубль', 'ShoppingCart', 0, '', 'custom', 1, 0)"
+            )
+        }
+        db.close()
+    }
+
+    @Test
+    fun migration_23_to_24_creates_tasks_table() {
+        helper.createDatabase(TEST_DB, 23).close()
+        val db = helper.runMigrationsAndValidate(TEST_DB, 24, true, *FinanceDatabase.allMigrations())
+        val columns = mutableListOf<String>()
+        db.query("PRAGMA table_info('tasks')").use { c ->
+            val i = c.getColumnIndex("name")
+            while (c.moveToNext()) columns += c.getString(i)
+        }
+        columns.toSet() shouldBe setOf("id", "title", "status", "isDone", "createdAtMillis")
+        db.execSQL("INSERT INTO tasks(title, status, isDone, createdAtMillis) VALUES('Покупка','TODO',0,1000)")
+        db.query("SELECT title, status, isDone FROM tasks").use { c ->
+            c.moveToNext() shouldBe true
+            c.getString(0) shouldBe "Покупка"
+            c.getString(1) shouldBe "TODO"
+            c.getInt(2) shouldBe 0
+        }
+        db.close()
+    }
+
+    @Test
+    fun migration_24_to_25_adds_nullable_task_fields() {
+        val db24 = helper.createDatabase(TEST_DB, 24)
+        db24.execSQL("INSERT INTO tasks(title, status, isDone, createdAtMillis) VALUES('Покупка','TODO',0,1000)")
+        db24.close()
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 25, true, *FinanceDatabase.allMigrations())
+        val columns = mutableListOf<String>()
+        db.query("PRAGMA table_info('tasks')").use { c ->
+            val i = c.getColumnIndex("name")
+            while (c.moveToNext()) columns += c.getString(i)
+        }
+        columns.toSet() shouldBe setOf(
+            "id", "title", "status", "isDone", "createdAtMillis",
+            "description", "tag", "informerTitle", "informerDescription"
+        )
+        db.query("SELECT title, description, tag, informerTitle, informerDescription FROM tasks").use { c ->
+            c.moveToNext() shouldBe true
+            c.getString(0) shouldBe "Покупка"
+            c.isNull(1) shouldBe true
+            c.isNull(2) shouldBe true
+            c.isNull(3) shouldBe true
+            c.isNull(4) shouldBe true
+            c.moveToNext() shouldBe false
+        }
+        db.close()
+    }
+
+    @Test
+    fun migration_25_to_26_adds_status_changed_at() {
+        val db25 = helper.createDatabase(TEST_DB, 25)
+        db25.execSQL("INSERT INTO tasks(title, status, isDone, createdAtMillis) VALUES('Покупка','TODO',0,1000)")
+        db25.close()
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 26, true, *FinanceDatabase.allMigrations())
+        val columns = mutableListOf<String>()
+        db.query("PRAGMA table_info('tasks')").use { c ->
+            val i = c.getColumnIndex("name")
+            while (c.moveToNext()) columns += c.getString(i)
+        }
+        columns shouldContain "statusChangedAtMillis"
+        db.query("SELECT statusChangedAtMillis FROM tasks").use { c ->
+            c.moveToNext() shouldBe true
+            c.getLong(0) shouldBe 1000L
+            c.moveToNext() shouldBe false
+        }
+        db.close()
+    }
+
+    /**
+     * 26 -> 27: справочник пополняется 12 новыми логотипами. Пресеты заменяются
+     * целиком, но пользовательские мерчанты (включая переименованные — они уже
+     * `isCustom = 1`) обязаны выжить.
+     */
+    @Test
+    fun migration_26_to_27_reseeds_logos_and_keeps_custom_merchants() {
+        val migration = FinanceDatabase.MIGRATION_26_27
+        FinanceDatabase.allMigrations().contains(migration) shouldBe true
+
+        helper.createDatabase(TEST_DB, 26).apply {
+            execSQL(
+                "INSERT INTO merchants(name, keywords, iconName, colorIndex, imagePath, presetKey, isCustom, sortOrder) " +
+                    "VALUES ('Мой Ozon','озон','ShoppingBag',0,'','ozon',1,99)"
+            )
+            execSQL(
+                "INSERT INTO merchants(name, keywords, iconName, colorIndex, imagePath, presetKey, isCustom, sortOrder) " +
+                    "VALUES ('Удалённый','x','ShoppingBag',0,'','old',0,98)"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 27, true, *FinanceDatabase.allMigrations())
+        val rows = db.readMerchantRows()
+        rows.map { it.first }.toSet() shouldBe merchantPresets.map { it.name }.toSet() + "Мой Ozon"
+        rows.any { it.first == "Удалённый" } shouldBe false
+        rows.size shouldBe merchantPresets.size + 1
+        rows.single { it.first == "Мой Ozon" }.second shouldBe "ozon"
+        db.query("SELECT keywords, isCustom FROM merchants WHERE name = 'Мой Ozon'").use { c ->
+            c.moveToNext() shouldBe true
+            c.getString(0) shouldBe "озон"
+            c.getInt(1) shouldBe 1
+        }
+        db.close()
+    }
+
+    /** Пользователь мог править ключевые слова и оформление предустановки, оставаясь `isCustom = 0`. */
+    @Test
+    fun migration_26_to_27_keeps_visual_edits_of_existing_presets() {
+        helper.createDatabase(TEST_DB, 26).apply {
+            execSQL(
+                "INSERT INTO merchants(name, keywords, iconName, colorIndex, imagePath, presetKey, isCustom, sortOrder) " +
+                    "VALUES ('Ozon','мои ключи','Star',3,'visuals/ozon.jpg','ozon',0,7)"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 27, true, *FinanceDatabase.allMigrations())
+        val ozon = db.readMerchantRows().single { it.first == "Ozon" }
+        ozon.second shouldBe "ozon"
+        ozon.third shouldBe "мои ключи"
+        db.query("SELECT iconName, colorIndex, imagePath, isCustom FROM merchants WHERE presetKey = 'ozon'").use { c ->
+            c.moveToNext() shouldBe true
+            c.getString(0) shouldBe "Star"
+            c.getInt(1) shouldBe 3
+            c.getString(2) shouldBe "visuals/ozon.jpg"
+            c.getInt(3) shouldBe 0
+        }
+        db.close()
+    }
+
+    /**
+     * 27 -> 28: после восстановления бэкапа предустановленный «Доход» мог исчезнуть
+     * (clearAll + вставка только категорий из бэкапа). Миграция возвращает его,
+     * не задевая пользовательские категории.
+     */
+    @Test
+    fun migration_27_to_28_restores_missing_default_income() {
+        helper.createDatabase(TEST_DB, 27).apply {
+            execSQL(
+                "INSERT INTO categories(name, keywords, type, isDefault, iconName, colorIndex, imagePath) " +
+                    "VALUES('Мои траты','магазин','EXPENSE',0,'ShoppingBag',1,'')"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 28, true, *FinanceDatabase.allMigrations())
+        db.query("SELECT name, type, isDefault, iconName, colorIndex FROM categories WHERE name = 'Доход'").use { c ->
+            c.moveToNext() shouldBe true
+            c.getString(0) shouldBe "Доход"
+            c.getString(1) shouldBe "INCOME"
+            c.getInt(2) shouldBe 1
+            c.getString(3) shouldBe "TrendingUp"
+            c.getInt(4) shouldBe 0
+            c.moveToNext() shouldBe false
+        }
+        db.query("SELECT name FROM categories").use { c ->
+            val names = mutableListOf<String>()
+            while (c.moveToNext()) names += c.getString(0)
+            names shouldContain "Мои траты"
+            names.size shouldBe 2
+        }
+        db.close()
+    }
+
+    /** Переименованный «Доход» остаётся одним(default-)доходом, без дубликата. */
+    @Test
+    fun migration_27_to_28_keeps_existing_income_category() {
+        helper.createDatabase(TEST_DB, 27).apply {
+            execSQL(
+                "INSERT INTO categories(name, keywords, type, isDefault, iconName, colorIndex, imagePath) " +
+                    "VALUES('Зарплата','оклад','INCOME',1,'TrendingUp',0,'')"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 28, true, *FinanceDatabase.allMigrations())
+        db.query("SELECT name, keywords FROM categories WHERE type = 'INCOME'").use { c ->
+            c.moveToNext() shouldBe true
+            c.getString(0) shouldBe "Зарплата"
+            c.getString(1) shouldBe "оклад"
+            c.moveToNext() shouldBe false
+        }
+        db.close()
+    }
+
+    /** 28 -> 29: срок задачи — nullable-колонка, старые задачи остаются без срока. */
+    @Test
+    fun migration_28_to_29_adds_nullable_task_deadline() {
+        helper.createDatabase(TEST_DB, 28).apply {
+            execSQL(
+                "INSERT INTO tasks(title, status, isDone, createdAtMillis, statusChangedAtMillis) " +
+                    "VALUES('Старая задача','TODO',0,1000,1000)"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 29, true, *FinanceDatabase.allMigrations())
+        db.query("PRAGMA table_info('tasks')").use { c ->
+            val columns = mutableListOf<String>()
+            while (c.moveToNext()) columns += c.getString(1)
+            columns shouldContain "deadlineEpochDay"
+        }
+        db.query("SELECT title, deadlineEpochDay FROM tasks").use { c ->
+            c.moveToNext() shouldBe true
+            c.getString(0) shouldBe "Старая задача"
+            c.isNull(1) shouldBe true
+        }
         db.close()
     }
 }

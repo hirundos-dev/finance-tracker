@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -29,36 +30,49 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.marle.core.designsystem.theme.FigmaShadowStyle
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.theme.figmaShadow
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 
+/**
+ * Группа настроек по макету 7121:31683: заголовок 20/600 стоит над белой
+ * карточкой r=20, а не внутри неё. Внутренние отступы карточки — 4 по вертикали
+ * и 16 по горизонтали; строки добирают вертикальный воздух сами.
+ */
 @Composable
 fun SettingsGroupCard(
     title: String,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Radius.lg)),
-        colors = CardDefaults.cardColors(
-            containerColor = FinanceTheme.colors.backgroundSurface01
-        ),
-        elevation = CardDefaults.cardElevation(FinanceTheme.elevations.xsmall)
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
-        Column(Modifier.padding(vertical = Spacing.sm)) {
-            Text(
-                text = title,
-                style = FinanceTypography.h3,
-                color = FinanceTheme.colors.textDefault,
-                modifier = Modifier.padding(horizontal = Spacing.md)
-            )
-            Spacer(modifier = Modifier.height(Spacing.xs))
-            content()
+        Text(
+            text = title,
+            style = FinanceTypography.h3,
+            color = FinanceTheme.colors.textDefault
+        )
+        val shape = RoundedCornerShape(Radius.btn)
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .figmaShadow(shape = shape, style = FigmaShadowStyle.SHADOW_1)
+                .clip(shape),
+            shape = shape,
+            colors = CardDefaults.cardColors(
+                containerColor = FinanceTheme.colors.backgroundElevated01
+            ),
+            elevation = CardDefaults.cardElevation(0.dp)
+        ) {
+            Column(Modifier.padding(vertical = Spacing.xs, horizontal = Spacing.md)) {
+                content()
+            }
         }
     }
 }
@@ -71,7 +85,7 @@ fun SettingsRow(
     subtitle: String? = null,
     icon: ImageVector? = null,
     trailing: (@Composable () -> Unit)? = null,
-    showChevron: Boolean = true
+    showChevron: Boolean = false
 ) {
     val rowModifier = if (onClick != null) {
         modifier.clickable { onClick() }
@@ -81,35 +95,27 @@ fun SettingsRow(
     Row(
         modifier = rowModifier
             .fillMaxWidth()
-            .padding(
-                start = Spacing.md,
-                end = Spacing.md,
-                top = Spacing.ms,
-                bottom = Spacing.ms
-            ),
+            .padding(vertical = Spacing.ms),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null) {
             Box(
                 modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(Radius.lg))
+                    .size(40.dp)
+                    .clip(CircleShape)
                     .background(FinanceTheme.colors.neutralMuted),
                 contentAlignment = Alignment.Center
             ) {
                 AppIcon24(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = FinanceTheme.colors.neutralDefault
+                    tint = FinanceTheme.colors.textSoft
                 )
             }
-            Spacer(modifier = Modifier.width(Spacing.sm))
+            Spacer(modifier = Modifier.width(Spacing.ms))
         }
 
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(Spacing.xs)
-        ) {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
                 style = FinanceTypography.label1,
@@ -120,8 +126,10 @@ fun SettingsRow(
             if (subtitle != null) {
                 Text(
                     text = subtitle,
-                    style = FinanceTypography.caption,
-                    color = FinanceTheme.colors.textSoft
+                    style = FinanceTypography.body2,
+                    color = FinanceTheme.colors.textSoft,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -150,18 +158,17 @@ private fun SettingsGroupCardPreview() {
     MarleTheme {
         SettingsGroupCard(title = "Общие") {
             SettingsRow(
-                title = "Тема",
-                subtitle = "Светлая, тёмная или системная",
-                icon = Icons.Rounded.DarkMode,
-                trailing = {
-                    Switch(checked = true, onClick = {})
-                },
-                showChevron = false
+                title = "Тема оформления",
+                subtitle = "Как в системе",
+                icon = Icons.Rounded.DarkMode
             )
             SettingsRow(
                 title = "Язык",
-                subtitle = "Русский, английский или системный",
-                icon = Icons.Rounded.Language
+                subtitle = "Русский",
+                icon = Icons.Rounded.Language,
+                trailing = {
+                    Switch(checked = true, onClick = {})
+                }
             )
         }
     }

@@ -5,15 +5,19 @@
     "AGENTS.md",
     "docs/safe-fix.md"
   ],
-  "plugin": ["superpowers@git+https://github.com/obra/superpowers.git","tbd@git+https://github.com/makzimi/tbd.git", "opencode-websearch"],
+  "plugins": ["superpowers@git+https://github.com/obra/superpowers.git", "opencode-websearch"],
   "skills": {
     "paths": [".opencode/skills"]
   },
   "mcp": {
-    "figma": {
+    "figma-console": {
       "type": "local",
-      "command": ["node", "C:/Users/User/tools/figma-opencode-mcp/dist/index.js"],
-      "enabled": true
+      "command": ["npx", "-y", "figma-console-mcp@1.46.0"],
+      "enabled": true,
+      "environment": {
+        "ENABLE_MCP_APPS": "true",
+        "FIGMA_ACCESS_TOKEN": "{env:FIGMA_ACCESS_TOKEN}"
+      }
     }
   },
 
@@ -98,107 +102,6 @@
       "model": "opencode/big-pickle",
       "prompt": "{file:.opencode/prompts/agents/docs-lookup.txt}",
       "permission": { "read": "allow", "bash": "allow", "edit": "deny", "write": "deny" }
-    }
-  },
-
-  "command": {
-    "plan": {
-      "description": "Create a detailed implementation plan",
-      "template": "{file:.opencode/commands/plan.md}\n\n$ARGUMENTS",
-      "agent": "planner",
-      "subtask": true
-    },
-    "code-review": {
-      "description": "Review code for quality, security, and maintainability",
-      "template": "{file:.opencode/commands/code-review.md}\n\n$ARGUMENTS",
-      "agent": "code-reviewer",
-      "subtask": true
-    },
-    "security": {
-      "description": "Run security review",
-      "template": "{file:.opencode/commands/security.md}\n\n$ARGUMENTS",
-      "agent": "security-reviewer",
-      "subtask": true
-    },
-    "refactor-clean": {
-      "description": "Remove dead code and consolidate duplicates",
-      "template": "{file:.opencode/commands/refactor-clean.md}\n\n$ARGUMENTS",
-      "agent": "refactor-cleaner",
-      "subtask": true
-    },
-    "tdd": {
-      "description": "Enforce TDD workflow",
-      "template": "{file:.opencode/commands/tdd.md}\n\n$ARGUMENTS",
-      "agent": "tdd-guide",
-      "subtask": true
-    },
-    "test-coverage": {
-      "description": "Analyze test coverage",
-      "template": "{file:.opencode/commands/test-coverage.md}\n\n$ARGUMENTS",
-      "agent": "tdd-guide",
-      "subtask": true
-    },
-    "orchestrate": {
-      "description": "Orchestrate multiple agents for complex tasks",
-      "template": "{file:.opencode/commands/orchestrate.md}\n\n$ARGUMENTS",
-      "agent": "planner",
-      "subtask": true
-    },
-    "update-docs": {
-      "description": "Update documentation",
-      "template": "{file:.opencode/commands/update-docs.md}\n\n$ARGUMENTS",
-      "agent": "doc-updater",
-      "subtask": true
-    },
-    "update-codemaps": {
-      "description": "Update codemaps",
-      "template": "{file:.opencode/commands/update-codemaps.md}\n\n$ARGUMENTS",
-      "agent": "doc-updater",
-      "subtask": true
-    },
-    "learn": {
-      "description": "Extract patterns and learnings from session",
-      "template": "{file:.opencode/commands/learn.md}\n\n$ARGUMENTS"
-    },
-    "checkpoint": {
-      "description": "Save verification state and progress",
-      "template": "{file:.opencode/commands/checkpoint.md}\n\n$ARGUMENTS"
-    },
-    "verify": {
-      "description": "Run verification loop",
-      "template": "{file:.opencode/commands/verify.md}\n\n$ARGUMENTS"
-    },
-    "eval": {
-      "description": "Run evaluation against criteria",
-      "template": "{file:.opencode/commands/eval.md}\n\n$ARGUMENTS"
-    },
-    "skill-create": {
-      "description": "Generate skills from git history",
-      "template": "{file:.opencode/commands/skill-create.md}\n\n$ARGUMENTS"
-    },
-    "instinct-status": {
-      "description": "View learned instincts",
-      "template": "{file:.opencode/commands/instinct-status.md}\n\n$ARGUMENTS"
-    },
-    "instinct-import": {
-      "description": "Import instincts",
-      "template": "{file:.opencode/commands/instinct-import.md}\n\n$ARGUMENTS"
-    },
-    "instinct-export": {
-      "description": "Export instincts",
-      "template": "{file:.opencode/commands/instinct-export.md}\n\n$ARGUMENTS"
-    },
-    "evolve": {
-      "description": "Cluster instincts into skills",
-      "template": "{file:.opencode/commands/evolve.md}\n\n$ARGUMENTS"
-    },
-    "promote": {
-      "description": "Promote project instincts to global scope",
-      "template": "{file:.opencode/commands/promote.md}\n\n$ARGUMENTS"
-    },
-    "projects": {
-      "description": "List known projects and instinct stats",
-      "template": "{file:.opencode/commands/projects.md}\n\n$ARGUMENTS"
     }
   }
 }

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -18,6 +19,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -26,9 +28,12 @@ import androidx.navigation.compose.rememberNavController
 import com.example.marle.feature.settings.R
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.CustomNavigationBar
+import com.example.marle.core.designsystem.theme.FigmaShadowStyle
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.theme.figmaShadow
+import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.ui.R as CoreUiR
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -55,8 +60,13 @@ fun AboutScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            val shape = RoundedCornerShape(Radius.md)
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .figmaShadow(shape = shape, style = FigmaShadowStyle.SHADOW_1)
+                    .clip(shape),
+                shape = shape,
                 colors = CardDefaults.cardColors(
                     containerColor = FinanceTheme.colors.backgroundElevated01
                 )

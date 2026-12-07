@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_title">Tasks</string>
+    <string name="tasks_add_title">New task</string>
+    <string name="tasks_edit_title">Edit task</string>
+    <string name="tasks_title_label">Name</string>
+    <string name="tasks_description_label">Description</string>
+    <string name="tasks_tag_label">Tag</string>
+    <string name="tasks_new_tag_label">New tag</string>
+    <string name="tasks_status_label">Status</string>
+    <string name="tasks_deadline_label">Deadline</string>
+    <string name="tasks_deadline_not_set">Set deadline</string>
+    <string name="tasks_deadline_date_label">Deadline date</string>
+    <string name="tasks_deadline_apply">Apply</string>
+    <string name="tasks_informer_in_progress_title">Stuck in progress</string>
+    <string name="tasks_informer_in_progress_description">14 days in progress already. Consider finishing or reviewing this task.</string>
+    <string name="tasks_informer_todo_title">Long in to-do</string>
+    <string name="tasks_informer_todo_description">60 days in to-do already. Consider starting or removing this task.</string>
+    <string name="tasks_informer_idea_title">Idea waiting</string>
+    <string name="tasks_informer_idea_description">240 days in ideas already. Consider reviewing or dropping this idea.</string>
+    <string name="tasks_add_button">Add task</string>
+    <string name="tasks_save_button">Save</string>
+    <string name="tasks_cancel_button">Cancel</string>
+    <string name="tasks_empty">No tasks yet</string>
+    <string name="tasks_status_todo">To do</string>
+    <string name="tasks_status_in_progress">In progress</string>
+    <string name="tasks_status_idea">Ideas</string>
+    <string name="tasks_delete_button">Delete</string>
+    <string name="tasks_move_button">Move</string>
+    <string name="tasks_move_title">Move to</string>
+    <plurals name="tasks_selected_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+</resources>

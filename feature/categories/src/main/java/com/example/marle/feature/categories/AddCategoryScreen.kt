@@ -1,30 +1,38 @@
 package com.example.marle.feature.categories
 
-import com.example.marle.core.ui.R as CoreUiR
-
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.*
+import android.net.Uri
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.example.marle.core.ui.components.AppIcon24
+import com.example.marle.core.designsystem.theme.FinanceTheme
+import com.example.marle.core.designsystem.theme.MarleTheme
+import com.example.marle.core.presentation.CategoriesViewModel
+import com.example.marle.core.ui.VisualSelection
+import com.example.marle.core.ui.availableIcons
+import com.example.marle.core.ui.openVisualPicker
+import com.example.marle.core.ui.rememberVisualSelectionResult
 import com.example.marle.core.ui.components.AppTextField
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.BarBackground
@@ -33,14 +41,8 @@ import com.example.marle.core.ui.components.ButtonBar
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
 import com.example.marle.core.ui.components.CustomNavigationBar
+import com.example.marle.core.ui.components.VisualSelectionRow
 import com.example.marle.data.TransactionType
-import com.example.marle.core.ui.availableColors
-import com.example.marle.core.ui.availableIcons
-import com.example.marle.core.ui.iconLabelRes
-import com.example.marle.core.designsystem.theme.FinanceTheme
-import com.example.marle.core.designsystem.theme.MarleTheme
-import com.example.marle.core.designsystem.theme.FinanceTypography
-import com.example.marle.core.presentation.CategoriesViewModel
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -50,8 +52,15 @@ fun AddCategoryScreen(
 ) {
     AddCategoryScreenContent(
         navController = navController,
-        onAddCategory = { name, keywords, iconName, colorIndex ->
-            categoriesViewModel.addCategory(name, TransactionType.EXPENSE, keywords, iconName, colorIndex)
+        onAddCategory = { name, keywords, iconName, colorIndex, imageUri ->
+            categoriesViewModel.addCategory(
+                name = name,
+                type = TransactionType.EXPENSE,
+                keywords = keywords,
+                iconName = iconName,
+                colorIndex = colorIndex,
+                imageUri = imageUri
+            )
         }
     )
 }
@@ -60,12 +69,23 @@ fun AddCategoryScreen(
 @Composable
 private fun AddCategoryScreenContent(
     navController: NavController,
-    onAddCategory: (name: String, keywords: String, iconName: String, colorIndex: Int) -> Unit
+    onAddCategory: (name: String, keywords: String, iconName: String, colorIndex: Int, imageUri: Uri?) -> Unit
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     var keywords by rememberSaveable { mutableStateOf("") }
     var selectedIconName by rememberSaveable { mutableStateOf(availableIcons.firstOrNull()?.name ?: "") }
     var selectedColorIndex by rememberSaveable { mutableIntStateOf(0) }
+    var imagePath by rememberSaveable { mutableStateOf("") }
+    var pickedImageUri by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val visualResult = rememberVisualSelectionResult(navController)
+    LaunchedEffect(visualResult) {
+        val selection = visualResult ?: return@LaunchedEffect
+        selectedIconName = selection.iconName
+        selectedColorIndex = selection.colorIndex
+        imagePath = selection.imagePath
+        pickedImageUri = selection.pickedImageUri
+    }
 
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
@@ -84,7 +104,13 @@ private fun AddCategoryScreenContent(
                         onClick = {
                             val trimmed = name.trim()
                             if (trimmed.isNotBlank()) {
-                                onAddCategory(trimmed, keywords, selectedIconName, selectedColorIndex)
+                                onAddCategory(
+                                    trimmed,
+                                    keywords,
+                                    selectedIconName,
+                                    selectedColorIndex,
+                                    pickedImageUri?.let(Uri::parse)
+                                )
                                 navController.popBackStack()
                             }
                         },
@@ -112,79 +138,22 @@ private fun AddCategoryScreenContent(
             )
 
             Spacer(modifier = Modifier.height(12.dp))
-            Text(stringResource(CoreUiR.string.category_icon_label), style = FinanceTypography.label1, color = FinanceTheme.colors.textSoft)
-            Spacer(modifier = Modifier.height(4.dp))
-
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                availableIcons.forEach { iconOption ->
-                    val isSelected = selectedIconName == iconOption.name
-                    val iconLabel = stringResource(iconLabelRes(iconOption.name))
-                    Box(
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(
-                                if (isSelected) FinanceTheme.colors.brandDefault
-                                else FinanceTheme.colors.backgroundSurface03
-                            )
-                            .then(
-                                if (isSelected) Modifier.border(2.dp, Color.White, CircleShape)
-                                else Modifier
-                            )
-                            .selectable(
-                                selected = isSelected,
-                                role = Role.RadioButton,
-                                onClick = { selectedIconName = iconOption.name }
-                            )
-                            .semantics { contentDescription = iconLabel },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        AppIcon24(
-                            iconOption.icon,
-                            contentDescription = null,
-                            tint = if (isSelected) Color.White else FinanceTheme.colors.textDefault
+            VisualSelectionRow(
+                iconName = selectedIconName,
+                colorIndex = selectedColorIndex,
+                imagePath = imagePath,
+                pickedImageUri = pickedImageUri,
+                onClick = {
+                    navController.openVisualPicker(
+                        VisualSelection(
+                            iconName = selectedIconName,
+                            colorIndex = selectedColorIndex,
+                            imagePath = imagePath,
+                            pickedImageUri = pickedImageUri
                         )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(stringResource(CoreUiR.string.category_color_label), style = FinanceTypography.label1, color = FinanceTheme.colors.textSoft)
-            Spacer(modifier = Modifier.height(4.dp))
-            val colorLabelBase = stringResource(CoreUiR.string.category_color_label)
-
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                availableColors.forEachIndexed { idx, color ->
-                    val isSelected = selectedColorIndex == idx
-                    val colorLabel = "$colorLabelBase ${idx + 1}"
-                    Box(
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .size(32.dp)
-                            .clip(CircleShape)
-                            .background(color)
-                            .then(
-                                if (isSelected) Modifier.border(2.dp, Color.White, CircleShape)
-                                else Modifier
-                            )
-                            .selectable(
-                                selected = isSelected,
-                                role = Role.RadioButton,
-                                onClick = { selectedColorIndex = idx }
-                            )
-                            .semantics { contentDescription = colorLabel }
                     )
                 }
-            }
+            )
 
             Spacer(modifier = Modifier.height(12.dp))
             AppTextField(
@@ -207,7 +176,7 @@ private fun AddCategoryScreenPreview() {
     MarleTheme {
         AddCategoryScreenContent(
             navController = rememberNavController(),
-            onAddCategory = { _, _, _, _ -> }
+            onAddCategory = { _, _, _, _, _ -> }
         )
     }
 }

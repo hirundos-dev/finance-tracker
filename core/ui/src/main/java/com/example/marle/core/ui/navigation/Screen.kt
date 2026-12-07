@@ -25,9 +25,31 @@ sealed class Screen(val route: String, val icon: ImageVector? = null) {
     object Language : Screen("language")
     object Currency : Screen("currency")
     object Reminders : Screen("reminders")
+    object Tasks : Screen("tasks")
+    object AddTask : Screen("add_task")
+
+    data class EditTask(val id: Long) : Screen("edit_task/$id") {
+        companion object {
+            const val routePattern = "edit_task/{id}"
+        }
+    }
     object OverviewBeta : Screen("overview_beta")
     object Cashback : Screen("cashback")
     object AddCashback : Screen("add_cashback")
+    object CashbackCategories : Screen("cashback_categories")
+    object AddCashbackCategory : Screen("add_cashback_category")
+
+    data class EditCashbackCategory(val id: Long) : Screen("edit_cashback_category/$id") {
+        companion object {
+            const val routePattern = "edit_cashback_category/{id}"
+        }
+    }
+
+    object Merchants : Screen("merchants")
+    object AddMerchant : Screen("add_merchant")
+
+    /** Выбор оформления: иконка + цвет или фото. Seed/результат — через SavedStateHandle. */
+    object VisualPicker : Screen("visual_picker")
 
     data class EditGoal(val id: Long) : Screen("edit_goal/$id") {
         companion object {
@@ -47,9 +69,21 @@ sealed class Screen(val route: String, val icon: ImageVector? = null) {
         }
     }
 
+    data class EditMerchant(val id: Long) : Screen("edit_merchant/$id") {
+        companion object {
+            const val routePattern = "edit_merchant/{id}"
+        }
+    }
+
     data class GoalTransactions(val goalId: Long) : Screen("goal_transactions/$goalId") {
         companion object {
             const val routePattern = "goal_transactions/{goalId}"
+        }
+    }
+
+    data class GoalDetail(val goalId: Long) : Screen("goal_detail/$goalId") {
+        companion object {
+            const val routePattern = "goal_detail/{goalId}"
         }
     }
 

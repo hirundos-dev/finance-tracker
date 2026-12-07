@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -82,6 +83,7 @@ fun SwipeButtonLayoutBase(
     buttonSpacing: Dp = Spacing.sm,
     startPadding: Dp = Spacing.md,
     endPadding: Dp = Spacing.md,
+    containerColor: Color = FinanceTheme.colors.backgroundSurface02,
     content: @Composable () -> Unit
 ) {
     val scope = rememberCoroutineScope()
@@ -205,7 +207,7 @@ fun SwipeButtonLayoutBase(
                         }
                     )
                 },
-            color = FinanceTheme.colors.backgroundSurface02,
+            color = containerColor,
             shape = RoundedCornerShape(Radius.lg)
         ) {
             Box(modifier = Modifier.fillMaxWidth()) {

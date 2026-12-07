@@ -17,12 +17,21 @@ import com.example.marle.data.CategoryRepositoryImpl
 import com.example.marle.data.FinanceDatabase
 import com.example.marle.data.FinanceDatabase.Companion.seedDefaultCategory
 import com.example.marle.data.FinanceDatabase.Companion.seedCashbackPresets
+import com.example.marle.data.FinanceDatabase.Companion.seedMerchants
 import com.example.marle.data.GoalDao
 import com.example.marle.data.GoalRepository
 import com.example.marle.data.GoalRepositoryImpl
+import com.example.marle.data.MerchantDao
+import com.example.marle.data.MerchantRepository
+import com.example.marle.data.MerchantRepositoryImpl
+import com.example.marle.data.TaskDao
+import com.example.marle.data.TaskRepository
+import com.example.marle.data.TaskRepositoryImpl
 import com.example.marle.data.TransactionDao
 import com.example.marle.data.TransactionRepository
 import com.example.marle.data.TransactionRepositoryImpl
+import com.example.marle.data.VisualStore
+import com.example.marle.data.VisualStoreImpl
 import com.example.marle.data.RoomTransactionRunner
 import com.example.marle.data.TransactionRunner
 import dagger.Module
@@ -48,6 +57,7 @@ object AppModule {
         )
             .addCallback(seedDefaultCategory)
             .addCallback(seedCashbackPresets)
+            .addCallback(seedMerchants)
             .addMigrations(*FinanceDatabase.allMigrations())
             .build()
     }
@@ -70,6 +80,16 @@ object AppModule {
     @Provides
     fun provideCashbackDao(database: FinanceDatabase): CashbackDao {
         return database.cashbackDao()
+    }
+
+    @Provides
+    fun provideMerchantDao(database: FinanceDatabase): MerchantDao {
+        return database.merchantDao()
+    }
+
+    @Provides
+    fun provideTaskDao(database: FinanceDatabase): TaskDao {
+        return database.taskDao()
     }
 
     @Provides
@@ -104,8 +124,26 @@ object AppModule {
 
     @Provides
     @Singleton
+    fun provideTaskRepository(taskDao: TaskDao): TaskRepository {
+        return TaskRepositoryImpl(taskDao)
+    }
+
+    @Provides
+    @Singleton
+    fun provideMerchantRepository(merchantDao: MerchantDao): MerchantRepository {
+        return MerchantRepositoryImpl(merchantDao)
+    }
+
+    @Provides
+    @Singleton
     fun provideTransactionRunner(database: FinanceDatabase): TransactionRunner {
         return RoomTransactionRunner(database)
+    }
+
+    @Provides
+    @Singleton
+    fun provideVisualStore(@ApplicationContext context: Context): VisualStore {
+        return VisualStoreImpl(context)
     }
 
     @Provides
@@ -114,13 +152,19 @@ object AppModule {
         transactionRunner: TransactionRunner,
         transactionRepository: TransactionRepository,
         categoryRepository: CategoryRepository,
-        goalRepository: GoalRepository
+        goalRepository: GoalRepository,
+        cashbackDao: CashbackDao,
+        merchantRepository: MerchantRepository,
+        taskRepository: TaskRepository
     ): BackupRestoreRepository {
         return BackupRestoreRepositoryImpl(
             transactionRunner = transactionRunner,
             transactionRepository = transactionRepository,
             categoryRepository = categoryRepository,
-            goalRepository = goalRepository
+            goalRepository = goalRepository,
+            cashbackDao = cashbackDao,
+            merchantRepository = merchantRepository,
+            taskRepository = taskRepository
         )
     }
 

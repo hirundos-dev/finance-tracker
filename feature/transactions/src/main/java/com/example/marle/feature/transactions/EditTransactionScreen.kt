@@ -26,12 +26,12 @@ import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
 import com.example.marle.core.ui.components.ChipFlow
 import com.example.marle.core.ui.components.CustomNavigationBar
+import com.example.marle.core.ui.components.AppHeaderH4
 import com.example.marle.core.ui.components.UniversalBottomSheet
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
-import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.ui.haptics.LocalHaptics
 import com.example.marle.core.common.formatMoneyEdit
 import com.example.marle.core.common.parseMoneyEdit
@@ -203,11 +203,7 @@ private fun EditTransactionScreenContent(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Text(
-                text = stringResource(R.string.transaction_category_label),
-                style = FinanceTypography.h4,
-                modifier = Modifier.fillMaxWidth()
-            )
+            AppHeaderH4(title = stringResource(R.string.transaction_category_label))
 
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -270,14 +266,14 @@ private fun EditTransactionScreenContent(
                             }
                             showDatePicker = false
                         },
-                        size = ButtonSize.M,
+                        size = ButtonSize.L,
                         variant = ButtonVariant.PRIMARY
                     ) { Text(stringResource(R.string.apply)) }
                 },
                 secondaryButton = {
                     Button(
                         onClick = { showDatePicker = false },
-                        size = ButtonSize.M,
+                        size = ButtonSize.L,
                         variant = ButtonVariant.SECONDARY
                     ) { Text(stringResource(CoreUiR.string.cancel)) }
                 }

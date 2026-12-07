@@ -46,9 +46,7 @@ class ReminderDeliveryTest {
     private fun stubIdleOverdue() {
         coEvery { prefs.getOrInitFirstInstallAt() } returns today - 100
         every { prefs.idleRemindersEnabled } returns flowOf(true)
-        every { prefs.idleThresholdDays } returns flowOf(7)
         every { prefs.backupRemindersEnabled } returns flowOf(false)
-        every { prefs.backupThresholdDays } returns flowOf(30)
         every { prefs.lastBackupAtEpochDay } returns flowOf(-1L)
         every { prefs.idleShownForEpochDay } returns flowOf(-1L)
         every { prefs.emptyReminderShown } returns flowOf(false)
@@ -123,7 +121,6 @@ class ReminderDeliveryTest {
         // Поводов два (давно нет операций + пора сделать бэкап), дошёл только первый.
         stubIdleOverdue()
         every { prefs.backupRemindersEnabled } returns flowOf(true)
-        every { prefs.backupThresholdDays } returns flowOf(30)
         every { controller.areNotificationsAvailable() } returns true
         every { controller.show(any(), any(), any()) } answers {
             firstArg<ReminderType>() == ReminderType.IDLE
@@ -183,9 +180,9 @@ class ReminderDeliveryTest {
 
     @Test
     fun `nothing to show still persists unchanged flags when available`() = runTest {
-        // порог 30 дней при операции 10 дней назад — показывать нечего
+        // операция 3 дня назад при фиксированном пороге 7 дней — показывать нечего
         stubIdleOverdue()
-        every { prefs.idleThresholdDays } returns flowOf(30)
+        coEvery { transactions.getLastTransactionDate() } returns millisOf(today - 3)
         every { controller.areNotificationsAvailable() } returns true
 
         deliver() shouldBe ListenableWorker.Result.success()

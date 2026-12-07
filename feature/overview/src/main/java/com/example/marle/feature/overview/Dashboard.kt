@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.ui.res.painterResource
+import com.example.marle.core.ui.components.AppHeaderH3
 import com.example.marle.core.ui.components.AppIcon24
 import com.example.marle.core.ui.components.EmptyState
 import com.example.marle.core.ui.components.LoadingBlock
@@ -43,6 +44,7 @@ import com.example.marle.core.ui.availableIconsByName
 import com.example.marle.core.ui.getCategoryIcon
 import com.example.marle.core.ui.CategoryVisuals
 import com.example.marle.core.ui.rememberCategoryVisuals
+import com.example.marle.core.ui.components.rememberVisualImageModel
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.designsystem.theme.ElevationLevel
 import com.example.marle.core.designsystem.theme.FinanceTheme
@@ -242,11 +244,7 @@ private fun DashboardContent(
                     Spacer(modifier = Modifier.height(24.dp))
 
                     // Category list
-                    Text(
-                        text = stringResource(CoreUiR.string.categories_title),
-                        style = FinanceTypography.h3,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    AppHeaderH3(title = stringResource(CoreUiR.string.categories_title))
 
                     Spacer(modifier = Modifier.height(16.dp))
 
@@ -338,6 +336,9 @@ private fun DashboardContent(
                                                 tint = Color.White
                                             )
                                         },
+                                        imageModel = rememberVisualImageModel(
+                                            categoryVisuals.imagePathMap[transaction.category]
+                                        ),
                                         iconBackground = categoryVisuals.colorMap[transaction.category]
                                             ?: FinanceTheme.colors.brandMuted,
                                         title = transaction.note.ifEmpty { transaction.category },

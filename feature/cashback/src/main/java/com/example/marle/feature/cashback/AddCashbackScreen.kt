@@ -1,17 +1,12 @@
 package com.example.marle.feature.cashback
 
-import com.example.marle.core.ui.cashbackCategoryLabel
-
-import com.example.marle.core.ui.R as CoreUiR
+import android.net.Uri
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,11 +14,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AddAPhoto
+import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,22 +35,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.marle.data.Bank
 import com.example.marle.data.CashbackCategory
+import com.example.marle.core.ui.VisualSelection
 import com.example.marle.core.ui.availableColors
 import com.example.marle.core.ui.availableIcons
-import com.example.marle.core.ui.iconLabelRes
-import com.example.marle.core.ui.cashbackCategoryColorIndex
-import com.example.marle.core.ui.cashbackCategoryColors
-import com.example.marle.core.ui.components.AppIcon24
+import com.example.marle.core.ui.availableIconsByName
+import com.example.marle.core.ui.cashbackCategoryLabel
+import com.example.marle.core.ui.components.AppSearchField
+import com.example.marle.core.ui.components.AppHeaderH4
 import com.example.marle.core.ui.components.AppTextField
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.BankAvatar
@@ -63,156 +60,371 @@ import com.example.marle.core.ui.components.ButtonBar
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
 import com.example.marle.core.ui.components.CategoryAvatar
+import com.example.marle.core.ui.components.Checkbox
 import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.DeleteIcon
+import com.example.marle.core.ui.components.EntityAvatar
+import com.example.marle.core.ui.components.EntityRow
 import com.example.marle.core.ui.components.ModalCard
 import com.example.marle.core.ui.components.ModalCardAction
 import com.example.marle.core.ui.components.ModalCardActionType
+import com.example.marle.core.ui.components.rememberPickedImageModel
+import com.example.marle.core.ui.components.rememberVisualImageModel
+import com.example.marle.core.ui.haptics.LocalHaptics
+import com.example.marle.core.ui.openVisualPicker
+import com.example.marle.core.ui.rememberVisualSelectionResult
+import com.example.marle.core.designsystem.theme.FigmaShadowStyle
 import com.example.marle.core.designsystem.theme.FinanceTheme
-import com.example.marle.core.designsystem.theme.FinanceTypography
-import com.example.marle.core.designsystem.theme.categoryPalette
+import com.example.marle.core.designsystem.theme.figmaShadow
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
-import com.example.marle.core.ui.haptics.LocalHaptics
-import com.example.marle.core.common.formatAmountEdit
-import com.example.marle.utils.parsePercentInput
 import com.example.marle.core.presentation.CashbackViewModel
 import com.example.marle.core.presentation.CategoryPercent
-import com.example.marle.core.ui.haptics.Haptics
+import com.example.marle.core.common.formatAmountEdit
+import com.example.marle.utils.parsePercentInput
+import java.io.Serializable
 
 private const val NoBank = 0L
 private const val NoId = 0L
 
+/** Шаги визарда добавления кешбэка: банк → категории → процент. */
+private enum class WizardStep { BANK, NEW_BANK, CATEGORIES, NEW_CATEGORY, FINAL }
+
+/** Куда вернуть результат пикера оформления. */
+private enum class PickerTarget { NONE, NEW_BANK, NEW_CATEGORY }
+
+/** Процент одной категории: чип 1–5 % либо своё значение из поля ввода. */
+private data class PercentInput(
+    val preset: Double? = null,
+    val custom: String = "",
+    val customMode: Boolean = false
+) : Serializable
+
+/** Процент, пригодный для сохранения; `null` — не задан или вне диапазона. */
+private fun PercentInput.value(): Double? = if (customMode) parsePercentInput(custom) else preset
+
+/** Сохранённый процент банка: целый 1–5 % — чип, остальное — своё значение. */
+private fun percentInputOf(percent: Double): PercentInput {
+    val isPreset = percent == percent.toInt().toDouble() && percent in 1.0..5.0
+    return if (isPreset) {
+        PercentInput(preset = percent)
+    } else {
+        PercentInput(custom = formatAmountEdit(percent), customMode = true)
+    }
+}
+
 @Composable
 fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel) {
-    val banks = viewModel.banks.collectAsStateWithLifecycle().value
-    val categories = viewModel.categories.collectAsStateWithLifecycle().value
-    val groups = viewModel.selectedGroups.collectAsStateWithLifecycle().value
+    val banks by viewModel.banks.collectAsStateWithLifecycle()
+    val categories by viewModel.categories.collectAsStateWithLifecycle()
+    val groups by viewModel.selectedGroups.collectAsStateWithLifecycle()
     val haptics = LocalHaptics.current
 
+    var step by rememberSaveable { mutableStateOf(WizardStep.BANK) }
     var selectedBankId by rememberSaveable { mutableStateOf(NoBank) }
-    var percentInputs by remember { mutableStateOf(emptyMap<Long, String>()) }
-    var prefilledBankId by remember { mutableStateOf(NoBank) }
+    var search by rememberSaveable { mutableStateOf("") }
 
-    var showBankDialog by remember { mutableStateOf(false) }
-    var newBankName by remember { mutableStateOf("") }
-    var newBankColorIndex by remember { mutableStateOf(0) }
-    var deleteBankId by remember { mutableStateOf(NoId) }
+    var newBankName by rememberSaveable { mutableStateOf("") }
+    var newBankVisual by rememberSaveable { mutableStateOf(VisualSelection()) }
+    var pendingBankName by rememberSaveable { mutableStateOf<String?>(null) }
 
-    var showCategoryDialog by remember { mutableStateOf(false) }
-    var newCategoryName by remember { mutableStateOf("") }
-    var newCategoryIcon by remember { mutableStateOf(availableIcons.firstOrNull()?.name.orEmpty()) }
-    var newCategoryColor by remember { mutableStateOf(0) }
-    var deleteCategoryId by remember { mutableStateOf(NoId) }
+    var selectedCategoryIds by rememberSaveable { mutableStateOf(emptySet<Long>()) }
+    var percentByCategory by rememberSaveable { mutableStateOf<Map<Long, PercentInput>>(emptyMap()) }
+    var activeCategoryId by rememberSaveable { mutableStateOf(NoId) }
+    var prefilledBankId by rememberSaveable { mutableStateOf(NoBank) }
 
-    // Правка визуала существующей категории (в т.ч. преднастроенной).
-    var editCategoryId by remember { mutableStateOf(NoId) }
-    var editCategoryIcon by remember { mutableStateOf("") }
-    var editCategoryColor by remember { mutableStateOf(0) }
+    var newCategoryName by rememberSaveable { mutableStateOf("") }
+    var newCategoryVisual by rememberSaveable {
+        mutableStateOf(VisualSelection(iconName = availableIcons.first().name))
+    }
+    var pendingCategoryName by rememberSaveable { mutableStateOf<String?>(null) }
 
-    // Предзаполнение процентов выбранного банка из загруженного месяца.
+    var deletingBankId by rememberSaveable { mutableStateOf(NoBank) }
+    var deletingCategoryId by rememberSaveable { mutableStateOf(NoId) }
+
+    var pickerTarget by rememberSaveable { mutableStateOf(PickerTarget.NONE) }
+
+    val visualResult = rememberVisualSelectionResult(navController)
+    LaunchedEffect(visualResult) {
+        val selection = visualResult ?: return@LaunchedEffect
+        when (pickerTarget) {
+            PickerTarget.NEW_BANK -> newBankVisual = selection
+            PickerTarget.NEW_CATEGORY -> newCategoryVisual = selection
+            PickerTarget.NONE -> Unit
+        }
+        pickerTarget = PickerTarget.NONE
+    }
+
+    // Созданный банк появляется в потоке асинхронно — ловим его по имени
+    // и сразу ведём дальше по визарду.
+    LaunchedEffect(banks, pendingBankName) {
+        val pending = pendingBankName ?: return@LaunchedEffect
+        val created = banks.orEmpty().firstOrNull { it.name == pending } ?: return@LaunchedEffect
+        selectedBankId = created.id
+        pendingBankName = null
+        newBankName = ""
+        newBankVisual = VisualSelection()
+        search = ""
+        step = WizardStep.CATEGORIES
+    }
+
+    // Созданная категория сразу попадает в выбранные.
+    LaunchedEffect(categories, pendingCategoryName) {
+        val pending = pendingCategoryName ?: return@LaunchedEffect
+        val created = categories.orEmpty().firstOrNull { it.name == pending } ?: return@LaunchedEffect
+        selectedCategoryIds = selectedCategoryIds + created.id
+        pendingCategoryName = null
+        newCategoryName = ""
+        newCategoryVisual = VisualSelection(iconName = availableIcons.first().name)
+        search = ""
+        step = WizardStep.CATEGORIES
+    }
+
+    // Повторный вход с тем же банком не перетирает выбор пользователя.
     LaunchedEffect(selectedBankId, groups) {
-        val loaded = groups
-        if (selectedBankId != NoBank && selectedBankId != prefilledBankId && loaded != null) {
-            percentInputs = buildMap {
-                loaded.forEach { group ->
-                    group.banks.firstOrNull { it.bank.id == selectedBankId }?.let { bankPercent ->
-                        put(group.category.id, formatAmountEdit(bankPercent.percent))
-                    }
-                }
-            }
-            prefilledBankId = selectedBankId
+        val currentGroups = groups
+        if (selectedBankId == NoBank || selectedBankId == prefilledBankId || currentGroups == null) {
+            return@LaunchedEffect
+        }
+        val saved = currentGroups.mapNotNull { group ->
+            group.banks.firstOrNull { it.bank.id == selectedBankId }
+                ?.let { group.category.id to it.percent }
+        }
+        selectedCategoryIds = saved.map { it.first }.toSet()
+        percentByCategory = saved.associate { (id, percent) -> id to percentInputOf(percent) }
+        activeCategoryId = saved.firstOrNull()?.first ?: NoId
+        prefilledBankId = selectedBankId
+    }
+
+    // Активной всегда остаётся одна из выбранных категорий: процент ставится именно ей.
+    LaunchedEffect(selectedCategoryIds) {
+        if (activeCategoryId !in selectedCategoryIds) {
+            activeCategoryId = categories.orEmpty()
+                .firstOrNull { it.id in selectedCategoryIds }
+                ?.id ?: NoId
         }
     }
 
-    val categoryList = categories.orEmpty()
-    val entries = categoryList.mapNotNull { category ->
-        val raw = percentInputs[category.id].orEmpty()
-        if (raw.isBlank()) null else parsePercentInput(raw)?.let { CategoryPercent(category.id, it) }
+    val onBack: () -> Unit = {
+        val target = when (step) {
+            WizardStep.BANK -> null
+            WizardStep.NEW_BANK, WizardStep.CATEGORIES -> WizardStep.BANK
+            WizardStep.NEW_CATEGORY, WizardStep.FINAL -> WizardStep.CATEGORIES
+        }
+        search = ""
+        // Незавершённое создание не должно «догнать» пользователя на другом шаге.
+        pendingBankName = null
+        pendingCategoryName = null
+        if (target == null) {
+            navController.popBackStack()
+        } else {
+            step = target
+        }
     }
-    val hasInvalidInput = categoryList.any { category ->
-        val raw = percentInputs[category.id].orEmpty()
-        raw.isNotBlank() && parsePercentInput(raw) == null
-    }
-    val canSave = selectedBankId != NoBank && categories != null && !hasInvalidInput
+
+    val selectedBank = banks.orEmpty().firstOrNull { it.id == selectedBankId }
+    val selectedCategories = categories.orEmpty().filter { it.id in selectedCategoryIds }
+    val activePercent = percentByCategory[activeCategoryId] ?: PercentInput()
+    // Сохранение не теряет выбранные категории: процент нужен каждой.
+    val canSave = selectedBank != null &&
+        selectedCategories.isNotEmpty() &&
+        selectedCategories.all { percentByCategory[it.id]?.value() != null }
+
+    val title = stringResource(
+        when (step) {
+            WizardStep.BANK -> R.string.cashback_wizard_bank_title
+            WizardStep.NEW_BANK -> R.string.cashback_wizard_new_bank_title
+            WizardStep.CATEGORIES -> R.string.cashback_wizard_categories_title
+            WizardStep.NEW_CATEGORY -> R.string.cashback_wizard_new_category_title
+            WizardStep.FINAL -> R.string.cashback_wizard_final_title
+        }
+    )
 
     Scaffold(
         containerColor = FinanceTheme.colors.backgroundSurface02,
         topBar = {
             CustomNavigationBar(
-                title = stringResource(R.string.cashback_add_title),
+                title = title,
                 leftIcon = { BackIcon() },
-                leftAction = { navController.popBackStack() }
+                leftAction = onBack
             )
         },
         bottomBar = {
-            ButtonBar(
-                background = BarBackground.SEMI_TRANSPARENT,
-                primaryButton = {
-                    Button(
-                        onClick = {
-                            viewModel.saveEntries(selectedBankId, entries)
-                            navController.popBackStack()
-                        },
-                        size = ButtonSize.L,
-                        variant = ButtonVariant.PRIMARY,
-                        enabled = canSave
-                    ) { Text(stringResource(R.string.cashback_save)) }
-                }
-            )
+            when (step) {
+                WizardStep.NEW_BANK -> ButtonBar(
+                    background = BarBackground.SEMI_TRANSPARENT,
+                    primaryButton = {
+                        Button(
+                            onClick = {
+                                val name = newBankName.trim()
+                                pendingBankName = name
+                                haptics.confirm()
+                                viewModel.addCustomBank(
+                                    name = name,
+                                    iconName = newBankVisual.iconName,
+                                    colorIndex = newBankVisual.colorIndex,
+                                    imageUri = newBankVisual.pickedImageUri?.let(Uri::parse)
+                                )
+                            },
+                            size = ButtonSize.L,
+                            variant = ButtonVariant.PRIMARY,
+                            enabled = newBankName.isNotBlank() && pendingBankName == null
+                        ) { Text(stringResource(R.string.cashback_save)) }
+                    }
+                )
+                WizardStep.CATEGORIES -> ButtonBar(
+                    background = BarBackground.SEMI_TRANSPARENT,
+                    primaryButton = {
+                        Button(
+                            onClick = { step = WizardStep.FINAL },
+                            size = ButtonSize.L,
+                            variant = ButtonVariant.PRIMARY,
+                            enabled = selectedCategoryIds.isNotEmpty()
+                        ) { Text(stringResource(R.string.cashback_continue)) }
+                    }
+                )
+                WizardStep.NEW_CATEGORY -> ButtonBar(
+                    background = BarBackground.SEMI_TRANSPARENT,
+                    primaryButton = {
+                        Button(
+                            onClick = {
+                                val name = newCategoryName.trim()
+                                pendingCategoryName = name
+                                haptics.confirm()
+                                viewModel.addCustomCategory(
+                                    name = name,
+                                    iconName = newCategoryVisual.iconName,
+                                    colorIndex = newCategoryVisual.colorIndex,
+                                    imageUri = newCategoryVisual.pickedImageUri?.let(Uri::parse)
+                                )
+                            },
+                            size = ButtonSize.L,
+                            variant = ButtonVariant.PRIMARY,
+                            enabled = newCategoryName.isNotBlank() && pendingCategoryName == null
+                        ) { Text(stringResource(R.string.cashback_save)) }
+                    }
+                )
+                WizardStep.FINAL -> ButtonBar(
+                    background = BarBackground.SEMI_TRANSPARENT,
+                    primaryButton = {
+                        Button(
+                            onClick = {
+                                haptics.confirm()
+                                viewModel.saveEntries(
+                                    bankId = selectedBankId,
+                                    entries = selectedCategories.mapNotNull { category ->
+                                        percentByCategory[category.id]?.value()?.let { value ->
+                                            CategoryPercent(category.id, value)
+                                        }
+                                    }
+                                )
+                                navController.popBackStack()
+                            },
+                            size = ButtonSize.L,
+                            variant = ButtonVariant.PRIMARY,
+                            enabled = canSave
+                        ) { Text(stringResource(R.string.cashback_save)) }
+                    }
+                )
+                WizardStep.BANK -> Unit
+            }
         }
     ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .verticalScroll(rememberScrollState())
-                .padding(Spacing.md),
-            verticalArrangement = Arrangement.spacedBy(Spacing.xs)
         ) {
-            banks.orEmpty().forEach { bank ->
-                BankRow(
-                    bank = bank,
-                    selected = bank.id == selectedBankId,
-                    onSelect = { selectedBankId = bank.id },
-                    onDelete = { deleteBankId = bank.id }
+            when (step) {
+                WizardStep.BANK -> BankStep(
+                    banks = banks.orEmpty(),
+                    search = search,
+                    onSearchChange = { search = it },
+                    onSelect = { bank ->
+                        selectedBankId = bank.id
+                        search = ""
+                        step = WizardStep.CATEGORIES
+                    },
+                    onAdd = {
+                        newBankName = ""
+                        newBankVisual = VisualSelection()
+                        pendingBankName = null
+                        step = WizardStep.NEW_BANK
+                    },
+                    onDelete = { deletingBankId = it }
                 )
-            }
-
-            AddRow(
-                text = stringResource(R.string.cashback_add_bank),
-                onClick = {
-                    newBankName = ""
-                    newBankColorIndex = 0
-                    showBankDialog = true
-                }
-            )
-
-            if (selectedBankId != NoBank) {
-                Spacer(modifier = Modifier.height(Spacing.sm))
-                categoryList.forEach { category ->
-                    PercentRow(
-                        category = category,
-                        value = percentInputs[category.id].orEmpty(),
-                        onValueChange = { percentInputs = percentInputs + (category.id to it) },
-                        onEdit = {
-                            editCategoryIcon = category.iconName
-                            editCategoryColor = cashbackCategoryColorIndex(category)
-                            editCategoryId = category.id
-                        },
-                        onDelete = if (category.isCustom) {
-                            { deleteCategoryId = category.id }
-                        } else null
-                    )
-                }
-
-                AddRow(
-                    text = stringResource(R.string.cashback_add_category),
-                    onClick = {
+                WizardStep.NEW_BANK -> NewBankStep(
+                    name = newBankName,
+                    onNameChange = { value ->
+                        newBankName = value
+                        // Пока фото не выбрано, цвет банка выводится из названия.
+                        if (newBankVisual.pickedImageUri == null) {
+                            newBankVisual = newBankVisual.copy(colorIndex = colorForName(value))
+                        }
+                    },
+                    visual = newBankVisual,
+                    onPickVisual = {
+                        pickerTarget = PickerTarget.NEW_BANK
+                        navController.openVisualPicker(newBankVisual)
+                    }
+                )
+                WizardStep.CATEGORIES -> CategoriesStep(
+                    categories = categories.orEmpty(),
+                    search = search,
+                    onSearchChange = { search = it },
+                    selectedIds = selectedCategoryIds,
+                    onToggle = { id ->
+                        selectedCategoryIds = if (id in selectedCategoryIds) {
+                            selectedCategoryIds - id
+                        } else {
+                            selectedCategoryIds + id
+                        }
+                    },
+                    onDelete = { deletingCategoryId = it },
+                    onAdd = {
                         newCategoryName = ""
-                        newCategoryIcon = availableIcons.firstOrNull()?.name.orEmpty()
-                        newCategoryColor = 0
-                        showCategoryDialog = true
+                        newCategoryVisual = VisualSelection(iconName = availableIcons.first().name)
+                        pendingCategoryName = null
+                        step = WizardStep.NEW_CATEGORY
+                    }
+                )
+                WizardStep.NEW_CATEGORY -> NewCategoryStep(
+                    name = newCategoryName,
+                    onNameChange = { value ->
+                        newCategoryName = value
+                        if (newCategoryVisual.pickedImageUri == null) {
+                            newCategoryVisual = newCategoryVisual.copy(colorIndex = colorForName(value))
+                        }
+                    },
+                    visual = newCategoryVisual,
+                    onPickVisual = {
+                        pickerTarget = PickerTarget.NEW_CATEGORY
+                        navController.openVisualPicker(newCategoryVisual)
+                    }
+                )
+                WizardStep.FINAL -> FinalStep(
+                    bank = selectedBank,
+                    categories = selectedCategories,
+                    activeCategoryId = activeCategoryId,
+                    percent = activePercent,
+                    onSelectCategory = { activeCategoryId = it },
+                    onPreset = { value ->
+                        if (activeCategoryId != NoId) {
+                            percentByCategory = percentByCategory + (activeCategoryId to
+                                activePercent.copy(preset = value, customMode = false))
+                        }
+                    },
+                    onCustomMode = {
+                        if (activeCategoryId != NoId) {
+                            percentByCategory = percentByCategory + (activeCategoryId to
+                                activePercent.copy(customMode = true))
+                        }
+                    },
+                    onCustomPercentChange = { value ->
+                        if (activeCategoryId != NoId) {
+                            percentByCategory = percentByCategory + (activeCategoryId to
+                                activePercent.copy(custom = value))
+                        }
                     }
                 )
             }
@@ -220,224 +432,382 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
     }
 
     ModalCard(
-        visible = showBankDialog,
-        onDismiss = { showBankDialog = false },
-        title = stringResource(R.string.cashback_add_bank),
-        primaryAction = ModalCardAction(
-            text = stringResource(R.string.cashback_save),
-            enabled = newBankName.isNotBlank(),
-            onClick = {
-                haptics.confirm()
-                viewModel.addCustomBank(newBankName, newBankColorIndex)
-                showBankDialog = false
-            }
-        ),
-        secondaryAction = ModalCardAction(
-            text = stringResource(R.string.cashback_cancel),
-            type = ModalCardActionType.SECONDARY,
-            onClick = { showBankDialog = false }
-        ),
-        extraContent = {
-            AppTextField(
-                value = newBankName,
-                onValueChange = { newBankName = it },
-                label = stringResource(R.string.cashback_bank_name_hint),
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(modifier = Modifier.height(Spacing.md))
-            ColorPicker(
-                selectedIndex = newBankColorIndex,
-                onSelect = { newBankColorIndex = it }
-            )
-        }
-    )
-
-    ModalCard(
-        visible = showCategoryDialog,
-        onDismiss = { showCategoryDialog = false },
-        title = stringResource(R.string.cashback_add_category),
-        primaryAction = ModalCardAction(
-            text = stringResource(R.string.cashback_save),
-            enabled = newCategoryName.isNotBlank(),
-            onClick = {
-                haptics.confirm()
-                viewModel.addCustomCategory(newCategoryName, newCategoryIcon, newCategoryColor)
-                showCategoryDialog = false
-            }
-        ),
-        secondaryAction = ModalCardAction(
-            text = stringResource(R.string.cashback_cancel),
-            type = ModalCardActionType.SECONDARY,
-            onClick = { showCategoryDialog = false }
-        ),
-        extraContent = {
-            AppTextField(
-                value = newCategoryName,
-                onValueChange = { newCategoryName = it },
-                label = stringResource(R.string.cashback_category_name_hint),
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(modifier = Modifier.height(Spacing.md))
-            CategoryIconPicker(
-                selectedIconName = newCategoryIcon,
-                onSelect = { newCategoryIcon = it }
-            )
-            Spacer(modifier = Modifier.height(Spacing.md))
-            CategoryColorPicker(
-                selectedIndex = newCategoryColor,
-                onSelect = { newCategoryColor = it }
-            )
-        }
-    )
-
-    // Правка визуала уже существующей категории: имя не меняется — только
-    // иконка и цвет, поэтому диалог без текстового поля.
-    ModalCard(
-        visible = editCategoryId != NoId,
-        onDismiss = { editCategoryId = NoId },
-        title = stringResource(R.string.cashback_edit_category),
-        primaryAction = ModalCardAction(
-            text = stringResource(R.string.cashback_save),
-            onClick = {
-                haptics.confirm()
-                viewModel.updateCategoryVisuals(editCategoryId, editCategoryIcon, editCategoryColor)
-                editCategoryId = NoId
-            }
-        ),
-        secondaryAction = ModalCardAction(
-            text = stringResource(R.string.cashback_cancel),
-            type = ModalCardActionType.SECONDARY,
-            onClick = { editCategoryId = NoId }
-        ),
-        extraContent = {
-            CategoryIconPicker(
-                selectedIconName = editCategoryIcon,
-                onSelect = { editCategoryIcon = it }
-            )
-            Spacer(modifier = Modifier.height(Spacing.md))
-            CategoryColorPicker(
-                selectedIndex = editCategoryColor,
-                onSelect = { editCategoryColor = it }
-            )
-        }
-    )
-
-    ModalCard(
-        visible = deleteBankId != NoId,
-        onDismiss = { deleteBankId = NoId },
+        visible = deletingBankId != NoBank,
+        onDismiss = { deletingBankId = NoBank },
         title = stringResource(R.string.cashback_delete_bank_title),
         description = stringResource(R.string.cashback_delete_bank_message),
         primaryAction = ModalCardAction(
             text = stringResource(R.string.cashback_delete_confirm),
             onClick = {
                 haptics.confirm()
-                viewModel.deleteBank(deleteBankId)
-                if (deleteBankId == selectedBankId) selectedBankId = NoBank
-                deleteBankId = NoId
+                viewModel.deleteBank(deletingBankId)
+                if (deletingBankId == selectedBankId) {
+                    selectedBankId = NoBank
+                    prefilledBankId = NoBank
+                    step = WizardStep.BANK
+                }
+                deletingBankId = NoBank
             }
         ),
         secondaryAction = ModalCardAction(
             text = stringResource(R.string.cashback_cancel),
             type = ModalCardActionType.SECONDARY,
-            onClick = { deleteBankId = NoId }
+            onClick = { deletingBankId = NoBank }
         )
     )
 
     ModalCard(
-        visible = deleteCategoryId != NoId,
-        onDismiss = { deleteCategoryId = NoId },
+        visible = deletingCategoryId != NoId,
+        onDismiss = { deletingCategoryId = NoId },
         title = stringResource(R.string.cashback_delete_category_title),
         description = stringResource(R.string.cashback_delete_category_message),
         primaryAction = ModalCardAction(
             text = stringResource(R.string.cashback_delete_confirm),
             onClick = {
                 haptics.confirm()
-                viewModel.deleteCategory(deleteCategoryId)
-                deleteCategoryId = NoId
+                viewModel.deleteCategory(deletingCategoryId)
+                selectedCategoryIds = selectedCategoryIds - deletingCategoryId
+                deletingCategoryId = NoId
             }
         ),
         secondaryAction = ModalCardAction(
             text = stringResource(R.string.cashback_cancel),
             type = ModalCardActionType.SECONDARY,
-            onClick = { deleteCategoryId = NoId }
+            onClick = { deletingCategoryId = NoId }
         )
     )
 }
 
 @Composable
-private fun BankRow(
-    bank: Bank,
-    selected: Boolean,
-    onSelect: () -> Unit,
-    onDelete: () -> Unit
+private fun BankStep(
+    banks: List<Bank>,
+    search: String,
+    onSearchChange: (String) -> Unit,
+    onSelect: (Bank) -> Unit,
+    onAdd: () -> Unit,
+    onDelete: (Long) -> Unit
 ) {
-    Row(
+    val filtered = remember(banks, search) {
+        val query = search.trim()
+        if (query.isEmpty()) banks else banks.filter { it.name.contains(query, ignoreCase = true) }
+    }
+    Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Radius.md))
-            .background(
-                if (selected) FinanceTheme.colors.backgroundSurface03 else Color.Transparent
-            )
-            .clickable(onClick = onSelect)
-            .padding(horizontal = Spacing.sm, vertical = Spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+            .fillMaxSize()
+            .padding(top = Spacing.sm, start = Spacing.md, end = Spacing.md)
     ) {
-        BankAvatar(bank = bank, size = 40.dp)
-        Text(
-            text = bank.name,
-            style = FinanceTypography.label2_strong,
-            color = FinanceTheme.colors.textDefault,
-            modifier = Modifier.weight(1f)
+        AppSearchField(
+            value = search,
+            onValueChange = onSearchChange,
+            placeholder = stringResource(R.string.cashback_search_bank_placeholder)
         )
-        if (bank.isCustom) {
-            DeleteButton(onClick = { onDelete() })
+        Spacer(modifier = Modifier.height(Spacing.md))
+        if (filtered.isEmpty() && search.isNotBlank()) {
+            WizardSearchEmpty(
+                title = stringResource(R.string.cashback_search_bank_empty_title),
+                description = stringResource(R.string.cashback_search_bank_empty_description),
+                onAdd = onAdd,
+                modifier = Modifier.weight(1f)
+            )
+        } else {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                if (filtered.isNotEmpty()) {
+                    WizardCard {
+                        filtered.forEach { bank ->
+                            EntityRow(
+                                avatar = { BankAvatar(bank = bank, size = 40.dp) },
+                                title = bank.name,
+                                trailing = if (bank.isCustom) {
+                                    { DeleteButton(onClick = { onDelete(bank.id) }) }
+                                } else {
+                                    null
+                                },
+                                onClick = { onSelect(bank) }
+                            )
+                        }
+                    }
+                }
+                WizardAddRow(
+                    text = stringResource(R.string.cashback_add_bank),
+                    onClick = onAdd
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun PercentRow(
-    category: CashbackCategory,
-    value: String,
-    onValueChange: (String) -> Unit,
-    onEdit: () -> Unit,
-    onDelete: (() -> Unit)?
+private fun CategoriesStep(
+    categories: List<CashbackCategory>,
+    search: String,
+    onSearchChange: (String) -> Unit,
+    selectedIds: Set<Long>,
+    onToggle: (Long) -> Unit,
+    onDelete: (Long) -> Unit,
+    onAdd: () -> Unit
 ) {
+    val query = search.trim()
+    val filtered = categories.filter {
+        query.isEmpty() || cashbackCategoryLabel(it).contains(query, ignoreCase = true)
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(top = Spacing.sm, start = Spacing.md, end = Spacing.md)
+    ) {
+        AppSearchField(
+            value = search,
+            onValueChange = onSearchChange,
+            placeholder = stringResource(R.string.cashback_search_category_placeholder)
+        )
+        Spacer(modifier = Modifier.height(Spacing.md))
+        if (selectedIds.isNotEmpty()) {
+            AppHeaderH4(
+                title = pluralStringResource(
+                    R.plurals.cashback_selected_categories,
+                    selectedIds.size,
+                    selectedIds.size
+                )
+            )
+            Spacer(modifier = Modifier.height(Spacing.sm))
+        }
+        if (filtered.isEmpty() && search.isNotBlank()) {
+            WizardSearchEmpty(
+                title = stringResource(R.string.cashback_search_category_empty_title),
+                description = stringResource(R.string.cashback_search_category_empty_description),
+                onAdd = onAdd,
+                modifier = Modifier.weight(1f)
+            )
+        } else {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                if (filtered.isNotEmpty()) {
+                    WizardCard {
+                        filtered.forEach { category ->
+                            EntityRow(
+                                avatar = {
+                                    CategoryAvatar(
+                                        category = category,
+                                        size = 40.dp
+                                    )
+                                },
+                                title = cashbackCategoryLabel(category),
+                                trailing = {
+                                    Checkbox(
+                                        selected = category.id in selectedIds,
+                                        onClick = { onToggle(category.id) }
+                                    )
+                                },
+                                onClick = { onToggle(category.id) },
+                                onLongClick = if (category.isCustom) {
+                                    { onDelete(category.id) }
+                                } else {
+                                    null
+                                }
+                            )
+                        }
+                    }
+                }
+                WizardAddRow(
+                    text = stringResource(R.string.cashback_add_category),
+                    onClick = onAdd
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun NewBankStep(
+    name: String,
+    onNameChange: (String) -> Unit,
+    visual: VisualSelection,
+    onPickVisual: () -> Unit
+) {
+    val imageModel = if (visual.pickedImageUri != null) {
+        rememberPickedImageModel(visual.pickedImageUri)
+    } else {
+        rememberVisualImageModel(visual.imagePath)
+    }
+    val icon = availableIconsByName[visual.iconName]?.icon
+    // Пока оформление не выбрано, вместо аватара — подсказка «добавить фото».
+    val hasVisual = imageModel != null || icon != null
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Spacing.sm, vertical = Spacing.xs),
+            .padding(top = Spacing.sm, start = Spacing.md, end = Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
-        // Кружок категории — вход в правку иконки/цвета. Отдельная цель нажатия,
-        // поэтому не внутри `onEdit` у всей строки: поле процента кликать нельзя.
-        CategoryAvatar(
-            category = category,
-            size = 40.dp,
-            modifier = Modifier.clickable(onClick = onEdit)
-        )
-        Text(
-            text = cashbackCategoryLabel(category),
-            style = FinanceTypography.body1,
-            color = FinanceTheme.colors.textDefault,
-            modifier = Modifier.weight(1f)
+        EntityAvatar(
+            imageModel = imageModel,
+            icon = icon ?: Icons.Rounded.AddAPhoto,
+            background = if (hasVisual) {
+                availableColors.getOrElse(visual.colorIndex) { availableColors.first() }
+            } else {
+                FinanceTheme.colors.brandMuted
+            },
+            size = 56.dp,
+            shape = CircleShape,
+            tint = if (hasVisual) Color.White else FinanceTheme.colors.brandHard,
+            contentDescription = stringResource(R.string.cashback_visual_change),
+            modifier = Modifier
+                .clip(CircleShape)
+                .clickable(onClick = onPickVisual)
         )
         AppTextField(
-            value = value,
-            onValueChange = onValueChange,
-            label = "%",
-            modifier = Modifier.width(96.dp),
-            isError = value.isNotBlank() && parsePercentInput(value) == null,
-            supportingText = if (value.isNotBlank() && parsePercentInput(value) == null) {
-                stringResource(R.string.cashback_percent_error)
-            } else null,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+            value = name,
+            onValueChange = onNameChange,
+            label = stringResource(R.string.cashback_bank_name_hint),
+            isClearable = true,
+            modifier = Modifier.weight(1f)
         )
-        if (onDelete != null) {
-            DeleteButton(onClick = onDelete)
+    }
+}
+
+@Composable
+private fun NewCategoryStep(
+    name: String,
+    onNameChange: (String) -> Unit,
+    visual: VisualSelection,
+    onPickVisual: () -> Unit
+) {
+    val imageModel = if (visual.pickedImageUri != null) {
+        rememberPickedImageModel(visual.pickedImageUri)
+    } else {
+        rememberVisualImageModel(visual.imagePath)
+    }
+    // Тот же шаблон, что и у нового банка: оформление слева в строке, имя справа.
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = Spacing.sm, start = Spacing.md, end = Spacing.md),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+    ) {
+        EntityAvatar(
+            imageModel = imageModel,
+            icon = availableIconsByName[visual.iconName]?.icon ?: Icons.Rounded.Category,
+            background = availableColors.getOrElse(visual.colorIndex) { availableColors.first() },
+            size = 56.dp,
+            shape = CircleShape,
+            contentDescription = stringResource(R.string.cashback_visual_change),
+            modifier = Modifier
+                .clip(CircleShape)
+                .clickable(onClick = onPickVisual)
+        )
+        AppTextField(
+            value = name,
+            onValueChange = onNameChange,
+            label = stringResource(R.string.cashback_category_name_hint),
+            isClearable = true,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+@Composable
+private fun FinalStep(
+    bank: Bank?,
+    categories: List<CashbackCategory>,
+    activeCategoryId: Long,
+    percent: PercentInput,
+    onSelectCategory: (Long) -> Unit,
+    onPreset: (Double) -> Unit,
+    onCustomMode: () -> Unit,
+    onCustomPercentChange: (String) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = Spacing.md, vertical = Spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(Spacing.md)
+    ) {
+        bank?.let {
+            WizardCard {
+                EntityRow(
+                    avatar = { BankAvatar(bank = it, size = 40.dp) },
+                    title = it.name
+                )
+            }
         }
+        Column {
+            WizardSectionTitle(stringResource(R.string.cashback_final_categories))
+            Spacer(modifier = Modifier.height(Spacing.sm))
+            BarCloud(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+            ) {
+                categories.forEach { category ->
+                    WizardChip(
+                        text = cashbackCategoryLabel(category),
+                        selected = category.id == activeCategoryId,
+                        onClick = { onSelectCategory(category.id) }
+                    )
+                }
+            }
+        }
+        val percentInvalid = percent.custom.isNotBlank() && percent.value() == null
+        Column {
+            WizardSectionTitle(stringResource(R.string.cashback_final_percent))
+            Spacer(modifier = Modifier.height(Spacing.sm))
+            BarCloud(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+            ) {
+                (1..5).forEach { value ->
+                    WizardChip(
+                        text = stringResource(R.string.cashback_percent_value, value),
+                        selected = !percent.customMode && percent.preset == value.toDouble(),
+                        onClick = { onPreset(value.toDouble()) }
+                    )
+                }
+                WizardChip(
+                    text = stringResource(R.string.cashback_percent_custom),
+                    selected = percent.customMode,
+                    onClick = onCustomMode
+                )
+            }
+            if (percent.customMode) {
+                Spacer(modifier = Modifier.height(Spacing.md))
+                AppTextField(
+                    value = percent.custom,
+                    onValueChange = onCustomPercentChange,
+                    label = stringResource(R.string.cashback_percent_input_label),
+                    isError = percentInvalid,
+                    supportingText = if (percentInvalid) {
+                        stringResource(R.string.cashback_percent_error)
+                    } else {
+                        null
+                    },
+                    isClearable = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun WizardCard(content: @Composable () -> Unit) {
+    val shape = RoundedCornerShape(Radius.lg)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .figmaShadow(shape = shape, style = FigmaShadowStyle.SHADOW_1)
+            .clip(shape)
+            .background(FinanceTheme.colors.backgroundElevated01)
+            .padding(horizontal = Spacing.md, vertical = Spacing.xs)
+    ) {
+        content()
     }
 }
 
@@ -454,114 +824,6 @@ private fun DeleteButton(onClick: () -> Unit) {
     }
 }
 
-@Composable
-private fun AddRow(text: String, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Radius.md))
-            .clickable(onClick = onClick)
-            .padding(horizontal = Spacing.sm, vertical = Spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
-    ) {
-        Text(
-            text = "+",
-            style = FinanceTypography.label2_strong,
-            color = FinanceTheme.colors.brandDefault
-        )
-        Text(
-            text = text,
-            style = FinanceTypography.body1,
-            color = FinanceTheme.colors.brandDefault
-        )
-    }
-}
-
-@Composable
-private fun ColorPicker(selectedIndex: Int, onSelect: (Int) -> Unit) {
-    BarCloud(modifier = Modifier.fillMaxWidth()) {
-        availableColors.forEachIndexed { index, color ->
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(color)
-                    .then(
-                        if (index == selectedIndex) {
-                            Modifier.border(2.dp, Color.White, CircleShape)
-                        } else Modifier
-                    )
-                    .clickable { onSelect(index) }
-            )
-        }
-    }
-}
-
-/**
- * Пикер иконки категории: тот же список, что у категорий трат (`availableIcons`).
- * Иконка показывается нейтральным цветом — выбор цвета здесь отдельно, а
- * совмещать их в превью значило бы показывать неверный цвет до его выбора.
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun CategoryIconPicker(selectedIconName: String, onSelect: (String) -> Unit) {
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-        verticalArrangement = Arrangement.spacedBy(Spacing.xs)
-    ) {
-        availableIcons.forEach { option ->
-            val isSelected = option.name == selectedIconName
-            val iconLabel = stringResource(iconLabelRes(option.name))
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(
-                        if (isSelected) FinanceTheme.colors.brandDefault
-                        else FinanceTheme.colors.backgroundSurface03
-                    )
-                    .clickable { onSelect(option.name) }
-                    .semantics { contentDescription = iconLabel },
-                contentAlignment = Alignment.Center
-            ) {
-                AppIcon24(
-                    option.icon,
-                    contentDescription = null,
-                    tint = if (isSelected) Color.White else FinanceTheme.colors.textDefault
-                )
-            }
-        }
-    }
-}
-
-/**
- * Пикер цвета категории — 17 палитр из `categoryPalette`, а не 22 цвета
- * `availableColors` у трат: только у палитры есть пара «фон/иконка» на тему,
- * и только она совпадает с виджетом кешбэка на Обзоре.
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun CategoryColorPicker(selectedIndex: Int, onSelect: (Int) -> Unit) {
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-        verticalArrangement = Arrangement.spacedBy(Spacing.xs)
-    ) {
-        categoryPalette.forEachIndexed { index, palette ->
-            val isSelected = index == selectedIndex
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(cashbackCategoryColors(index).first)
-                    .then(
-                        if (isSelected) Modifier.border(2.dp, Color.White, CircleShape)
-                        else Modifier
-                    )
-                    .clickable { onSelect(index) }
-            )
-        }
-    }
-}
+/** Стабильный цвет сущности из названия: одинаковое имя — одинаковый цвет. */
+private fun colorForName(name: String): Int =
+    Math.floorMod(name.trim().hashCode(), availableColors.size)

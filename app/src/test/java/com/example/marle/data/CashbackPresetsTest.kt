@@ -107,20 +107,35 @@ class CashbackPresetsTest {
     }
 
     @Test
-    fun `seed sql for a fresh v15 database fills the visual columns`() {
-        // Свежая установка: схема сразу версии 15, колонки iconName/colorIndex
-        // объявлены NOT NULL без DEFAULT. INSERT без них молча теряет строки
-        // (OR IGNORE глушит нарушение ограничения) — поэтому они обязательны.
+    fun `seed sql for a fresh database fills preset icons`() {
+        // Свежая установка: схема сразу версии 18, колонки iconName/colorIndex
+        // и imagePath объявлены NOT NULL без DEFAULT. INSERT без них молча
+        // теряет строки (OR IGNORE глушит нарушение) — поэтому они обязательны.
         val categoriesSql = cashbackSeedSql(withVisuals = true)
             .first { it.contains("INTO cashback_categories(") }
-        categoriesSql.contains("(name, presetKey, isCustom, iconName, colorIndex)") shouldBe true
+        categoriesSql.contains("(name, presetKey, isCustom, iconName, colorIndex, imagePath)") shouldBe true
         cashbackCategoryPresets.forEach { preset ->
             val iconName = cashbackPresetIconName(preset.presetKey)
             iconName.isNotEmpty() shouldBe true
             categoriesSql.contains("'$iconName'") shouldBe true
         }
         // цвет не назначается — выводится из id по кругу при чтении
-        categoriesSql.contains(", $CashbackColorUnset)") shouldBe true
+        categoriesSql.contains(", $CashbackColorUnset, '')") shouldBe true
+    }
+
+    @Test
+    fun `seed sql for a fresh v18 database fills every NOT NULL column`() {
+        // Схема 18: imagePath (17) и banks.iconName (18) — NOT NULL без DEFAULT.
+        // INSERT без них молча теряет ВСЕ строки (OR IGNORE), поэтому банки и
+        // категории кешбэка отсутствуют на свежей установке.
+        val sql = cashbackSeedSql(withVisuals = true)
+        val banksSql = sql.first { it.contains("INTO banks(") }
+        val categoriesSql = sql.first { it.contains("INTO cashback_categories(") }
+        banksSql.contains("(name, presetKey, colorIndex, logoKey, isCustom, imagePath, iconName)") shouldBe true
+        categoriesSql.contains("(name, presetKey, isCustom, iconName, colorIndex, imagePath)") shouldBe true
+        // пустые визуалы допустимы: логотип/буква и отсутствие фото
+        banksSql.contains(", '', '')") shouldBe true
+        categoriesSql.contains(", '')") shouldBe true
     }
 
     @Test

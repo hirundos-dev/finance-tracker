@@ -4,6 +4,15 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
+/**
+ * Фиксированные пороги напоминаний. Пользователь их больше не выбирает:
+ * экран «Уведомления» содержит только тумблеры (макет 7121:37724).
+ * [ReminderState] по-прежнему принимает порог параметром — это делает политику
+ * проверяемой без обращения к настройкам.
+ */
+const val IDLE_REMINDER_THRESHOLD_DAYS = 7
+const val BACKUP_REMINDER_THRESHOLD_DAYS = 14
+
 data class ReminderState(
     val idleEnabled: Boolean,
     val idleThresholdDays: Int,

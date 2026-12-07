@@ -45,10 +45,18 @@ fun buildCashbackGroups(rows: List<CashbackEntryRow>): List<CashbackGroup> =
         }
         .sortedBy { it.category.name.lowercase() }
 
-/** Порядок для виджета: самая выгодная категория первой, при равенстве — по алфавиту. */
+/** Стабильная перестановка: «Все траты» всегда первая, остальные — как пришли. */
+fun sortCategoriesWithAllFirst(categories: List<CashbackCategory>): List<CashbackCategory> =
+    categories.filter { it.presetKey == "all" } + categories.filterNot { it.presetKey == "all" }
+
+/**
+ * Порядок для виджета и списка: «Все траты» первой независимо от процента,
+ * дальше — самая выгодная категория, при равенстве — по алфавиту.
+ */
 fun sortGroupsByBestPercent(groups: List<CashbackGroup>): List<CashbackGroup> =
     groups.sortedWith(
-        compareByDescending<CashbackGroup> { group -> group.banks.maxOfOrNull { it.percent } ?: 0.0 }
+        compareBy<CashbackGroup> { it.category.presetKey != "all" }
+            .thenByDescending { group -> group.banks.maxOfOrNull { it.percent } ?: 0.0 }
             .thenBy { it.category.name.lowercase() }
     )
 
@@ -56,34 +64,21 @@ fun sortGroupsByBestPercent(groups: List<CashbackGroup>): List<CashbackGroup> =
 fun formatPercent(percent: Double, locale: Locale = Locale.getDefault()): String =
     formatAmountEdit(percent, locale) + "%"
 
+/** Пилюля в списке кешбэка: все банки с одинаковым процентом собраны вместе. */
+data class CashbackBankPill(val percent: Double, val banks: List<Bank>)
+
+/**
+ * Банки с равным процентом идут в одну пилюлю, с разным — в отдельные.
+ * Порядок пилюль — по первому появлению процента (банки уже отсортированы
+ * по убыванию процента), банки внутри пилюли сохраняют исходный порядок.
+ */
+fun buildBankPills(banks: List<BankPercent>): List<CashbackBankPill> =
+    banks.groupBy { it.percent }
+        .map { (percent, entries) -> CashbackBankPill(percent, entries.map { it.bank }) }
+
 /**
  * Ввод процента из текстового поля: принимает и `1,5`, и `1.5`, и `5`;
  * всё вне 0..100 и мусор — null (поле подсвечивается ошибкой, запись не сохраняется).
  */
 fun parsePercentInput(raw: String): Double? =
     parseAmountEdit(raw)?.takeIf { it in 0.0..100.0 }
-
-/**
- * Числа для строки-сводки виджета: сколько категорий, сколько разных банков
- * и какой разброс процентов. `null`-проценты в разброс не попадают;
- * при пустом списке разброс не определён — оба поля `null`.
- */
-data class CashbackSummary(
-    val categoryCount: Int,
-    val bankCount: Int,
-    val minPercent: Double?,
-    val maxPercent: Double?
-)
-
-fun buildCashbackSummary(groups: List<CashbackGroup>): CashbackSummary {
-    val percents = groups.flatMap { group -> group.banks.map { it.percent } }
-    return CashbackSummary(
-        categoryCount = groups.size,
-        bankCount = groups.flatMap { group -> group.banks }
-            .map { it.bank.id }
-            .distinct()
-            .size,
-        minPercent = percents.minOrNull(),
-        maxPercent = percents.maxOrNull()
-    )
-}

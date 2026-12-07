@@ -35,9 +35,11 @@ import com.example.marle.feature.settings.R
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.RadioButton
+import com.example.marle.core.designsystem.theme.FigmaShadowStyle
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.theme.figmaShadow
 import com.example.marle.core.common.LanguageMode
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
@@ -116,11 +118,13 @@ private fun LanguageOption(
     selected: Boolean,
     onClick: () -> Unit
 ) {
+    val shape = RoundedCornerShape(Radius.md)
     Surface(
-        shape = RoundedCornerShape(Radius.md),
-        color = if (selected) FinanceTheme.colors.brandMuted else FinanceTheme.colors.backgroundSurface01,
+        shape = shape,
+        color = if (selected) FinanceTheme.colors.brandMuted else FinanceTheme.colors.backgroundElevated01,
         modifier = Modifier
             .fillMaxWidth()
+            .figmaShadow(shape = shape, style = FigmaShadowStyle.SHADOW_1)
             // Один фокус-таргет с ролью RadioButton; вложенный RadioButton — визуально
             .selectable(
                 selected = selected,

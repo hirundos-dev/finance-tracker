@@ -148,6 +148,19 @@ class TransactionDaoTest {
         }
     }
 
+    @Test
+    fun getTransactionsByKeyword_ignores_case_of_restored_keyword() = runTest {
+        dao.insert(tx(note = "отпуск", date = 1_000L))
+        dao.insert(tx(note = "другое", date = 2_000L))
+
+        dao.getTransactionsByKeyword("Отпуск").test {
+            val found = awaitItem()
+            found shouldHaveSize 1
+            found[0].note shouldBe "отпуск"
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
     // Поиск по категории и по примечанию через FTS-таблицу transactions_fts
     // (она индексирует оба поля). Проверяется на боевом пути экрана «История».
 

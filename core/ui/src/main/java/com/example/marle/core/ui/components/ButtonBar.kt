@@ -3,6 +3,7 @@ package com.example.marle.core.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.example.marle.core.designsystem.theme.FinanceTheme
@@ -18,6 +19,9 @@ enum class BarBackground {
 }
 
 enum class BarOrientation { VERTICAL, HORIZONTAL }
+
+/** Нижний отступ бара: в шторке его гасит собственный padding контента. */
+val LocalButtonBarBottomPadding = staticCompositionLocalOf { Spacing.sm }
 
 @Composable
 fun ButtonBar(
@@ -40,7 +44,14 @@ fun ButtonBar(
                 modifier = modifier
                     .fillMaxWidth()
                     .then(bgMod)
-                    .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+                    // Figma `buttonBar` → `wrapperContent` 8 сверху/снизу + `fsu.buttonGroup`
+                    // 16 по горизонтали; зазор между кнопками — 8.
+                    .padding(
+                        start = Spacing.md,
+                        end = Spacing.md,
+                        top = Spacing.sm,
+                        bottom = LocalButtonBarBottomPadding.current
+                    ),
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
                 Box(Modifier.fillMaxWidth()) { primaryButton() }
@@ -54,13 +65,19 @@ fun ButtonBar(
                 modifier = modifier
                     .fillMaxWidth()
                     .then(bgMod)
-                    .padding(vertical = Spacing.sm),
+                    .padding(
+                        start = Spacing.md,
+                        end = Spacing.md,
+                        top = Spacing.sm,
+                        bottom = LocalButtonBarBottomPadding.current
+                    ),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
-                Box(Modifier.weight(1f)) { primaryButton() }
+                // Figma `fsu.buttonGroup` (vertical=no): вторичная кнопка слева, основная справа.
                 if (secondaryButton != null) {
                     Box(Modifier.weight(1f)) { secondaryButton() }
                 }
+                Box(Modifier.weight(1f)) { primaryButton() }
             }
         }
     }

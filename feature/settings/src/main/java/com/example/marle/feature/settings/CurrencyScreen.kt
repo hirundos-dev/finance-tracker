@@ -1,6 +1,5 @@
 package com.example.marle.feature.settings
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,9 +27,11 @@ import com.example.marle.feature.settings.R
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.RadioButton
+import com.example.marle.core.designsystem.theme.FigmaShadowStyle
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.theme.MarleTheme
+import com.example.marle.core.designsystem.theme.figmaShadow
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.common.Currency
@@ -87,17 +88,6 @@ private fun CurrencyScreenContent(
     }
 }
 
-@StringRes
-private fun Currency.labelRes(): Int = when (this) {
-    Currency.RUB -> R.string.currency_rub
-    Currency.USD -> R.string.currency_usd
-    Currency.EUR -> R.string.currency_eur
-    Currency.KZT -> R.string.currency_kzt
-    Currency.BYN -> R.string.currency_byn
-    Currency.GBP -> R.string.currency_gbp
-    Currency.JPY -> R.string.currency_jpy
-}
-
 @Composable
 private fun CurrencyOption(
     symbol: String,
@@ -105,11 +95,14 @@ private fun CurrencyOption(
     selected: Boolean,
     onClick: () -> Unit
 ) {
+    val shape = RoundedCornerShape(Radius.md)
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(Radius.md),
-        color = if (selected) FinanceTheme.colors.brandMuted else FinanceTheme.colors.backgroundSurface01,
-        modifier = Modifier.fillMaxWidth()
+        shape = shape,
+        color = if (selected) FinanceTheme.colors.brandMuted else FinanceTheme.colors.backgroundElevated01,
+        modifier = Modifier
+            .fillMaxWidth()
+            .figmaShadow(shape = shape, style = FigmaShadowStyle.SHADOW_1)
     ) {
         Row(
             modifier = Modifier

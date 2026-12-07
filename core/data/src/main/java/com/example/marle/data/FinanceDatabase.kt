@@ -15,9 +15,11 @@ import com.example.marle.core.common.toMinorUnits
         Goal::class,
         Bank::class,
         CashbackCategory::class,
-        CashbackEntry::class
+        CashbackEntry::class,
+        Merchant::class,
+        Task::class
     ],
-    version = 16,
+    version = 29,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -26,6 +28,8 @@ abstract class FinanceDatabase : RoomDatabase() {
     abstract fun categoryDao(): CategoryDao
     abstract fun goalDao(): GoalDao
     abstract fun cashbackDao(): CashbackDao
+    abstract fun merchantDao(): MerchantDao
+    abstract fun taskDao(): TaskDao
 
     companion object {
         const val DEFAULT_INCOME_CATEGORY = "Доход"
@@ -408,6 +412,199 @@ abstract class FinanceDatabase : RoomDatabase() {
         }
 
         /**
+         * 16 -> 17: у сущностей с оформлением появилось необязательное фото
+         * (`imagePath`, backlog 9.11). Колонка добавляется сразу во все три
+         * таблицы, чтобы подключение кешбэка и банков не потребовало ещё двух
+         * миграций: пустая строка = фото нет, файл хранится в `filesDir/visuals`.
+         */
+        val MIGRATION_16_17 = object : Migration(16, 17) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE categories ADD COLUMN imagePath TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE cashback_categories ADD COLUMN imagePath TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE banks ADD COLUMN imagePath TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
+        /**
+         * 17 -> 18: у банка появилась иконка — тот же выбор оформления, что
+         * у категорий кэшбэка (иконка + цвет или фото, backlog 9.11).
+         * Пустая строка = иконка не выбрана, остаётся логотип или первая буква.
+         */
+        val MIGRATION_17_18 = object : Migration(17, 18) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE banks ADD COLUMN iconName TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
+        /**
+         * 18 -> 19: возвращаем преднастройки в уже существующие БД. Засев,
+         * который выполнялся при создании версии 18, не знал про `imagePath`
+         * (17) и `banks.iconName` (18): `INSERT OR IGNORE` молча отбрасывал
+         * строки с нарушением NOT NULL, поэтому банки и категории кэшбэка
+         * оставались пустыми. Повторяем исправленный засев — он идемпотентен
+         * по уникальному имени и не трогает сущности пользователя.
+         */
+        val MIGRATION_18_19 = object : Migration(18, 19) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                cashbackSeedSql(withVisuals = true).forEach(db::execSQL)
+            }
+        }
+
+        /**
+         * 19 -> 20: справочник мерчантов. Новая таблица и уникальный индекс по
+         * имени; `transactions` не затрагивается — мерчант определяется по
+         * комментарию динамически. Засев тот же, что и на свежей установке:
+         * `INSERT OR IGNORE` не трогает строки пользователя.
+         */
+        val MIGRATION_19_20 = object : Migration(19, 20) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `merchants` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`name` TEXT NOT NULL, `keywords` TEXT NOT NULL, `iconName` TEXT NOT NULL, " +
+                        "`colorIndex` INTEGER NOT NULL, `imagePath` TEXT NOT NULL, `presetKey` TEXT NOT NULL, " +
+                        "`isCustom` INTEGER NOT NULL, `sortOrder` INTEGER NOT NULL)"
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_merchants_name` ON `merchants` (`name`)"
+                )
+                merchantSeedSql().forEach(db::execSQL)
+            }
+        }
+
+        /**
+         * 20 -> 21: у цели появляется срок (epoch day) и уходит оформление —
+         * иконка с цветом. Как и в [MIGRATION_15_16], таблица пересоздаётся:
+         * DROP COLUMN/RENAME COLUMN недоступны на minSdk 26. Срок 기존 целей
+         * неизвестен, поэтому проставляем NULL (это «без срока»), остальные
+         * поля переносим как есть.
+         */
+        val MIGRATION_20_21 = object : Migration(20, 21) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""
+                    CREATE TABLE `goals_new` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `keyword` TEXT NOT NULL,
+                        `targetAmountMinor` INTEGER NOT NULL,
+                        `initialAmountMinor` INTEGER NOT NULL,
+                        `deadlineEpochDay` INTEGER
+                    )
+                """.trimIndent())
+                db.execSQL("""
+                    INSERT INTO `goals_new` (`id`, `name`, `keyword`, `targetAmountMinor`, `initialAmountMinor`, `deadlineEpochDay`)
+                    SELECT `id`, `name`, `keyword`, `targetAmountMinor`, `initialAmountMinor`, NULL FROM `goals`
+                """.trimIndent())
+                db.execSQL("DROP TABLE `goals`")
+                db.execSQL("ALTER TABLE `goals_new` RENAME TO `goals`")
+            }
+        }
+
+        /**
+         * 21 -> 22: у цели появляется дата создания (epoch day). Старым целям
+         * проставляем NULL: когда они созданы, неизвестно, поэтому без взносов
+         * они не получают плашку «давно не вносили» до первой операции.
+         */
+        val MIGRATION_21_22 = object : Migration(21, 22) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `goals` ADD COLUMN `createdAtEpochDay` INTEGER")
+            }
+        }
+
+        /**
+         * 22 -> 23: справочник мерчантов приводится к 10 пресетам, для которых
+         * есть логотипы. Старые пресеты удаляются вместе с ключевыми словами и
+         * иконками, затем засевается текущий набор; пользовательские мерчанты
+         * (`isCustom = 1`) не трогаются. Схема не меняется — меняются только данные.
+         */
+        val MIGRATION_22_23 = object : Migration(22, 23) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DELETE FROM `merchants` WHERE `isCustom` = 0")
+                merchantSeedSql().forEach(db::execSQL)
+            }
+        }
+
+        /** 23 -> 24: таблица задач; финансовые сущности не затрагиваются. */
+        val MIGRATION_23_24 = object : Migration(23, 24) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS tasks (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "title TEXT NOT NULL, status TEXT NOT NULL, isDone INTEGER NOT NULL, " +
+                        "createdAtMillis INTEGER NOT NULL)"
+                )
+            }
+        }
+
+        /** 24 -> 25: опциональные поля карточки задачи; существующие строки остаются nullable. */
+        val MIGRATION_24_25 = object : Migration(24, 25) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE tasks ADD COLUMN description TEXT")
+                db.execSQL("ALTER TABLE tasks ADD COLUMN tag TEXT")
+                db.execSQL("ALTER TABLE tasks ADD COLUMN informerTitle TEXT")
+                db.execSQL("ALTER TABLE tasks ADD COLUMN informerDescription TEXT")
+            }
+        }
+
+        /**
+         * 25 -> 26: у задачи появляется время перехода в текущий статус.
+         * Для существующих строк момент перехода неизвестен, поэтому
+         * бэкфиллим временем создания; колонка NOT NULL, как и поле entity.
+         */
+        val MIGRATION_25_26 = object : Migration(25, 26) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE tasks ADD COLUMN statusChangedAtMillis INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("UPDATE tasks SET statusChangedAtMillis = createdAtMillis")
+            }
+        }
+
+        /**
+         * 26 -> 27: справочник мерчантов вырос с 10 до 22 логотипов. Схема не
+         * меняется. Пресеты с ключами из нового каталога сохраняются вместе с
+         * правками ключевых слов и оформления (`isCustom = 0` не означает, что
+         * пользователь ничего не менял); удаляются только ключи, которых в
+         * каталоге больше нет. Затем досеваются недостающие пресеты.
+         */
+        val MIGRATION_26_27 = object : Migration(26, 27) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                val currentKeys = merchantPresets.joinToString(",") { "'${it.presetKey}'" }
+                db.execSQL(
+                    "DELETE FROM `merchants` WHERE `isCustom` = 0 AND `presetKey` NOT IN ($currentKeys)"
+                )
+                merchantSeedSql().forEach(db::execSQL)
+            }
+        }
+
+        /**
+         * 27 -> 28: восстановление бэкапа очищало категории и вставляло только
+         * категории из файла, поэтому предустановленный «Доход» мог исчезнуть.
+         * Досеваем его, если нет ни категории с таким именем, ни другого
+         * предустановленного дохода (пользователь мог переименовать «Доход»).
+         */
+        val MIGRATION_27_28 = object : Migration(27, 28) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    INSERT INTO categories(name, keywords, type, isDefault, iconName, colorIndex, imagePath)
+                    SELECT '$DEFAULT_INCOME_CATEGORY', '', 'INCOME', 1, 'TrendingUp', 0, ''
+                    WHERE NOT EXISTS (
+                        SELECT 1 FROM categories
+                        WHERE name = '$DEFAULT_INCOME_CATEGORY' OR (type = 'INCOME' AND isDefault = 1)
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
+        /**
+         * 28 -> 29: у задачи появился срок. Старые задачи остаются без срока,
+         * колонка nullable — никаких значений по умолчанию подставлять не нужно.
+         */
+        val MIGRATION_28_29 = object : Migration(28, 29) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `tasks` ADD COLUMN `deadlineEpochDay` INTEGER")
+            }
+        }
+
+        /**
          * Все миграции в порядке применения — единственный список, чтобы
          * `AppModule` и тесты не расходились (раньше список жил только в DI,
          * и тест «свежая установка = обновление» не мог открыть боевую БД).
@@ -415,7 +612,10 @@ abstract class FinanceDatabase : RoomDatabase() {
         fun allMigrations(): Array<Migration> = arrayOf(
             MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6,
             MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11,
-            MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16
+            MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16,
+            MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21,
+            MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25,
+            MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29
         )
 
         val seedDefaultCategory = object : RoomDatabase.Callback() {
@@ -439,6 +639,14 @@ abstract class FinanceDatabase : RoomDatabase() {
             override fun onCreate(db: SupportSQLiteDatabase) {
                 super.onCreate(db)
                 cashbackSeedSql(withVisuals = true).forEach(db::execSQL)
+            }
+        }
+
+        /** Свежая установка: тот же набор, что засевает [MIGRATION_19_20]. */
+        val seedMerchants = object : RoomDatabase.Callback() {
+            override fun onCreate(db: SupportSQLiteDatabase) {
+                super.onCreate(db)
+                merchantSeedSql().forEach(db::execSQL)
             }
         }
 

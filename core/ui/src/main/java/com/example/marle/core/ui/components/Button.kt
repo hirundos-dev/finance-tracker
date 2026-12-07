@@ -23,13 +23,15 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.marle.core.designsystem.theme.MarleTheme
 
+// Подпись — Figma `button` (`6074:10027`): 16/24 SemiBold (`h5`) на всех размерах из макета;
+// в компоненте есть только 56 dp, 40 и 48 остались ради мест вне `buttonBar`.
 enum class ButtonSize(
     val height: Dp,
     val typography: TextStyle
 ) {
     S(40.dp, FinanceTypography.label2_strong),
-    M(48.dp, FinanceTypography.label1_strong),
-    L(56.dp, FinanceTypography.label1_strong)
+    M(48.dp, FinanceTypography.h5),
+    L(56.dp, FinanceTypography.h5)
 }
 
 enum class ButtonVariant { PRIMARY, SECONDARY }
@@ -47,10 +49,9 @@ fun Button(
     containerColor: Color? = null,
     contentColor: Color? = null,
     icon: @Composable (() -> Unit)? = null,
+    shape: Shape = RoundedCornerShape(Radius.btn),
     content: @Composable (() -> Unit)
 ) {
-    val shape: Shape = RoundedCornerShape(Radius.btn)
-
     val resolvedContainerColor = containerColor ?: when {
         showSkeleton || !enabled -> FinanceTheme.colors.statePropsDisableBg
         variant == ButtonVariant.PRIMARY -> FinanceTheme.colors.brandDefault
@@ -59,7 +60,9 @@ fun Button(
     val resolvedContentColor = contentColor ?: when {
         showSkeleton || !enabled -> FinanceTheme.colors.statePropsDisableText
         variant == ButtonVariant.PRIMARY -> FinanceTheme.colors.brandOnDefault
-        else -> FinanceTheme.colors.brandDefault
+        // Figma `button` (вторичный вариант в `fsu.buttonGroup`): фон `neutral/muted`,
+        // текст и иконка — `elements/default`, а не брендовый лайм.
+        else -> FinanceTheme.colors.textDefault
     }
 
     Surface(
@@ -78,11 +81,13 @@ fun Button(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = Spacing.lg)
+                // Figma `button`: 16 dp слева и справа (padding слоя 0,16,0,16).
+                .padding(horizontal = Spacing.md)
         ) {
             if (isLoading) {
                 CircularProgressIndicator(
-                    modifier = Modifier.size(size.height * 0.12f),
+                    // Figma `button` (pending=yes): лоадер 24×24 поверх подписи.
+                    modifier = Modifier.size(24.dp),
                     color = resolvedContentColor,
                     strokeWidth = 2.dp
                 )
@@ -94,7 +99,8 @@ fun Button(
                     ) {
                         if (icon != null) {
                             icon()
-                            Spacer(modifier = Modifier.width(Spacing.xs))
+                            // Figma `fsu.buttonLabel`: `wrapLabel` с отступом 8 от иконки.
+                            Spacer(modifier = Modifier.width(Spacing.sm))
                         }
                         content()
                     }

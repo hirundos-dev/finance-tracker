@@ -2,7 +2,10 @@ package com.example.marle.feature.transactions
 
 import com.example.marle.core.ui.R as CoreUiR
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,16 +13,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
+import com.example.marle.core.ui.components.AppIcon24
 import com.example.marle.core.ui.components.BarBackground
 import com.example.marle.core.ui.components.Button
 import com.example.marle.core.ui.components.ButtonBar
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
 import com.example.marle.core.ui.components.ChipFlow
+import com.example.marle.core.ui.components.AppHeaderH4
 import com.example.marle.core.ui.components.AppTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -32,6 +41,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -48,7 +58,7 @@ import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
-import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.ui.haptics.LocalHaptics
 import com.example.marle.data.parseKeywords
 import com.example.marle.core.presentation.CategoriesViewModel
@@ -140,6 +150,7 @@ fun parseInputWithMath(input: String): Pair<Double?, String> {
 fun AddTransaction(
     financeViewModel: FinanceViewModel,
     categoriesViewModel: CategoriesViewModel,
+    onAddCategory: () -> Unit,
     onSaved: () -> Unit
 ) {
     val expenseCategories by categoriesViewModel.expenseCategories.collectAsStateWithLifecycle()
@@ -149,6 +160,7 @@ fun AddTransaction(
         expenseCategories = expenseCategories.orEmpty(),
         incomeCategories = incomeCategories.orEmpty(),
         onAddTransaction = financeViewModel::addTransaction,
+        onAddCategory = onAddCategory,
         onSaved = onSaved
     )
 }
@@ -159,6 +171,7 @@ private fun AddTransactionContent(
     expenseCategories: List<Category>,
     incomeCategories: List<Category>,
     onAddTransaction: (Transaction) -> Unit,
+    onAddCategory: () -> Unit,
     onSaved: () -> Unit
 ) {
     var inputText by rememberSaveable { mutableStateOf("") }
@@ -322,11 +335,7 @@ private fun AddTransactionContent(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            Text(
-                text = stringResource(R.string.transaction_category_label),
-                style = FinanceTypography.h4,
-                modifier = Modifier.fillMaxWidth()
-            )
+            AppHeaderH4(title = stringResource(R.string.transaction_category_label))
 
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -336,11 +345,30 @@ private fun AddTransactionContent(
                 onItemClick = {
                     userPickedCategory = true
                     selectedCategory = it
-                }
+                },
+                trailingContent = { AddCategoryChip(onClick = onAddCategory) }
             )
 
             Spacer(modifier = Modifier.height(32.dp))
         }
+    }
+}
+
+@Composable
+private fun AddCategoryChip(onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .clip(RoundedCornerShape(Radius.md))
+            .background(FinanceTheme.colors.neutralMuted)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        AppIcon24(
+            imageVector = Icons.Rounded.Add,
+            contentDescription = stringResource(CoreUiR.string.add),
+            tint = FinanceTheme.colors.textDefault
+        )
     }
 }
 
@@ -358,6 +386,7 @@ private fun AddTransactionPreview() {
                 Category(id = 3, name = "Зарплата", type = TransactionType.INCOME)
             ),
             onAddTransaction = {},
+            onAddCategory = {},
             onSaved = {}
         )
     }

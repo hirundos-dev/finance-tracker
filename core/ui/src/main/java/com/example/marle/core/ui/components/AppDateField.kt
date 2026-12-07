@@ -27,7 +27,6 @@ fun AppDateField(
     onValueChange: (String) -> Unit,
     label: String,
     modifier: Modifier = Modifier,
-    variant: AppInputVariant = AppInputVariant.UNDERLINE,
     isError: Boolean = false,
     supportingText: String? = null,
     enabled: Boolean = true,
@@ -42,7 +41,6 @@ fun AppDateField(
         },
         label = label,
         modifier = modifier,
-        variant = variant,
         isError = isError,
         supportingText = supportingText,
         enabled = enabled,
@@ -50,7 +48,9 @@ fun AppDateField(
         isClearable = isClearable,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         trailingIcon = {
-            if (enabled && !readOnly) {
+            // Календарь остаётся доступным и в read-only поле: выбор даты
+            // происходит только через пикер (экран цели, макет `7294:53869`).
+            if (enabled) {
                 Box(
                     modifier = Modifier
                         .size(40.dp)

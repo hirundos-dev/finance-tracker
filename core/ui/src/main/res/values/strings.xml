@@ -10,6 +10,7 @@
     <string name="menu">Меню</string>
     <string name="categories_title">Категории</string>
     <string name="goals_title">Цели</string>
+    <string name="goals_header">Цель</string>
     <string name="nav_categories">Категории расходов</string>
     <string name="nav_settings">Настройки</string>
     <string name="settings_backup">Бэкап</string>
@@ -30,6 +31,42 @@
     <string name="privacy_sum_hidden">Сумма скрыта</string>
     <string name="privacy_amount_placeholder">•••</string>
     <string name="goal_completed">Цель выполнена!</string>
+    <string name="goal_month_contribution">+ %1$s за месяц</string>
+    <string name="goal_almost_reached">Вы почти у цели</string>
+    <string name="goal_status_completed">Цель выполнена</string>
+    <string name="goal_status_completed_on_time">Цель выполнена в срок</string>
+    <string name="goal_status_overdue">Позже срока на %1$s</string>
+    <string name="goal_status_time_left">Осталось %1$s</string>
+    <string name="goal_status_due_today">Срок сегодня</string>
+    <string name="goal_status_overdue_today">Срок истёк</string>
+    <string name="goal_status_long_time">Вы давно не вносили денег</string>
+    <string name="goal_status_almost">Вы почти у цели</string>
+    <!-- Виджет расчёта взноса на экране цели. -->
+    <string name="goal_calc_monthly_label">Если откладывать в месяц</string>
+    <string name="goal_calc_monthly">Если откладывать в месяц %1$s</string>
+    <string name="goal_calc_closing">Цель будет достигнута: %1$s</string>
+    <string name="goal_calc_late">Позже срока на %1$s</string>
+    <string name="goal_calc_ontime">Успеваете, запас %1$s</string>
+    <string name="goal_calc_needed">Чтобы успеть до установленного срока, нужно %1$s в месяц</string>
+    <string name="goal_interval_and">и</string>
+    <plurals name="goal_interval_year">
+        <item quantity="one">%d год</item>
+        <item quantity="few">%d года</item>
+        <item quantity="many">%d лет</item>
+        <item quantity="other">%d лет</item>
+    </plurals>
+    <plurals name="goal_interval_month">
+        <item quantity="one">%d месяц</item>
+        <item quantity="few">%d месяца</item>
+        <item quantity="many">%d месяцев</item>
+        <item quantity="other">%d месяцев</item>
+    </plurals>
+    <plurals name="goal_interval_day">
+        <item quantity="one">%d день</item>
+        <item quantity="few">%d дня</item>
+        <item quantity="many">%d дней</item>
+        <item quantity="other">%d дней</item>
+    </plurals>
     <string name="clear_input">Очистить</string>
     <string name="transaction_date_picker">Открыть календарь</string>
     <string name="accessibility_expanded">Развёрнуто</string>
@@ -97,4 +134,39 @@
     <string name="cashback_category_electronics">Электроника</string>
     <string name="cashback_category_travel">Путешествия</string>
     <string name="cashback_category_all">Все траты</string>
+
+    <!-- Мерчанты: подписи предустановок по presetKey. -->
+    <string name="merchant_preset_avito">Авито</string>
+    <string name="merchant_preset_detskiy_mir">Детский мир</string>
+    <string name="merchant_preset_dodo_pizza">Додо Пицца</string>
+    <string name="merchant_preset_fix_price">Fix Price</string>
+    <string name="merchant_preset_fns">ФНС</string>
+    <string name="merchant_preset_krasnoeibeloe">Красное и Белое</string>
+    <string name="merchant_preset_ozon">Ozon</string>
+    <string name="merchant_preset_pyaterochka">Пятёрочка</string>
+    <string name="merchant_preset_sportmaster">Спортмастер</string>
+    <string name="merchant_preset_vkusno_i_tochka">Вкусно — и точка</string>
+    <string name="merchant_preset_aliexpress">AliExpress</string>
+    <string name="merchant_preset_baucenter">Бауцентр</string>
+    <string name="merchant_preset_bristol">Бристоль</string>
+    <string name="merchant_preset_central_market">Центральный рынок</string>
+    <string name="merchant_preset_dns">DNS</string>
+    <string name="merchant_preset_emex">Емекс</string>
+    <string name="merchant_preset_liberty">Либерти</string>
+    <string name="merchant_preset_rigla">Ригла</string>
+    <string name="merchant_preset_spar">SPAR</string>
+    <string name="merchant_preset_vkusvill">ВкусВилл</string>
+    <string name="merchant_preset_wildberries">Wildberries</string>
+    <string name="merchant_preset_zdravcity">ЗдравСити</string>
+
+    <!-- Пикер оформления сущности: иконка, цвет или фото. -->
+    <string name="visual_picker_title">Оформление</string>
+    <string name="visual_picker_icon_title">Иконка и цвет</string>
+    <string name="visual_picker_background_color">Цвет фона</string>
+    <string name="visual_picker_choose">Выбрать</string>
+    <string name="visual_picker_change">Изменить</string>
+    <string name="visual_picker_access_hint">Разрешите доступ к фото, чтобы выбрать изображение из галереи</string>
+    <string name="visual_picker_allow_access">Разрешить доступ</string>
+    <string name="visual_picker_pick_one">Выбрать одно фото</string>
+    <string name="visual_picker_select_more">Выбрать ещё</string>
 </resources>

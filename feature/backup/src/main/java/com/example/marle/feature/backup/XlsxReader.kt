@@ -1,8 +1,15 @@
 package com.example.marle.feature.backup
 
 import com.example.marle.core.common.toMinorUnits
+import com.example.marle.data.Bank
+import com.example.marle.data.CashbackBackupData
+import com.example.marle.data.CashbackBackupEntry
+import com.example.marle.data.CashbackCategory
 import com.example.marle.data.Category
 import com.example.marle.data.Goal
+import com.example.marle.data.Merchant
+import com.example.marle.data.Task
+import com.example.marle.data.TaskStatus
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
 import org.w3c.dom.Document
@@ -44,7 +51,15 @@ object XlsxReader {
         val transactions = mutableListOf<Transaction>()
         val goals = mutableListOf<Goal>()
         val errors = mutableListOf<String>()
+        val cashbackBanks = mutableListOf<Bank>()
+        val cashbackCategories = mutableListOf<CashbackCategory>()
+        val cashbackEntries = mutableListOf<CashbackBackupEntry>()
+        val merchants = mutableListOf<Merchant>()
+        val tasks = mutableListOf<Task>()
         var recognized = 0
+        var cashbackSheets = 0
+        var merchantsSheets = 0
+        var tasksSheets = 0
 
         for ((name, rid) in readWorkbook(parseXml(workbookBytes))) {
             val target = rels[rid] ?: continue
@@ -52,14 +67,40 @@ object XlsxReader {
             val sheetBytes = parts[path] ?: continue
             val doc = parseXml(sheetBytes)
             when (name.trim().lowercase()) {
+                "merchants" -> { recognized++; merchantsSheets++; merchants += parseMerchants(doc, shared, errors) }
+                "tasks" -> { recognized++; tasksSheets++; tasks += parseTasks(doc, shared, errors) }
                 "categories" -> { recognized++; categories += parseCategories(doc, shared, errors) }
                 "transactions" -> { recognized++; transactions += parseTransactions(doc, shared, errors) }
                 "goals" -> { recognized++; goals += parseGoals(doc, shared, errors) }
+                "cashbackbanks" -> {
+                    recognized++; cashbackSheets++
+                    cashbackBanks += parseCashbackBanks(doc, shared, errors)
+                }
+                "cashbackcategories" -> {
+                    recognized++; cashbackSheets++
+                    cashbackCategories += parseCashbackCategories(doc, shared, errors)
+                }
+                "cashbackentries" -> {
+                    recognized++; cashbackSheets++
+                    cashbackEntries += parseCashbackEntries(doc, shared, errors)
+                }
             }
         }
 
         if (recognized == 0) throw IllegalArgumentException("Not a marle backup file")
-        return BackupData(categories, transactions, goals, errors)
+        val cashback = if (cashbackSheets > 0) {
+            CashbackBackupData(cashbackBanks, cashbackCategories, cashbackEntries)
+        } else {
+            null
+        }
+        return BackupData(
+            categories, transactions, goals, errors,
+            cashback = cashback,
+            merchants = merchants,
+            hasMerchants = merchantsSheets > 0,
+            tasks = tasks,
+            hasTasks = tasksSheets > 0
+        )
     }
 
     internal fun unzip(bytes: ByteArray, maxBytes: Int = MAX_UNZIPPED): Map<String, ByteArray> {
@@ -151,6 +192,52 @@ object XlsxReader {
 
     // --- листы ---
 
+    private fun parseMerchants(
+        doc: Document,
+        shared: List<String>,
+        errors: MutableList<String>
+    ): List<Merchant> = dataRows(doc, shared).mapNotNull { row ->
+        val name = str(row["name"]).trim()
+        if (name.isEmpty()) {
+            errors += "merchants row skipped"
+            return@mapNotNull null
+        }
+        Merchant(
+            id = 0,
+            name = name,
+            presetKey = str(row["presetkey"]),
+            keywords = str(row["keywords"]),
+            iconName = str(row["iconname"]),
+            colorIndex = intOf(row["colorindex"]),
+            imagePath = str(row["imagepath"]),
+            isCustom = boolOf(row["iscustom"]),
+            sortOrder = intOf(row["sortorder"])
+        )
+    }
+
+    private fun parseTasks(doc: Document, shared: List<String>, errors: MutableList<String>): List<Task> =
+        dataRows(doc, shared).mapNotNull { row ->
+            val title = str(row["title"]).trim()
+            if (title.isEmpty()) {
+                errors += "tasks row skipped"
+                return@mapNotNull null
+            }
+            val createdAt = longOf(row["createdatmillis"]) ?: 0L
+            Task(
+                id = 0,
+                title = title,
+                status = taskStatusOf(str(row["status"])),
+                isDone = boolValueOf(row["isdone"]),
+                createdAtMillis = createdAt,
+                statusChangedAtMillis = longOf(row["statuschangedatmillis"]) ?: createdAt,
+                description = str(row["description"]).ifEmpty { null },
+                tag = str(row["tag"]).ifEmpty { null },
+                deadlineEpochDay = longOf(row["deadlineepochday"]),
+                informerTitle = str(row["informertitle"]).ifEmpty { null },
+                informerDescription = str(row["informerdescription"]).ifEmpty { null }
+            )
+        }
+
     private fun parseCategories(doc: Document, shared: List<String>, errors: MutableList<String>): List<Category> =
         dataRows(doc, shared).mapNotNull { row ->
             val name = str(row["name"])
@@ -199,10 +286,78 @@ object XlsxReader {
                 keyword = str(row["keyword"]),
                 targetAmountMinor = row["targetamount"]?.let { toMinor(it) } ?: 0L,
                 initialAmountMinor = row["initialamount"]?.let { toMinor(it) } ?: 0L,
-                iconName = str(row["iconname"]),
-                colorIndex = intOf(row["colorindex"])
+                deadlineEpochDay = longOf(row["deadlineepochday"]),
+                createdAtEpochDay = longOf(row["createdatepochday"])
             )
         }
+
+    private fun parseCashbackBanks(
+        doc: Document,
+        shared: List<String>,
+        errors: MutableList<String>
+    ): List<Bank> = dataRows(doc, shared).mapNotNull { row ->
+        val name = str(row["name"]).trim()
+        if (name.isEmpty()) {
+            errors += "cashback banks row skipped"
+            return@mapNotNull null
+        }
+        Bank(
+            id = 0,
+            name = name,
+            presetKey = str(row["presetkey"]),
+            colorIndex = intOf(row["colorindex"]),
+            logoKey = str(row["logokey"]),
+            isCustom = boolOf(row["iscustom"]),
+            iconName = str(row["iconname"])
+        )
+    }
+
+    private fun parseCashbackCategories(
+        doc: Document,
+        shared: List<String>,
+        errors: MutableList<String>
+    ): List<CashbackCategory> = dataRows(doc, shared).mapNotNull { row ->
+        val name = str(row["name"]).trim()
+        if (name.isEmpty()) {
+            errors += "cashback categories row skipped"
+            return@mapNotNull null
+        }
+        CashbackCategory(
+            id = 0,
+            name = name,
+            presetKey = str(row["presetkey"]),
+            isCustom = boolOf(row["iscustom"]),
+            iconName = str(row["iconname"]),
+            colorIndex = intOf(row["colorindex"], default = -1)
+        )
+    }
+
+    private fun parseCashbackEntries(
+        doc: Document,
+        shared: List<String>,
+        errors: MutableList<String>
+    ): List<CashbackBackupEntry> = dataRows(doc, shared).mapNotNull { row ->
+        val bankName = str(row["bank"]).trim()
+        val categoryName = str(row["category"]).trim()
+        val percent = row["percent"]?.let { doubleOf(it) }
+        val year = intOf(row["year"])
+        val month = intOf(row["month"])
+        if (
+            bankName.isEmpty() || categoryName.isEmpty() ||
+            percent == null || percent !in 0.0..100.0 ||
+            year <= 0 || month !in 1..12
+        ) {
+            errors += "cashback entries row skipped"
+            return@mapNotNull null
+        }
+        CashbackBackupEntry(
+            bankName = bankName,
+            categoryName = categoryName,
+            percent = percent,
+            year = year,
+            month = month
+        )
+    }
 
     private fun dataRows(doc: Document, shared: List<String>): List<Map<String, CellValue>> {
         val rows = elements(doc, NS_MAIN, "row")
@@ -279,14 +434,43 @@ object XlsxReader {
 
     private fun str(value: CellValue?): String = (value as? CellValue.Str)?.value.orEmpty()
 
-    private fun intOf(value: CellValue?): Int = when (value) {
+    private fun intOf(value: CellValue?, default: Int = 0): Int = when (value) {
         is CellValue.Num -> value.value.toInt()
-        is CellValue.Str -> value.value.trim().toIntOrNull() ?: 0
-        null -> 0
+        is CellValue.Str -> value.value.trim().toIntOrNull() ?: default
+        null -> default
+    }
+
+    /** epochDay из числовой или текстовой ячейки; пустая/нечисловая — null. */
+    private fun longOf(value: CellValue?): Long? = when (value) {
+        is CellValue.Num -> value.value.toLong()
+        is CellValue.Str -> value.value.trim().toLongOrNull()
+        null -> null
+    }
+
+    /** `true` — число ≠ 0 или строка «true» (без учёта регистра); отсутствие — пользовательский. */
+    private fun boolOf(value: CellValue?): Boolean = when (value) {
+        is CellValue.Num -> value.value != 0.0
+        is CellValue.Str -> value.value.trim().equals("true", ignoreCase = true)
+        null -> true
+    }
+
+    /** `true` — число ≠ 0 или строка «true»; отсутствие — `false`. */
+    private fun boolValueOf(value: CellValue?): Boolean = when (value) {
+        is CellValue.Num -> value.value != 0.0
+        is CellValue.Str -> value.value.trim().equals("true", ignoreCase = true)
+        null -> false
+    }
+
+    private fun doubleOf(value: CellValue): Double = when (value) {
+        is CellValue.Num -> value.value
+        is CellValue.Str -> value.value.trim().replace(',', '.').toDoubleOrNull() ?: Double.NaN
     }
 
     private fun typeOf(value: String): TransactionType =
         if (value.equals("INCOME", ignoreCase = true)) TransactionType.INCOME else TransactionType.EXPENSE
+
+    private fun taskStatusOf(value: String): TaskStatus =
+        TaskStatus.entries.firstOrNull { it.name.equals(value.trim(), ignoreCase = true) } ?: TaskStatus.TODO
 
     // --- DOM helpers ---
 

@@ -91,3 +91,9 @@ fun cashbackCategoryColors(colorIndex: Int): Pair<Color, Color> {
 @ReadOnlyComposable
 fun cashbackCategoryColorsOf(category: CashbackCategory): Pair<Color, Color> =
     cashbackCategoryColors(cashbackCategoryColorIndex(category))
+
+/** Фон палитры по индексу — для пикера цвета, где нужен один кружок на индекс. */
+@Composable
+@ReadOnlyComposable
+fun cashbackPickerColors(): List<Color> =
+    List(categoryPalette.size) { cashbackCategoryColors(it).first }

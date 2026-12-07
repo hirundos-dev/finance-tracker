@@ -11,6 +11,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Backup
@@ -27,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -36,6 +38,7 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
@@ -43,8 +46,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.ui.Alignment
 import com.example.marle.feature.backup.R
 import com.example.marle.core.ui.components.BackIcon
+import com.example.marle.core.ui.components.AppHeaderH4
 import com.example.marle.core.ui.components.Button
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
@@ -52,9 +57,13 @@ import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.ModalCard
 import com.example.marle.core.ui.components.ModalCardAction
 import com.example.marle.core.ui.components.ModalHero
+import com.example.marle.core.ui.components.Switch
+import com.example.marle.core.designsystem.theme.FigmaShadowStyle
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.theme.figmaShadow
+import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.common.AndroidLogger
 import com.example.marle.core.ui.haptics.LocalHaptics
 import com.example.marle.core.ui.haptics.Haptics
@@ -78,6 +87,7 @@ fun BackupScreen(
     val isExportingJSON by backupViewModel.isExportingJSON.collectAsStateWithLifecycle()
     val isExportingXLSX by backupViewModel.isExportingXLSX.collectAsStateWithLifecycle()
     val isImporting by backupViewModel.isImporting.collectAsStateWithLifecycle()
+    val backupIncludeImages by backupViewModel.backupIncludeImages.collectAsStateWithLifecycle()
 
     var pendingImportUri by remember { mutableStateOf<Uri?>(null) }
     var showModeDialog by remember { mutableStateOf(false) }
@@ -169,6 +179,8 @@ fun BackupScreen(
         isExportingJSON = isExportingJSON,
         isExportingXLSX = isExportingXLSX,
         isImporting = isImporting,
+        backupIncludeImages = backupIncludeImages,
+        onBackupIncludeImagesChange = { backupViewModel.setBackupIncludeImages(it) },
         onExportCSV = { requestExport(PendingExport.CSV) },
         onExportJSON = { requestExport(PendingExport.JSON) },
         onExportXLSX = { requestExport(PendingExport.XLSX) },
@@ -187,6 +199,8 @@ private fun BackupScreenContent(
     isExportingJSON: Boolean,
     isExportingXLSX: Boolean,
     isImporting: Boolean,
+    backupIncludeImages: Boolean,
+    onBackupIncludeImagesChange: (Boolean) -> Unit,
     onExportCSV: () -> Unit,
     onExportJSON: () -> Unit,
     onExportXLSX: () -> Unit,
@@ -214,8 +228,13 @@ private fun BackupScreenContent(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            val shape = RoundedCornerShape(Radius.md)
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .figmaShadow(shape = shape, style = FigmaShadowStyle.SHADOW_1)
+                    .clip(shape),
+                shape = shape,
                 colors = CardDefaults.cardColors(
                     containerColor = FinanceTheme.colors.backgroundElevated01
                 )
@@ -224,12 +243,32 @@ private fun BackupScreenContent(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(
-                        text = stringResource(R.string.settings_data_management),
-                        style = FinanceTypography.h4
-                    )
+                    AppHeaderH4(title = stringResource(R.string.settings_data_management))
 
                     HorizontalDivider()
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.settings_backup_include_images),
+                                style = FinanceTypography.label1
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_backup_include_images_hint),
+                                style = FinanceTypography.caption,
+                                color = FinanceTheme.colors.textSoft
+                            )
+                        }
+                        Switch(
+                            checked = backupIncludeImages,
+                            onClick = { onBackupIncludeImagesChange(!backupIncludeImages) }
+                        )
+                    }
 
                     Button(
                         onClick = onExportCSV,
@@ -299,6 +338,8 @@ private fun BackupScreenPreview() {
             isExportingJSON = false,
             isExportingXLSX = false,
             isImporting = false,
+            backupIncludeImages = true,
+            onBackupIncludeImagesChange = {},
             onExportCSV = {},
             onExportJSON = {},
             onExportXLSX = {},

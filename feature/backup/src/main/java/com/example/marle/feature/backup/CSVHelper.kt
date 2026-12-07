@@ -9,6 +9,13 @@ import com.example.marle.data.Category
 import com.example.marle.data.Goal
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
+import com.example.marle.data.CashbackBackupData
+import com.example.marle.data.CashbackBackupEntry
+import com.example.marle.data.CashbackCategory
+import com.example.marle.data.Bank
+import com.example.marle.data.Merchant
+import com.example.marle.data.Task
+import com.example.marle.data.TaskStatus
 import java.io.File
 import java.io.InputStream
 import java.time.Instant
@@ -22,7 +29,17 @@ data class BackupData(
     val categories: List<Category> = emptyList(),
     val transactions: List<Transaction> = emptyList(),
     val goals: List<Goal> = emptyList(),
-    val errors: List<String> = emptyList()
+    val errors: List<String> = emptyList(),
+    /** `null` — в файле не было блока кешбэка (старый формат). */
+    val cashback: CashbackBackupData? = null,
+    /** `null` — в файле не было блока настроек (CSV/XLSX и старый JSON). */
+    val settings: BackupSettings? = null,
+    val merchants: List<Merchant> = emptyList(),
+    /** `true` — в файле была секция/лист мерчантов, даже если список пуст. */
+    val hasMerchants: Boolean = false,
+    val tasks: List<Task> = emptyList(),
+    /** `true` — в файле была секция/лист задач, даже если список пуст. */
+    val hasTasks: Boolean = false
 )
 
 object CSVHelper {
@@ -38,21 +55,39 @@ object CSVHelper {
     private const val BOM = "\uFEFF"
     private const val FORMULA_TRIGGERS = "=+-@"
     private const val HEADER = "#FINANCETRACKER BACKUP v1"
+    private const val MERCHANTS_SECTION = "#MERCHANTS"
+    private const val TASKS_SECTION = "#TASKS"
+    private const val CASHBACK_BANKS_SECTION = "#CASHBACK_BANKS"
+    private const val CASHBACK_CATEGORIES_SECTION = "#CASHBACK_CATEGORIES"
+    private const val CASHBACK_ENTRIES_SECTION = "#CASHBACK_ENTRIES"
     private const val CATEGORIES_SECTION = "#CATEGORIES"
     private const val TRANSACTIONS_SECTION = "#TRANSACTIONS"
     private const val GOALS_SECTION = "#GOALS"
+    private const val MERCHANTS_COLUMNS = "name;presetKey;keywords;iconName;colorIndex;imagePath;isCustom;sortOrder"
+    private const val TASKS_COLUMNS = "title;status;isDone;createdAtMillis;statusChangedAtMillis;description;tag;deadlineEpochDay;informerTitle;informerDescription"
+    private const val CASHBACK_BANKS_COLUMNS = "name;presetKey;colorIndex;logoKey;isCustom;iconName"
+    private const val CASHBACK_CATEGORIES_COLUMNS = "name;presetKey;isCustom;iconName;colorIndex"
+    private const val CASHBACK_ENTRIES_COLUMNS = "bank;category;percent;year;month"
     private const val CATEGORIES_COLUMNS = "name;type;keywords;iconName;colorIndex"
     private const val TRANSACTIONS_COLUMNS = "date;type;category;amount;note"
-    private const val GOALS_COLUMNS = "name;keyword;targetAmount;iconName;colorIndex;initialAmount"
+    private const val GOALS_COLUMNS = "name;keyword;targetAmount;iconName;colorIndex;initialAmount;deadlineEpochDay;createdAtEpochDay"
 
-    fun exportToCSV(context: Context, categories: List<Category>, transactions: List<Transaction>, goals: List<Goal> = emptyList()): String? {
+    fun exportToCSV(
+        context: Context,
+        categories: List<Category>,
+        transactions: List<Transaction>,
+        goals: List<Goal> = emptyList(),
+        cashback: CashbackBackupData = CashbackBackupData(),
+        merchants: List<Merchant>? = null,
+        tasks: List<Task> = emptyList()
+    ): String? {
         return try {
             val fileName = "backup_${System.currentTimeMillis()}.csv"
 
             val saved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                saveToMediaStore(context, categories, transactions, goals, fileName)
+                saveToMediaStore(context, categories, transactions, goals, cashback, fileName, merchants, tasks)
             } else {
-                saveToDownloadsOld(context, categories, transactions, goals, fileName)
+                saveToDownloadsOld(context, categories, transactions, goals, cashback, fileName, merchants, tasks)
             }
 
             // Файл мог не записаться без исключения: insert/openOutputStream
@@ -75,7 +110,15 @@ object CSVHelper {
         val transactions = mutableListOf<Transaction>()
         val goals = mutableListOf<Goal>()
         val errors = mutableListOf<String>()
+        val cashbackBanks = mutableListOf<Bank>()
+        val cashbackCategories = mutableListOf<CashbackCategory>()
+        val cashbackEntries = mutableListOf<CashbackBackupEntry>()
+        val merchants = mutableListOf<Merchant>()
+        val tasks = mutableListOf<Task>()
         var sectionsFound = 0
+        var cashbackSectionsFound = 0
+        var merchantsSectionsFound = 0
+        var tasksSectionsFound = 0
         var sawContent = false
 
         try {
@@ -94,12 +137,42 @@ object CSVHelper {
                     if (trimmed == HEADER || trimmed == "sep=;") continue
 
                     when (trimmed) {
+                        TASKS_SECTION -> { currentSection = "tasks"; headerSkipped = false; tasksSectionsFound++; sectionsFound++; continue }
+                        MERCHANTS_SECTION -> { currentSection = "merchants"; headerSkipped = false; merchantsSectionsFound++; sectionsFound++; continue }
+                        CASHBACK_BANKS_SECTION -> { currentSection = "cashbackBanks"; headerSkipped = false; cashbackSectionsFound++; sectionsFound++; continue }
+                        CASHBACK_CATEGORIES_SECTION -> { currentSection = "cashbackCategories"; headerSkipped = false; cashbackSectionsFound++; sectionsFound++; continue }
+                        CASHBACK_ENTRIES_SECTION -> { currentSection = "cashbackEntries"; headerSkipped = false; cashbackSectionsFound++; sectionsFound++; continue }
                         CATEGORIES_SECTION -> { currentSection = "categories"; headerSkipped = false; sectionsFound++; continue }
                         TRANSACTIONS_SECTION -> { currentSection = "transactions"; headerSkipped = false; sectionsFound++; continue }
                         GOALS_SECTION -> { currentSection = "goals"; headerSkipped = false; sectionsFound++; continue }
                     }
 
                     when (currentSection) {
+                        "tasks" -> {
+                            if (!headerSkipped) { headerSkipped = true; continue }
+                            val task = parseTaskRow(trimmed)
+                            if (task != null) tasks.add(task)
+                        }
+                        "merchants" -> {
+                            if (!headerSkipped) { headerSkipped = true; continue }
+                            val merchant = parseMerchantRow(trimmed)
+                            if (merchant != null) merchants.add(merchant)
+                        }
+                        "cashbackBanks" -> {
+                            if (!headerSkipped) { headerSkipped = true; continue }
+                            val bank = parseCashbackBankRow(trimmed)
+                            if (bank != null) cashbackBanks.add(bank)
+                        }
+                        "cashbackCategories" -> {
+                            if (!headerSkipped) { headerSkipped = true; continue }
+                            val category = parseCashbackCategoryRow(trimmed)
+                            if (category != null) cashbackCategories.add(category)
+                        }
+                        "cashbackEntries" -> {
+                            if (!headerSkipped) { headerSkipped = true; continue }
+                            val entry = parseCashbackEntryRow(trimmed)
+                            if (entry != null) cashbackEntries.add(entry)
+                        }
                         "categories" -> {
                             if (!headerSkipped) { headerSkipped = true; continue }
                             val category = parseCategoryRow(trimmed)
@@ -131,7 +204,20 @@ object CSVHelper {
             throw IllegalArgumentException("Not a marle backup file")
         }
 
-        return BackupData(categories, transactions, goals, errors)
+        val cashback = if (cashbackSectionsFound > 0) {
+            CashbackBackupData(cashbackBanks, cashbackCategories, cashbackEntries)
+        } else {
+            null
+        }
+
+        return BackupData(
+            categories, transactions, goals, errors,
+            cashback = cashback,
+            merchants = merchants,
+            hasMerchants = merchantsSectionsFound > 0,
+            tasks = tasks,
+            hasTasks = tasksSectionsFound > 0
+        )
     }
 
     private fun saveToMediaStore(
@@ -139,7 +225,10 @@ object CSVHelper {
         categories: List<Category>,
         transactions: List<Transaction>,
         goals: List<Goal>,
-        fileName: String
+        cashback: CashbackBackupData,
+        fileName: String,
+        merchants: List<Merchant>?,
+        tasks: List<Task>
     ): Boolean {
         val resolver = context.contentResolver
         val values = ContentValues().apply {
@@ -156,7 +245,7 @@ object CSVHelper {
         val outputStream = resolver.openOutputStream(uri)
             ?: return false
         outputStream.bufferedWriter().use { writer ->
-            writeContent(writer, categories, transactions, goals)
+            writeContent(writer, categories, transactions, goals, cashback, merchants, tasks)
         }
         return true
     }
@@ -166,7 +255,10 @@ object CSVHelper {
         categories: List<Category>,
         transactions: List<Transaction>,
         goals: List<Goal>,
-        fileName: String
+        cashback: CashbackBackupData,
+        fileName: String,
+        merchants: List<Merchant>?,
+        tasks: List<Task>
     ): Boolean {
         val downloadsDir =
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
@@ -176,15 +268,61 @@ object CSVHelper {
 
         val file = File(downloadsDir, fileName)
         file.printWriter().use { writer ->
-            writeContent(writer, categories, transactions, goals)
+            writeContent(writer, categories, transactions, goals, cashback, merchants, tasks)
         }
         return true
     }
 
-    internal fun writeContent(writer: java.io.Writer, categories: List<Category>, transactions: List<Transaction>, goals: List<Goal> = emptyList()) {
+    internal fun writeContent(
+        writer: java.io.Writer,
+        categories: List<Category>,
+        transactions: List<Transaction>,
+        goals: List<Goal> = emptyList(),
+        cashback: CashbackBackupData = CashbackBackupData(),
+        merchants: List<Merchant>? = null,
+        tasks: List<Task> = emptyList()
+    ) {
         writer.write(BOM)
         writer.write("sep=;\n")
         writer.write("$HEADER\n")
+
+        // Задачи идут до известных старых секций: прежний парсер пропускает
+        // незнакомые заголовки и продолжает читать файл.
+        writer.write("$TASKS_SECTION\n")
+        writer.write("$TASKS_COLUMNS\n")
+        for (task in tasks) {
+            writer.write(formatTaskRow(task))
+        }
+
+        // Мерчанты и кешбэк идут первыми: старый парсер не знает этих заголовков и
+        // просто пропускает строки до #CATEGORIES, поэтому файл читается и там.
+        if (merchants != null) {
+            writer.write("$MERCHANTS_SECTION\n")
+            writer.write("$MERCHANTS_COLUMNS\n")
+            for (merchant in merchants) {
+                writer.write(formatMerchantRow(merchant))
+            }
+        }
+
+        // Секции кешбэка идут первыми: старый парсер не знает этих заголовков и
+        // просто пропускает строки до #CATEGORIES, поэтому файл читается и там.
+        writer.write("$CASHBACK_BANKS_SECTION\n")
+        writer.write("$CASHBACK_BANKS_COLUMNS\n")
+        for (bank in cashback.banks) {
+            writer.write(formatCashbackBankRow(bank))
+        }
+
+        writer.write("$CASHBACK_CATEGORIES_SECTION\n")
+        writer.write("$CASHBACK_CATEGORIES_COLUMNS\n")
+        for (category in cashback.categories) {
+            writer.write(formatCashbackCategoryRow(category))
+        }
+
+        writer.write("$CASHBACK_ENTRIES_SECTION\n")
+        writer.write("$CASHBACK_ENTRIES_COLUMNS\n")
+        for (entry in cashback.entries) {
+            writer.write(formatCashbackEntryRow(entry))
+        }
 
         writer.write("$CATEGORIES_SECTION\n")
         writer.write("$CATEGORIES_COLUMNS\n")
@@ -264,6 +402,84 @@ object CSVHelper {
         return value.toMinorUnits()
     }
 
+    private fun formatMerchantRow(merchant: Merchant): String =
+        "${csvEscape(merchant.name)};" +
+            "${csvEscape(merchant.presetKey)};" +
+            "${csvEscape(merchant.keywords)};" +
+            "${csvEscape(merchant.iconName)};" +
+            "${merchant.colorIndex};" +
+            "${csvEscape(merchant.imagePath)};" +
+            "${merchant.isCustom};" +
+            "${merchant.sortOrder}\n"
+
+    private fun parseMerchantRow(row: String): Merchant? {
+        return try {
+            val parts = parseCsvRow(row)
+            if (parts.size < 6) return null
+            val name = parts[0].trim()
+            if (name.isEmpty()) return null
+
+            Merchant(
+                id = 0,
+                name = name,
+                presetKey = parts[1],
+                keywords = parts[2],
+                iconName = parts[3],
+                colorIndex = parts[4].toIntOrNull() ?: 0,
+                imagePath = parts[5],
+                isCustom = parts.getOrElse(6) { "true" }.equals("true", ignoreCase = true),
+                sortOrder = parts.getOrElse(7) { "0" }.toIntOrNull() ?: 0
+            )
+        } catch (e: Exception) {
+            logger.log(Level.WARNING, "Failed to parse merchant row (${row.length} chars)", e)
+            null
+        }
+    }
+
+    private fun formatTaskRow(task: Task): String {
+        return "${csvEscape(task.title)};" +
+                "${task.status.name};" +
+                "${task.isDone};" +
+                "${task.createdAtMillis};" +
+                "${task.statusChangedAtMillis};" +
+                "${csvEscape(task.description.orEmpty())};" +
+                "${csvEscape(task.tag.orEmpty())};" +
+                "${task.deadlineEpochDay?.toString().orEmpty()};" +
+                "${csvEscape(task.informerTitle.orEmpty())};" +
+                "${csvEscape(task.informerDescription.orEmpty())}\n"
+    }
+
+    private fun parseTaskRow(row: String): Task? {
+        return try {
+            val parts = parseCsvRow(row)
+            if (parts.size < 2) return null
+
+            val title = parts[0]
+            if (title.isBlank()) return null
+            val createdAt = parts.getOrElse(3) { "" }.toLongOrNull() ?: 0L
+
+            Task(
+                id = 0,
+                title = title,
+                status = parseTaskStatus(parts[1]),
+                isDone = parts.getOrElse(2) { "false" }.equals("true", ignoreCase = true),
+                createdAtMillis = createdAt,
+                statusChangedAtMillis = parts.getOrElse(4) { "" }.toLongOrNull() ?: createdAt,
+                description = parts.getOrNull(5)?.takeIf { it.isNotEmpty() },
+                tag = parts.getOrNull(6)?.takeIf { it.isNotEmpty() },
+                deadlineEpochDay = parts.getOrNull(7)?.toLongOrNull(),
+                informerTitle = parts.getOrNull(8)?.takeIf { it.isNotEmpty() },
+                informerDescription = parts.getOrNull(9)?.takeIf { it.isNotEmpty() }
+            )
+        } catch (e: Exception) {
+            logger.log(Level.WARNING, "Failed to parse task row (${row.length} chars)", e)
+            null
+        }
+    }
+
+    private fun parseTaskStatus(value: String): TaskStatus =
+        TaskStatus.entries.firstOrNull { it.name.equals(value, ignoreCase = true) } ?: TaskStatus.TODO
+
     private fun formatCategoryRow(category: Category): String {
         return "${csvEscape(category.name)};" +
                 "${category.type.name};" +
@@ -287,6 +503,108 @@ object CSVHelper {
             )
         } catch (e: Exception) {
             logger.log(Level.WARNING, "Failed to parse category row (${row.length} chars)", e)
+            null
+        }
+    }
+
+    private fun formatCashbackBankRow(bank: Bank): String {
+        return "${csvEscape(bank.name)};" +
+                "${csvEscape(bank.presetKey)};" +
+                "${bank.colorIndex};" +
+                "${csvEscape(bank.logoKey)};" +
+                "${bank.isCustom};" +
+                "${csvEscape(bank.iconName)}\n"
+    }
+
+    private fun parseCashbackBankRow(row: String): Bank? {
+        return try {
+            val parts = parseCsvRow(row)
+            if (parts.size < 5) return null
+            val name = parts[0].trim()
+            if (name.isEmpty()) return null
+
+            Bank(
+                id = 0,
+                name = name,
+                presetKey = parts[1],
+                colorIndex = parts[2].toIntOrNull() ?: 0,
+                logoKey = parts[3],
+                isCustom = parts[4].equals("true", ignoreCase = true),
+                iconName = parts.getOrElse(5) { "" }
+            )
+        } catch (e: Exception) {
+            logger.log(Level.WARNING, "Failed to parse cashback bank row (${row.length} chars)", e)
+            null
+        }
+    }
+
+    private fun formatCashbackCategoryRow(category: CashbackCategory): String {
+        return "${csvEscape(category.name)};" +
+                "${csvEscape(category.presetKey)};" +
+                "${category.isCustom};" +
+                "${csvEscape(category.iconName)};" +
+                "${category.colorIndex}\n"
+    }
+
+    private fun parseCashbackCategoryRow(row: String): CashbackCategory? {
+        return try {
+            val parts = parseCsvRow(row)
+            if (parts.size < 5) return null
+            val name = parts[0].trim()
+            if (name.isEmpty()) return null
+
+            CashbackCategory(
+                id = 0,
+                name = name,
+                presetKey = parts[1],
+                isCustom = parts[2].equals("true", ignoreCase = true),
+                iconName = parts[3],
+                colorIndex = parts[4].toIntOrNull() ?: -1
+            )
+        } catch (e: Exception) {
+            logger.log(Level.WARNING, "Failed to parse cashback category row (${row.length} chars)", e)
+            null
+        }
+    }
+
+    private fun formatCashbackEntryRow(entry: CashbackBackupEntry): String {
+        // Процент пишем с запятой, как суммы: так файл одинаково открывается
+        // в русской локали Excel. Чтение принимает и запятую, и точку.
+        val percent = java.math.BigDecimal.valueOf(entry.percent)
+            .stripTrailingZeros()
+            .toPlainString()
+            .replace('.', ',')
+        return "${csvEscape(entry.bankName)};" +
+                "${csvEscape(entry.categoryName)};" +
+                "$percent;" +
+                "${entry.year};" +
+                "${entry.month}\n"
+    }
+
+    private fun parseCashbackEntryRow(row: String): CashbackBackupEntry? {
+        return try {
+            val parts = parseCsvRow(row)
+            if (parts.size < 5) return null
+
+            val bankName = parts[0].trim()
+            val categoryName = parts[1].trim()
+            val percent = parts[2].replace(',', '.').toDoubleOrNull()
+            val year = parts[3].toIntOrNull() ?: 0
+            val month = parts[4].toIntOrNull() ?: 0
+
+            if (bankName.isEmpty() || categoryName.isEmpty()) return null
+            if (percent == null || percent !in 0.0..100.0) return null
+            if (year <= 0 || month !in 1..12) return null
+
+            CashbackBackupEntry(
+                bankName = bankName,
+                categoryName = categoryName,
+                percent = percent,
+                year = year,
+                month = month
+            )
+        } catch (e: Exception) {
+            logger.log(Level.WARNING, "Failed to parse cashback entry row (${row.length} chars)", e)
             null
         }
     }
@@ -327,12 +645,16 @@ object CSVHelper {
     }
 
     private fun formatGoalRow(goal: Goal): String {
+        // Первые шесть колонок исторические: пустая иконка и 0 сохраняют
+        // совместимость со старыми импортёрами, седьмая несёт дату цели.
         return "${csvEscape(goal.name)};" +
                 "${csvEscape(goal.keyword)};" +
                 "${formatAmount(goal.targetAmountMinor)};" +
-                "${csvEscape(goal.iconName)};" +
-                "${goal.colorIndex};" +
-                "${formatAmount(goal.initialAmountMinor)}\n"
+                ";" +
+                "0;" +
+                "${formatAmount(goal.initialAmountMinor)};" +
+                "${goal.deadlineEpochDay?.toString().orEmpty()};" +
+                "${goal.createdAtEpochDay?.toString().orEmpty()}\n"
     }
 
     private fun parseGoalRow(row: String): Goal? {
@@ -345,9 +667,9 @@ object CSVHelper {
                 name = parts[0],
                 keyword = parts[1],
                 targetAmountMinor = parts.getOrElse(2) { "0" }.let { runCatching { parseAmount(it) }.getOrDefault(0L) },
-                iconName = parts[3],
-                colorIndex = parts[4].toIntOrNull() ?: 0,
-                initialAmountMinor = parts.getOrNull(5)?.let { runCatching { parseAmount(it) }.getOrDefault(0L) } ?: 0L
+                initialAmountMinor = parts.getOrNull(5)?.let { runCatching { parseAmount(it) }.getOrDefault(0L) } ?: 0L,
+                deadlineEpochDay = parts.getOrNull(6)?.toLongOrNull(),
+                createdAtEpochDay = parts.getOrNull(7)?.toLongOrNull()
             )
         } catch (e: Exception) {
             logger.log(Level.WARNING, "Failed to parse goal row (${row.length} chars)", e)

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_title">Задачи</string>
+    <string name="tasks_add_title">Новая задача</string>
+    <string name="tasks_edit_title">Изменить задачу</string>
+    <string name="tasks_title_label">Название</string>
+    <string name="tasks_description_label">Описание</string>
+    <string name="tasks_tag_label">Тег</string>
+    <string name="tasks_new_tag_label">Новый тег</string>
+    <string name="tasks_status_label">Статус</string>
+    <string name="tasks_deadline_label">Срок</string>
+    <string name="tasks_deadline_not_set">Установить срок</string>
+    <string name="tasks_deadline_date_label">Дата срока</string>
+    <string name="tasks_deadline_apply">Применить</string>
+    <string name="tasks_informer_in_progress_title">Давно в работе</string>
+    <string name="tasks_informer_in_progress_description">Уже 14 дней в статусе «В процессе». Возможно, пора завершить или пересмотреть задачу.</string>
+    <string name="tasks_informer_todo_title">Давно в планах</string>
+    <string name="tasks_informer_todo_description">Уже 60 дней в статусе «Сделать». Возможно, пора взяться за задачу или убрать её.</string>
+    <string name="tasks_informer_idea_title">Идея ждёт</string>
+    <string name="tasks_informer_idea_description">Уже 240 дней в статусе «Идеи». Возможно, пора оценить идею или удалить её.</string>
+    <string name="tasks_add_button">Добавить задачу</string>
+    <string name="tasks_save_button">Сохранить</string>
+    <string name="tasks_cancel_button">Отмена</string>
+    <string name="tasks_empty">Пока нет задач</string>
+    <string name="tasks_status_todo">Сделать</string>
+    <string name="tasks_status_in_progress">В процессе</string>
+    <string name="tasks_status_idea">Идеи</string>
+    <string name="tasks_delete_button">Удалить</string>
+    <string name="tasks_move_button">Переместить</string>
+    <string name="tasks_move_title">Переместить в</string>
+    <plurals name="tasks_selected_count">
+        <item quantity="one">%d элемент</item>
+        <item quantity="few">%d элемента</item>
+        <item quantity="many">%d элементов</item>
+    </plurals>
+</resources>

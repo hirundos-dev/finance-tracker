@@ -34,9 +34,16 @@ internal enum class MarleDestination(
     LANGUAGE(Screen.Language.route),
     CURRENCY(Screen.Currency.route),
     REMINDERS(Screen.Reminders.route),
+    TASKS(Screen.Tasks.route),
+    ADD_TASK(Screen.AddTask.route),
+    EDIT_TASK(Screen.EditTask.routePattern, longArgument("id")),
     OVERVIEW_BETA(Screen.OverviewBeta.route),
     CASHBACK(Screen.Cashback.route),
     ADD_CASHBACK(Screen.AddCashback.route),
+    CASHBACK_CATEGORIES(Screen.CashbackCategories.route),
+    ADD_CASHBACK_CATEGORY(Screen.AddCashbackCategory.route),
+    EDIT_CASHBACK_CATEGORY(Screen.EditCashbackCategory.routePattern, longArgument("id")),
+    VISUAL_PICKER(Screen.VisualPicker.route),
     CATEGORY_TRANSACTIONS(
         route = Screen.CategoryTransactions.routePattern,
         arguments = listOf(
@@ -49,8 +56,12 @@ internal enum class MarleDestination(
     EDIT_CATEGORY(Screen.EditCategory.routePattern, longArgument("id")),
     ADD_CATEGORY(Screen.AddCategory.route),
     ADD_GOAL(Screen.AddGoal.route),
+    MERCHANTS(Screen.Merchants.route),
+    ADD_MERCHANT(Screen.AddMerchant.route),
+    EDIT_MERCHANT(Screen.EditMerchant.routePattern, longArgument("id")),
     EDIT_GOAL(Screen.EditGoal.routePattern, longArgument("id")),
-    GOAL_TRANSACTIONS(Screen.GoalTransactions.routePattern, longArgument("goalId"))
+    GOAL_TRANSACTIONS(Screen.GoalTransactions.routePattern, longArgument("goalId")),
+    GOAL_DETAIL(Screen.GoalDetail.routePattern, longArgument("goalId"))
 }
 
 private fun longArgument(name: String): List<NamedNavArgument> =

@@ -1,9 +1,11 @@
 package com.example.marle.core.ui.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
@@ -13,11 +15,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import com.example.marle.core.ui.R
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
@@ -37,6 +42,10 @@ fun UniversalCell(
     modifier: Modifier = Modifier,
     icon: (@Composable () -> Unit)? = null,
     iconBackground: Color = FinanceTheme.colors.brandMuted,
+    /** Фото оформления (файл или content://). Приоритетнее [icon]. */
+    imageModel: Any? = null,
+    /** Локальный логотип предустановки. Приоритетнее [icon], но ниже [imageModel]. */
+    imageRes: Int? = null,
     subtitle: String? = null,
     valueColor: Color = FinanceTheme.colors.textDefault,
     valueContent: (@Composable () -> Unit)? = null,
@@ -59,7 +68,7 @@ fun UniversalCell(
             .fillMaxWidth()
             .clip(RoundedCornerShape(Radius.lg)),
         colors = CardDefaults.cardColors(
-            containerColor = FinanceTheme.colors.backgroundSurface01
+            containerColor = FinanceTheme.colors.backgroundElevated01
         ),
         elevation = CardDefaults.cardElevation(FinanceTheme.elevations.xsmall)
     ) {
@@ -74,15 +83,29 @@ fun UniversalCell(
                 ),
             verticalAlignment = if (subtitle != null) Alignment.Top else Alignment.CenterVertically
         ) {
-            if (icon != null) {
+            if (icon != null || imageModel != null || imageRes != null) {
                 Box(
                     modifier = Modifier
                         .size(48.dp)
-                        .clip(RoundedCornerShape(Radius.lg))
+                        .clip(CircleShape)
                         .background(iconBackground),
                     contentAlignment = Alignment.Center
                 ) {
-                    icon()
+                    when {
+                        imageModel != null -> AsyncImage(
+                            model = imageModel,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        imageRes != null -> Image(
+                            painter = painterResource(id = imageRes),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        else -> icon?.invoke()
+                    }
                 }
                 Spacer(modifier = Modifier.width(Spacing.sm))
             }

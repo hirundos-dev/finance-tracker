@@ -1,25 +1,18 @@
 package com.example.marle.feature.categories
 
+import android.net.Uri
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -36,15 +29,15 @@ import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.ModalCard
 import com.example.marle.core.ui.components.ModalCardAction
 import com.example.marle.core.ui.components.ModalHero
+import com.example.marle.core.ui.components.VisualSelectionRow
+import com.example.marle.core.ui.VisualSelection
 import com.example.marle.core.ui.haptics.LocalHaptics
+import com.example.marle.core.ui.openVisualPicker
+import com.example.marle.core.ui.rememberVisualSelectionResult
 import com.example.marle.data.Category
 import com.example.marle.data.TransactionType
-import com.example.marle.core.ui.availableColors
-import com.example.marle.core.ui.availableIcons
-import com.example.marle.core.ui.iconLabelRes
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
-import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.presentation.CategoriesViewModel
 import com.example.marle.core.ui.haptics.Haptics
 import com.example.marle.core.ui.R as CoreUiR
@@ -72,8 +65,12 @@ fun EditCategoryScreen(
         category = currentCategory,
         loaded = loaded,
         navController = navController,
-        onUpdate = { edited ->
-            categoriesViewModel.updateCategory(edited, oldName = currentCategory?.name ?: edited.name)
+        onUpdate = { edited, imageUri ->
+            categoriesViewModel.updateCategory(
+                edited,
+                oldName = currentCategory?.name ?: edited.name,
+                newImageUri = imageUri
+            )
             navController.popBackStack()
         },
         onDelete = { cat ->
@@ -90,14 +87,25 @@ private fun EditCategoryScreenContent(
     category: Category?,
     loaded: Boolean,
     navController: NavController,
-    onUpdate: (Category) -> Unit,
+    onUpdate: (Category, Uri?) -> Unit,
     onDelete: (Category) -> Unit
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     var keywords by rememberSaveable { mutableStateOf("") }
     var selectedIconName by rememberSaveable { mutableStateOf("") }
     var selectedColorIndex by rememberSaveable { mutableIntStateOf(0) }
+    var imagePath by rememberSaveable { mutableStateOf("") }
+    var pickedImageUri by rememberSaveable { mutableStateOf<String?>(null) }
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
+
+    val visualResult = rememberVisualSelectionResult(navController)
+    LaunchedEffect(visualResult) {
+        val selection = visualResult ?: return@LaunchedEffect
+        selectedIconName = selection.iconName
+        selectedColorIndex = selection.colorIndex
+        imagePath = selection.imagePath
+        pickedImageUri = selection.pickedImageUri
+    }
 
     // Заполнение из БД — один раз на категорию: иначе поворот экрана затирает
     // несохранённые правки (category перезагружается, поля восстановлены из saveable).
@@ -110,6 +118,7 @@ private fun EditCategoryScreenContent(
         keywords = cat.keywords
         selectedIconName = cat.iconName
         selectedColorIndex = cat.colorIndex
+        imagePath = cat.imagePath
         filledForCategoryId = cat.id
     }
 
@@ -150,8 +159,10 @@ private fun EditCategoryScreenContent(
                                             name = trimmedName,
                                             keywords = keywords,
                                             iconName = selectedIconName,
-                                            colorIndex = selectedColorIndex
-                                        )
+                                            colorIndex = selectedColorIndex,
+                                            imagePath = imagePath
+                                        ),
+                                        pickedImageUri?.let(Uri::parse)
                                     )
                                 } else {
                                     navController.popBackStack()
@@ -191,79 +202,22 @@ private fun EditCategoryScreenContent(
             )
 
             Spacer(modifier = Modifier.height(12.dp))
-            Text(stringResource(CoreUiR.string.category_icon_label), style = FinanceTypography.label1, color = FinanceTheme.colors.textSoft)
-            Spacer(modifier = Modifier.height(4.dp))
-
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                availableIcons.forEach { iconOption ->
-                    val isSelected = selectedIconName == iconOption.name
-                    val iconLabel = stringResource(iconLabelRes(iconOption.name))
-                    Box(
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(
-                                if (isSelected) FinanceTheme.colors.brandDefault
-                                else FinanceTheme.colors.backgroundSurface03
-                            )
-                            .then(
-                                if (isSelected) Modifier.border(2.dp, Color.White, CircleShape)
-                                else Modifier
-                            )
-                            .selectable(
-                                selected = isSelected,
-                                role = Role.RadioButton,
-                                onClick = { selectedIconName = iconOption.name }
-                            )
-                            .semantics { contentDescription = iconLabel },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        AppIcon24(
-                            iconOption.icon,
-                            contentDescription = null,
-                            tint = if (isSelected) Color.White else FinanceTheme.colors.textDefault
+            VisualSelectionRow(
+                iconName = selectedIconName,
+                colorIndex = selectedColorIndex,
+                imagePath = imagePath,
+                pickedImageUri = pickedImageUri,
+                onClick = {
+                    navController.openVisualPicker(
+                        VisualSelection(
+                            iconName = selectedIconName,
+                            colorIndex = selectedColorIndex,
+                            imagePath = imagePath,
+                            pickedImageUri = pickedImageUri
                         )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(stringResource(CoreUiR.string.category_color_label), style = FinanceTypography.label1, color = FinanceTheme.colors.textSoft)
-            Spacer(modifier = Modifier.height(4.dp))
-            val colorLabelBase = stringResource(CoreUiR.string.category_color_label)
-
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                availableColors.forEachIndexed { idx, color ->
-                    val isSelected = selectedColorIndex == idx
-                    val colorLabel = "$colorLabelBase ${idx + 1}"
-                    Box(
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .size(32.dp)
-                            .clip(CircleShape)
-                            .background(color)
-                            .then(
-                                if (isSelected) Modifier.border(2.dp, Color.White, CircleShape)
-                                else Modifier
-                            )
-                            .selectable(
-                                selected = isSelected,
-                                role = Role.RadioButton,
-                                onClick = { selectedColorIndex = idx }
-                            )
-                            .semantics { contentDescription = colorLabel }
                     )
                 }
-            }
+            )
 
             Spacer(modifier = Modifier.height(12.dp))
             AppTextField(
@@ -331,7 +285,7 @@ private fun EditCategoryScreenPreview() {
             ),
             loaded = true,
             navController = rememberNavController(),
-            onUpdate = {},
+            onUpdate = { _, _ -> },
             onDelete = {}
         )
     }

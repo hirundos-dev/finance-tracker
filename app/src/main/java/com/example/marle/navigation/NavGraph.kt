@@ -11,14 +11,17 @@ import com.example.marle.feature.transactions.HistoryScreen
 
 import com.example.marle.feature.goals.AddGoalScreen
 import com.example.marle.feature.goals.EditGoalScreen
+import com.example.marle.feature.goals.GoalDetailScreen
 import com.example.marle.feature.goals.GoalTransactionsScreen
 import com.example.marle.feature.goals.GoalsScreen
 
 import com.example.marle.feature.cashback.AddCashbackScreen
 import com.example.marle.feature.cashback.CashbackScreen
+import com.example.marle.feature.cashback.CashbackCategoriesScreen
+import com.example.marle.feature.cashback.CashbackCategoryFormScreen
 
 import com.example.marle.feature.overview.Dashboard
-import com.example.marle.feature.overview.OverviewBetaScreen
+import com.example.marle.feature.overview.OverviewScreen
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,10 +35,14 @@ import com.example.marle.core.presentation.CashbackViewModel
 import com.example.marle.core.presentation.CategoriesViewModel
 import com.example.marle.core.presentation.FinanceViewModel
 import com.example.marle.core.presentation.GoalsViewModel
+import com.example.marle.core.presentation.MerchantViewModel
+import com.example.marle.core.presentation.TasksViewModel
 import com.example.marle.feature.settings.LanguageViewModel
 import com.example.marle.feature.settings.LanguageScreen
 import com.example.marle.feature.settings.ThemeScreen
 import com.example.marle.feature.settings.SettingsScreen
+import com.example.marle.feature.settings.MerchantsScreen
+import com.example.marle.feature.settings.MerchantFormScreen
 import com.example.marle.feature.reminders.RemindersViewModel
 import com.example.marle.feature.reminders.RemindersScreen
 import com.example.marle.feature.settings.SettingsViewModel
@@ -43,9 +50,14 @@ import com.example.marle.feature.settings.CurrencyScreen
 import com.example.marle.feature.settings.AboutScreen
 import com.example.marle.feature.settings.ThemeViewModel
 import com.example.marle.core.ui.navigation.Screen
+import com.example.marle.core.ui.VISUAL_SELECTION_KEY
+import com.example.marle.core.ui.VisualSelection
+import com.example.marle.core.ui.components.VisualPickerScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.marle.feature.backup.BackupViewModel
 import com.example.marle.feature.backup.BackupScreen
+import com.example.marle.feature.tasks.TaskFormScreen
+import com.example.marle.feature.tasks.TasksScreen
 
 @Composable
 fun MarleNavGraph(
@@ -56,7 +68,9 @@ fun MarleNavGraph(
     goalsViewModel: GoalsViewModel,
     backupViewModel: BackupViewModel,
     settingsViewModel: SettingsViewModel,
-    cashbackViewModel: CashbackViewModel
+    cashbackViewModel: CashbackViewModel,
+    merchantViewModel: MerchantViewModel,
+    tasksViewModel: TasksViewModel
 ) {
     NavHost(
         navController = navController,
@@ -67,11 +81,13 @@ fun MarleNavGraph(
         composable(Screen.Overview.route) {
             val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
             val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
-            Dashboard(
+            OverviewScreen(
                 viewModel = viewModel,
+                goalsViewModel = goalsViewModel,
+                cashbackViewModel = cashbackViewModel,
+                tasksViewModel = tasksViewModel,
                 navController = navController,
-                privacyHideEnabled = privacyHideEnabled,
-                privacyHidden = privacyHidden
+                masked = privacyHideEnabled && privacyHidden
             )
         }
 
@@ -88,9 +104,13 @@ fun MarleNavGraph(
         }
 
         composable(Screen.Goals.route) {
+            val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
+            val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
             GoalsScreen(
                 goalsViewModel = goalsViewModel,
-                navController = navController
+                navController = navController,
+                privacyHideEnabled = privacyHideEnabled,
+                privacyHidden = privacyHidden
             )
         }
 
@@ -102,9 +122,12 @@ fun MarleNavGraph(
         }
 
         composable(Screen.Settings.route) {
+            val cashbackCategoriesCount by settingsViewModel.cashbackCategoriesCount
+                .collectAsStateWithLifecycle()
             SettingsScreen(
                 navController = navController,
-                settingsViewModel = settingsViewModel
+                settingsViewModel = settingsViewModel,
+                cashbackCategoriesCount = cashbackCategoriesCount
             )
         }
 
@@ -116,6 +139,7 @@ fun MarleNavGraph(
                 MarleDestination.ADD_TRANSACTION -> AddTransaction(
                     financeViewModel = viewModel,
                     categoriesViewModel = categoriesViewModel,
+                    onAddCategory = { navController.navigate(Screen.AddCategory.route) },
                     onSaved = { navController.popBackStack() }
                 )
 
@@ -123,6 +147,26 @@ fun MarleNavGraph(
                     navController = navController,
                     backupViewModel = backupViewModel
                 )
+
+                MarleDestination.TASKS -> TasksScreen(
+                    tasksViewModel = tasksViewModel,
+                    navController = navController
+                )
+
+                MarleDestination.ADD_TASK -> TaskFormScreen(
+                    taskId = null,
+                    tasksViewModel = tasksViewModel,
+                    navController = navController
+                )
+
+                MarleDestination.EDIT_TASK -> {
+                    val id = backStackEntry.arguments?.getLong("id") ?: return@marleScreens
+                    TaskFormScreen(
+                        taskId = id,
+                        tasksViewModel = tasksViewModel,
+                        navController = navController
+                    )
+                }
 
                 MarleDestination.ABOUT -> AboutScreen(navController = navController)
 
@@ -158,11 +202,11 @@ fun MarleNavGraph(
                 MarleDestination.OVERVIEW_BETA -> {
                     val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
                     val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
-                    OverviewBetaScreen(
-                        navController = navController,
+                    Dashboard(
                         viewModel = viewModel,
-                        cashbackViewModel = cashbackViewModel,
-                        masked = privacyHideEnabled && privacyHidden
+                        navController = navController,
+                        privacyHideEnabled = privacyHideEnabled,
+                        privacyHidden = privacyHidden
                     )
                 }
 
@@ -175,6 +219,26 @@ fun MarleNavGraph(
                     navController = navController,
                     viewModel = cashbackViewModel
                 )
+
+                MarleDestination.CASHBACK_CATEGORIES -> CashbackCategoriesScreen(
+                    navController = navController,
+                    viewModel = cashbackViewModel
+                )
+
+                MarleDestination.ADD_CASHBACK_CATEGORY -> CashbackCategoryFormScreen(
+                    categoryId = null,
+                    viewModel = cashbackViewModel,
+                    navController = navController
+                )
+
+                MarleDestination.EDIT_CASHBACK_CATEGORY -> {
+                    val id = backStackEntry.arguments?.getLong("id") ?: return@marleScreens
+                    CashbackCategoryFormScreen(
+                        categoryId = id,
+                        viewModel = cashbackViewModel,
+                        navController = navController
+                    )
+                }
 
                 MarleDestination.CATEGORY_TRANSACTIONS -> {
                     val name = backStackEntry.arguments?.getString("name") ?: ""
@@ -213,10 +277,47 @@ fun MarleNavGraph(
                     )
                 }
 
+                MarleDestination.VISUAL_PICKER -> {
+                    val initial = navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.get<VisualSelection>(VISUAL_SELECTION_KEY)
+                        ?: VisualSelection()
+                    VisualPickerScreen(
+                        initial = initial,
+                        onBack = { navController.popBackStack() },
+                        onDone = { selection ->
+                            navController.previousBackStackEntry
+                                ?.savedStateHandle
+                                ?.set(VISUAL_SELECTION_KEY, selection)
+                            navController.popBackStack()
+                        }
+                    )
+                }
+
                 MarleDestination.ADD_CATEGORY -> AddCategoryScreen(
                     categoriesViewModel = categoriesViewModel,
                     navController = navController
                 )
+
+                MarleDestination.MERCHANTS -> MerchantsScreen(
+                    merchantViewModel = merchantViewModel,
+                    navController = navController
+                )
+
+                MarleDestination.ADD_MERCHANT -> MerchantFormScreen(
+                    merchantId = null,
+                    merchantViewModel = merchantViewModel,
+                    navController = navController
+                )
+
+                MarleDestination.EDIT_MERCHANT -> {
+                    val id = backStackEntry.arguments?.getLong("id") ?: return@marleScreens
+                    MerchantFormScreen(
+                        merchantId = id,
+                        merchantViewModel = merchantViewModel,
+                        navController = navController
+                    )
+                }
 
                 MarleDestination.ADD_GOAL -> AddGoalScreen(
                     goalsViewModel = goalsViewModel,
@@ -240,6 +341,20 @@ fun MarleNavGraph(
                         goalId = goalId,
                         goalsViewModel = goalsViewModel,
                         financeViewModel = viewModel,
+                        categoriesViewModel = categoriesViewModel,
+                        navController = navController,
+                        privacyHideEnabled = privacyHideEnabled,
+                        privacyHidden = privacyHidden
+                    )
+                }
+
+                MarleDestination.GOAL_DETAIL -> {
+                    val goalId = backStackEntry.arguments?.getLong("goalId") ?: return@marleScreens
+                    val privacyHideEnabled by settingsViewModel.privacyHideEnabled.collectAsStateWithLifecycle()
+                    val privacyHidden by settingsViewModel.privacyHidden.collectAsStateWithLifecycle()
+                    GoalDetailScreen(
+                        goalId = goalId,
+                        goalsViewModel = goalsViewModel,
                         navController = navController,
                         privacyHideEnabled = privacyHideEnabled,
                         privacyHidden = privacyHidden

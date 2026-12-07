@@ -1,0 +1,98 @@
+package com.example.marle.feature.cashback
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.example.marle.core.designsystem.theme.FinanceTheme
+import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.tokens.Radius
+import com.example.marle.core.designsystem.tokens.Spacing
+import com.example.marle.core.ui.components.EmptyState
+import com.example.marle.core.ui.components.AppHeaderH4
+import com.example.marle.core.ui.R as CoreUiR
+
+/** Чип выбора значения (проценты, фильтры): 40 dp, скругление 12. */
+@Composable
+internal fun WizardChip(text: String, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .defaultMinSize(minHeight = 40.dp)
+            .clip(RoundedCornerShape(Radius.md))
+            .background(
+                if (selected) FinanceTheme.colors.brandDefault else FinanceTheme.colors.backgroundSurface03
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = text,
+            style = FinanceTypography.label2_strong,
+            color = FinanceTheme.colors.textDefault
+        )
+    }
+}
+
+/** Заголовок смыслового блока шага визарда: h4 по макету итогового шага. */
+@Composable
+internal fun WizardSectionTitle(text: String) {
+    AppHeaderH4(title = text)
+}
+
+/** Строка «+ Добавить» под списком шага. */
+@Composable
+internal fun WizardAddRow(text: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clip(RoundedCornerShape(Radius.md))
+            .clickable(onClick = onClick)
+            .padding(horizontal = Spacing.sm, vertical = Spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+    ) {
+        Text(
+            text = "+",
+            style = FinanceTypography.label1_strong,
+            color = FinanceTheme.colors.brandDefault
+        )
+        Text(
+            text = text,
+            style = FinanceTypography.label1,
+            color = FinanceTheme.colors.brandDefault
+        )
+    }
+}
+
+/** Пустое состояние поиска: иллюстрация, подсказка и кнопка добавления. */
+@Composable
+internal fun WizardSearchEmpty(
+    title: String,
+    description: String,
+    onAdd: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    EmptyState(
+        modifier = modifier,
+        painter = painterResource(CoreUiR.drawable.empty_state),
+        title = title,
+        description = description,
+        buttonText = stringResource(R.string.cashback_add_button),
+        onButtonClick = onAdd
+    )
+}

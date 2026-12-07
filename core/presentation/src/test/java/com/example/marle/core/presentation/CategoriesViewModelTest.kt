@@ -1,12 +1,14 @@
 package com.example.marle.core.presentation
 
 import android.content.Context
+import android.net.Uri
 import app.cash.turbine.test
 import com.example.marle.core.presentation.R
 import com.example.marle.data.Category
 import com.example.marle.data.CategoryRepository
 import com.example.marle.data.TransactionRepository
 import com.example.marle.data.TransactionType
+import com.example.marle.data.VisualStore
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.collections.shouldHaveSize
 import io.mockk.coEvery
@@ -34,6 +36,7 @@ class CategoriesViewModelTest {
     private lateinit var transactionRepository: TransactionRepository
     private lateinit var context: Context
     private lateinit var eventHelper: EventHelper
+    private lateinit var visualStore: VisualStore
     private lateinit var viewModel: CategoriesViewModel
 
     private val expenseCategory = Category(
@@ -57,7 +60,15 @@ class CategoriesViewModelTest {
         every { categoryRepository.getExpenseCategories() } returns flowOf(listOf(expenseCategory))
         every { categoryRepository.getIncomeCategories() } returns flowOf(listOf(incomeCategory))
         eventHelper = EventHelper()
-        viewModel = CategoriesViewModel(categoryRepository, transactionRepository, context, eventHelper)
+        visualStore = mockk(relaxed = true)
+        coEvery { visualStore.save(any()) } returns "visuals/photo.jpg"
+        viewModel = CategoriesViewModel(
+            categoryRepository,
+            transactionRepository,
+            context,
+            eventHelper,
+            visualStore
+        )
     }
 
     @After
@@ -153,5 +164,40 @@ class CategoriesViewModelTest {
         coEvery { categoryRepository.getCategoryById(1L) } returns expenseCategory
         val result = viewModel.getCategoryById(1L)
         result shouldBe expenseCategory
+    }
+
+    @Test
+    fun `addCategory stores picked photo path`() = runTest {
+        val uri = mockk<Uri>()
+        viewModel.addCategory(
+            name = "Еда",
+            type = TransactionType.EXPENSE,
+            imageUri = uri
+        )
+        coVerify { visualStore.save(uri) }
+        coVerify {
+            categoryRepository.addCategory(match { it.imagePath == "visuals/photo.jpg" })
+        }
+    }
+
+    @Test
+    fun `updateCategory removes old photo when icon chosen`() = runTest {
+        coEvery { categoryRepository.getCategoryById(1L) } returns
+            expenseCategory.copy(imagePath = "visuals/old.jpg")
+        viewModel.updateCategory(
+            expenseCategory.copy(iconName = "Restaurant", imagePath = ""),
+            oldName = "Еда"
+        )
+        coVerify { visualStore.delete("visuals/old.jpg") }
+        coVerify {
+            categoryRepository.updateCategory(match { it.imagePath.isEmpty() })
+        }
+    }
+
+    @Test
+    fun `deleteCategory removes photo file`() = runTest {
+        val withPhoto = expenseCategory.copy(imagePath = "visuals/old.jpg")
+        viewModel.deleteCategory(withPhoto)
+        coVerify { visualStore.delete("visuals/old.jpg") }
     }
 }

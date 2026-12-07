@@ -4,6 +4,8 @@
     <string name="settings_export_csv">Export to CSV</string>
     <string name="settings_export_xlsx">Export Excel (.xlsx)</string>
     <string name="settings_export_json">Export JSON (full backup)</string>
+    <string name="settings_backup_include_images">Include images</string>
+    <string name="settings_backup_include_images_hint">Category and bank photos will be added to the archive</string>
     <string name="settings_import">Import</string>
     <string name="settings_total_transactions">Total transactions: %d</string>
     <string name="settings_open_downloads">Open Downloads folder</string>
@@ -18,6 +20,9 @@
     <string name="settings_import_success">Added: %1$d transactions, %2$d categories, %3$d goals (skipped duplicates: %4$d)</string>
     <string name="settings_import_error">Import error</string>
     <string name="settings_import_skipped">Skipped rows with format errors: %1$d</string>
+    <string name="settings_import_cashback">Cashback: %1$d entries</string>
+    <string name="settings_import_merchants">Merchants: %1$d</string>
+    <string name="settings_import_merchants_skipped">Merchants skipped (already in database): %1$d</string>
     <string name="settings_import_invalid_file">No backup data found in the file — nothing was changed</string>
     <string name="settings_import_open_error">Could not open the file</string>
 </resources>

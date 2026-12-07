@@ -1,35 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Строки обзора: дашборд по месяцам/годам и бета-обзор с виджетом кешбэка. -->
+    <!-- Строки обзора: главный экран, дашборд по месяцам/годам (бета). -->
     <string name="income_title">Доходы</string>
     <string name="expense_title">Расходы</string>
     <string name="add_first_transaction">Добавьте первую транзакцию</string>
     <string name="no_transactions_short">Нет транзакций</string>
-    <string name="overview_beta_available_in">Доступно в %1$s</string>
-    <string name="overview_beta_available_per_day">Доступно на день</string>
-    <string name="overview_beta_toggle_mode">Переключить режим суммы</string>
     <string name="expenses_title">Расходы</string>
     <string name="recent_operations_title">Недавние операции</string>
     <string name="show_all">Все</string>
     <string name="tab_months">Месяцы</string>
     <string name="tab_years">Годы</string>
-    <string name="cashback_widget_empty">Настройте кешбэк</string>
-    <string name="cashback_widget_title">Категории кешбэка</string>
-    <string name="cashback_widget_range">%1$s – %2$s</string>
-    <string name="cashback_widget_summary">%1$s · %2$s · %3$s</string>
+
+    <!-- Главный экран -->
+    <string name="overview_profile">Профиль</string>
+    <string name="overview_available_in">Доступно в %1$s</string>
+    <string name="overview_available_per_day">Доступно сегодня</string>
+    <string name="overview_toggle_mode">Переключить режим суммы</string>
+    <string name="overview_tile_finance">Финансы</string>
+    <string name="overview_tile_goal">Цель</string>
+    <string name="overview_goals_empty">Нет целей</string>
+    <plurals name="overview_goals_count">
+        <item quantity="one">%d цель</item>
+        <item quantity="few">%d цели</item>
+        <item quantity="many">%d целей</item>
+        <item quantity="other">%d целей</item>
+    </plurals>
+    <string name="overview_tile_smart_spending">Умные траты</string>
+    <string name="overview_tile_smart_spending_empty">Пока нет операций</string>
+    <string name="overview_active_tasks">Активные задачи</string>
+    <plurals name="overview_tasks_in_progress">
+        <item quantity="one">%d задача в работе</item>
+        <item quantity="few">%d задачи в работе</item>
+        <item quantity="many">%d задач в работе</item>
+        <item quantity="other">%d задач в работе</item>
+    </plurals>
+    <string name="overview_tasks_empty">Задач пока нет</string>
+    <string name="overview_tasks_take_new">Задач нет, можно взять новые</string>
+    <string name="overview_upcoming_events">Ближайшие события</string>
+    <string name="overview_upcoming_events_subtitle">План на %1$s</string>
+
+    <!-- Виджет кешбэка -->
+    <string name="cashback_widget_empty">Добавьте категории, чтобы извлечь максимальную выгоду из кешбэков</string>
+    <string name="cashback_widget_title">Кешбек</string>
     <plurals name="transactions_count_percent">
         <item quantity="one">%d операция • %d%%</item>
         <item quantity="few">%d операции • %d%%</item>
         <item quantity="other">%d операций • %d%%</item>
-    </plurals>
-    <plurals name="cashback_widget_categories">
-        <item quantity="one">%d вариант</item>
-        <item quantity="few">%d варианта</item>
-        <item quantity="other">%d вариантов</item>
-    </plurals>
-    <plurals name="cashback_widget_banks">
-        <item quantity="one">%d банк</item>
-        <item quantity="few">%d банка</item>
-        <item quantity="other">%d банков</item>
     </plurals>
 </resources>

@@ -21,7 +21,7 @@ subprojects {
     }
 }
 
-// --- Границы модулей (правила: openspec/specs/module-boundaries/spec.md) ---
+// --- Границы модулей (правила: docs/architecture/module-boundaries.md) ---
 
 private val projectDependencyPattern = Regex("""project\(\s*"(:[\w:]+)"\s*\)""")
 
@@ -70,7 +70,7 @@ tasks.register("checkModuleBoundaries") {
         }
         if (violations.isNotEmpty()) {
             throw GradleException(
-                "Нарушены границы модулей (openspec/specs/module-boundaries):\n" +
+                "Нарушены границы модулей (docs/architecture/module-boundaries.md):\n" +
                     violations.joinToString("\n") { "  - $it" }
             )
         }

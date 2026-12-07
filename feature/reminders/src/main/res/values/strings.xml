@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="reminders_section_idle">Напоминать о записи операций</string>
-    <string name="reminders_section_idle_subtitle">Если операций не было дольше порога</string>
-    <string name="reminders_section_backup">Напоминать о бекапе</string>
-    <string name="reminders_section_backup_subtitle">Если с экспорта прошло дольше порога</string>
+    <string name="reminders_title">Уведомления</string>
+    <string name="reminders_subtitle">Напоминания о важных действиях</string>
+    <string name="reminders_row_idle">Записать историю операций</string>
+    <string name="reminders_row_backup">Сделать резервное копирование</string>
     <string name="reminders_channel_name">Напоминания</string>
     <string name="reminder_idle_title">Давно не было операций</string>
     <string name="reminder_idle_text">Не забудьте записать последние доходы и расходы</string>

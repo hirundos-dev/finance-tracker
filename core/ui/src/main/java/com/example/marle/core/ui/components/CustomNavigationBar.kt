@@ -9,6 +9,7 @@ import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.marle.core.ui.R
@@ -24,6 +25,7 @@ fun CustomNavigationBar(
     title: String?,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    titleAlpha: Float = 1f,
     leftIcon: @Composable (() -> Unit)? = null,
     leftAvatar: @Composable (() -> Unit)? = null,
     leftAction: () -> Unit = {},
@@ -37,6 +39,7 @@ fun CustomNavigationBar(
             // null — экран сам рисует крупный заголовок в контенте (см. History)
             if (title != null || subtitle != null) {
                 Column(
+                    modifier = Modifier.alpha(titleAlpha),
                     verticalArrangement = Arrangement.spacedBy(Spacing.xs)
                 ) {
                     if (title != null) {

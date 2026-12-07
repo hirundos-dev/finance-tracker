@@ -25,7 +25,8 @@ class XlsxReaderTest {
     )
     private val goal = Goal(
         id = 0, name = "Отпуск", keyword = "отпуск", targetAmountMinor = 20_000_000L,
-        iconName = "Flight", colorIndex = 1, initialAmountMinor = 8_500_000L
+        initialAmountMinor = 8_500_000L, deadlineEpochDay = 20_135L,
+        createdAtEpochDay = 20_000L
     )
 
     @Test
@@ -38,6 +39,29 @@ class XlsxReaderTest {
         data.categories shouldBe listOf(category)
         data.transactions shouldBe listOf(tricky)
         data.goals shouldBe listOf(goal)
+    }
+
+    @Test
+    fun `reads legacy goals sheet with visual columns and no deadline`() {
+        val goalsSheet = """<?xml version="1.0"?><worksheet xmlns="$ns"><sheetData>""" +
+            "<row r=\"1\">" +
+            inline("A1", "name") + inline("B1", "keyword") + inline("C1", "targetAmount") +
+            inline("D1", "iconName") + inline("E1", "colorIndex") + inline("F1", "initialAmount") +
+            "</row><row r=\"2\">" +
+            inline("A2", "Отпуск") + inline("B2", "отпуск") + "<c r=\"C2\"><v>200000</v></c>" +
+            inline("D2", "Flight") + "<c r=\"E2\"><v>1</v></c>" + "<c r=\"F2\"><v>85000</v></c>" +
+            "</row></sheetData></worksheet>"
+        val emptySheet = """<?xml version="1.0"?><worksheet xmlns="$ns"><sheetData/></worksheet>"""
+
+        val data = XlsxReader.read(packageXml(emptySheet, goalsSheet = goalsSheet))
+
+        data.goals shouldBe listOf(
+            Goal(
+                name = "Отпуск", keyword = "отпуск",
+                targetAmountMinor = 20_000_000L, initialAmountMinor = 8_500_000L,
+                deadlineEpochDay = null
+            )
+        )
     }
 
     @Test
@@ -177,7 +201,11 @@ class XlsxReaderTest {
     private fun inline(ref: String, text: String): String =
         "<c r=\"$ref\" t=\"inlineStr\"><is><t xml:space=\"preserve\">$text</t></is></c>"
 
-    private fun packageXml(transactionsSheet: String, shared: String? = null): ByteArray {
+    private fun packageXml(
+        transactionsSheet: String,
+        shared: String? = null,
+        goalsSheet: String? = null
+    ): ByteArray {
         val parts = linkedMapOf(
             "xl/workbook.xml" to
                 """<?xml version="1.0"?><workbook xmlns="$ns" xmlns:r="$rel"><sheets>""" +
@@ -193,6 +221,7 @@ class XlsxReaderTest {
             "xl/worksheets/sheet2.xml" to transactionsSheet
         )
         if (shared != null) parts["xl/sharedStrings.xml"] = shared
+        if (goalsSheet != null) parts["xl/worksheets/sheet3.xml"] = goalsSheet
         return XlsxTestFixtures.zip(parts)
     }
 }

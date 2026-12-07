@@ -1,11 +1,13 @@
 package com.example.marle.core.presentation
 
 import android.content.Context
+import android.net.Uri
 import app.cash.turbine.test
 import com.example.marle.data.Bank
 import com.example.marle.data.CashbackCategory
 import com.example.marle.data.CashbackEntryRow
 import com.example.marle.data.CashbackRepository
+import com.example.marle.data.VisualStore
 import com.example.marle.utils.CashbackPeriod
 import com.example.marle.core.common.EventHelper
 import com.example.marle.core.common.SnackbarType
@@ -14,6 +16,7 @@ import com.example.marle.utils.buildCashbackGroups
 import com.example.marle.utils.cashbackPeriod
 import io.kotest.matchers.shouldBe
 import io.mockk.CapturingSlot
+import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
@@ -39,6 +42,7 @@ class CashbackViewModelTest {
 
     private val groceries = CashbackCategory(id = 1, name = "Продукты", presetKey = "groceries")
     private val beauty = CashbackCategory(id = 2, name = "Красота", presetKey = "beauty")
+    private val allSpending = CashbackCategory(id = 3, name = "Все траты", presetKey = "all")
     private val vtb = Bank(id = 10, name = "ВТБ", presetKey = "vtb", logoKey = "logo_vtb")
     private val alfa = Bank(id = 11, name = "Альфа-Банк", presetKey = "alfa", logoKey = "logo_alfa")
 
@@ -51,6 +55,7 @@ class CashbackViewModelTest {
     )
 
     private lateinit var repository: CashbackRepository
+    private lateinit var visualStore: VisualStore
     private lateinit var context: Context
     private lateinit var eventHelper: EventHelper
     private lateinit var errorFlow: MutableSharedFlow<Unit>
@@ -62,13 +67,14 @@ class CashbackViewModelTest {
     fun setup() {
         Dispatchers.setMain(testDispatcher)
         repository = mockk(relaxed = true)
+        visualStore = mockk(relaxed = true)
         context = mockk(relaxed = true)
         every { context.getString(any()) } returns "stub"
         every { context.getString(any(), any()) } returns "stub"
         errorFlow = MutableSharedFlow()
         every { repository.onError } returns errorFlow
         every { repository.observeBanks() } returns flowOf(listOf(vtb, alfa))
-        every { repository.observeCategories() } returns flowOf(listOf(groceries, beauty))
+        every { repository.observeCategories() } returns flowOf(listOf(groceries, allSpending, beauty))
         every { repository.observeEntries(any(), any()) } answers {
             val year = firstArg<Int>()
             val month = secondArg<Int>()
@@ -76,7 +82,7 @@ class CashbackViewModelTest {
             flowOf(rowsFor(CashbackPeriod(year, month)))
         }
         eventHelper = EventHelper()
-        viewModel = CashbackViewModel(repository, context, eventHelper)
+        viewModel = CashbackViewModel(repository, context, eventHelper, visualStore)
     }
 
     @After
@@ -88,6 +94,13 @@ class CashbackViewModelTest {
         currentPeriod -> currentRows
         nextPeriod -> nextRows
         else -> emptyList()
+    }
+
+    @Test
+    fun `getCategory reads the category from repository`() = runTest {
+        coEvery { repository.getCategory(1L) } returns groceries
+
+        viewModel.getCategory(1L) shouldBe groceries
     }
 
     @Test
@@ -143,6 +156,14 @@ class CashbackViewModelTest {
     }
 
     @Test
+    fun `categories keeps all spending first`() = runTest {
+        viewModel.categories.test {
+            awaitItem()!!.first().presetKey shouldBe "all"
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun `saveEntries with an empty list clears the bank month`() = runTest {
         viewModel.saveEntries(bankId = 10L, entries = emptyList())
         val slot: CapturingSlot<List<com.example.marle.data.CashbackEntry>> = io.mockk.slot()
@@ -160,31 +181,194 @@ class CashbackViewModelTest {
     @Test
     fun `addCustomCategory ignores a blank name`() = runTest {
         viewModel.addCustomCategory("   ", iconName = "ShoppingCart", colorIndex = 2)
-        coVerify(exactly = 0) { repository.addCustomCategory(any(), any(), any()) }
+        coVerify(exactly = 0) { repository.addCustomCategory(any(), any(), any(), any()) }
     }
 
     @Test
     fun `addCustomCategory passes the icon and color to the repository`() = runTest {
         viewModel.addCustomCategory("Зоотовары", iconName = "Pets", colorIndex = 5)
-        coVerify { repository.addCustomCategory("Зоотовары", "Pets", 5) }
+        coVerify { repository.addCustomCategory("Зоотовары", "Pets", 5, "") }
+    }
+
+    @Test
+    fun `addCustomCategory saves the picked photo and passes its path`() = runTest {
+        val uri = mockk<Uri>()
+        coEvery { visualStore.save(uri) } returns "visuals/new.jpg"
+
+        viewModel.addCustomCategory("Зоотовары", iconName = "Pets", colorIndex = 5, imageUri = uri)
+
+        coVerify { repository.addCustomCategory("Зоотовары", "Pets", 5, "visuals/new.jpg") }
+    }
+
+    @Test
+    fun `addCustomCategory removes the saved photo when the category was not created`() = runTest {
+        val uri = mockk<Uri>()
+        coEvery { visualStore.save(uri) } returns "visuals/new.jpg"
+        coEvery { repository.addCustomCategory(any(), any(), any(), any()) } returns -1L
+
+        viewModel.addCustomCategory("Зоотовары", iconName = "Pets", colorIndex = 5, imageUri = uri)
+
+        coVerify { visualStore.delete("visuals/new.jpg") }
     }
 
     @Test
     fun `updateCategoryVisuals ignores a non-positive id`() = runTest {
         viewModel.updateCategoryVisuals(id = 0, iconName = "Pets", colorIndex = 5)
-        coVerify(exactly = 0) { repository.updateCategoryVisuals(any(), any(), any()) }
+        coVerify(exactly = 0) { repository.updateCategoryVisuals(any(), any(), any(), any()) }
     }
 
     @Test
     fun `updateCategoryVisuals passes the icon and color to the repository`() = runTest {
         viewModel.updateCategoryVisuals(id = 7, iconName = "Pets", colorIndex = 5)
-        coVerify { repository.updateCategoryVisuals(7, "Pets", 5) }
+        coVerify { repository.updateCategoryVisuals(7, "Pets", 5, "") }
+    }
+
+    @Test
+    fun `updateCategoryVisuals deletes the previous photo when a new one is saved`() = runTest {
+        val uri = mockk<Uri>()
+        coEvery { repository.getCategory(7) } returns
+            groceries.copy(id = 7, imagePath = "visuals/old.jpg")
+        coEvery { visualStore.save(uri) } returns "visuals/new.jpg"
+
+        viewModel.updateCategoryVisuals(7, "Pets", 5, imagePath = "", imageUri = uri)
+
+        coVerify { visualStore.delete("visuals/old.jpg") }
+        coVerify { repository.updateCategoryVisuals(7, "Pets", 5, "visuals/new.jpg") }
+    }
+
+    @Test
+    fun `updateCategoryVisuals with an icon clears the photo`() = runTest {
+        coEvery { repository.getCategory(7) } returns
+            groceries.copy(id = 7, imagePath = "visuals/old.jpg")
+
+        viewModel.updateCategoryVisuals(7, "Pets", 5, imagePath = "")
+
+        coVerify { visualStore.delete("visuals/old.jpg") }
+        coVerify { repository.updateCategoryVisuals(7, "Pets", 5, "") }
+    }
+
+    @Test
+    fun `updateCategoryVisuals keeps the old photo when the new one fails to save`() = runTest {
+        val uri = mockk<Uri>()
+        coEvery { repository.getCategory(7) } returns
+            groceries.copy(id = 7, imagePath = "visuals/old.jpg")
+        coEvery { visualStore.save(uri) } returns ""
+
+        viewModel.updateCategoryVisuals(7, "Pets", 5, imagePath = "", imageUri = uri)
+
+        coVerify(exactly = 0) { visualStore.delete(any()) }
+        coVerify { repository.updateCategoryVisuals(7, "Pets", 5, "visuals/old.jpg") }
+    }
+
+    @Test
+    fun `updateCategoryVisuals keeps old photo when database write fails`() = runTest {
+        coEvery { repository.getCategory(7) } returns
+            groceries.copy(id = 7, imagePath = "visuals/old.jpg")
+        coEvery { repository.updateCategoryVisuals(any(), any(), any(), any()) } throws RuntimeException("db")
+
+        viewModel.updateCategoryVisuals(7, "Pets", 5, imagePath = "")
+
+        coVerify(exactly = 0) { visualStore.delete(any()) }
     }
 
     @Test
     fun `addCustomBank passes the name and the selected color to the repository`() = runTest {
-        viewModel.addCustomBank(name = "Тинькофф", colorIndex = 3)
-        coVerify { repository.addCustomBank(name = "Тинькофф", colorIndex = 3) }
+        viewModel.addCustomBank(name = "Тинькофф", iconName = "", colorIndex = 3)
+        coVerify { repository.addCustomBank(name = "Тинькофф", iconName = "", colorIndex = 3, imagePath = "") }
+    }
+
+    @Test
+    fun `addCustomBank saves the picked photo and passes its path`() = runTest {
+        val uri = mockk<Uri>()
+        coEvery { visualStore.save(uri) } returns "visuals/bank.jpg"
+
+        viewModel.addCustomBank("Тинькофф", "Wallet", 3, uri)
+
+        coVerify { repository.addCustomBank("Тинькофф", "Wallet", 3, "visuals/bank.jpg") }
+    }
+
+    @Test
+    fun `addCustomBank removes the saved photo when the bank was not created`() = runTest {
+        val uri = mockk<Uri>()
+        coEvery { visualStore.save(uri) } returns "visuals/bank.jpg"
+        coEvery { repository.addCustomBank(any(), any(), any(), any()) } returns -1L
+
+        viewModel.addCustomBank("Тинькофф", "", 3, uri)
+
+        coVerify { visualStore.delete("visuals/bank.jpg") }
+    }
+
+    @Test
+    fun `updateBankVisuals deletes the previous photo when a new one is saved`() = runTest {
+        val uri = mockk<Uri>()
+        coEvery { repository.getBank(10) } returns vtb.copy(imagePath = "visuals/old.jpg")
+        coEvery { visualStore.save(uri) } returns "visuals/new.jpg"
+
+        viewModel.updateBankVisuals(10, "Wallet", 2, imageUri = uri)
+
+        coVerify { visualStore.delete("visuals/old.jpg") }
+        coVerify { repository.updateBankVisuals(10, "Wallet", 2, "visuals/new.jpg") }
+    }
+
+    @Test
+    fun `updateBankVisuals keeps old photo when database write fails`() = runTest {
+        coEvery { repository.getBank(10) } returns vtb.copy(imagePath = "visuals/old.jpg")
+        coEvery { repository.updateBankVisuals(any(), any(), any(), any()) } throws RuntimeException("db")
+
+        viewModel.updateBankVisuals(10, "Wallet", 2, imagePath = "")
+
+        coVerify(exactly = 0) { visualStore.delete(any()) }
+    }
+
+    @Test
+    fun `deleteBank deletes the bank photo file`() = runTest {
+        coEvery { repository.getBank(10) } returns vtb.copy(imagePath = "visuals/bank.jpg")
+
+        viewModel.deleteBank(10)
+
+        coVerify { repository.deleteBank(10) }
+        coVerify { visualStore.delete("visuals/bank.jpg") }
+    }
+
+    @Test
+    fun `deleteCategory deletes the category photo file`() = runTest {
+        coEvery { repository.getCategory(1) } returns groceries.copy(imagePath = "visuals/cat.jpg")
+
+        viewModel.deleteCategory(1)
+
+        coVerify { repository.deleteCategory(1) }
+        coVerify { visualStore.delete("visuals/cat.jpg") }
+    }
+
+    @Test
+    fun `updateCategory renames preset and keeps preset key`() = runTest {
+        viewModel.updateCategory(groceries.copy(name = "Продукты 2")) shouldBe true
+        coVerify {
+            repository.updateCategory(
+                id = 1L, name = "Продукты 2", isCustom = true,
+                iconName = any(), colorIndex = any(), imagePath = any()
+            )
+        }
+    }
+
+    @Test
+    fun `updateCategory keeps old photo when database write fails`() = runTest {
+        coEvery { repository.getCategory(1) } returns groceries.copy(imagePath = "visuals/old.jpg")
+        coEvery { repository.updateCategory(any(), any(), any(), any(), any(), any()) } throws RuntimeException("db")
+
+        viewModel.updateCategory(groceries.copy(name = "Продукты 2"), clearImage = true) shouldBe false
+
+        coVerify(exactly = 0) { visualStore.delete(any()) }
+    }
+
+    @Test
+    fun `updateCategory rejects duplicate name`() = runTest {
+        viewModel.categories.test {
+            awaitItem()
+            viewModel.updateCategory(groceries.copy(name = "Красота")) shouldBe false
+            coVerify(exactly = 0) { repository.updateCategory(any(), any(), any(), any(), any(), any()) }
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 
     @Test

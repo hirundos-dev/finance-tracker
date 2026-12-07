@@ -9,5 +9,5 @@
 -dontwarn dagger.hilt.**
 
 # Room-домен: entity/DAO/репозитории. Правило широкое; сужение — отдельная задача
-# (см. docs/backlog.md 12.17: первый release-прогон состоялся 2026-10-29).
+# (см. docs/archive/backlog-done.md, 12.17: первый release-прогон состоялся 2026-10-29).
 -keep class com.example.marle.data.** { *; }

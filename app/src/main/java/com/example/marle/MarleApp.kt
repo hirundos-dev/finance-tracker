@@ -8,6 +8,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.marle.core.ui.components.AppSnackbarHost
+import com.example.marle.core.ui.components.clearFocusOnOutsideTap
 import com.example.marle.core.ui.components.MainNavigationBar
 import com.example.marle.core.ui.components.PrivacyHintDialog
 import com.example.marle.navigation.MarleNavGraph
@@ -20,6 +21,8 @@ import com.example.marle.core.presentation.CashbackViewModel
 import com.example.marle.core.presentation.CategoriesViewModel
 import com.example.marle.core.presentation.FinanceViewModel
 import com.example.marle.core.presentation.GoalsViewModel
+import com.example.marle.core.presentation.MerchantViewModel
+import com.example.marle.core.presentation.TasksViewModel
 import com.example.marle.feature.settings.SettingsViewModel
 import com.example.marle.core.ui.haptics.Haptics
 import com.example.marle.core.common.FaceDownToggleGate
@@ -32,6 +35,8 @@ fun MarleApp(
     backupViewModel: BackupViewModel,
     settingsViewModel: SettingsViewModel,
     cashbackViewModel: CashbackViewModel,
+    merchantViewModel: MerchantViewModel,
+    tasksViewModel: TasksViewModel,
     eventHelper: EventHelper
 ) {
     val navController = rememberNavController()
@@ -80,7 +85,7 @@ fun MarleApp(
             }
         }
     ) { padding ->
-        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+        Box(modifier = Modifier.fillMaxSize().padding(padding).clearFocusOnOutsideTap()) {
             MarleNavGraph(
                 navController = navController,
                 viewModel = viewModel,
@@ -88,7 +93,9 @@ fun MarleApp(
                 goalsViewModel = goalsViewModel,
                 backupViewModel = backupViewModel,
                 settingsViewModel = settingsViewModel,
-                cashbackViewModel = cashbackViewModel
+                cashbackViewModel = cashbackViewModel,
+                merchantViewModel = merchantViewModel,
+                tasksViewModel = tasksViewModel
             )
 
             AppSnackbarHost(

@@ -24,8 +24,14 @@ local.properties
 /data/
 
 # Рабочая папка superpowers sdd (леджер/отчёты задач): в git не ведём.
-# `.superpowers/audit/*` — evidence, на него ссылаются backlog.md и docs/audit/, он отслеживается.
 /.superpowers/sdd/
+
+# Архив процессных артефактов (планы/спеки superpowers): остаётся на диске
+# для поиска контекста, в git не ведётся. История коммитов их сохраняет.
+/.superpowers/archive/
+
+# Настройки Obsidian-хранилища (vault = корень репозитория): локальное состояние редактора.
+/.obsidian/
 
 # Локальный индекс codegraph (MCP): строится командой `codegraph init`, в git не нужен.
 /.codegraph/
@@ -33,3 +39,6 @@ local.properties
 # Артефакты сборки модулей (мультимодульная структура): /build покрывает только корень.
 /core/*/build/
 /feature/*/build/
+
+# Логи Kotlin daemon (локальные): в git не нужны.
+/.kotlin/

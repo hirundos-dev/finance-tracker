@@ -21,5 +21,9 @@ data class Bank(
     val presetKey: String = "",
     val colorIndex: Int = 0,
     val logoKey: String = "",
-    val isCustom: Boolean = false
+    val isCustom: Boolean = false,
+    /** Относительный путь к фото в `filesDir`, пустая строка — фото нет. */
+    val imagePath: String = "",
+    /** Имя иконки из `availableIcons`, пустая строка — иконка не выбрана. */
+    val iconName: String = ""
 )
