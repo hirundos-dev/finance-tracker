@@ -1,3 +1,14 @@
+### 2026-12-07 — docs: вернуть компоненты в дизайн-систему
+
+| | |
+|---|---|
+| 🔍 Root Cause | После разделения `docs/design-system` и `docs/ui` каталог компонентов оказался в UI, хотя компонент — часть дизайн-системы; экран `OverviewScreen` при этом лежал среди компонентов. |
+| 🔧 Fix | `docs/ui/components/*` → `docs/design-system/components/`; `overview-screen.md` → `docs/ui/screens/overview.md`. Обновлены README дизайн-системы и UI, `AGENTS.md`, ссылки. |
+| 📡 Blast Zone | Только документация: `docs/design-system/`, `docs/ui/`, `AGENTS.md`. Код, Gradle и БД не тронуты. |
+| 🧪 Проверки | Обход Markdown: 0 битых относительных ссылок. `git grep ui/components` — только пути кода в ADR/backlog, не доки. |
+| ⚠️ Risks | Содержимое компонентных спек не переписано — менялись пути и шапки. |
+| ✅ How to Verify | 1) `docs/design-system/components/` — 7 файлов. 2) `docs/ui/` — `README.md`, `screens/overview.md`, `screens/goals/`. 3) Ссылки из `AGENTS.md` и README открываются. |
+
 ### 2026-12-03 — chore: почистить MCP и плагины OpenCode
 
 | | |

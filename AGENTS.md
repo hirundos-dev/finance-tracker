@@ -10,8 +10,8 @@
 | Архитектура и решения (ADR) | `adr/` — индекс `adr/README.md`, основное `adr/0001-architecture-mvvm-udf.md` |
 | Карта архитектуры: слои, модули, инварианты, конвенции | `docs/architecture.md` — границы модулей в `docs/architecture/module-boundaries.md` |
 | Что строим и зачем (продукт и фичи) | `docs/prd/` — `product.md` + `app/*.md`, шаблон `_template.md` |
-| Дизайн-система: токены, правила, паттерны (универсальные) | `docs/design-system/README.md` |
-| UI приложения: компоненты и экраны конкретных фич | `docs/ui/README.md` |
+| Дизайн-система: токены, компоненты, правила, паттерны | `docs/design-system/README.md` |
+| UI приложения: экраны конкретных фич | `docs/ui/README.md` |
 | Лог изменений — читать в начале сессии | `docs/history.md` (текущий месяц), архив — `docs/archive/history-*.md` |
 | Открытые пункты, идеи и техдолг (включая security-находки) | `docs/backlog.md` — закрытые пункты в `docs/archive/backlog-done.md` |
 | Протокол любой правки кода | `docs/safe-fix.md` |

@@ -1,7 +1,8 @@
 # OverviewScreen — главный экран
 
 Композиция главного экрана (Figma «Главный экран», `7081:37377`). Сам экран
-не рисует примитивы, а собирает компоненты каталога в порядке макета.
+не рисует примитивы, а собирает компоненты [каталога](../../design-system/components/README.md)
+в порядке макета.
 
 Файл: `feature/overview/src/main/java/com/example/marle/feature/overview/OverviewScreen.kt`
 
