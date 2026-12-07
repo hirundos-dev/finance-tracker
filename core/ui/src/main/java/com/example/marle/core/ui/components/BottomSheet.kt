@@ -139,17 +139,20 @@ fun UniversalBottomSheet(
                 val contentModifier = Modifier
                     .fillMaxWidth()
                     .then(if (fillMaxHeight) Modifier.fillMaxHeight() else Modifier)
-                    .padding(start = Spacing.md, end = Spacing.md, bottom = Spacing.md)
+                    .padding(start = Spacing.md, end = Spacing.md, bottom = Spacing.lg)
 
-                if (isScrollable) {
-                    Column(
-                        modifier = contentModifier.verticalScroll(rememberScrollState())
-                    ) {
-                        content()
-                    }
-                } else {
-                    Column(modifier = contentModifier) {
-                        content()
+                // В шторке нижний отступ уже задан контентом: гасим собственный отступ ButtonBar.
+                CompositionLocalProvider(LocalButtonBarBottomPadding provides 0.dp) {
+                    if (isScrollable) {
+                        Column(
+                            modifier = contentModifier.verticalScroll(rememberScrollState())
+                        ) {
+                            content()
+                        }
+                    } else {
+                        Column(modifier = contentModifier) {
+                            content()
+                        }
                     }
                 }
             }

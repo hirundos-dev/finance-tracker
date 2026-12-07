@@ -1,3 +1,14 @@
+### 2026-12-07 — fix: поправить компоненты по бэклогу
+
+| | |
+|---|---|
+| 🔍 Root Cause | `CategoryAvatar` был круглым вместо r16; контент шторки имел нижний отступ 16 вместо 24, а `ButtonBar` добавлял ещё 8 и в полноэкранных `Scaffold`; у `Checkbox` не было error-состояния; `SegmentedControl` делил ширину поровну, игнорировал gap 14 и padding 12. |
+| 🔧 Fix | Аватары — `RoundedCornerShape(Radius.lg)`; шторка — `bottom = Spacing.lg` + `LocalButtonBarBottomPadding = 0.dp` внутри, `ButtonBar` берёт отступ из CompositionLocal (по умолчанию 8); `Checkbox` получил `error: Boolean = false` и приоритет `disabled → error → selected`; `SegmentedControl` считает ширины через `TextMeasurer`, gap 14, padding 12. |
+| 📡 Blast Zone | `core/ui`: `CategoryAvatar`, `BottomSheet`, `ButtonBar`, `Checkbox`, `SegmentedControl`. Вызовы `ButtonBar` в шторках и `Scaffold` (`AddCashbackScreen`, `CategoriesScreen`); сегменты в кешбэке, дашборде и задачах. Логика и БД не тронуты. |
+| 🧪 Проверки | `git diff --check` чисто; `CircleShape` и `segmentWidthPx` в изменённых файлах отсутствуют; все вызовы сегментов текстовые; импорты сверены. Компиляция недоступна: JDK сломан. |
+| ⚠️ Risks | `SegmentedControl` — самый рискованный: `TextMeasurer` и новые веса не проверены компилятором/эмулятором; возможны округления и сдвиг индикатора. Визуальный прогон шторки и чекбокса не выполнен. |
+| ✅ How to Verify | 1) Шторка с футером: снизу 24, кнопки не задвоены. 2) Полноэкранный `ButtonBar` — прежние 8. 3) Аватар — скругление 16. 4) `Checkbox(error = true)` — красная рамка. 5) Сегменты: ширины по тексту, иконка→текст 14. |
+
 ### 2026-12-07 — fix: выровнять strong-типографику с Figma
 
 | | |

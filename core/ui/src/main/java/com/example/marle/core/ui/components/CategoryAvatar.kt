@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -17,6 +17,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.data.CashbackCategory
 import com.example.marle.core.ui.cashbackCategoryColorsOf
 import com.example.marle.core.ui.cashbackCategoryIcon
@@ -33,7 +34,7 @@ internal fun resolveCategoryImageRes(
 ): Int? = if (imagePath.isNotEmpty()) null else imageRes ?: matchedLogoRes
 
 /**
- * Кружок категории кешбэка: фото, иначе иконка на цветном фоне.
+ * Плашка категории кешбэка: фото, иначе иконка на цветном фоне.
  * Не кнопка — нажимается карточка целиком, поэтому ни ripple, ни тач-таргета здесь нет.
  */
 @Composable
@@ -57,7 +58,7 @@ fun CategoryAvatar(
     )
 }
 
-/** Ядро кружка: без данных о категории, чтобы переиспользовать в превью и тестах. */
+/** Ядро плашки: без данных о категории, чтобы переиспользовать в превью и тестах. */
 @Composable
 fun CategoryAvatar(
     icon: ImageVector,
@@ -75,7 +76,7 @@ fun CategoryAvatar(
             background = background,
             size = size,
             modifier = modifier,
-            shape = CircleShape,
+            shape = RoundedCornerShape(Radius.lg),
             imageRes = imageRes
         )
         return
@@ -83,11 +84,11 @@ fun CategoryAvatar(
     Box(
         modifier = modifier
             .size(size)
-            .clip(CircleShape)
+            .clip(RoundedCornerShape(Radius.lg))
             .background(background),
         contentAlignment = Alignment.Center
     ) {
-        // Иконка 24dp внутри кружка 40dp — отступ 8dp, как в макете.
+        // Иконка 24dp внутри плашки 40dp — отступ 8dp, как в макете.
         Icon(
             imageVector = icon,
             contentDescription = null,
@@ -98,7 +99,7 @@ fun CategoryAvatar(
 }
 
 /**
- * Стопка кружков категорий с нахлёстом и бейджем «+N» при переполнении.
+ * Стопка плашек категорий с нахлёстом и бейджем «+N» при переполнении.
  * Нахлёст и ширина считаются так же, как у стопки банков: `n × size − (n−1) × overlap`.
  *
  * [maxSlots] — сколько кружков помещается в ряд **вместе с бейджем**. Если всё

@@ -41,7 +41,8 @@ fun Checkbox(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     label: String? = null,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    error: Boolean = false
 ) {
     val haptics = LocalHaptics.current
     val backgroundColor by animateColorAsState(
@@ -57,6 +58,7 @@ fun Checkbox(
     val borderColor by animateColorAsState(
         targetValue = when {
             !enabled -> FinanceTheme.colors.outlineDefault
+            error -> FinanceTheme.colors.errorHard
             selected -> FinanceTheme.colors.brandDefault
             else -> FinanceTheme.colors.outlineDefault
         },
