@@ -1086,3 +1086,53 @@
 **Fix:** добавлен флаг `isForegrounded` как единственный источник истины. `registerSensor()` возвращается при `!isForegrounded`; `onAppBackgrounded` сбрасывает флаг и отменяет регистрацию, `onAppForegrounded` восстанавливает её по текущему значению настройки. Оба пути (настройка и lifecycle) проходят один гейт. +2 теста с mocked `SensorManager`: включение в фоне не регистрирует, уход в фон отменяет регистрацию. Mutation check: без гейта первый тест падает (registerListener вызван 1 раз вместо 0).
 
 ---
+
+## 22. Быстрые фиксы дизайн-системы (2026-12-07)
+
+**14.2 `caption_strong` — Medium вместо SemiBold**
+**Status:** done (2026-12-07)
+**Сделано:** `caption_strong` переведён на `FontWeight.SemiBold` 12/16 — как Figma `caption1-strong`. Правка глобальная, по всему набору токенов: все бейджи и мелкие подписи получили новый вес одновременно.
+
+---
+
+**14.4 `CategoryAvatar`: круг вместо r16**
+**Status:** done (2026-12-07)
+**Сделано:** `CircleShape` заменён на `RoundedCornerShape(Radius.lg)` в обеих ветках `CategoryAvatar` (фото и иконка). `CategoryChipRow` из описания пункта в коде отсутствует — правка не потребовалась. Нахлёсты аватаров не изменились: ряд раскладывается по фиксированным 40×40 боксам, скругление геометрию не трогает.
+
+---
+
+**15.3 Content bottom 16 вместо 24**
+**Status:** done (2026-12-07)
+**Сделано:** контент `UniversalBottomSheet` получил `bottom = Spacing.lg` (24). Чтобы не задвоить отступ, `ButtonBar` берёт нижний паддинг из `LocalButtonBarBottomPadding` (по умолчанию `Spacing.sm`), а шторка провайдит `0.dp`: сумма та же 24, полноэкранные бары (`AddCashbackScreen`, `CategoriesScreen`) сохранили прежние 8.
+
+---
+
+**17.1 `error`-вариант `checkbox` не воспроизведён**
+**Status:** done (2026-12-07)
+**Сделано:** в `Checkbox` добавлен `error: Boolean = false`; ветка рамки — `errorHard` (`support/error/hard`), приоритет `disabled → error → selected → default`, то есть disabled сильнее ошибки. Ни один существующий вызов не меняется: параметр по умолчанию `false`. Включать на форме, где выбор обязателен.
+
+---
+
+**19.1 Подпись чипа: `label2_strong` вместо 14/20 SemiBold**
+**Status:** done (2026-12-07)
+**Сделано:** решено, что `strong` = SemiBold: `label1_strong` (16/24) и `label2_strong` (14/20) переведены на `SemiBold`. `WizardChip` использует `label2_strong`, поэтому подпись чипа совпала с макетом без правки самого чипа.
+
+---
+
+**19.2 `SegmentedControl`: равные доли и зазор «иконка → подпись»**
+**Status:** done (2026-12-07)
+**Сделано:** ширины сегментов считаются по контенту через `rememberTextMeasurer` (подпись в `h6` + иконка 16 + зазор 14 + паддинг 24), веса раздаются `weight(...)`, индикатор двигается по сумме весов предыдущих сегментов. Зазор «иконка → подпись» — 14, горизонтальный паддинг — `Spacing.ms` (12). Анимация индикатора (`animateDpAsState`) и guard `selectedEnabled` сохранены.
+
+---
+
+**20.1 Неиспользуемые строки сводки**
+**Status:** done (2026-12-07)
+**Сделано:** из `feature/overview/src/main/res/values/strings.xml` и `values-en/strings.xml` удалены `cashback_widget_range`, `cashback_widget_summary` и plurals `cashback_widget_categories` / `cashback_widget_banks`. `cashback_widget_empty`, `cashback_widget_title` и `transactions_count_percent` остались.
+
+---
+
+**20.2 `buildCashbackSummary` / `CashbackSummary` без потребителя**
+**Status:** done (2026-12-07)
+**Сделано:** удалены data class, функция и три юнит-теста в `CashbackCalcTest`. `parsePercentInput` и остальная арифметика кешбэка не тронуты; проверка — `git grep buildCashbackSummary` пуст.
+
+---
