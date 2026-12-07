@@ -24,6 +24,7 @@
             <option value="$PROJECT_DIR$/feature/overview" />
             <option value="$PROJECT_DIR$/feature/reminders" />
             <option value="$PROJECT_DIR$/feature/settings" />
+            <option value="$PROJECT_DIR$/feature/tasks" />
             <option value="$PROJECT_DIR$/feature/transactions" />
           </set>
         </option>
