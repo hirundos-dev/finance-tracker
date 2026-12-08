@@ -1,3 +1,14 @@
+### 2026-12-08 — chore: починить окружение сборки (JDK 21)
+
+| | |
+|---|---|
+| 🔍 Root Cause | `JAVA_HOME` пуст, у JBR из Android Studio нет `lib/jvm.cfg`, отдельного JDK в системе нет — `./gradlew` не запускался, поэтому фиксы дизайн-системы от 2026-12-07 ушли в коммиты без компиляции и прогона тестов. |
+| 🔧 Fix | Установлен Eclipse Temurin JDK 21.0.13.1 в `%LOCALAPPDATA%\jdks\temurin-21` (winget не работал — дистрибутив скачан с `api.adoptium.net`); `JAVA_HOME` и `bin` в `PATH` прописаны на уровне пользователя. |
+| 📡 Blast Zone | Только локальное окружение: код, Gradle-конфиги и БД не тронуты. `gradlew --version` → Gradle 9.7.1, Launcher JVM 21.0.13.1. |
+| 🧪 Проверки | `compileDebugKotlin testDebugUnitTest checkModuleBoundaries` — BUILD SUCCESSFUL: 799 тестов, 0 падений, 0 ошибок. Отдельно пересобраны `:core:ui` и `:core:designsystem` — `SegmentedControl`, strong-токены, `Checkbox`, `UniversalBottomSheet` компилируются (впервые проверены компилятором). |
+| ⚠️ Risks | Настройки применены к профилю пользователя — Android Studio подхватит их после перезапуска. 27 предупреждений компилятора в тестах (`USELESS_CAST`, лишние `!!`) были и до этой правки. |
+| ✅ How to Verify | `./gradlew testDebugUnitTest` проходит без ручной установки `JAVA_HOME`. |
+
 ### 2026-12-08 — refactor: удалить мёртвый компонент `Bar`
 
 | | |
