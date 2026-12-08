@@ -1,3 +1,14 @@
+### 2026-12-08 — refactor: удалить мёртвый компонент `Bar`
+
+| | |
+|---|---|
+| 🔍 Root Cause | `core/ui/.../components/Bar.kt` не имел ни одного вызова: `git grep -I '\bBar('` находил только собственное объявление; контейнеры чипов давно перешли на `ChipsBar`, `BarCloud` используется в `AddCashbackScreen`. |
+| 🔧 Fix | Файл удалён; из `History.kt` убраны два мёртвых импорта — `Bar` и `BarCloud`. `ChipsBar` и `BarCloud` не тронуты. |
+| 📡 Blast Zone | `:core:ui`, `:feature:transactions`. `Bar` не экспортировался в документацию дизайн-системы и не упоминался на экранах. |
+| 🧪 Проверки | `:core:ui:compileDebugKotlin`, `:feature:transactions:compileDebugKotlin`, `:feature:cashback:compileDebugKotlin` — BUILD SUCCESSFUL. |
+| ⚠️ Risks | None identified. |
+| ✅ How to Verify | `git grep -I '\bBar('` — пусто; экраны `History` и `AddCashbackScreen` собираются. |
+
 ### 2026-12-07 — docs: сжать спеку целей в один файл
 
 | | |

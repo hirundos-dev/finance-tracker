@@ -1136,3 +1136,10 @@
 **Сделано:** удалены data class, функция и три юнит-теста в `CashbackCalcTest`. `parsePercentInput` и остальная арифметика кешбэка не тронуты; проверка — `git grep buildCashbackSummary` пуст.
 
 ---
+
+## 23. Удалён мёртвый `Bar` (2026-12-08)
+
+**14.5 `Bar` остался без вызовов**
+**Status:** done (2026-12-08)
+**Сделано:** `core/ui/.../components/Bar.kt` удалён (`git grep -I '\bBar('` находил только собственное объявление). `BarCloud`/`ChipsBar` не тронуты: `ChipsBar` остаётся единственным контейнером чипов (`History`, пресеты периода), `BarCloud` — в `AddCashbackScreen`. Заодно из `History.kt` убраны два мёртвых импорта — `Bar` и `BarCloud`. Проверки: `:core:ui:compileDebugKotlin`, `:feature:transactions:compileDebugKotlin`, `:feature:cashback:compileDebugKotlin` — BUILD SUCCESSFUL.
+

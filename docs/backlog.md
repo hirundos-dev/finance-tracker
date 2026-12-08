@@ -151,7 +151,6 @@ edge-to-edge (`WindowCompat.setDecorFitsSystemWindows(window, false)`), а `Butt
 | 11.17 | Прогресс цели: только точное равенство note==keyword | declined | продуктовое решение 2026-09-14: exact match оставлен. |
 | 11.36 | `header`-слот у `ModalBottomSheet` | deferred | триггер: стабильная material3 ≥1.5.0 (в 1.4.0 / BOM 2026.09.00 слота нет). |
 | 14.1 | `Chip`: вариант `iconOnly` | deferred | нет экрана, где чип без подписи; API без вызова — мёртвый код. |
-| 14.5 | `Bar` остался без вызовов | deferred | удалить `Bar.kt`, если через релиз вызовов не появится; либо свести `Bar`/`BarCloud` к `ChipsBar`. |
 | 15.1 | `brand/on-brand` в заголовке шторки невидим в тёмной теме | deferred | нужна правка макета: слой перепривязать на `elements/default`; код уже на `textDefault`. |
 | 15.2 | Футер и `overlay` не вынесены в API шторки | wontfix | футер — `ButtonBar` в контенте, затемнение — scrim Material3; геометрия совпадает. |
 | 15.4 | Отступ иконки в `header-h*` | deferred | нужен свой touch target 32 dp вместо `IconButton` 48 dp. |
