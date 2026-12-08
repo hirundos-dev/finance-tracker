@@ -142,7 +142,11 @@ fun UniversalBottomSheet(
                     .padding(start = Spacing.md, end = Spacing.md, bottom = Spacing.lg)
 
                 // В шторке нижний отступ уже задан контентом: гасим собственный отступ ButtonBar.
-                CompositionLocalProvider(LocalButtonBarBottomPadding provides 0.dp) {
+                // Системный инсет навигации тоже уже применил ModalBottomSheet.
+                CompositionLocalProvider(
+                    LocalButtonBarBottomPadding provides 0.dp,
+                    LocalButtonBarAppliesNavigationInset provides false
+                ) {
                     if (isScrollable) {
                         Column(
                             modifier = contentModifier.verticalScroll(rememberScrollState())

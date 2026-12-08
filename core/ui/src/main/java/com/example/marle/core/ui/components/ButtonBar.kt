@@ -23,6 +23,12 @@ enum class BarOrientation { VERTICAL, HORIZONTAL }
 /** Нижний отступ бара: в шторке его гасит собственный padding контента. */
 val LocalButtonBarBottomPadding = staticCompositionLocalOf { Spacing.sm }
 
+/**
+ * Системный жест-бар бар учитывает сам (Figma `buttonBar` → слой `navigation-bar`).
+ * В [UniversalBottomSheet] инсет уже применил `ModalBottomSheet`, иначе отступ удвоится.
+ */
+val LocalButtonBarAppliesNavigationInset = staticCompositionLocalOf { true }
+
 @Composable
 fun ButtonBar(
     modifier: Modifier = Modifier,
@@ -37,6 +43,8 @@ fun ButtonBar(
         BarBackground.OPAQUE -> FinanceTheme.colors.backgroundSurface01
     }
     val bgMod = if (bgColor != Color.Transparent) Modifier.background(bgColor) else Modifier
+    val navInsetMod =
+        if (LocalButtonBarAppliesNavigationInset.current) Modifier.navigationBarsPadding() else Modifier
 
     when (orientation) {
         BarOrientation.VERTICAL -> {
@@ -44,6 +52,8 @@ fun ButtonBar(
                 modifier = modifier
                     .fillMaxWidth()
                     .then(bgMod)
+                    // Системный жест-бар: контент бар не должен заезжать под него.
+                    .then(navInsetMod)
                     // Figma `buttonBar` → `wrapperContent` 8 сверху/снизу + `fsu.buttonGroup`
                     // 16 по горизонтали; зазор между кнопками — 8.
                     .padding(
@@ -65,6 +75,7 @@ fun ButtonBar(
                 modifier = modifier
                     .fillMaxWidth()
                     .then(bgMod)
+                    .then(navInsetMod)
                     .padding(
                         start = Spacing.md,
                         end = Spacing.md,
