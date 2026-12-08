@@ -22,6 +22,16 @@ import com.example.marle.core.designsystem.tokens.Spacing
 import kotlinx.coroutines.launch
 
 /**
+ * Шторка на всю высоту обязана открываться сразу полностью: на якоре
+ * `PartiallyExpanded` видна только половина контента, поэтому нижний
+ * [ButtonBar] оказывается за границей экрана.
+ */
+internal fun sheetSkipsPartialExpansion(
+    skipPartiallyExpanded: Boolean,
+    fillMaxHeight: Boolean
+): Boolean = skipPartiallyExpanded || fillMaxHeight
+
+/**
  * Универсальная модальная нижняя шторка (ModalBottomSheet).
  *
  * @param isOpen управляет видимостью шторки. Изменение с `true` на `false` извне
@@ -35,7 +45,10 @@ import kotlinx.coroutines.launch
  *   `isScrollable = false`, если нужен вес.
  * @param fillMaxHeight заставляет контент заполнить высоту шторки. Внутри
  *   [ModalBottomSheet] применять осторожно: максимум ограничения шторки может
- *   не совпадать с высотой экрана.
+ *   не совпадать с высотой экрана. Шторка на всю высоту не имеет смысла
+ *   в полураскрытом состоянии (якорь `PartiallyExpanded` оставляет видимой
+ *   половину контента, и нижние кнопки уезжают за границу экрана), поэтому
+ *   при `true` полураскрытие отключается принудительно.
  * @param title опциональный заголовок. При `null` отображается только драг-хэндл.
  * @param content содержимое шторки. Receiver — [ColumnScope].
  */
@@ -53,7 +66,7 @@ fun UniversalBottomSheet(
 ) {
     val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = skipPartiallyExpanded
+        skipPartiallyExpanded = sheetSkipsPartialExpansion(skipPartiallyExpanded, fillMaxHeight)
     )
 
     // Анимированное скрытие + вызов onDismiss после завершения анимации.

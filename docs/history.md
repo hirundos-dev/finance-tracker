@@ -1,3 +1,14 @@
+### 2026-12-08 — fix: шторки на всю высоту открываются полностью (регрессия 16.3)
+
+| | |
+|---|---|
+| 🔍 Root Cause | `UniversalBottomSheet` по умолчанию открывается на якоре `PartiallyExpanded` (`skipPartiallyExpanded = false`), а при `fillMaxHeight = true` контент занимает всю высоту. В итоге видна ровно половина шторки: календарь обрезан на 20-м числе, `ButtonBar` с «Применить» / «Отмена» за границей экрана. `uiautomator` подтвердил: верх шторки на `y=1212` = 2424/2. |
+| 🔧 Fix | `BottomSheet.kt`: `rememberModalBottomSheetState(skipPartiallyExpanded = sheetSkipsPartialExpansion(skip, fillMaxHeight))`, функция `internal` — `skip || fillMaxHeight`. Вызовы не менялись: `AddGoalScreen`, `EditGoalScreen`, `EditTransactionScreen` передают `fillMaxHeight = true` и получили раскрытие автоматически. |
+| 📡 Blast Zone | `UniversalBottomSheet` (12 вызовов). Шторки без `fillMaxHeight` работают как раньше — проверено юнит-тестом, `History` (период) и `TaskFormScreen` уже передавали `skipPartiallyExpanded = true` и не меняются. Заодно снята неверная гипотеза из бэклога: `TaskFormScreen` кнопки не терял. |
+| 🧪 Проверки | Новый `core/ui/src/test/.../BottomSheetPartialExpansionTest.kt`; `testDebugUnitTest checkModuleBoundaries` — BUILD SUCCESSFUL; `:app:installDebug`; на Pixel_10 шторка «Срок» в «Новая цель» раскрыта полностью — видны 28–31 и обе кнопки. |
+| ⚠️ Risks | Compose-instrumented тесты в `:core:ui` на образе Android 17 падают все (28/28) с `NoSuchMethodException: InputManager.getInstance` (Espresso vs API 37) — визуальную проверку делал только на устройстве. Под кнопками остаётся пустая область ~200 dp: контент короче шторки, прижимать ли бар к низу — решение по макету. |
+| ✅ How to Verify | Открыть «Новая цель» → «Установить срок»: шторка на весь экран, кнопки «Применить» / «Отмена» видны и нажимаются. |
+
 ### 2026-12-08 — fix: `ButtonBar` не заезжает под системный жест
 
 | | |

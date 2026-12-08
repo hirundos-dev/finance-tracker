@@ -1154,3 +1154,16 @@
 **12.32 Дрейф триггеров и бэкфилл FTS**
 **Status:** closed — не воспроизводится
 **Решение:** обе половины пункта уже покрыты кодом. `MIGRATION_6_7` создаёт те же четыре триггера `room_fts_content_sync_transactions_fts_*` (тела совпадают с DDL Room из экспортированной схемы), а `MIGRATION_15_16` сносит и пересоздаёт `transactions_fts` и выполняет `INSERT INTO transactions_fts(transactions_fts) VALUES('rebuild')` — индекс собирается заново для всех существующих строк. Установок ниже версии 16 нет, поэтому «старые строки не индексируются» недостижимо. **Проверка:** `:core:data:connectedDebugAndroidTest` на эмуляторе — 86 тестов, 0 падений, включая `migration_15_to_16_rebuilds_fts_and_keeps_uniqueness` и `migration_1_to_13_full_chain`.
+## 26. Шторки на всю высоту не раскрывались (2026-12-08)
+
+**16.3 (регрессия) Шторка illMaxHeight открывалась наполовину - кнопки за экраном**
+**Status:** done (2026-12-08)
+**Источник:** проверка 16.2 на устройстве, Pixel_10 (жесты, 1080x2424 / 420 dpi)
+
+**Проблема:** в шторках выбора срока не было видно кнопок: календарь обрезан на 20-м числе, до «Применить» / «Отмена» не добраться. Первичная гипотеза (контент не влезает в высоту шторки) не подтвердилась: dumpsys/uiautomator показали, что верх шторки стоит ровно на y=1212 = половина экрана - это якорь PartiallyExpanded. Проверка на том же компоненте: TaskFormScreen и шторка периода в History передают skipPartiallyExpanded = true и рисуют кнопки корректно - разница только в этом флаге.
+
+**Fix:** UniversalBottomSheet при illMaxHeight = true принудительно отключает полураскрытие: sheetSkipsPartialExpansion(skipPartiallyExpanded, fillMaxHeight) = skip || fillMaxHeight (BottomSheet.kt). Шторка на всю высоту в полураскрытом состоянии смысла не имеет - видна только половина контента. Вызовы AddGoalScreen, EditGoalScreen, EditTransactionScreen не менялись: они передают illMaxHeight = true и получили раскрытие автоматически. Выбранные в бэклоге варианты (isScrollable, ottomBar, weight(1f)) не понадобились.
+
+**Проверка:** :core:ui:testDebugUnitTest (новый BottomSheetPartialExpansionTest), 	estDebugUnitTest checkModuleBoundaries - зелёные; :app:installDebug; на устройстве шторка «Срок» в «Новая цель» раскрыта полностью, календарь целиком (28-31 видны) и обе кнопки нажимаются.
+
+**Остаток:** под кнопками при illMaxHeight остаётся пустая область ~200 dp - контент короче шторки. Решение о том, прижимать ли бар к низу (weight(1f) у пикера), не принималось: это правка макета, не регрессии.
