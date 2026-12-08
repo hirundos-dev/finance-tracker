@@ -1143,3 +1143,14 @@
 **Status:** done (2026-12-08)
 **Сделано:** `core/ui/.../components/Bar.kt` удалён (`git grep -I '\bBar('` находил только собственное объявление). `BarCloud`/`ChipsBar` не тронуты: `ChipsBar` остаётся единственным контейнером чипов (`History`, пресеты периода), `BarCloud` — в `AddCashbackScreen`. Заодно из `History.kt` убраны два мёртвых импорта — `Bar` и `BarCloud`. Проверки: `:core:ui:compileDebugKotlin`, `:feature:transactions:compileDebugKotlin`, `:feature:cashback:compileDebugKotlin` — BUILD SUCCESSFUL.
 
+## 24. Закрытие 16.2 — нижний инсет `ButtonBar` (2026-12-08)
+
+**16.2 Полоса `navigation-bar` в `ButtonBar`**
+**Status:** done (2026-12-08)
+**Решение:** в `ButtonBar` добавлен `navigationBarsPadding()` — после фона и до padding 8/16, поэтому фон бара по-прежнему уходит под жест, а кнопки нет. Шторки получают инсет сами от `ModalBottomSheet`, поэтому заведён `LocalButtonBarAppliesNavigationInset` (по умолчанию `true`), а `UniversalBottomSheet` передаёт `false` — иначе отступ удвоился бы. **Проверка:** Pixel_10, жестовая навигация, инсет 24 dp (`InsetsSource` кадр `[0,2361][1080,2424]`): «Сохранить» в «Новой записи», «Добавить категорию», «Добавить цель» стоят над полосой; до правки полоса рисовалась поверх кнопки.
+
+## 25. Закрытие 12.32 — FTS4 правки не требует (2026-12-08)
+
+**12.32 Дрейф триггеров и бэкфилл FTS**
+**Status:** closed — не воспроизводится
+**Решение:** обе половины пункта уже покрыты кодом. `MIGRATION_6_7` создаёт те же четыре триггера `room_fts_content_sync_transactions_fts_*` (тела совпадают с DDL Room из экспортированной схемы), а `MIGRATION_15_16` сносит и пересоздаёт `transactions_fts` и выполняет `INSERT INTO transactions_fts(transactions_fts) VALUES('rebuild')` — индекс собирается заново для всех существующих строк. Установок ниже версии 16 нет, поэтому «старые строки не индексируются» недостижимо. **Проверка:** `:core:data:connectedDebugAndroidTest` на эмуляторе — 86 тестов, 0 падений, включая `migration_15_to_16_rebuilds_fts_and_keeps_uniqueness` и `migration_1_to_13_full_chain`.

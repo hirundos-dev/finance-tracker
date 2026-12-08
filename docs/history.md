@@ -1,3 +1,35 @@
+### 2026-12-08 — fix: `ButtonBar` не заезжает под системный жест
+
+| | |
+|---|---|
+| 🔍 Root Cause | Приложение рисует edge-to-edge, экраны отдают нижний инсет бару (`contentWindowInsets = systemBars.only(Top)`), но `ButtonBar` не добавлял `navigationBarsPadding()` — на устройстве системная жестовая полоса рисовалась поверх кнопки «Сохранить». |
+| 🔧 Fix | В `ButtonBar` добавлен `navigationBarsPadding()` после фона и до padding 8/16; для шторок заведён `LocalButtonBarAppliesNavigationInset` (по умолчанию `true`), `UniversalBottomSheet` передаёт `false` — инсет там уже применил `ModalBottomSheet`. |
+| 📡 Blast Zone | `core/ui`: `ButtonBar` (32 вызова) и `UniversalBottomSheet` (8 экранов). Контент экранов не менялся — сдвинулся только бар. |
+| 🧪 Проверки | `testDebugUnitTest checkModuleBoundaries` — BUILD SUCCESSFUL. На эмуляторе Pixel_10 (1080×2424, 420 dpi, инсет 24 dp): «Новая запись», «Категории расходов» / «Добавить категорию», «Новая цель» / «Добавить цель» — бар стоит над полосой; скриншоты до/после сравнены. |
+| ⚠️ Risks | На трёхкнопочной навигации инсет 48 dp — бар станет выше; для шторок флаг выключен, но их кнопки сейчас всё равно обрезаны (новый пункт 16.3). |
+| ✅ How to Verify | Открыть любую форму с нижним баром: кнопка не должна пересекаться с полосой жеста. |
+
+### 2026-12-08 — fix: убрать импорт удалённого `Bar` в `ComponentPreview`
+
+| | |
+|---|---|
+| 🔍 Root Cause | После удаления `Bar.kt` модуль `:app` перестал собираться: `ComponentPreview.kt` импортировал `com.example.marle.core.ui.components.Bar`. Проверка в коммите `cb4ff4c` шла только по `\bBar(`, поэтому импорт не попал в выборку. |
+| 🔧 Fix | Удалён один импорт; файл и так подключает пакет через `components.*`. |
+| 📡 Blast Zone | `:app` — превью компонентов, на прод-код не влияет. |
+| 🧪 Проверки | `:app:compileDebugKotlin` и `:app:installDebug` — BUILD SUCCESSFUL. `git grep -E 'components\.Bar$|\bBar\('` — пусто. |
+| ⚠️ Risks | None identified. |
+| ✅ How to Verify | `./gradlew :app:assembleDebug` проходит. |
+
+### 2026-12-08 — chore: закрыть 12.32 (FTS4) и 16.2 (инсет бара)
+
+| | |
+|---|---|
+| 🔍 Root Cause | 12.32 описывал расхождение триггеров и отсутствие бэкфилла; по коду обе половины уже неверны: `MIGRATION_6_7` создаёт те же `room_fts_content_sync_*`, а `MIGRATION_15_16` делает `rebuild` индекса. |
+| 🔧 Fix | Кода не менял: пункт закрыт как невоспроизводимый, 16.2 — как сделанный; в бэклог добавлен найденный при проверке баг 16.3 (шторки с `ButtonBar` обрезают кнопки). |
+| 📡 Blast Zone | Только `docs/backlog.md` и `docs/archive/backlog-done.md`. |
+| 🧪 Проверки | `:core:data:connectedDebugAndroidTest` — 86 тестов, 0 падений (миграции 1→13 и 15→16 с пересборкой FTS). |
+| ⚠️ Risks | 16.3 не исправлен: в шторке срока кнопки недоступны — отдельная задача. |
+| ✅ How to Verify | `git grep -n '12.32\|16.2' -- docs/backlog.md` — только ссылки внутри закрытых записей. |
 ### 2026-12-08 — chore: починить окружение сборки (JDK 21)
 
 | | |
