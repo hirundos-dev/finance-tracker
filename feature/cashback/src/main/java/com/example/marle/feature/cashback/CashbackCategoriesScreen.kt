@@ -75,9 +75,10 @@ private fun categoryLabels(categories: List<CashbackCategory>): List<Pair<Cashba
     return labeled
 }
 
+/** `internal` — чтобы экранные тесты видели состояние без ViewModel и навигации. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CashbackCategoriesScreenContent(
+internal fun CashbackCategoriesScreenContent(
     categories: List<CashbackCategory>,
     navController: NavController,
     onDelete: (CashbackCategory) -> Unit

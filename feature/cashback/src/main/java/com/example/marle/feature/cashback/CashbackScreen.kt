@@ -101,8 +101,9 @@ fun CashbackScreen(
     }
 }
 
+/** `internal` — чтобы экранные тесты видели состояние без ViewModel и навигации. */
 @Composable
-private fun CashbackGroupList(groups: List<CashbackGroup>?, onAdd: () -> Unit) {
+internal fun CashbackGroupList(groups: List<CashbackGroup>?, onAdd: () -> Unit) {
     when {
         groups == null -> Unit
         groups.isEmpty() -> EmptyState(

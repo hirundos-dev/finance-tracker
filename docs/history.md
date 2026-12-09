@@ -9,6 +9,17 @@
 | ⚠️ Risks | Для инструментальных тестов теперь нужен именно образ API 36 или старше; на API 37 они падают по причине стенда (записано в `docs/architecture.md`). Обновление Espresso до версии с поддержкой API 37 снимет ограничение — отдельная задача. |
 | ✅ How to Verify | `./gradlew :core:ui:connectedDebugAndroidTest` на `Api36Test` — BUILD SUCCESSFUL. |
 
+### 2026-12-09 — test: Compose-тесты экранов кешбэка
+
+| | |
+|---|---|
+| 🔍 Root Cause | В `feature/cashback` 1498 строк экранного кода и один тест — на пилюли банков (`CashbackPillTest`). Пустое состояние списка, сортировка по проценту, фильтр справочника и валидация формы не проверялись; `testInstrumentationRunner` в модуле тоже не был задан. |
+| 🔧 Fix | Добавлен `testInstrumentationRunner`, три экранных composable стали `internal` (`CashbackGroupList`, `CashbackCategoriesScreenContent`, `CashbackCategoryFormScreenContent`). 10 тестов: пустое состояние, ожидание данных, подпись категории с процентом, «самая выгодная сверху» (по `boundsInRoot`), фильтр по запросу, пустой результат поиска, удаление только у своих категорий, сохранение недоступно без имени, доступно с именем, имя уходит без пробелов. |
+| 📡 Blast Zone | Только `feature/cashback`: 1 gradle-файл, видимость трёх composable, 3 файла тестов. Прод-поведение не менялось. |
+| 🧪 Проверки | `:feature:cashback:connectedDebugAndroidTest` на `Api36Test` — 11 тестов (10 новых + пилюли), 0 падений. Red-proof: `name = name.trim()` → `name = name` роняет `submitted_name_is_trimmed` с `expected:<Продукты> but was:<  Продукты  >`, после возврата — зелёный. `testDebugUnitTest checkModuleBoundaries` — BUILD SUCCESSFUL. |
+| ⚠️ Risks | Процент в тесте сравнивается через `formatPercent(...)`, чтобы не зависеть от локали: литерал «5%» на разных локалях может стать «5 %». Тесты на устройстве — в CI без эмулятора не гоняются. |
+| ✅ How to Verify | `./gradlew :feature:cashback:connectedDebugAndroidTest` при запущенном `Api36Test`. |
+
 ### 2026-12-09 — test: Compose-тесты экранов целей
 
 | | |

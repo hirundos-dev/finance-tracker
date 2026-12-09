@@ -101,7 +101,7 @@
 | 2.3 | NavController через все экраны | wontfix | 12 экранов, шаблонно, но надёжно; лямбды — рефакторинг без пользы. |
 | 2.4 | Сборка 14 модулей дублируется | deferred | convention plugin при 15-м модуле; сейчас прямой боли нет. |
 | 2.5 | AGP 9.3.3 встраивает KGP | deferred | тихий апгрейд Kotlin; блокируют сочетания AGP 9 + kapt, Kotlin 2.4 + KSP 2.3, Room 2.7 + AGP 9. |
-| 2.6 | Нет Compose-тестов `feature:{categories,goals,cashback,overview}` | open | `categories` и `goals` покрыты (2026-12-09): 6 + 7 тестов на состояния экранов и валидацию. Остальные два — та же проводка (`androidTestImplementation` + `internal` у `*Content`). |
+| 2.6 | Нет Compose-тестов `feature:{categories,goals,cashback,overview}` | open | `categories`, `goals`, `cashback` покрыты (2026-12-09): 6 + 7 + 10 тестов. Остался `overview` — та же проводка (`androidTestImplementation` + `internal` у `*Content`). |
 | 3.1 | Hardcoded strings (75+) | wontfix | в production почти нет: 22 строки в `@Preview`; остальное — навигация и даты одного русского языка. |
 | 3.4 | 4 файла с маленькой буквы | wontfix | косметика; риск сломать импорты не стоит выгоды. |
 | 3.5 | `core:data` тянет Compose (`CategoryIcons.kt`) | wontfix | нарушение слоёв без практических проблем. |

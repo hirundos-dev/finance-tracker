@@ -111,9 +111,10 @@ fun CashbackCategoryFormScreen(
     )
 }
 
+/** `internal` — чтобы экранные тесты видели состояние без ViewModel и навигации. */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-private fun CashbackCategoryFormScreenContent(
+internal fun CashbackCategoryFormScreenContent(
     categoryId: Long?,
     category: CashbackCategory?,
     loaded: Boolean,
