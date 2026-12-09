@@ -1167,3 +1167,15 @@
 **Проверка:** :core:ui:testDebugUnitTest (новый BottomSheetPartialExpansionTest), 	estDebugUnitTest checkModuleBoundaries - зелёные; :app:installDebug; на устройстве шторка «Срок» в «Новая цель» раскрыта полностью, календарь целиком (28-31 видны) и обе кнопки нажимаются.
 
 **Остаток:** под кнопками при illMaxHeight остаётся пустая область ~200 dp - контент короче шторки. Решение о том, прижимать ли бар к низу (weight(1f) у пикера), не принималось: это правка макета, не регрессии.
+## 27. Закрытие 18.4 - мёртвая копия ActionCard (2026-12-09)
+
+**18.4 Три реализации строки (EntityRow + два ActionCard)**
+**Status:** closed (2026-12-09)
+**Источник:** аудит дизайн-системы 2026-10-06
+
+**Проблема:** пункт утверждал, что строку сущности реализуют трижды. Проверка git grep показала другое:
+core/ui/.../components/ActionCard.kt (154 строки, Card с иконкой 48, заголовком и подписью, шевроном) не вызывалась **нигде**, кроме собственных @Preview. :app подключает пакет через components.*, поэтому имя в превью-файле тоже не всплывало. Документация ДС (docs/design-system/components/action-card.md) всё время описывала overview-версию, то есть core-копия была ещё и недокументированной.
+
+**Fix:** git rm core/ui/src/main/java/com/example/marle/core/ui/components/ActionCard.kt. Оставшиеся компоненты дублями не являются: EntityRow - ctionCard макета (64 dp, слот аватара 52/52, 8 вызовов в cashback/settings), eature/overview/ActionCard - wrapper (328x76, r20, тень SHADOW_1, один вызов в OverviewScreen как блок «Предстоящие события»). Сводить их в один - не дедупликация, а смена макета.
+
+**Проверка:** git grep -I 'ActionCard' - остались только overview-версия и её импорт; :core:ui:compileDebugKotlin :feature:overview:compileDebugKotlin :app:compileDebugKotlin - BUILD SUCCESSFUL; 	estDebugUnitTest checkModuleBoundaries - зелёные.

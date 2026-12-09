@@ -1,3 +1,14 @@
+### 2026-12-09 — refactor: удалить мёртвую копию `ActionCard`
+
+| | |
+|---|---|
+| 🔍 Root Cause | `core/ui/.../components/ActionCard.kt` не вызывался ни с одного экрана: единственные ссылки — собственные `@Preview`. Пункт 18.4 считал его одной из «трёх реализаций строки», хотя документация ДС всегда описывала overview-версию (`wrapper` 328×76). |
+| 🔧 Fix | Файл удалён (154 строки). Оставшиеся два компонента дублями не являются: `EntityRow` — `actionCard` макета (64 dp, аватар), `feature/overview/ActionCard` — `wrapper` (76 dp, тень, один вызов). Сводить их — смена макета, не дедупликация. |
+| 📡 Blast Zone | `:app` подключает `core.ui.components.*` — проверил, что `ActionCard` там не упоминается. 8 вызовов `EntityRow` (cashback, settings) и `OverviewScreen` не тронуты. |
+| 🧪 Проверки | `:core:ui:compileDebugKotlin :feature:overview:compileDebugKotlin :app:compileDebugKotlin` — BUILD SUCCESSFUL; `testDebugUnitTest checkModuleBoundaries` — зелёные. `git grep -I 'ActionCard'` — остались только overview-версия и её импорт. |
+| ⚠️ Risks | Если кому-то понадобится карточка с подписью и шевроном, 48-й иконкой — компонент придётся писать заново; но за 3 месяца он ни разу не понадобился ни одному экрану. |
+| ✅ How to Verify | Метрика «Предстоящие события» на дашборде рисуется как раньше (overview-версия не менялась). |
+
 ### 2026-12-09 — fix: бар в шторках выбора срока прижат к низу
 
 | | |
