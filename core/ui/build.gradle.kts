@@ -144,7 +144,7 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.lifecycle.runtime.compose)
-    // FloatingTabBar читает текущий back stack.
+    // `Screen`, `NavGraphBuilder.screen(...)` и переходы экранов.
     implementation(libs.androidx.navigation.compose)
     // Пикер фото: запрос разрешения и PickVisualMedia.
     implementation(libs.androidx.activity.compose)

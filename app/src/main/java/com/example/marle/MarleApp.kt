@@ -9,7 +9,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.marle.core.ui.components.AppSnackbarHost
 import com.example.marle.core.ui.components.clearFocusOnOutsideTap
-import com.example.marle.core.ui.components.MainNavigationBar
+import com.example.marle.core.ui.components.FloatingAddButton
 import com.example.marle.core.ui.components.PrivacyHintDialog
 import com.example.marle.navigation.MarleNavGraph
 import com.example.marle.core.ui.navigation.Screen
@@ -64,19 +64,17 @@ fun MarleApp(
         if (privacyHidden) haptics.confirm()
     }
 
-    val mainRoutes = setOf(
-        Screen.Overview.route,
-        Screen.Settings.route
-    )
-    val isMainScreen = currentRoute in mainRoutes
+    // Таббара больше нет (backlog 5.5): нижняя панель — одна плавающая кнопка
+    // добавления, и только на главном экране. В «Настройки» вход с аватара
+    // в шапке Обзора.
+    val isMainScreen = currentRoute == Screen.Overview.route
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             if (isMainScreen) {
-                MainNavigationBar(
-                    navController = navController,
-                    onAddClick = {
+                FloatingAddButton(
+                    onClick = {
                         navController.navigate(Screen.AddTransaction.route) {
                             launchSingleTop = true
                         }

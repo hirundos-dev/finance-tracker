@@ -12,7 +12,6 @@
     <string name="goals_title">Цели</string>
     <string name="goals_header">Цель</string>
     <string name="nav_categories">Категории расходов</string>
-    <string name="nav_settings">Настройки</string>
     <string name="settings_backup">Бэкап</string>
     <string name="settings_currency">Валюта</string>
     <string name="settings_notifications">Уведомления</string>

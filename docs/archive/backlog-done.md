@@ -1179,3 +1179,25 @@ core/ui/.../components/ActionCard.kt (154 строки, Card с иконкой 4
 **Fix:** git rm core/ui/src/main/java/com/example/marle/core/ui/components/ActionCard.kt. Оставшиеся компоненты дублями не являются: EntityRow - ctionCard макета (64 dp, слот аватара 52/52, 8 вызовов в cashback/settings), eature/overview/ActionCard - wrapper (328x76, r20, тень SHADOW_1, один вызов в OverviewScreen как блок «Предстоящие события»). Сводить их в один - не дедупликация, а смена макета.
 
 **Проверка:** git grep -I 'ActionCard' - остались только overview-версия и её импорт; :core:ui:compileDebugKotlin :feature:overview:compileDebugKotlin :app:compileDebugKotlin - BUILD SUCCESSFUL; 	estDebugUnitTest checkModuleBoundaries - зелёные.
+## 28. Таббар убран, осталась одна кнопка добавления (2026-12-09)
+
+**5.5 Отказ от таббара**
+**Status:** done (2026-12-09)
+**Источник:** продуктовая договорённость 2026-11-10
+
+**Решение:** нижняя навигация с табами «Финансы» / «Настройки» удалена. На главном экране осталась одна плавающая кнопка добавления операции. «Настройки» открываются с аватара в OverviewTopBar — этот вход был и раньше, поэтому таб для них ничего не добавлял, кроме второго пути к тому же экрану.
+
+**Что сделано:**
+- FloatingTabBar.kt удалён вместе с TabIndexForRouteTest и FloatingTabBarHapticsTest: логика выбора таба и хаптика переключения исчезли вместе с табами.
+- Новый core/ui/components/FloatingAddButton.kt — круг 48 dp, randDefault, тень LARGE, Role.Button; 
+avigationBarsPadding() держит кнопку над полосой жеста. Живёт в слоте ottomBar внешнего Scaffold, поэтому высоту резервирует Scaffold и контент не перекрывается.
+- MarleApp.kt: mainRoutes и isMainScreen по списку маршрутов заменены на currentRoute == Screen.Overview.route — кнопка есть только на Обзоре.
+- Строка 
+av_settings удалена из alues/strings.xml и alues-en/strings.xml. 
+av_overview оставлена: она — заголовок в Dashboard.kt.
+- Комментарий в core/ui/build.gradle.kts про FloatingTabBar поправлен; зависимость 
+avigation-compose осталась нужна из-за Screen и ScreenTransitions.
+
+**Проверка:** :app:compileDebugKotlin, 	estDebugUnitTest checkModuleBoundaries, :app:assembleDebug — успешно. На устройстве (Api36Test, Android 16, жесты): на Обзоре одна кнопка «+» с отступом 28 dp от низа экрана, тап открывает «New entry» без нижней панели, возврат восстанавливает кнопку, аватар в шапке открывает настройки; на остальных экранах кнопки нет.
+
+**Остаток:** .idea/deploymentTargetSelector.xml всё ещё хранит run-конфиг превью FloatingTabBarPreviewDark — это файл IDE, в git-коммит не входит.
