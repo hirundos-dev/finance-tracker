@@ -73,6 +73,10 @@ Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
 в модуле-владельце. Компиляция без эмулятора — `./gradlew assembleDebugAndroidTest`.
 Перед коммитом обязателен `./gradlew testDebugUnitTest`.
 
+Экраны feature-модулей тестируются на `*Content`-composable: он `internal`, принимает
+данные и колбэки, а не ViewModel, поэтому собирается без Hilt и БД. Навигация
+подменяется `rememberNavController()` внутри `setContent`.
+
 Инструментальные тесты гоняются на образе **API 36**: на образе API 37 Espresso 3.7.0
 падает на всех тестах с `NoSuchMethodException: android.hardware.input.InputManager.getInstance`
 (метод убрали из платформы, библиотека ещё reflect-ит его). Это ограничение стенда,

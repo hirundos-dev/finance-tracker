@@ -58,9 +58,10 @@ fun CategoriesScreen(
     )
 }
 
+/** `internal` — чтобы экранные тесты видели состояние без ViewModel и навигации. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CategoriesScreenContent(
+internal fun CategoriesScreenContent(
     navController: NavController,
     expenseCategories: List<Category>?,
     incomeCategories: List<Category>?

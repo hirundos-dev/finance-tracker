@@ -65,9 +65,10 @@ fun AddCategoryScreen(
     )
 }
 
+/** `internal` — чтобы экранные тесты видели состояние без ViewModel и навигации. */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-private fun AddCategoryScreenContent(
+internal fun AddCategoryScreenContent(
     navController: NavController,
     onAddCategory: (name: String, keywords: String, iconName: String, colorIndex: Int, imageUri: Uri?) -> Unit
 ) {

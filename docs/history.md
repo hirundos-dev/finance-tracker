@@ -9,6 +9,17 @@
 | ⚠️ Risks | Для инструментальных тестов теперь нужен именно образ API 36 или старше; на API 37 они падают по причине стенда (записано в `docs/architecture.md`). Обновление Espresso до версии с поддержкой API 37 снимет ограничение — отдельная задача. |
 | ✅ How to Verify | `./gradlew :core:ui:connectedDebugAndroidTest` на `Api36Test` — BUILD SUCCESSFUL. |
 
+### 2026-12-09 — test: Compose-тесты экранов категорий
+
+| | |
+|---|---|
+| 🔍 Root Cause | `feature/categories` — 1100+ строк экранного кода без единого теста: логика `CategoriesViewModel` покрыта в `core:presentation`, а состояния экранов (загрузка / пусто / список) и валидация формы не проверялись ничем. Стенд был виноват вдвойне: без `androidTestImplementation` тесты нечем было запускать. |
+| 🔧 Fix | В модуль проведены `androidTestImplementation` (junit, ext-junit, runner, compose-ui-test-junit4) и `debugImplementation(ui-test-manifest)`, добавлен `testInstrumentationRunner`. Приватные `CategoriesScreenContent` / `AddCategoryScreenContent` стали `internal` — тесты видят состояние без ViewModel, навигация подменяется пустым `rememberNavController()`. |
+| 📡 Blast Zone | Только `feature/categories`: 2 файла тестов, 1 gradle-файл, видимость двух composable. Прод-поведение не менялось — `internal` в библиотечном модуле доступен только внутри модуля и его тестов. |
+| 🧪 Проверки | `:feature:categories:connectedDebugAndroidTest` на AVD `Api36Test` — 6 тестов, 0 падений. Red-proof: инверсия `isEmpty()` в экране списка роняет `lists_expense_and_income_categories` с «'Продукты' is not displayed», после возврата — зелёный. `testDebugUnitTest checkModuleBoundaries` — BUILD SUCCESSFUL. |
+| ⚠️ Risks | Тесты живут на устройстве: в CI без эмулятора они не гоняются, обычный `testDebugUnitTest` их не видит. `AddCategoryScreenContent` тянет `rememberVisualSelectionResult` — при изменении навигации визуального пикера сигнатура теста поплывёт. |
+| ✅ How to Verify | `./gradlew :feature:categories:connectedDebugAndroidTest` при запущенном `Api36Test`. |
+
 ### 2026-12-09 — refactor: удалить мёртвую копию `ActionCard`
 
 | | |
