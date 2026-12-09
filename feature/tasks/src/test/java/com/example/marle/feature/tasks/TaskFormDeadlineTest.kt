@@ -23,7 +23,10 @@ class TaskFormDeadlineTest {
         form shouldContain "TaskDeadlineCard("
         form shouldContain "showDatePicker = true"
         form shouldContain "deadlineEpochDay = null"
-        form shouldContain "DatePicker(state = datePickerState)"
+        form shouldContain "DatePicker("
+        form shouldContain "state = datePickerState"
+        // Пикер забирает свободную высоту: иначе бар висит в середине шторки.
+        form shouldContain ".weight(1f)"
         form shouldContain "UniversalBottomSheet("
     }
 

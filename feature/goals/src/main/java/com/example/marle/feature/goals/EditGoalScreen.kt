@@ -236,7 +236,14 @@ private fun EditGoalScreenContent(
             fillMaxHeight = true,
             title = stringResource(R.string.goal_deadline_label)
         ) {
-            DatePicker(state = datePickerState)
+            // Пикер забирает свободную высоту — бар прижимается к низу шторки,
+            // как в шторке периода (`History`).
+            DatePicker(
+                state = datePickerState,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            )
             Spacer(modifier = Modifier.height(16.dp))
             ButtonBar(
                 orientation = BarOrientation.HORIZONTAL,

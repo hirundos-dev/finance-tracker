@@ -253,7 +253,14 @@ private fun EditTransactionScreenContent(
             fillMaxHeight = true,
             title = stringResource(R.string.transaction_date_label)
         ) {
-            DatePicker(state = datePickerState)
+            // Пикер забирает свободную высоту — бар прижимается к низу шторки,
+            // как в шторке периода (`History`).
+            DatePicker(
+                state = datePickerState,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            )
             Spacer(modifier = Modifier.height(16.dp))
             ButtonBar(
                 orientation = BarOrientation.HORIZONTAL,
