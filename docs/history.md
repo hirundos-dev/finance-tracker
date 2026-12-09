@@ -9,6 +9,17 @@
 | ⚠️ Risks | Для инструментальных тестов теперь нужен именно образ API 36 или старше; на API 37 они падают по причине стенда (записано в `docs/architecture.md`). Обновление Espresso до версии с поддержкой API 37 снимет ограничение — отдельная задача. |
 | ✅ How to Verify | `./gradlew :core:ui:connectedDebugAndroidTest` на `Api36Test` — BUILD SUCCESSFUL. |
 
+### 2026-12-09 — test: Compose-тесты виджетов дашборда
+
+| | |
+|---|---|
+| 🔍 Root Cause | У `feature/overview` не было тестового стенда (`testInstrumentationRunner` + androidTest-зависимости), а два существующих теста проверяют исходники как текст. Виджеты дашборда принимают простые данные и тестируются без ViewModel — этим никто не пользовался. |
+| 🔧 Fix | Проведён стенд, 10 тестов на компоненты: `FinanceWidget` (сумма/доходы/расходы, переключатель режима, маскировка трёх сумм), `ActiveTasksCard` (три состояния: в работе / «взять задачу» / пусто), `CashbackCard` (подсказка при пустоте, категории начиная с самой выгодной), `TransactionRow` (сумма видна без приватности, с приватностью помечена как скрытая). Экраны и `Dashboard` не менялись — все компоненты уже публичные. |
+| 📡 Blast Zone | Только `feature/overview`: 1 gradle-файл + 4 файла тестов. Прод-код не тронут. |
+| 🧪 Проверки | `:feature:overview:connectedDebugAndroidTest` на `Api36Test` — 10 тестов, 0 падений. Red-proof: подмена ветки `hasBacklogTasks` на `overview_tasks_empty` роняет `suggests_taking_task_when_only_backlog_remains` с «'No tasks in progress, pick a new one' is not displayed», после возврата — зелёный. `testDebugUnitTest checkModuleBoundaries` — BUILD SUCCESSFUL. |
+| ⚠️ Risks | Два падения на первом прогоне были не багом, а неверным ожиданием: на API 31+ `MaskedAmountText` не удаляет текст, а помечает сумму `contentDescription` (визуально блюр). Тесты теперь проверяют ровно этот контракт — если маскировку переделают на удаление текста, они сломаются, и это будет повод пересмотреть контракт, а не подкрутить тест. |
+| ✅ How to Verify | `./gradlew :feature:overview:connectedDebugAndroidTest` при запущенном `Api36Test`. |
+
 ### 2026-12-09 — test: Compose-тесты экранов кешбэка
 
 | | |
