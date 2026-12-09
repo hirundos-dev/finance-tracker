@@ -1,3 +1,14 @@
+### 2026-12-09 — test: инструментальные тесты расблокированы (образ API 36) + регрессия 16.3
+
+| | |
+|---|---|
+| 🔍 Root Cause | На AVD с образом API 37 падали **все** тесты `:core:ui` (28/28) с `NoSuchMethodException: InputManager.getInstance`: метод убрали из платформы, а Espresso 3.7.0 в `InputController` ещё вызывает его через reflection. Код приложения был ни при чём — стоял сломанный стенд, поэтому Compose-тесты компонентов были недоступны. |
+| 🔧 Fix | Создан AVD `Api36Test` (копия `Pixel_10`, `image.sysdir.1` → `android-36/google_apis_playstore/x86_64`): **29/29 тестов `:core:ui` зелёные**, включая ранее падавшие. Добавлен `BottomSheetFullHeightTest` — регрессионный тест на 16.3: шторка с `fillMaxHeight = true` и высоким контентом, `ButtonBar` должен быть виден; второй кейс проверяет, что шторка без `fillMaxHeight` не изменилась. |
+| 📡 Blast Zone | Тесты и `docs/architecture.md` (раздел «Тесты»). Продовый код не менялся: фикс 16.3 перепроверен откатом — без него новый тест падает с «Применить is not displayed», с ним проходит. |
+| 🧪 Проверки | `:core:ui:connectedDebugAndroidTest` на API 36 — 29 тестов, 0 падений. Отдельный тест запускается фильтром `-Pandroid.testInstrumentationRunnerArguments.class=<FQCN>`. |
+| ⚠️ Risks | Для инструментальных тестов теперь нужен именно образ API 36 или старше; на API 37 они падают по причине стенда (записано в `docs/architecture.md`). Обновление Espresso до версии с поддержкой API 37 снимет ограничение — отдельная задача. |
+| ✅ How to Verify | `./gradlew :core:ui:connectedDebugAndroidTest` на `Api36Test` — BUILD SUCCESSFUL. |
+
 ### 2026-12-09 — refactor: удалить мёртвую копию `ActionCard`
 
 | | |

@@ -73,6 +73,13 @@ Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
 в модуле-владельце. Компиляция без эмулятора — `./gradlew assembleDebugAndroidTest`.
 Перед коммитом обязателен `./gradlew testDebugUnitTest`.
 
+Инструментальные тесты гоняются на образе **API 36**: на образе API 37 Espresso 3.7.0
+падает на всех тестах с `NoSuchMethodException: android.hardware.input.InputManager.getInstance`
+(метод убрали из платформы, библиотека ещё reflect-ит его). Это ограничение стенда,
+а не приложения. AVD: `Api36Test` (копия `Pixel_10` с `image.sysdir.1` →
+`system-images\android-36\google_apis_playstore\x86_64\`). Отдельный тест можно
+прогнать фильтром: `-Pandroid.testInstrumentationRunnerArguments.class=<FQCN>`.
+
 ## Куда смотреть
 
 | Вопрос | Где |
