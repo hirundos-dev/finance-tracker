@@ -9,6 +9,17 @@
 | ⚠️ Risks | Для инструментальных тестов теперь нужен именно образ API 36 или старше; на API 37 они падают по причине стенда (записано в `docs/architecture.md`). Обновление Espresso до версии с поддержкой API 37 снимет ограничение — отдельная задача. |
 | ✅ How to Verify | `./gradlew :core:ui:connectedDebugAndroidTest` на `Api36Test` — BUILD SUCCESSFUL. |
 
+### 2026-12-09 — test: Compose-тесты экранов целей
+
+| | |
+|---|---|
+| 🔍 Root Cause | `feature/goals` — 1233 строки экранного кода и один тест, который читает исходник как текст (`GoalDeadlineCardTest`). Состояния «загрузка / пусто / список», маскировка сумм и валидация формы новой цели не проверялись ничем. |
+| 🔧 Fix | Проведены `androidTestImplementation` + runner, `GoalsScreenContent` и `AddGoalScreenContent` стали `internal`. 7 тестов: пустое состояние, ожидание данных (при `null` заглушка «Нет целей» не показывается), список по имени, маскировка сумм через `contentDescription`, кнопка «Добавить цель» выключена без имени и без суммы, одни пробелы не считаются именем, в колбэк уходит `1 500` → `150_000` минорных. |
+| 📡 Blast Zone | Только `feature/goals`: 1 gradle-файл, видимость двух composable, 2 файла тестов. Прод-поведение не менялось. |
+| 🧪 Проверки | `:feature:goals:connectedDebugAndroidTest` на `Api36Test` — 7 тестов, 0 падений. Red-proof: инверсия `goals.isEmpty()` в экране роняет `shows_empty_state_when_there_are_no_goals` с «'No goals' is not displayed», после возврата — зелёный. `testDebugUnitTest checkModuleBoundaries` — BUILD SUCCESSFUL. |
+| ⚠️ Risks | Тесты на устройстве: без эмулятора не гоняются. `GoalStatus`-плашки проверяются косвенно (через `goalStatus` в `core:common`), отдельного теста на баннеры нет — рисование зависит от текущей даты. |
+| ✅ How to Verify | `./gradlew :feature:goals:connectedDebugAndroidTest` при запущенном `Api36Test`. |
+
 ### 2026-12-09 — test: Compose-тесты экранов категорий
 
 | | |

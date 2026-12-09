@@ -55,9 +55,10 @@ fun GoalsScreen(
     )
 }
 
+/** `internal` — чтобы экранные тесты видели состояние без ViewModel и навигации. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun GoalsScreenContent(
+internal fun GoalsScreenContent(
     navController: NavController,
     goalsWithProgress: List<GoalWithProgress>?,
     privacyHideEnabled: Boolean,

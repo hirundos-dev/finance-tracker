@@ -52,9 +52,10 @@ fun AddGoalScreen(
     )
 }
 
+/** `internal` — чтобы экранные тесты видели состояние без ViewModel и навигации. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AddGoalScreenContent(
+internal fun AddGoalScreenContent(
     navController: NavController,
     onAddGoal: (name: String, keyword: String, amountMinor: Long, initialAmountMinor: Long, deadlineEpochDay: Long?) -> Unit
 ) {
