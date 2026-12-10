@@ -84,6 +84,20 @@ Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
 `system-images\android-36\google_apis_playstore\x86_64\`). Отдельный тест можно
 прогнать фильтром: `-Pandroid.testInstrumentationRunnerArguments.class=<FQCN>`.
 
+`lintDebug` — Android Lint без baseline. Ошибка валит сборку, поэтому в CI это
+обязательный шаг; предупреждения не блокируют, но новые стоит чинить сразу.
+Отчёт: `build/reports/lint-results-debug.html`. Lint полезен и как анализатор
+Compose: именно он нашёл `NonObservableLocale` в `GoalContributionCalculator`
+(чтение `Locale.getDefault()` в composable не перерисовывается при смене языка).
+
+## CI
+
+`.github/workflows/ci.yml` на каждый push и PR в `master`: `testDebugUnitTest`,
+`checkModuleBoundaries`, `lintDebug`. При падении прикладывает отчёты тестов и
+lint как артефакт. `concurrency` с `cancel-in-progress`: новый push отменяет
+предыдущий прогон, поэтому результат всегда относится к последнему коммиту в ветке.
+Инструментальные тесты в CI не гоняются — для них нужен образ и эмулятор.
+
 ## Куда смотреть
 
 | Вопрос | Где |
