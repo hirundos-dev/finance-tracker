@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -52,7 +53,6 @@ import com.example.marle.core.ui.LocalCurrency
 import com.example.marle.core.ui.R
 import java.time.LocalDate
 import java.time.format.TextStyle as JavaTextStyle
-import java.util.Locale
 import kotlin.math.roundToLong
 
 /** Начальное значение слайдера: 5 000 ₽ — кратно шагу и внутри диапазона. */
@@ -89,7 +89,10 @@ fun GoalContributionCalculator(
         todayEpochDay = todayEpochDay
     )
     val closing = estimate.closingYearMonth
-    val closingText = "${closing.month.getDisplayName(JavaTextStyle.FULL, Locale.getDefault())} ${closing.year}"
+    // Локаль берём из конфигурации, а не из `Locale.getDefault()`: язык
+    // приложения меняется, и текст обязан перерисоваться (lint NonObservableLocale).
+    val locale = LocalConfiguration.current.locales[0]
+    val closingText = "${closing.month.getDisplayName(JavaTextStyle.FULL, locale)} ${closing.year}"
 
     // Figma `widgetCount` 7298:54831: та же тень 32 / 8 / 5%, что и у financeWidget.
     Card(
