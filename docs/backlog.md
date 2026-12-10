@@ -108,7 +108,8 @@
 | 19.5 | Строка «+ Добавить» не из макета | deferred | нужно решение дизайна: убрать строку или отрисовать в Figma. |
 | 12.3 | FTS без бэкфилла | closed | закрыт вместе с 12.32: `MIGRATION_15_16` пересобирает индекс (`rebuild`), триггеры 6→7 совпадают с Room (2026-12-08). |
 | 9.2 | Своё search-поле | moot | предмет удалён вместе с `SearchScreen`/`NavBarSearch`; `AppSearchField` — осознанно отдельный компонент. |
-| 20.1 | Локаль по умолчанию в `FormatUtils`/`CashbackCalc` | open | `parseMoneyEdit`, `formatAmountEdit`, `formatMoneyEdit`, `formatPercent` берут `Locale.getDefault()` значением по умолчанию: вызов из composable без параметра не перерисуется при смене языка. Lint не ловит (`NonObservableLocale` — только внутри `@Composable`). Найдено при починке `GoalContributionCalculator` (2026-12-10); чинится передачей `LocalConfiguration.current.locales[0]` из экранов. |
+| 20.1 | Локаль по умолчанию в `FormatUtils`/`CashbackCalc` | closed | Не воспроизводится (2026-12-10): смена языка всегда пересоздаёт Activity (`LanguageScreen` → `recreate()`, в манифесте нет `configChanges`), поэтому `Locale.setDefault` из `AppLocaleManager.apply` читается новой composition заново. На устройстве сумма сменила формат `-615,000 ₽` → `-615 000 ₽` вместе с языком. `parseMoneyEdit` из формулировки убран — он локаль не принимает. |
+| 20.2 | `LanguageMode.SYSTEM`: `systemLocale` снимается один раз | open | `AppLocaleManager` (стр. 16) читает `Locale.getDefault()` в конструкторе синглтона, а `cachedLocale` пересчитывается только в `apply()` (старт процесса + смена режима). При `SYSTEM` смена языка системы без перезапуска процесса оставит интерфейс на прежнем языке. Заведено при проверке 20.1; на устройстве не воспроизведено, нужен фикс (`wrapLocale`/`apply` должны брать текущую локаль при `SYSTEM`). |
 
 ---
 
