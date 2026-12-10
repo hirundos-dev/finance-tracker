@@ -1,3 +1,14 @@
+### 2026-12-10 — fix: импорт бэкапа больше не теряет строки молча
+
+| | |
+|---|---|
+| 🔍 Root Cause | В `importAll` четыре цикла (категории, цели, мерчанты, задачи) ловили `catch (_: Exception) { }`: если репозиторий бросал исключение на вставке, строка **не появлялась в базе и нигде не считалась** — ни в логе, ни в итоге импорта. Пользователь видел «успешно», а часть данных после восстановления отсутствовала. |
+| 🔧 Fix | Пустые `catch` заменены на `logger.warning(...)` + счётчик `failedRows`; поле добавлено в `ImportResult` (`failedRows` рядом с `skippedRows`). После импорта при `failedRows > 0` показывается предупреждение `settings_import_failed` («Не удалось перенести строк: %1$d») — тем же путём, что уже работал для `skippedRows`/`merchantSkipped`. `CancellationException` по-прежнему пробрасывается. |
+| 📡 Blast Zone | `feature/backup/BackupViewModel.kt` (4 цикла + `ImportResult` + один snackbar), `values/strings.xml` и `values-en/strings.xml` (+1 ключ в каждой). `restoreAll` не менялся: там вставка идёт одной транзакцией репозитория. Экраны бэкапа не тронуты. |
+| 🧪 Проверки | Новый тест `BackupViewModelTest.import counts rows that failed to insert` (падают категория и цель → `settings_import_failed` с числом 2). Red-proof: возврат одного `catch (_: Exception) { }` роняет тест с `Verification failed`; после восстановления — зелёный. `:feature:backup:testDebugUnitTest` и `testDebugUnitTest checkModuleBoundaries` — BUILD SUCCESSFUL. |
+| ⚠️ Risks | Счётчик считает строки, на которых бросил репозиторий, но не объясняет причину — текст предупреждения общий. Причина остаётся только в логе (`AndroidLogger.warning`) — для офлайн-приложения без телеметрии это предел. |
+| ✅ How to Verify | Импортировать бэкап, где часть строк нарушает уникальный индекс: должно появиться предупреждение «Не удалось перенести строк: N» рядом с обычным «Добавлено: …». |
+
 ### 2026-12-09 — test: инструментальные тесты расблокированы (образ API 36) + регрессия 16.3
 
 | | |

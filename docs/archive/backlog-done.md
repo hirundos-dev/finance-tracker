@@ -1201,3 +1201,19 @@ avigation-compose осталась нужна из-за Screen и ScreenTransiti
 **Проверка:** :app:compileDebugKotlin, 	estDebugUnitTest checkModuleBoundaries, :app:assembleDebug — успешно. На устройстве (Api36Test, Android 16, жесты): на Обзоре одна кнопка «+» с отступом 28 dp от низа экрана, тап открывает «New entry» без нижней панели, возврат восстанавливает кнопку, аватар в шапке открывает настройки; на остальных экранах кнопки нет.
 
 **Остаток:** .idea/deploymentTargetSelector.xml всё ещё хранит run-конфиг превью FloatingTabBarPreviewDark — это файл IDE, в git-коммит не входит.
+
+## 29. Импорт бэкапа больше не теряет строки молча (2026-12-10)
+
+**Находка полного аудита 2026-12-09**
+
+**Проблема:** в `BackupViewModel.importAll` четыре цикла (категории, цели, мерчанты, задачи) ловили `catch (_: Exception) { }`. Если репозиторий бросал исключение на вставке, строка не появлялась в базе и нигде не считалась — ни в логе, ни в итоге импорта. Пользователь видел «успешно», а после восстановления части данных не было. `ImportResult` уже умел сообщать о пропусках (`skippedRows`, `merchantSkipped`), но для исключений этот механизм не использовался.
+
+**Fix:**
+- четыре пустых `catch` заменены на `logger.warning(...)` + `failedRows++`; `CancellationException` по-прежнему пробрасывается;
+- в `ImportResult` добавлено поле `failedRows: Int = 0`;
+- в `importFile` при `failedRows > 0` показывается предупреждение `settings_import_failed` («Не удалось перенести строк: %1$d») — тем же путём, что `skippedRows`;
+- новый ключ `settings_import_failed` в обеих локалях.
+
+**Проверка:** `BackupViewModelTest.import counts rows that failed to insert` (падают категория и цель → предупреждение с числом 2). Red-proof: возврат `catch (_: Exception) { }` роняет тест, после восстановления зелёный. `:feature:backup:testDebugUnitTest` и `testDebugUnitTest checkModuleBoundaries` — BUILD SUCCESSFUL.
+
+**Остаток:** причина сбоя строки пишется только в лог (`AndroidLogger.warning`); текст предупреждения общий. `restoreAll` не менялся — там вставка идёт одной транзакцией репозитория и откатывается целиком.

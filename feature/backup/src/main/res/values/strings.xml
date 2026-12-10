@@ -20,6 +20,7 @@
     <string name="settings_import_success">Добавлено: %1$d транзакций, %2$d категорий, %3$d целей (пропущено дублей: %4$d)</string>
     <string name="settings_import_error">Ошибка импорта</string>
     <string name="settings_import_skipped">Пропущено строк с ошибками формата: %1$d</string>
+    <string name="settings_import_failed">Не удалось перенести строк: %1$d</string>
     <string name="settings_import_cashback">Кешбэк: %1$d записей</string>
     <string name="settings_import_merchants">Мерчанты: %1$d</string>
     <string name="settings_import_merchants_skipped">Пропущено мерчантов: %1$d (уже есть в базе)</string>

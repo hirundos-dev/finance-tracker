@@ -304,6 +304,32 @@ class BackupViewModelTest {
     }
 
     @Test
+    fun `import counts rows that failed to insert`() = runTest {
+        val backupData = BackupData(
+            categories = listOf(testCategory),
+            transactions = emptyList(),
+            goals = listOf(testGoal)
+        )
+        every { CSVHelper.importFromCSV(any()) } returns backupData
+        every { contentResolver.openInputStream(any()) } returns
+            ByteArrayInputStream("#FINANCETRACKER BACKUP".toByteArray())
+        coEvery { categoryRepository.getAllOnce() } returns emptyList()
+        coEvery { goalRepository.getAllGoalsOnce() } returns emptyList()
+        coEvery { categoryRepository.addCategory(any()) } throws IllegalStateException("unique")
+        coEvery { goalRepository.addGoal(any()) } throws IllegalStateException("unique")
+
+        val uri = mockk<Uri>()
+        viewModel.importFile(uri, ImportMode.IMPORT)
+
+        awaitImportCompletion()
+
+        // Раньше такие строки исчезали молча: счётчик должен дойти до пользователя.
+        coVerify { categoryRepository.addCategory(any()) }
+        coVerify { goalRepository.addGoal(any()) }
+        verify { context.getString(R.string.settings_import_failed, 2) }
+    }
+
+    @Test
     fun `importFile RESTORE passes empty goals list through`() = runTest {
         val backupData = BackupData(
             categories = listOf(testCategory),

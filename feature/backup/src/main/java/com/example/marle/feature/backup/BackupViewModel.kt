@@ -207,6 +207,9 @@ class BackupViewModel @Inject constructor(
                 if (result.skippedRows > 0) {
                     eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_import_skipped, result.skippedRows), SnackbarType.WARNING))
                 }
+                if (result.failedRows > 0) {
+                    eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_import_failed, result.failedRows), SnackbarType.WARNING))
+                }
                 if (result.cashbackCount > 0) {
                     eventHelper.sendEvent(UiEvent.ShowSnackbar(context.getString(R.string.settings_import_cashback, result.cashbackCount), SnackbarType.SUCCESS))
                 }
@@ -378,6 +381,10 @@ class BackupViewModel @Inject constructor(
     private suspend fun importAll(data: BackupData): ImportResult {
         var insertedCategories = 0
         var skippedCategories = 0
+        // Строки, которые не удалось вставить: репозиторий бросил исключение.
+        // Без счётчика такие строки исчезали молча — пользователь узнавал
+        // о потере только по неполному бэкапу после восстановления.
+        var failedRows = 0
         val existingNames = categoryRepository.getAllOnce().map { it.name }.toSet()
 
         for (cat in data.categories) {
@@ -390,7 +397,10 @@ class BackupViewModel @Inject constructor(
                 insertedCategories++
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) { }
+            } catch (e: Exception) {
+                logger.warning("Category import failed: ${cat.name}: ${e.message}")
+                failedRows++
+            }
         }
 
         val insertedIds = repository.insertAllOrIgnore(data.transactions)
@@ -411,7 +421,10 @@ class BackupViewModel @Inject constructor(
                 insertedGoals++
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) { }
+            } catch (e: Exception) {
+                logger.warning("Goal import failed: ${goal.name}: ${e.message}")
+                failedRows++
+            }
         }
 
         var insertedMerchants = 0
@@ -425,7 +438,10 @@ class BackupViewModel @Inject constructor(
                 if (merchantRepository.addIgnore(merchant.copy(id = 0)) != -1L) insertedMerchants++
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) { }
+            } catch (e: Exception) {
+                logger.warning("Merchant import failed: ${merchant.name}: ${e.message}")
+                failedRows++
+            }
         }
 
         val cashbackCount = if (data.cashback != null) {
@@ -443,7 +459,10 @@ class BackupViewModel @Inject constructor(
                 taskRepository.insert(task.copy(id = 0))
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) { }
+            } catch (e: Exception) {
+                logger.warning("Task import failed: ${task.title}: ${e.message}")
+                failedRows++
+            }
         }
 
         return ImportResult(
@@ -453,6 +472,7 @@ class BackupViewModel @Inject constructor(
             duplicates = duplicates,
             categorySkipped = skippedCategories,
             skippedRows = data.errors.size,
+            failedRows = failedRows,
             cashbackCount = cashbackCount,
             merchantsCount = insertedMerchants,
             merchantSkipped = merchantSkipped
@@ -466,6 +486,8 @@ class BackupViewModel @Inject constructor(
         val duplicates: Int = 0,
         val categorySkipped: Int = 0,
         val skippedRows: Int = 0,
+        /** Строки, на которых репозиторий бросил исключение: не вставлены. */
+        val failedRows: Int = 0,
         val cashbackCount: Int = 0,
         val merchantsCount: Int = 0,
         val merchantSkipped: Int = 0,
