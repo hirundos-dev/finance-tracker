@@ -148,7 +148,6 @@ fun VisualPickerScreen(
         bottomBar = {
             if (editingIcon) {
                 ButtonBar(
-                    background = BarBackground.SEMI_TRANSPARENT,
                     primaryButton = {
                         Button(
                             onClick = {

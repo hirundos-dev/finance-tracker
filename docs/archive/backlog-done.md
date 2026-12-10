@@ -1217,3 +1217,21 @@ avigation-compose осталась нужна из-за Screen и ScreenTransiti
 **Проверка:** `BackupViewModelTest.import counts rows that failed to insert` (падают категория и цель → предупреждение с числом 2). Red-proof: возврат `catch (_: Exception) { }` роняет тест, после восстановления зелёный. `:feature:backup:testDebugUnitTest` и `testDebugUnitTest checkModuleBoundaries` — BUILD SUCCESSFUL.
 
 **Остаток:** причина сбоя строки пишется только в лог (`AndroidLogger.warning`); текст предупреждения общий. `restoreAll` не менялся — там вставка идёт одной транзакцией репозитория и откатывается целиком.
+
+## 30. Заливка нижнего бара убрана — бар прозрачный, как в Figma (2026-12-10)
+
+**Пункт бэклога:** 16.1
+**Источник:** спека `2026-11-17-buttons-design.md` (Figma `buttonBar` `6966:25389`)
+
+**Проблема:** `ButtonBar` имел `enum BarBackground { TRANSPARENT, SEMI_TRANSPARENT, OPAQUE }`, и 14 экранов передавали `SEMI_TRANSPARENT` → `FinanceTheme.colors.alphaWhiteSoft` (белый с alpha 0.50). Этот токен — `overlay/static-light/soft`, оверлей, а не заливка поверхности. В тёмной теме белый 50 % поверх почти чёрного фона давал светло-серую полосу под кнопками.
+
+**Phase 1:** проверены все 14 вызовов — каждый бар лежит в `Scaffold(bottomBar = ...)`, то есть высоту резервирует `Scaffold` и контент под баром не проезжает. Премиса бэклога «нужен surface-фон, где контент проезжает» не подтвердилась. Спека `buttonBar` прямо говорит: «Собственной заливки нет — бар прозрачный».
+
+**Fix:**
+- из `ButtonBar.kt` удалены параметр `background`, `enum BarBackground` и расчёт `bgColor`/`bgMod`; KDoc объясняет, почему бара без фона;
+- из 14 вызовов удалены строки `background = BarBackground.SEMI_TRANSPARENT` и соответствующие импорты (`VisualPicker` использовал компонент через `core.ui.components.*`);
+- `BarOrientation` и `navigationBarsPadding()` не тронуты.
+
+**Проверка:** `compileDebugKotlin testDebugUnitTest checkModuleBoundaries` — BUILD SUCCESSFUL; `:app:installDebug`; на устройстве (Api36Test, Android 16) в тёмной и светлой теме экран «New entry» — область бара совпадает с фоном экрана, полосы нет; кнопка «Сохранить» на месте над полосой жеста.
+
+**Остаток:** если в будущем появится бар поверх скролла (контент под баром), фон придётся вернуть осознанно — но тогда по токенам поверхности, а не белым оверлеем.

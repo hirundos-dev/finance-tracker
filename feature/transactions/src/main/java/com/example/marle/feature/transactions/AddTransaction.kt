@@ -22,7 +22,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.example.marle.core.ui.components.AppIcon24
-import com.example.marle.core.ui.components.BarBackground
 import com.example.marle.core.ui.components.Button
 import com.example.marle.core.ui.components.ButtonBar
 import com.example.marle.core.ui.components.ButtonSize
@@ -230,7 +229,6 @@ private fun AddTransactionContent(
         bottomBar = {
             ButtonBar(
                 modifier = Modifier,
-                background = BarBackground.SEMI_TRANSPARENT,
                 primaryButton = {
                     Button(
                         onClick = {

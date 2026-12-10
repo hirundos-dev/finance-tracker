@@ -20,7 +20,6 @@ import androidx.navigation.compose.rememberNavController
 import com.example.marle.core.ui.components.AppIcon24
 import com.example.marle.core.ui.components.AppTextField
 import com.example.marle.core.ui.components.BackIcon
-import com.example.marle.core.ui.components.BarBackground
 import com.example.marle.core.ui.components.Button
 import com.example.marle.core.ui.components.ButtonBar
 import com.example.marle.core.ui.components.ButtonSize
@@ -146,7 +145,6 @@ private fun EditCategoryScreenContent(
         },
         bottomBar = {
             ButtonBar(
-                background = BarBackground.SEMI_TRANSPARENT,
                 primaryButton = {
                     Button(
                         onClick = {

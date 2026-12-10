@@ -20,7 +20,6 @@ import com.example.marle.core.ui.components.AppDateField
 import com.example.marle.core.ui.components.AppHeaderH4
 import com.example.marle.core.ui.components.AppTextField
 import com.example.marle.core.ui.components.BackIcon
-import com.example.marle.core.ui.components.BarBackground
 import com.example.marle.core.ui.components.BarOrientation
 import com.example.marle.core.ui.components.Button
 import com.example.marle.core.ui.components.ButtonBar
@@ -83,7 +82,6 @@ internal fun AddGoalScreenContent(
         },
         bottomBar = {
             ButtonBar(
-                background = BarBackground.SEMI_TRANSPARENT,
                 primaryButton = {
                     Button(
                         onClick = {

@@ -18,7 +18,6 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.marle.core.ui.components.BackIcon
-import com.example.marle.core.ui.components.BarBackground
 import com.example.marle.core.ui.components.BarOrientation
 import com.example.marle.core.ui.components.Button
 import com.example.marle.core.ui.components.ButtonBar
@@ -130,7 +129,6 @@ private fun EditTransactionScreenContent(
         bottomBar = {
             if (loaded) {
                 ButtonBar(
-                    background = BarBackground.SEMI_TRANSPARENT,
                     primaryButton = {
                         Button(
                             onClick = {

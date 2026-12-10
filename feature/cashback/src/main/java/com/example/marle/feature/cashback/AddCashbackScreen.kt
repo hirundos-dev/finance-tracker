@@ -53,7 +53,6 @@ import com.example.marle.core.ui.components.AppHeaderH4
 import com.example.marle.core.ui.components.AppTextField
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.BankAvatar
-import com.example.marle.core.ui.components.BarBackground
 import com.example.marle.core.ui.components.BarCloud
 import com.example.marle.core.ui.components.Button
 import com.example.marle.core.ui.components.ButtonBar
@@ -252,7 +251,6 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
         bottomBar = {
             when (step) {
                 WizardStep.NEW_BANK -> ButtonBar(
-                    background = BarBackground.SEMI_TRANSPARENT,
                     primaryButton = {
                         Button(
                             onClick = {
@@ -273,7 +271,6 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
                     }
                 )
                 WizardStep.CATEGORIES -> ButtonBar(
-                    background = BarBackground.SEMI_TRANSPARENT,
                     primaryButton = {
                         Button(
                             onClick = { step = WizardStep.FINAL },
@@ -284,7 +281,6 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
                     }
                 )
                 WizardStep.NEW_CATEGORY -> ButtonBar(
-                    background = BarBackground.SEMI_TRANSPARENT,
                     primaryButton = {
                         Button(
                             onClick = {
@@ -305,7 +301,6 @@ fun AddCashbackScreen(navController: NavController, viewModel: CashbackViewModel
                     }
                 )
                 WizardStep.FINAL -> ButtonBar(
-                    background = BarBackground.SEMI_TRANSPARENT,
                     primaryButton = {
                         Button(
                             onClick = {
