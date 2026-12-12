@@ -2,9 +2,14 @@ package com.example.marle.data
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.PreferencesFileSerializer
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.FileStorage
+import androidx.datastore.core.Storage
+import androidx.datastore.core.StorageConnection
+import androidx.datastore.core.WriteScope
 import app.cash.turbine.test
 import com.example.marle.core.common.LanguageMode
 import com.example.marle.core.common.ThemeMode
@@ -28,13 +33,12 @@ class UserPreferencesRepositoryTest {
     val temporaryFolder = TemporaryFolder()
 
     private fun createRepository(scope: CoroutineScope): Pair<DataStore<Preferences>, UserPreferencesRepository> {
-        val file = File(temporaryFolder.root, "test.preferences_pb")
-        val dataStore = PreferenceDataStoreFactory.create(
-            scope = scope,
-            produceFile = { file }
-        )
+        val dataStore = newDataStore(File(temporaryFolder.root, "test.preferences_pb"), scope)
         return dataStore to UserPreferencesRepository(dataStore)
     }
+
+    private fun newDataStore(file: File, scope: CoroutineScope): DataStore<Preferences> =
+        PreferenceDataStoreFactory.create(storage = WindowsFileStorage(file), scope = scope)
 
     @Test
     fun `themeMode defaults to SYSTEM`() = runTest {
@@ -78,22 +82,12 @@ class UserPreferencesRepositoryTest {
         val file = File(temporaryFolder.root, "test.preferences_pb")
 
         val firstScope = CoroutineScope(UnconfinedTestDispatcher())
-        val first = UserPreferencesRepository(
-            PreferenceDataStoreFactory.create(
-                scope = firstScope,
-                produceFile = { file }
-            )
-        )
+        val first = UserPreferencesRepository(newDataStore(file, firstScope))
         first.setThemeMode(ThemeMode.DARK)
         firstScope.cancel()
 
         // New repository backed by the same file
-        val second = UserPreferencesRepository(
-            PreferenceDataStoreFactory.create(
-                scope = backgroundScope,
-                produceFile = { file }
-            )
-        )
+        val second = UserPreferencesRepository(newDataStore(file, backgroundScope))
         second.themeMode.test {
             awaitItem() shouldBe ThemeMode.DARK
             cancelAndIgnoreRemainingEvents()
@@ -142,22 +136,12 @@ class UserPreferencesRepositoryTest {
         val file = File(temporaryFolder.root, "test.preferences_pb")
 
         val firstScope = CoroutineScope(UnconfinedTestDispatcher())
-        val first = UserPreferencesRepository(
-            PreferenceDataStoreFactory.create(
-                scope = firstScope,
-                produceFile = { file }
-            )
-        )
+        val first = UserPreferencesRepository(newDataStore(file, firstScope))
         first.setLanguageMode(LanguageMode.EN)
         firstScope.cancel()
 
         // New repository backed by the same file
-        val second = UserPreferencesRepository(
-            PreferenceDataStoreFactory.create(
-                scope = backgroundScope,
-                produceFile = { file }
-            )
-        )
+        val second = UserPreferencesRepository(newDataStore(file, backgroundScope))
         second.languageMode.test {
             awaitItem() shouldBe LanguageMode.EN
             cancelAndIgnoreRemainingEvents()
@@ -204,22 +188,12 @@ class UserPreferencesRepositoryTest {
         val file = File(temporaryFolder.root, "test.preferences_pb")
 
         val firstScope = CoroutineScope(UnconfinedTestDispatcher())
-        val first = UserPreferencesRepository(
-            PreferenceDataStoreFactory.create(
-                scope = firstScope,
-                produceFile = { file }
-            )
-        )
+        val first = UserPreferencesRepository(newDataStore(file, firstScope))
         first.setCurrency(Currency.GBP)
         firstScope.cancel()
 
         // New repository backed by the same file
-        val second = UserPreferencesRepository(
-            PreferenceDataStoreFactory.create(
-                scope = backgroundScope,
-                produceFile = { file }
-            )
-        )
+        val second = UserPreferencesRepository(newDataStore(file, backgroundScope))
         second.currency.test {
             awaitItem() shouldBe Currency.GBP
             cancelAndIgnoreRemainingEvents()
@@ -271,22 +245,12 @@ class UserPreferencesRepositoryTest {
         val file = File(temporaryFolder.root, "test.preferences_pb")
 
         val firstScope = CoroutineScope(UnconfinedTestDispatcher())
-        val first = UserPreferencesRepository(
-            PreferenceDataStoreFactory.create(
-                scope = firstScope,
-                produceFile = { file }
-            )
-        )
+        val first = UserPreferencesRepository(newDataStore(file, firstScope))
         first.setPrivacyHideEnabled(true)
         first.setPrivacyHintNever()
         firstScope.cancel()
 
-        val second = UserPreferencesRepository(
-            PreferenceDataStoreFactory.create(
-                scope = backgroundScope,
-                produceFile = { file }
-            )
-        )
+        val second = UserPreferencesRepository(newDataStore(file, backgroundScope))
         second.privacyHideEnabled.test {
             awaitItem() shouldBe true
             cancelAndIgnoreRemainingEvents()
@@ -431,6 +395,30 @@ class UserPreferencesRepositoryTest {
         repository.backupShownAtEpochDay.test {
             awaitItem() shouldBe 19985L
             cancelAndIgnoreRemainingEvents()
+        }
+    }
+}
+
+/**
+ * `FileStorage` публикует запись переименованием `.tmp` поверх основного файла. На Android это
+ * `Files.move(REPLACE_EXISTING)`, но в локальных JVM-тестах `Build.VERSION.SDK_INT` равен 0, и
+ * DataStore откатывается на `File.renameTo`, который на Windows не заменяет существующий файл:
+ * любая вторая запись в тот же DataStore падает с `IOException` про «multiple instances».
+ * Обёртка удаляет цель перед записью — это и есть семантика POSIX-переименования, которую
+ * DataStore ожидает от платформы. Сериализация, блокировки и чтение остаются настоящими:
+ * внутри работает не подделка, а `FileStorage`.
+ */
+private class WindowsFileStorage(private val file: File) : Storage<Preferences> {
+
+    private val delegate = FileStorage(PreferencesFileSerializer, produceFile = { file })
+
+    override fun createConnection(): StorageConnection<Preferences> {
+        val connection = delegate.createConnection()
+        return object : StorageConnection<Preferences> by connection {
+            override suspend fun writeScope(block: suspend WriteScope<Preferences>.() -> Unit) {
+                file.delete()
+                connection.writeScope(block)
+            }
         }
     }
 }

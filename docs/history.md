@@ -1,3 +1,14 @@
+### 2026-12-12 — test: DataStore-тесты проходят на Windows
+
+| | |
+|---|---|
+| 🔍 Root Cause | `FileStorageConnection.writeScope` (datastore-core 1.2.1) пишет в `<file>.tmp` и публикует результат через `File.atomicMoveTo`: на Android это `Files.move(REPLACE_EXISTING)`, но в JVM-тестах `Build.VERSION.SDK_INT == 0`, поэтому берётся fallback `File.renameTo` — а он на Windows не заменяет существующий файл. Любая вторая запись в тот же DataStore падала с `IOException`, поэтому валились ровно те 7 тестов, что пишут дважды. |
+| 🔧 Fix | В `UserPreferencesRepositoryTest` добавлена приватная обёртка `WindowsFileStorage`: внутри настоящий `FileStorage` с `PreferencesFileSerializer`, а `writeScope` удаляет целевой файл перед записью — та же семантика «переименовать поверх», которую DataStore получает от POSIX и от `Files.move`. Все тесты переведены на неё через `newDataStore(file, scope)`. Продовый код не менялся. |
+| 📡 Blast Zone | Один тестовый файл `core/data/src/test/.../UserPreferencesRepositoryTest.kt`. Продовые `UserPreferencesRepository`, `AppLocaleManager` и граф зависимостей не тронуты; на Linux и на устройстве поведение DataStore прежнее. |
+| 🧪 Проверки | До правки `:core:data:testDebugUnitTest --tests UserPreferencesRepositoryTest` — 7 падений из 26 (те, что пишут дважды). После — 26/26, весь модуль `:core:data` — 117 тестов, 0 падений, на Windows. Красное состояние зафиксировано в логе прошлого прогона. |
+| ⚠️ Risks | Обёртка опирается на контракт `StorageConnection` из datastore 1.2.1 — при мажорном обновлении библиотеки её нужно перепроверить. Удаление перед записью на Windows чуть слабее атомарного переименования (окно без файла), но только в тестах и только там, где платформа и так не даёт атомарности. |
+| ✅ How to Verify | `./gradlew :core:data:testDebugUnitTest` на Windows — BUILD SUCCESSFUL, 117 тестов; в CI на ubuntu результат не изменился. |
+
 ### 2026-12-12 — fix: язык системы применяется без перезапуска процесса
 
 | | |

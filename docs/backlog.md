@@ -26,27 +26,6 @@
 
 ---
 
-### 20.3 `UserPreferencesRepositoryTest` падает на Windows (7 из 26)
-**Status:** open — страдает только локальный прогон, CI на ubuntu зелёный
-**Источник:** прогон `:core:data:testDebugUnitTest` 2026-12-12 при правке `AppLocaleManager`
-
-**Проблема:** на Windows стабильно падают 7 тестов `UserPreferencesRepositoryTest`:
-`IOException: Unable to rename ...test.preferences_pb.tmp to ...test.preferences_pb. This likely
-means that there are multiple instances of DataStore for this file`. Второго DataStore на тот же
-файл тесты не создают: у каждого свой `TemporaryFolder` и один `PreferenceDataStoreFactory`.
-Падает переименование tmp-файла поверх существующего — поведение ФС Windows, а не логика
-репозитория. Проверено на чистом `HEAD` (`git stash` правки `AppLocaleManager` ничего не меняет),
-на Linux в CI эти же тесты проходят.
-
-**Fix (кандидат):** продовый код править не нужно. Варианты — пометить тесты
-`@EnabledOnOs(LINUX)`/`@Ignore`, либо давать каждому тесту заведомо несуществующий файл, либо
-исключать класс в локальном скрипте. Выбрать тот, который не прячет регрессии.
-
-**Проверка:** `:core:data:testDebugUnitTest --tests "com.example.marle.data.UserPreferencesRepositoryTest"`
-на Windows — 7 падений и без правки; прогон CI на ubuntu — зелёный.
-
----
-
 ## Идеи
 
 Формулировки — чтобы не потерять замысел; при взятии в работу оформляются как PRD или план.
@@ -131,6 +110,7 @@ means that there are multiple instances of DataStore for this file`. Второ�
 | 9.2 | Своё search-поле | moot | предмет удалён вместе с `SearchScreen`/`NavBarSearch`; `AppSearchField` — осознанно отдельный компонент. |
 | 20.1 | Локаль по умолчанию в `FormatUtils`/`CashbackCalc` | closed | Не воспроизводится (2026-12-10): смена языка всегда пересоздаёт Activity (`LanguageScreen` → `recreate()`, в манифесте нет `configChanges`), поэтому `Locale.setDefault` из `AppLocaleManager.apply` читается новой composition заново. На устройстве сумма сменила формат `-615,000 ₽` → `-615 000 ₽` вместе с языком. `parseMoneyEdit` из формулировки убран — он локаль не принимает. |
 | 20.2 | `LanguageMode.SYSTEM` игнорировал смену языка системы | closed | fix (2026-12-12): `wrapLocale` для `SYSTEM` берёт локаль из конфигурации базового контекста, а `Locale.setDefault` синхронизируется с ней. До правки при смене языка системы без перезапуска процесса строки оставались на старом языке, а суммы уже форматировались по-новому. |
+| 20.3 | `UserPreferencesRepositoryTest`: 7 из 26 падали на Windows | closed | test (2026-12-12): тестовый `WindowsFileStorage` удаляет файл перед записью — DataStore в JVM-тестах видит `SDK_INT == 0` и переименовывает `.tmp` через `File.renameTo`, который на Windows не заменяет существующий файл. Продовый код не менялся; 26/26 на Windows, CI на ubuntu зелёный. |
 
 ---
 

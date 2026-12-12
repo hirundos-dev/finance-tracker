@@ -1265,3 +1265,19 @@ avigation-compose осталась нужна из-за Screen и ScreenTransiti
 **Проверка:** новый `:core:data` androidTest `AppLocaleManagerWrappingTest` (3 кейса: `SYSTEM` берёт локаль базового контекста, `RU` её игнорирует, `Locale.setDefault` синхронизируется) — 3/3 зелёные на Api36Test; red-proof: со старым `wrapLocale` тесты падают на утверждении локали, после возврата правки — зелёные. `AppLocaleManagerTest` — 3/3 (в тесте `wrapLocale` добавлен `initFromPreferences()`, иначе режим оставался `SYSTEM` и мок-`Configuration` без locales ронял NPE). `:app:installDebug`; повтор сценария на устройстве — строки и суммы на русском в том же процессе, после снятия override — снова английский. Полный `:core:data:testDebugUnitTest` на Windows содержит 7 падений `UserPreferencesRepositoryTest` — они pre-existing (воспроизводятся на чистом `HEAD`), вынесены в бэклог 20.3.
 
 **Остаток:** проверен один переход (en↔ru) на эмуляторе; смена только региона (`en-GB` при `en-US`) не проверялась.
+
+## 33. Закрытие 20.3 — тесты `UserPreferencesRepositoryTest` проходят на Windows (2026-12-12)
+
+**20.3 `UserPreferencesRepositoryTest` падал на Windows (7 из 26)**
+**Status:** closed (2026-12-12)
+**Источник:** прогон `:core:data:testDebugUnitTest` при правке `AppLocaleManager`
+
+**Проблема:** на Windows стабильно падали 7 тестов — ровно те, что пишут в DataStore дважды: `IOException: Unable to rename ...test.preferences_pb.tmp to ...test.preferences_pb. This likely means that there are multiple instances of DataStore for this file`. Второго экземпляра не было: у каждого теста свой `TemporaryFolder` и одно хранилище, тесты с одной записью проходили.
+
+**Причина:** `FileStorageConnection.writeScope` (datastore-core 1.2.1) пишет данные в `<file>.tmp` и публикует их через `File.atomicMoveTo`. Для Android это `Files.move(REPLACE_EXISTING)`, но в локальных JVM-тестах `Build.VERSION.SDK_INT` равен 0, поэтому выполняется fallback `File.renameTo`, а он на Windows отказывается заменять существующий файл. Первая запись создаёт файл, вторая падает. На Linux `renameTo` заменяет файл, поэтому CI был зелёным; на устройстве работает ветка NIO.
+
+**Fix:** тестовая обёртка `WindowsFileStorage` в `core/data/src/test/.../UserPreferencesRepositoryTest.kt`. Внутри — настоящий `FileStorage` с `PreferencesFileSerializer`, а `writeScope` удаляет целевой файл перед записью: это та же семантика «переименовать поверх», которую DataStore получает от POSIX и от `Files.move`. Продовый код и зависимости не менялись, все 26 тестов по-прежнему идут через настоящие DataStore и FileStorage.
+
+**Проверка:** `:core:data:testDebugUnitTest --tests UserPreferencesRepositoryTest` — 26/26 на Windows (до правки 7 падений); весь модуль `:core:data` — 117 тестов, 0 падений.
+
+**Остаток:** обёртка компенсирует только JVM-специфику и опирается на контракт `StorageConnection` из datastore 1.2.1 — при мажорном обновлении библиотеки helper нужно проверить вместе с ней.
