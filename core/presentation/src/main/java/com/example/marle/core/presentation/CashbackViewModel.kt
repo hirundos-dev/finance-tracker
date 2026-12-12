@@ -20,6 +20,7 @@ import com.example.marle.utils.sortCategoriesWithAllFirst
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -38,6 +39,7 @@ data class CategoryPercent(val categoryId: Long, val percent: Double)
  * Общее состояние кешбэка: виджет на бета-обзоре и экран читают один инстанс
  * (activity-scoped), поэтому месяц виджета не зависит от выбранного сегмента экрана.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class CashbackViewModel @Inject constructor(
     private val repository: CashbackRepository,

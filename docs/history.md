@@ -1,3 +1,14 @@
+### 2026-12-12 — refactor: явный opt-in для `flatMapLatest`
+
+| | |
+|---|---|
+| 🔍 Root Cause | `CashbackViewModel` переключает месяцы через `flatMapLatest` — экспериментальный API kotlinx-coroutines. Компилятор требует `@OptIn(ExperimentalCoroutinesApi::class)`, но аннотации не было, и сборка годами шла с предупреждением, которое никто не читал (нашлось при разборе вывода `assembleRelease`). Соседний `FinanceViewModel` опт-ин имеет. |
+| 🔧 Fix | `@OptIn(ExperimentalCoroutinesApi::class)` над классом, как в `FinanceViewModel`, плюс импорт. Логика не тронута. |
+| 📡 Blast Zone | `core/presentation/.../CashbackViewModel.kt` — только импорт и аннотация. `selectedGroups`, `currentGroups` и экраны кешбэка работают как раньше. |
+| 🧪 Проверки | `:core:presentation:compileDebugKotlin` — BUILD SUCCESSFUL, предупреждение `This declaration needs opt-in` из вывода ушло. |
+| ⚠️ Risks | None identified. |
+| ✅ How to Verify | `./gradlew :core:presentation:compileDebugKotlin` не должен печатать `CashbackViewModel.kt:66 ... needs opt-in`. |
+
 ### 2026-12-12 — test: DataStore-тесты проходят на Windows
 
 | | |
