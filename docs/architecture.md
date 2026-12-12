@@ -84,6 +84,16 @@ Screen (Compose) -> ViewModel (StateFlow) -> Repository -> Room (Flow)
 `system-images\android-36\google_apis_playstore\x86_64\`). Отдельный тест можно
 прогнать фильтром: `-Pandroid.testInstrumentationRunnerArguments.class=<FQCN>`.
 
+Полный набор — 165 тестов в 8 модулях; шесть модулей без `src/androidTest`
+(`core:common`, `feature:settings/backup/reminders/transactions/tasks`) пропускаются
+ожидаемо. Сборка androidTest dex-ит все модули параллельно в демоне Gradle, поэтому
+`org.gradle.jvmargs` держит 4 ГБ: при 2 ГБ `mergeExtDexDebugAndroidTest` падает с
+`OutOfMemoryError: Java heap space`. Если эмулятор не нужен, dexing проверяется
+через `./gradlew assembleDebugAndroidTest`.
+
+`assembleRelease` (R8 + `shrinkResources`) собирается: APK ≈ 3 МБ, `mapping.txt` в
+`app/build/outputs/mapping/release/`. Подписи в конфиге нет — APK unsigned.
+
 `lintDebug` — Android Lint без baseline. Ошибка валит сборку, поэтому в CI это
 обязательный шаг; предупреждения не блокируют, но новые стоит чинить сразу.
 Отчёт: `build/reports/lint-results-debug.html`. Lint полезен и как анализатор

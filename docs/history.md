@@ -1,3 +1,14 @@
+### 2026-12-12 — fix: heap сборки хватает для dexing androidTest
+
+| | |
+|---|---|
+| 🔍 Root Cause | `org.gradle.jvmargs` держал `-Xmx2048m`, а `connectedDebugAndroidTest` собирает androidTest-APK для всех модулей параллельно (`org.gradle.parallel=true`), причём dexing идёт в том же демоне. D8 не влезал в 2 ГБ и падал с `OutOfMemoryError: Java heap space` на `:core:common:mergeExtDexDebugAndroidTest` и `:app:mergeExtDexDebugAndroidTest`. Debug- и release-сборки проходили, потому что там dexing один — поэтому проблема всплыла только на полном прогоне. |
+| 🔧 Fix | `org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8`. Metaspace ограничен явно, чтобы он не отгрызал heap у D8; других настроек сборки не менялось. |
+| 📡 Blast Zone | Только `gradle.properties`. Модули, плагины и зависимости не тронуты; на скорость обычных сборок правка не влияет, CI не затрагивает (эмулятора там нет, `assembleRelease` проходит и с 2 ГБ). |
+| 🧪 Проверки | До правки `connectedDebugAndroidTest` — `D8: OutOfMemoryError` на merge-задачах. После: `assembleDebugAndroidTest` — BUILD SUCCESSFUL, все 14 merge-задач зелёные; `connectedDebugAndroidTest` на Api36Test — BUILD SUCCESSFUL, **165 тестов в 8 модулях, 0 падений, 0 ошибок, 0 skipped**. Шесть модулей без `src/androidTest` пропущены ожидаемо. |
+| ⚠️ Risks | 4 ГБ рассчитаны на 18-поточную машину; на стенде с меньшей памятью при полном прогоне может не хватить (в CI инструментальные тесты не гоняются). Один промежуточный прогон упал на `:feature:settings:mergeExtDexDebugAndroidTest` с пустым `DexArchiveMergerException` — задача в изоляции и в итоговом полном прогоне зелёная, то есть это был разовый сбой под нагрузкой. |
+| ✅ How to Verify | `./gradlew connectedDebugAndroidTest` при подключённом Api36Test: BUILD SUCCESSFUL, 165 тестов; `./gradlew assembleDebugAndroidTest` не падает с `OutOfMemoryError`. |
+
 ### 2026-12-12 — refactor: явный opt-in для `flatMapLatest`
 
 | | |
