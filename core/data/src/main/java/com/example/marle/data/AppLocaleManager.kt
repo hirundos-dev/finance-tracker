@@ -16,6 +16,9 @@ class AppLocaleManager @Inject constructor(
     private val systemLocale: Locale = Locale.getDefault()
 
     @Volatile
+    private var mode: LanguageMode = LanguageMode.SYSTEM
+
+    @Volatile
     var cachedLocale: Locale = systemLocale
         private set
 
@@ -23,9 +26,30 @@ class AppLocaleManager @Inject constructor(
         apply(userPreferencesRepository.languageMode.first())
     }
 
+    /**
+     * Оборачивает контекст локалью интерфейса.
+     *
+     * Для `SYSTEM` локаль берётся из конфигурации базового контекста, а не из
+     * `cachedLocale`: язык системы может смениться, пока процесс жив, —
+     * `Application.onCreate` тогда не вызывается, кэш остался бы прежним, и
+     * строки отрисовались бы на старом языке, пока числа уже в новом формате.
+     */
     fun wrapLocale(base: Context): Context {
-        val configuration = Configuration(base.resources.configuration)
-        configuration.setLocale(cachedLocale)
+        val baseConfiguration = base.resources.configuration
+        val locale = if (mode == LanguageMode.SYSTEM) {
+            baseConfiguration.locales[0]
+        } else {
+            cachedLocale
+        }
+        if (locale != cachedLocale) {
+            // Числа форматируются через Locale.getDefault(); держим его
+            // в согласии с локалью интерфейса, иначе строки и суммы
+            // окажутся на разных языках.
+            cachedLocale = locale
+            Locale.setDefault(locale)
+        }
+        val configuration = Configuration(baseConfiguration)
+        configuration.setLocale(locale)
         return base.createConfigurationContext(configuration)
     }
 
@@ -35,6 +59,7 @@ class AppLocaleManager @Inject constructor(
     }
 
     private fun apply(mode: LanguageMode) {
+        this.mode = mode
         cachedLocale = mode.toLocale(systemLocale)
         Locale.setDefault(cachedLocale)
     }

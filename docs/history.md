@@ -1,3 +1,14 @@
+### 2026-12-12 — fix: язык системы применяется без перезапуска процесса
+
+| | |
+|---|---|
+| 🔍 Root Cause | `AppLocaleManager` снимал `Locale.getDefault()` один раз — в конструкторе синглтона (`systemLocale`), а `cachedLocale` пересчитывался только в `apply()` (старт процесса и смена режима). В режиме `SYSTEM` смена языка системы пересоздаёт Activity, но процесс жив, поэтому `wrapLocale` в `attachBaseContext` возвращал прежнюю локаль: строки оставались на старом языке, а суммы — они читают `Locale.getDefault()`, который система уже обновила, — перерисовывались по-новому. Получался интерфейс на двух языках сразу. |
+| 🔧 Fix | `wrapLocale` для `SYSTEM` берёт локаль из `base.resources.configuration.locales[0]` — актуальной конфигурации Activity; явные `RU`/`EN` по-прежнему используют `cachedLocale`. Расхождение с `cachedLocale` записывается и в кэш, и в `Locale.setDefault`, чтобы строки и суммы не разъезжались. `apply()` запоминает режим в `@Volatile private var mode` (стартовое значение `SYSTEM`). |
+| 📡 Blast Zone | `core/data/.../AppLocaleManager.kt` — поле `mode`, `apply`, `wrapLocale`. Локаль для всего приложения берётся из одного `wrapLocale` в `MainActivity.attachBaseContext`, других обёрток контекста в проекте нет. `initFromPreferences`, `toLocale` и персистенс настройки не тронуты. |
+| 🧪 Проверки | Новый `AppLocaleManagerWrappingTest` (3 кейса: SYSTEM следует базовому контексту, RU его игнорирует, `Locale.setDefault` синхронизируется) — 3/3 на Api36Test; red-proof: со старым `wrapLocale` тесты падают, правка возвращена через `git stash pop`. `AppLocaleManagerTest` — 3/3. На устройстве (процесс жив, режим SYSTEM, en): `cmd locale set-app-locales ... --locales ru-RU` — до фикса строки английские при русских суммах, после — всё на русском; снятие override возвращает английский. |
+| ⚠️ Risks | Проверен один переход en↔ru; смена только региона (`en-GB`) и второй язык в SYSTEM не смотрены. `Locale.setDefault` теперь меняется в момент сборки контекста — код, который прочитал бы его до первого Activity, увидел бы системную локаль, а не сохранённый выбор (сейчас такого нет). Локальный `:core:data:testDebugUnitTest` на Windows падает 7/26 в `UserPreferencesRepositoryTest` — pre-existing, воспроизведено на чистом `HEAD`, вынесено в бэклог 20.3. |
+| ✅ How to Verify | В режиме `SYSTEM` сменить язык системы при запущенном приложении и вернуться: строки и суммы на новом языке без перезапуска. Быстрее: `adb shell cmd locale set-app-locales com.example.marle --locales ru-RU`, затем `--locales ""`. |
+
 ### 2026-12-10 — docs: 20.1 закрыт — суммы перерисовываются при смене языка
 
 | | |

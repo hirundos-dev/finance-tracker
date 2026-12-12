@@ -58,8 +58,9 @@ class AppLocaleManagerTest {
     }
 
     @Test
-    fun `wrapLocale wraps with cached locale configuration`() {
+    fun `wrapLocale wraps with cached locale configuration`() = runTest {
         val manager = managerWith(LanguageMode.EN)
+        manager.initFromPreferences()
         val res = mockk<Resources>(relaxed = true) {
             every { configuration } returns Configuration()
         }

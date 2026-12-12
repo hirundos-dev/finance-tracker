@@ -26,6 +26,27 @@
 
 ---
 
+### 20.3 `UserPreferencesRepositoryTest` падает на Windows (7 из 26)
+**Status:** open — страдает только локальный прогон, CI на ubuntu зелёный
+**Источник:** прогон `:core:data:testDebugUnitTest` 2026-12-12 при правке `AppLocaleManager`
+
+**Проблема:** на Windows стабильно падают 7 тестов `UserPreferencesRepositoryTest`:
+`IOException: Unable to rename ...test.preferences_pb.tmp to ...test.preferences_pb. This likely
+means that there are multiple instances of DataStore for this file`. Второго DataStore на тот же
+файл тесты не создают: у каждого свой `TemporaryFolder` и один `PreferenceDataStoreFactory`.
+Падает переименование tmp-файла поверх существующего — поведение ФС Windows, а не логика
+репозитория. Проверено на чистом `HEAD` (`git stash` правки `AppLocaleManager` ничего не меняет),
+на Linux в CI эти же тесты проходят.
+
+**Fix (кандидат):** продовый код править не нужно. Варианты — пометить тесты
+`@EnabledOnOs(LINUX)`/`@Ignore`, либо давать каждому тесту заведомо несуществующий файл, либо
+исключать класс в локальном скрипте. Выбрать тот, который не прячет регрессии.
+
+**Проверка:** `:core:data:testDebugUnitTest --tests "com.example.marle.data.UserPreferencesRepositoryTest"`
+на Windows — 7 падений и без правки; прогон CI на ubuntu — зелёный.
+
+---
+
 ## Идеи
 
 Формулировки — чтобы не потерять замысел; при взятии в работу оформляются как PRD или план.
@@ -109,7 +130,7 @@
 | 12.3 | FTS без бэкфилла | closed | закрыт вместе с 12.32: `MIGRATION_15_16` пересобирает индекс (`rebuild`), триггеры 6→7 совпадают с Room (2026-12-08). |
 | 9.2 | Своё search-поле | moot | предмет удалён вместе с `SearchScreen`/`NavBarSearch`; `AppSearchField` — осознанно отдельный компонент. |
 | 20.1 | Локаль по умолчанию в `FormatUtils`/`CashbackCalc` | closed | Не воспроизводится (2026-12-10): смена языка всегда пересоздаёт Activity (`LanguageScreen` → `recreate()`, в манифесте нет `configChanges`), поэтому `Locale.setDefault` из `AppLocaleManager.apply` читается новой composition заново. На устройстве сумма сменила формат `-615,000 ₽` → `-615 000 ₽` вместе с языком. `parseMoneyEdit` из формулировки убран — он локаль не принимает. |
-| 20.2 | `LanguageMode.SYSTEM`: `systemLocale` снимается один раз | open | `AppLocaleManager` (стр. 16) читает `Locale.getDefault()` в конструкторе синглтона, а `cachedLocale` пересчитывается только в `apply()` (старт процесса + смена режима). При `SYSTEM` смена языка системы без перезапуска процесса оставит интерфейс на прежнем языке. Заведено при проверке 20.1; на устройстве не воспроизведено, нужен фикс (`wrapLocale`/`apply` должны брать текущую локаль при `SYSTEM`). |
+| 20.2 | `LanguageMode.SYSTEM` игнорировал смену языка системы | closed | fix (2026-12-12): `wrapLocale` для `SYSTEM` берёт локаль из конфигурации базового контекста, а `Locale.setDefault` синхронизируется с ней. До правки при смене языка системы без перезапуска процесса строки оставались на старом языке, а суммы уже форматировались по-новому. |
 
 ---
 
