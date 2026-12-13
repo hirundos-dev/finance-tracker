@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -47,7 +48,11 @@ fun UniversalCell(
     /** Локальный логотип предустановки. Приоритетнее [icon], но ниже [imageModel]. */
     imageRes: Int? = null,
     subtitle: String? = null,
+    /** Типографика подписи. По умолчанию `caption`; списки операций передают `label2` (макет: 14/20). */
+    subtitleStyle: TextStyle = FinanceTypography.caption,
     valueColor: Color = FinanceTheme.colors.textDefault,
+    /** Типографика суммы. По умолчанию `label1_strong`; списки операций — `numberL_strong`. */
+    valueStyle: TextStyle = FinanceTypography.label1_strong,
     valueContent: (@Composable () -> Unit)? = null,
     tagText: String? = null,
     tagColor: Color = FinanceTheme.colors.warningDefault,
@@ -124,7 +129,7 @@ fun UniversalCell(
                 if (subtitle != null) {
                     Text(
                         text = subtitle,
-                        style = FinanceTypography.caption,
+                        style = subtitleStyle,
                         color = FinanceTheme.colors.textSoft
                     )
                 }
@@ -143,7 +148,7 @@ fun UniversalCell(
                     } else {
                         Text(
                             text = value,
-                            style = FinanceTypography.label1_strong,
+                            style = valueStyle,
                             color = valueColor
                         )
                     }

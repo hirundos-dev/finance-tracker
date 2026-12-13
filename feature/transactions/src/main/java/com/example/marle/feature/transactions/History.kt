@@ -369,7 +369,7 @@ private fun HistoryScreenContent(
                 // ===== КРУПНЫЙ ЗАГОЛОВОК =====
                 // Обновление — только жестом дергания: он и так бьёт в тот же
                 // refresh(), а индикатор выводится из loadState (см. isRefreshing).
-                AppHeaderH2(
+                AppHeaderH1(
                     title = stringResource(R.string.nav_history),
                     modifier = Modifier.padding(top = Spacing.xs)
                 )

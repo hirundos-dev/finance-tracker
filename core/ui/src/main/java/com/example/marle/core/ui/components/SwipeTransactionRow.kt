@@ -82,14 +82,16 @@ fun SwipeTransactionRow(
             iconBackground = cellBackground,
             title = if (transaction.note.isNotEmpty()) transaction.note else transaction.category,
             subtitle = cellSubtitle,
+            subtitleStyle = FinanceTypography.label2,
             value = formattedValue,
             valueColor = amountColor,
+            valueStyle = FinanceTypography.numberL_strong,
             valueContent = if (masked) {
                 {
                     MaskedAmountText(
                         text = formattedValue,
                         masked = true,
-                        style = FinanceTypography.label1_strong,
+                        style = FinanceTypography.numberL_strong,
                         color = amountColor,
                         blurRadius = 8.dp
                     )

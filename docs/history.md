@@ -1,3 +1,14 @@
+### 2026-12-13 — fix: история операций в типографике макета
+
+| | |
+|---|---|
+| 🔍 Root Cause | Строка операции рисуется общим `UniversalCell`, где подпись жёстко `caption` 12/16, а сумма — `label1_strong`. В макете «Слайд 54» ячейка `bs.cellTable` задаёт подпись `themeTypography/label2` 14/20 и сумму `numberL-strong` 16/24 Medium с tracking −0.7. Заголовок экрана стоял на `AppHeaderH2` 24/32 — единственный такой экран в приложении, макет просит H1 28/36. |
+| 🔧 Fix | `UniversalCell` получил `subtitleStyle` (дефолт `caption`) и `valueStyle` (дефолт `label1_strong`). `SwipeTransactionRow` передаёт `label2` и `numberL_strong`, включая `MaskedAmountText`; в `History.kt:372` `AppHeaderH2` → `AppHeaderH1`. |
+| 📡 Blast Zone | `core/ui/.../UniversalCell.kt`, `SwipeTransactionRow.kt`, `History.kt`. Через `SwipeTransactionRow` правка видна в истории, операциях цели и категории — везде одна и та же ячейка операции. Настройки, категории, бэкап, напоминания, дашборд используют `UniversalCell` с дефолтами и не изменились. |
+| 🧪 Проверки | `:app:compileDebugKotlin` и `testDebugUnitTest` — BUILD SUCCESSFUL. `installDebug` на Api36Test: заголовок 28/32, подпись «Food» 14/20, сумма Medium с tracking — рядом с «Слайд 54» размеры совпадают. |
+| ⚠️ Risks | Сверен один экран; операции цели и категории, тёмная тема не смотрены. Заголовок дня остался `h4` 18/24 (в макете 18/28 без привязанного стиля — решения нет). Индикатор типа в шторке `History.kt:680,704` не тронут: выбор там читается радиокнопкой. |
+| ✅ How to Verify | Открыть «История»: заголовок крупнее прежнего, подпись под названием операции 14/20, сумма Medium. Сравнить с макетом «Слайд 54». |
+
 ### 2026-12-13 — fix: типографика совпала с Figma `[Mobile]`
 
 | | |
