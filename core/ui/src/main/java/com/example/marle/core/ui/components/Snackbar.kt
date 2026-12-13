@@ -98,7 +98,7 @@ fun AppSnackbarHost(
                 Text(
                     text = currentMessage ?: "",
                     color = FinanceTheme.colors.textInverted,
-                    style = FinanceTypography.caption,
+                    style = FinanceTypography.label2,
                     modifier = Modifier.weight(1f)
                 )
             }

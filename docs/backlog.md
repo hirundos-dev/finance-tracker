@@ -34,7 +34,10 @@
 операции `label2` 14/20, сумма `numberL_strong` (через новые параметры `UniversalCell.subtitleStyle`
 и `valueStyle`, дефолты не изменились). Дашборд: заголовки карточек `h4` 18/24 (`Cashback`,
 `Goal`, `Smart spending`, `Active tasks`, `Recent transactions`, `Upcoming events`), сумма в
-строке операции — `numberL_strong`; спека `recent-transactions.md` исправлена.
+строке операции — `numberL_strong`; спека `recent-transactions.md` исправлена. Общие компоненты
+сверены с доской Figma: `Button` (h5), `Chip` (h6), `AppTextField`/`AppSearchField` (h5),
+`BottomSheet`/`PanelHeader` (h2), `AppHeader*` (h1–h4) уже совпадали, снекбар исправлен с
+`caption` 12/16 на `label2` 14/20.
 
 **Проблема:** токены выровнены с Figma `[Mobile]` (23/23), но на экранах выбираются не те
 стили — тот же текст, что в макете, выглядит мельче. Известные расхождения: в строке
