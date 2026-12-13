@@ -1,3 +1,14 @@
+### 2026-12-13 — fix: заголовки карточек дашборда по макету
+
+| | |
+|---|---|
+| 🔍 Root Cause | У заголовков карточек дашборда было три разных стиля на одну роль: «Recent transactions» — `AppHeaderH3` (20/28), «Cashback»/«Goal»/«Smart spending»/«Upcoming events» — `h5` (16/24), «Active tasks» — `h4` (18/24). В макете `7447:22158` все заголовки виджетов — 18/24 SemiBold, `[Mobile]/text/H4`. Сумма в строке операции дашборда шла `label1_strong`, а в макете таблица ячеек — `numberL-strong`. |
+| 🔧 Fix | Четыре заголовка переведены на `h4` (`CashbackCard`, `MetricTile`, `ActionCard`, `RecentTransactionsCard` — `AppHeaderH3` → `AppHeaderH4`), сумма строки — на `numberL_strong`. Стили в `OverviewTopBar` и `FinanceWidget` не менялись: они уже совпадали с макетом по метрикам и весу. Спека `docs/design-system/components/recent-transactions.md` приведена в соответствие (h3 → h4, `label1_strong` → `numberL_strong`). |
+| 📡 Blast Zone | `feature/overview/.../components/`: `CashbackCard.kt`, `MetricTile.kt`, `ActionCard.kt`, `RecentTransactionsCard.kt` (+ импорт `AppHeaderH4`), `TransactionRow.kt`. Логика, отступы, тени, `GoalProgressRing` и `MaskedAmountText` не тронуты; `Dashboard.kt` (недоступный из навигации экран) не менялся. |
+| 🧪 Проверки | `:app:compileDebugKotlin testDebugUnitTest` — BUILD SUCCESSFUL; `:app:installDebug`; скриншот Api36Test: все заголовки карточек одного размера 18/24, сумма строки — Medium с tracking. Визуально совпадает с `7447:22158`. Тёмная тема и пустое состояние глазами не смотрены. |
+| ⚠️ Risks | Плитка «Smart spending» теперь обрезается сильнее — `Smart spe…` вместо `Smart spendi…`: фиксированная высота 72 dp и половина ширины экрана не вмещают длинную подпись при 18/24. Это ограничение текста, а не типографики — вынесено в бэклог. `AppHeaderH4` используется впервые в фиче overview; при ручном изменении заголовка карточки легко вернуть `H3`. |
+| ✅ How to Verify | Открыть дашборд: «Cashback», «Goal», «Active tasks», «Recent transactions», «Upcoming events» — одного кегля; сумма в строке операции — `-1,250 ₽` без утолщения, с плотным трекингом. |
+
 ### 2026-12-13 — fix: история операций в типографике макета
 
 | | |

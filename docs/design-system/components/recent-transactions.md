@@ -46,10 +46,10 @@ Figma: ячейка `bs.cellTable` 296×72 и карточка 328×348 внут
 | Заголовок строки, сумма, текст кнопки | `textDefault` |
 | Подпись строки | `textSoft` |
 | Иконка | `textDefault` |
-| Заголовок карточки | `FinanceTypography.h3` |
+| Заголовок карточки | `FinanceTypography.h4` |
 | Заголовок строки | `FinanceTypography.label1` |
 | Подпись строки | `FinanceTypography.body2` |
-| Сумма | `FinanceTypography.label1_strong` |
+| Сумма | `FinanceTypography.numberL_strong` |
 | Кнопка «Все» | `FinanceTypography.h5` |
 
 ## Состояния

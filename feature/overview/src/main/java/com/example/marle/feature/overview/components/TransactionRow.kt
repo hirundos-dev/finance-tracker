@@ -99,7 +99,7 @@ fun TransactionRow(
         MaskedAmountText(
             text = amount,
             masked = masked,
-            style = FinanceTypography.label1_strong,
+            style = FinanceTypography.numberL_strong,
             color = colors.textDefault,
             blurRadius = 8.dp
         )

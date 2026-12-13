@@ -69,7 +69,7 @@ fun ActionCard(
         Column {
             Text(
                 text = title,
-                style = FinanceTypography.h5,
+                style = FinanceTypography.h4,
                 color = colors.textDefault,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

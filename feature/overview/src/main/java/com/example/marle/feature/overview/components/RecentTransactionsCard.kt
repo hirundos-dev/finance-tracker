@@ -28,7 +28,7 @@ import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.ui.CategoryVisuals
 import com.example.marle.core.ui.MerchantVisuals
-import com.example.marle.core.ui.components.AppHeaderH3
+import com.example.marle.core.ui.components.AppHeaderH4
 import com.example.marle.core.ui.components.rememberVisualImageModel
 import com.example.marle.core.ui.LocalCurrency
 import com.example.marle.core.ui.getCategoryIcon
@@ -63,7 +63,7 @@ fun RecentTransactionsCard(
             .background(colors.backgroundElevated01)
             .padding(Spacing.md)
     ) {
-        AppHeaderH3(title = stringResource(R.string.recent_operations_title))
+        AppHeaderH4(title = stringResource(R.string.recent_operations_title))
 
         Spacer(Modifier.height(Spacing.ms))
 
