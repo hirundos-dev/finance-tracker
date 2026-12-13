@@ -73,7 +73,7 @@ object FinanceTypography {
 
     val label1_strong = TextStyle(
         fontFamily = OnestFont,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Medium,
         fontSize = 16.sp,
         lineHeight = 24.sp
     )
@@ -82,12 +82,12 @@ object FinanceTypography {
         fontFamily = OnestFont,
         fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
-        lineHeight = 16.sp
+        lineHeight = 20.sp
     )
 
     val label2_strong = TextStyle(
         fontFamily = OnestFont,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
         lineHeight = 20.sp
     )
@@ -115,7 +115,7 @@ object FinanceTypography {
 
     val caption_strong = TextStyle(
         fontFamily = OnestFont,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
         lineHeight = 16.sp
     )

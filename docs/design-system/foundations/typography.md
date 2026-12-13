@@ -26,8 +26,8 @@
 | `text/H6` | `h6` | 14 / 20 | SemiBold 600 | 0 |
 | `text/label1` | `label1` | 16 / 24 | Regular 400 | 0 |
 | `text/label1-strong` | `label1_strong` | 16 / 24 | Medium 500 | 0 |
-| `text/label2` | `label2` | 14 / 16 | Regular 400 | 0 |
-| `text/label2-strong` | `label2_strong` | 14 / 16 | Medium 500 | 0 |
+| `text/label2` | `label2` | 14 / 20 | Regular 400 | 0 |
+| `text/label2-strong` | `label2_strong` | 14 / 20 | Medium 500 | 0 |
 | `text/body1` | `body1` | 16 / 24 | Regular 400 | 0 |
 | `text/body2` | `body2` | 14 / 20 | Regular 400 | 0 |
 | `text/caption1` | `caption` | 12 / 16 | Regular 400 | 0 |

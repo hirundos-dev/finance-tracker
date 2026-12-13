@@ -1,3 +1,14 @@
+### 2026-12-13 — fix: типографика совпала с Figma `[Mobile]`
+
+| | |
+|---|---|
+| 🔍 Root Cause | `f528fe2` (07.12) поднял `label1_strong`, `label2_strong`, `caption_strong` с Medium до SemiBold ради контраста, а `label2` остался 14/16 после перевода шкалы на `[Mobile]`. Сверка с реестром Figma показала обратное: во всех трёх мобильных семействах strong-стили — Medium, а label2 — 14/20. Разошлись 4 токена из 23. |
+| 🔧 Fix | `Type.kt`: три strong-стиля → `FontWeight.Medium`, `label2` lineHeight 16→20. `typography.md`: label2 и label2-strong 14/16→14/20. Больше ничего: инлайновой типографики (размеров мимо токенов) в проекте нет. |
+| 📡 Blast Zone | Все 129 вызовов `FinanceTypography`; экранных правок не было. Ослаблен контраст индикатора выбранного типа в `History.kt:680,704` (`label1_strong` против `label1`) — вынесено в бэклог отдельным пунктом. |
+| 🧪 Проверки | Через MCP прочитан полный реестр Figma: 92 локальных стиля, 4 семейства по 23. После правки `[Mobile]` и `FinanceTypography` совпадают 23/23. `:app:compileDebugKotlin testDebugUnitTest` — BUILD SUCCESSFUL; `installDebug` на Api36Test: дашборд и история с реальной операцией — сумма Medium, подпись 12/16, вёрстка не разъехалась. |
+| ⚠️ Risks | Глазами смотрены два экрана (дашборд, история) в светлой теме; тёмная тема и остальные 9 мест с `label1_strong` не проверены. Запись `f528fe2` в этом файле содержит неверное «в Figma SemiBold» — исправлена этой записью, старая не переписана. |
+| ✅ How to Verify | История: сумма операции выглядит Medium, не SemiBold. Токены: сравнить `Type.kt` с набором `[Mobile]` в Figma — 23/23, `label2` 14/20. |
+
 ### 2026-12-12 — fix: heap сборки хватает для dexing androidTest
 
 | | |
