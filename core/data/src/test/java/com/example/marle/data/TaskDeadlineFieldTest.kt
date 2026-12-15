@@ -16,10 +16,10 @@ class TaskDeadlineFieldTest {
     }
 
     @Test
-    fun `database 29 has registered migration adding nullable task deadline`() {
-        database shouldContain "version = 29"
+    fun `database has registered migration adding nullable task deadline`() {
+        database shouldContain "version = 30"
         database shouldContain "MIGRATION_28_29 = object : Migration(28, 29)"
         database shouldContain "ALTER TABLE `tasks` ADD COLUMN `deadlineEpochDay` INTEGER"
-        database shouldContain "MIGRATION_27_28, MIGRATION_28_29"
+        database shouldContain "MIGRATION_28_29, MIGRATION_29_30"
     }
 }

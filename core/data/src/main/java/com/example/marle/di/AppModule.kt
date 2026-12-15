@@ -8,6 +8,9 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import com.example.marle.data.BackupRestoreRepository
 import com.example.marle.data.BackupRestoreRepositoryImpl
+import com.example.marle.data.CarDao
+import com.example.marle.data.CarRepository
+import com.example.marle.data.CarRepositoryImpl
 import com.example.marle.data.CashbackDao
 import com.example.marle.data.CashbackRepository
 import com.example.marle.data.CashbackRepositoryImpl
@@ -90,6 +93,17 @@ object AppModule {
     @Provides
     fun provideTaskDao(database: FinanceDatabase): TaskDao {
         return database.taskDao()
+    }
+
+    @Provides
+    fun provideCarDao(database: FinanceDatabase): CarDao {
+        return database.carDao()
+    }
+
+    @Provides
+    @Singleton
+    fun provideCarRepository(carDao: CarDao): CarRepository {
+        return CarRepositoryImpl(carDao)
     }
 
     @Provides

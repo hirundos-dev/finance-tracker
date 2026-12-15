@@ -39,5 +39,6 @@ include(
     ":feature:tasks",
     ":feature:cashback",
     ":feature:overview",
+    ":feature:car",
 )
  

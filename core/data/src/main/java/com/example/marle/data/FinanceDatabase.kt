@@ -17,9 +17,12 @@ import com.example.marle.core.common.toMinorUnits
         CashbackCategory::class,
         CashbackEntry::class,
         Merchant::class,
-        Task::class
+        Task::class,
+        Car::class,
+        CarRecord::class,
+        CarRecordWork::class
     ],
-    version = 29,
+    version = 30,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -30,6 +33,7 @@ abstract class FinanceDatabase : RoomDatabase() {
     abstract fun cashbackDao(): CashbackDao
     abstract fun merchantDao(): MerchantDao
     abstract fun taskDao(): TaskDao
+    abstract fun carDao(): CarDao
 
     companion object {
         const val DEFAULT_INCOME_CATEGORY = "Доход"
@@ -605,6 +609,66 @@ abstract class FinanceDatabase : RoomDatabase() {
         }
 
         /**
+         * 29 -> 30: авто-журнал. Три новые таблицы: машина, записи журнала и
+         * работы внутри записи. Внешние ключи с каскадным удалением — удаление
+         * записи уносит её работы, удаление машины уносит весь журнал.
+         */
+        val MIGRATION_29_30 = object : Migration(29, 30) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `cars` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`brand` TEXT NOT NULL, " +
+                        "`model` TEXT NOT NULL, " +
+                        "`engineCode` TEXT NOT NULL, " +
+                        "`engineTitle` TEXT NOT NULL, " +
+                        "`gearbox` TEXT NOT NULL, " +
+                        "`odometerKm` INTEGER NOT NULL, " +
+                        "`createdAtMillis` INTEGER NOT NULL, " +
+                        "`updatedAtMillis` INTEGER NOT NULL)"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `car_records` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`carId` INTEGER NOT NULL, " +
+                        "`dateEpochDay` INTEGER NOT NULL, " +
+                        "`odometerKm` INTEGER NOT NULL, " +
+                        "`note` TEXT, " +
+                        "`photoPath` TEXT, " +
+                        "`createdAtMillis` INTEGER NOT NULL, " +
+                        "FOREIGN KEY(`carId`) REFERENCES `cars`(`id`) " +
+                        "ON UPDATE NO ACTION ON DELETE CASCADE )"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_car_records_carId` " +
+                        "ON `car_records` (`carId`)"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `car_record_works` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`recordId` INTEGER NOT NULL, " +
+                        "`workKey` TEXT, " +
+                        "`title` TEXT NOT NULL, " +
+                        "`kind` TEXT NOT NULL, " +
+                        "`intervalKm` INTEGER, " +
+                        "`intervalMonths` INTEGER, " +
+                        "`officialKm` INTEGER, " +
+                        "`officialMonths` INTEGER, " +
+                        "FOREIGN KEY(`recordId`) REFERENCES `car_records`(`id`) " +
+                        "ON UPDATE NO ACTION ON DELETE CASCADE )"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_car_record_works_recordId` " +
+                        "ON `car_record_works` (`recordId`)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_car_record_works_workKey` " +
+                        "ON `car_record_works` (`workKey`)"
+                )
+            }
+        }
+
+        /**
          * Все миграции в порядке применения — единственный список, чтобы
          * `AppModule` и тесты не расходились (раньше список жил только в DI,
          * и тест «свежая установка = обновление» не мог открыть боевую БД).
@@ -615,7 +679,7 @@ abstract class FinanceDatabase : RoomDatabase() {
             MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16,
             MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21,
             MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25,
-            MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29
+            MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30
         )
 
         val seedDefaultCategory = object : RoomDatabase.Callback() {

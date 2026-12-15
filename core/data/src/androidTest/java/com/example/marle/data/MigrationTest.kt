@@ -1093,4 +1093,41 @@ class MigrationTest {
         }
         db.close()
     }
+
+    /** 29 -> 30: таблицы авто-журнала — машина, записи и работы внутри записи. */
+    @Test
+    fun migration_29_to_30_adds_car_journal_tables() {
+        helper.createDatabase(TEST_DB, 29).close()
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 30, true, *FinanceDatabase.allMigrations())
+        db.query("PRAGMA table_info('cars')").use { c ->
+            val columns = mutableListOf<String>()
+            while (c.moveToNext()) columns += c.getString(1)
+            columns shouldContain "engineCode"
+            columns shouldContain "odometerKm"
+        }
+        db.query("PRAGMA table_info('car_records')").use { c ->
+            val columns = mutableListOf<String>()
+            while (c.moveToNext()) columns += c.getString(1)
+            columns shouldContain "dateEpochDay"
+            columns shouldContain "photoPath"
+        }
+        db.query("PRAGMA table_info('car_record_works')").use { c ->
+            val columns = mutableListOf<String>()
+            while (c.moveToNext()) columns += c.getString(1)
+            columns shouldContain "kind"
+            columns shouldContain "intervalKm"
+        }
+        db.execSQL(
+            "INSERT INTO cars(brand, model, engineCode, engineTitle, gearbox, odometerKm, " +
+                "createdAtMillis, updatedAtMillis) " +
+                "VALUES('Volkswagen','Golf V','BCA','1.4 75 л.с.','MQ200',150000,1000,1000)"
+        )
+        db.query("SELECT brand, odometerKm FROM cars").use { c ->
+            c.moveToNext() shouldBe true
+            c.getString(0) shouldBe "Volkswagen"
+            c.getInt(1) shouldBe 150_000
+        }
+        db.close()
+    }
 }
