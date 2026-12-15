@@ -18,6 +18,7 @@ import androidx.compose.material.icons.rounded.CardGiftcard
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.CurrencyExchange
+import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.RocketLaunch
@@ -182,6 +183,11 @@ private fun SettingsScreenContent(
             }
             item {
                 SettingsGroupCard(title = stringResource(R.string.settings_group_data)) {
+                    SettingsRow(
+                        title = stringResource(R.string.settings_row_car),
+                        icon = Icons.Rounded.DirectionsCar,
+                        onClick = { navController.navigate(Screen.Car.route) }
+                    )
                     SettingsRow(
                         title = stringResource(R.string.settings_row_backup),
                         subtitle = backupSubtitle,

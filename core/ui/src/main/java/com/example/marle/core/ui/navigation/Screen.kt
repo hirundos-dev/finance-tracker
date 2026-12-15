@@ -28,6 +28,15 @@ sealed class Screen(val route: String, val icon: ImageVector? = null) {
     object Tasks : Screen("tasks")
     object AddTask : Screen("add_task")
 
+    object Car : Screen("car")
+    object CarSpec : Screen("car_spec")
+
+    data class AddCarRecord(val carId: Long) : Screen("add_car_record/$carId") {
+        companion object {
+            const val routePattern = "add_car_record/{carId}"
+        }
+    }
+
     data class EditTask(val id: Long) : Screen("edit_task/$id") {
         companion object {
             const val routePattern = "edit_task/{id}"

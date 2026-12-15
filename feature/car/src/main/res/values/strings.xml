@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_title">Авто</string>
+    <string name="car_back">Назад</string>
+    <string name="car_empty_title">Машина не добавлена</string>
+    <string name="car_empty_description">Добавьте Golf V 1.4 BCA, чтобы вести журнал работ и видеть сроки замен.</string>
+    <string name="car_add_car">Добавить Golf V 1.4</string>
+    <string name="car_odometer">Одометр</string>
+    <string name="car_odometer_value">%1$s км</string>
+    <string name="car_odometer_save">Сохранить</string>
+    <string name="car_odometer_invalid">Введите пробег числом</string>
+    <string name="car_engine">Двигатель</string>
+    <string name="car_gearbox">КПП</string>
+    <string name="car_section_due">Сроки</string>
+    <string name="car_section_journal">Журнал</string>
+    <string name="car_no_due">Пока нечего напоминать</string>
+    <string name="car_no_records">Записей пока нет</string>
+    <string name="car_level_soon">Скоро</string>
+    <string name="car_level_overdue">Просрочено</string>
+    <string name="car_level_no_data">Нет данных</string>
+    <string name="car_km_left">осталось %1$d км</string>
+    <string name="car_km_overdue">просрочено на %1$d км</string>
+    <string name="car_days_left">осталось %1$d дн.</string>
+    <string name="car_days_overdue">просрочено на %1$d дн.</string>
+    <string name="car_add_record">Добавить запись</string>
+    <string name="car_spec">Спецификация</string>
+    <string name="car_spec_title">Спецификация</string>
+    <string name="car_spec_fluids">Жидкости и допуски</string>
+    <string name="car_spec_works">Регламент работ</string>
+    <string name="car_spec_volume">%1$s · %2$s</string>
+    <string name="car_spec_our_interval">наш: %1$s</string>
+    <string name="car_spec_official_interval">VW: %1$s</string>
+    <string name="car_spec_interval_km">%1$s км</string>
+    <string name="car_spec_interval_months">%1$s мес.</string>
+    <string name="car_spec_no_interval">без интервала</string>
+    <string name="car_record_title">Новая запись</string>
+    <string name="car_record_date">Дата</string>
+    <string name="car_record_date_hint">дд.мм.гггг</string>
+    <string name="car_record_odometer">Пробег</string>
+    <string name="car_record_works">Что сделали</string>
+    <string name="car_record_custom">Своя работа</string>
+    <string name="car_record_note">Заметка</string>
+    <string name="car_record_save">Сохранить</string>
+    <string name="car_record_error_works">Выберите работу или впишите свою</string>
+    <string name="car_record_error_odometer">Введите пробег числом</string>
+    <string name="car_record_error_date">Введите дату в формате дд.мм.гггг</string>
+</resources>

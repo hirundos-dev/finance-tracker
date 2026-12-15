@@ -5,6 +5,7 @@
     <string name="settings_group_data">Данные</string>
     <string name="settings_group_misc">Остальное</string>
     <string name="settings_row_theme">Тема оформления</string>
+    <string name="settings_row_car">Авто</string>
     <string name="settings_row_backup">Резервное копирование</string>
     <string name="settings_backup_last_change">Последнее изменение %1$s</string>
     <string name="settings_backup_never">Ещё не создавалась</string>

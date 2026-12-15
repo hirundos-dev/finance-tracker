@@ -15,6 +15,10 @@ import com.example.marle.feature.goals.GoalDetailScreen
 import com.example.marle.feature.goals.GoalTransactionsScreen
 import com.example.marle.feature.goals.GoalsScreen
 
+import com.example.marle.feature.car.CarRecordScreen
+import com.example.marle.feature.car.CarScreen
+import com.example.marle.feature.car.CarSpecScreen
+
 import com.example.marle.feature.cashback.AddCashbackScreen
 import com.example.marle.feature.cashback.CashbackScreen
 import com.example.marle.feature.cashback.CashbackCategoriesScreen
@@ -152,6 +156,15 @@ fun MarleNavGraph(
                     tasksViewModel = tasksViewModel,
                     navController = navController
                 )
+
+                MarleDestination.CAR -> CarScreen(navController = navController)
+
+                MarleDestination.CAR_SPEC -> CarSpecScreen(navController = navController)
+
+                MarleDestination.ADD_CAR_RECORD -> {
+                    val carId = backStackEntry.arguments?.getLong("carId") ?: return@marleScreens
+                    CarRecordScreen(carId = carId, navController = navController)
+                }
 
                 MarleDestination.ADD_TASK -> TaskFormScreen(
                     taskId = null,

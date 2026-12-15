@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_title">Car</string>
+    <string name="car_back">Back</string>
+    <string name="car_empty_title">No car added</string>
+    <string name="car_empty_description">Add a Golf V 1.4 BCA to keep a work journal and see due dates.</string>
+    <string name="car_add_car">Add Golf V 1.4</string>
+    <string name="car_odometer">Odometer</string>
+    <string name="car_odometer_value">%1$s km</string>
+    <string name="car_odometer_save">Save</string>
+    <string name="car_odometer_invalid">Enter the mileage as a number</string>
+    <string name="car_engine">Engine</string>
+    <string name="car_gearbox">Gearbox</string>
+    <string name="car_section_due">Due</string>
+    <string name="car_section_journal">Journal</string>
+    <string name="car_no_due">Nothing to remind yet</string>
+    <string name="car_no_records">No records yet</string>
+    <string name="car_level_soon">Soon</string>
+    <string name="car_level_overdue">Overdue</string>
+    <string name="car_level_no_data">No data</string>
+    <string name="car_km_left">%1$d km left</string>
+    <string name="car_km_overdue">%1$d km overdue</string>
+    <string name="car_days_left">%1$d days left</string>
+    <string name="car_days_overdue">%1$d days overdue</string>
+    <string name="car_add_record">Add record</string>
+    <string name="car_spec">Specification</string>
+    <string name="car_spec_title">Specification</string>
+    <string name="car_spec_fluids">Fluids and approvals</string>
+    <string name="car_spec_works">Service schedule</string>
+    <string name="car_spec_volume">%1$s · %2$s</string>
+    <string name="car_spec_our_interval">mine: %1$s</string>
+    <string name="car_spec_official_interval">VW: %1$s</string>
+    <string name="car_spec_interval_km">%1$s km</string>
+    <string name="car_spec_interval_months">%1$s mo</string>
+    <string name="car_spec_no_interval">no interval</string>
+    <string name="car_record_title">New record</string>
+    <string name="car_record_date">Date</string>
+    <string name="car_record_date_hint">dd.mm.yyyy</string>
+    <string name="car_record_odometer">Mileage</string>
+    <string name="car_record_works">What was done</string>
+    <string name="car_record_custom">Custom work</string>
+    <string name="car_record_note">Note</string>
+    <string name="car_record_save">Save</string>
+    <string name="car_record_error_works">Pick a work or type your own</string>
+    <string name="car_record_error_odometer">Enter the mileage as a number</string>
+    <string name="car_record_error_date">Enter the date as dd.mm.yyyy</string>
+</resources>
