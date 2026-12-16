@@ -2,6 +2,7 @@ package com.example.marle.feature.reminders
 
 import android.content.Context
 import androidx.work.ListenableWorker
+import com.example.marle.data.CarRepository
 import com.example.marle.data.TransactionRepository
 import com.example.marle.data.UserPreferencesRepository
 import com.example.marle.data.AppLocaleManager
@@ -30,6 +31,7 @@ class ReminderDeliveryTest {
 
     private val prefs = mockk<UserPreferencesRepository>()
     private val transactions = mockk<TransactionRepository>()
+    private val cars = mockk<CarRepository>(relaxed = true)
     private val controller = mockk<NotificationController>(relaxed = true)
     private val localeManager = mockk<AppLocaleManager>()
     private val baseContext = mockk<Context>()
@@ -61,6 +63,7 @@ class ReminderDeliveryTest {
         appContext = baseContext,
         userPreferencesRepository = prefs,
         transactionRepository = transactions,
+        carRepository = cars,
         notificationController = controller,
         appLocaleManager = localeManager
     )

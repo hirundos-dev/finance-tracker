@@ -12,6 +12,7 @@ import com.example.marle.data.CashbackBackupEntry
 import com.example.marle.data.CashbackCategory
 import com.example.marle.data.CashbackRepository
 import com.example.marle.data.Category
+import com.example.marle.data.CarRepository
 import com.example.marle.data.CategoryRepository
 import com.example.marle.data.Goal
 import com.example.marle.data.GoalRepository
@@ -64,6 +65,7 @@ class BackupViewModelTest {
     private lateinit var goalRepository: GoalRepository
     private lateinit var merchantRepository: MerchantRepository
     private lateinit var taskRepository: TaskRepository
+    private lateinit var carRepository: CarRepository
     private lateinit var restoreRepository: BackupRestoreRepository
     private lateinit var context: Context
     private lateinit var contentResolver: ContentResolver
@@ -120,6 +122,7 @@ class BackupViewModelTest {
         goalRepository = mockk(relaxed = true)
         merchantRepository = mockk(relaxed = true)
         taskRepository = mockk(relaxed = true)
+        carRepository = mockk(relaxed = true)
         restoreRepository = mockk(relaxed = true)
         context = mockk(relaxed = true)
         contentResolver = mockk(relaxed = true)
@@ -154,7 +157,7 @@ class BackupViewModelTest {
         every { userPreferencesRepository.backupThresholdDays } returns flowOf(30)
         coEvery { cashbackRepository.getBackupSnapshot(any()) } returns CashbackBackupData()
 
-        coEvery { restoreRepository.replaceAll(any(), any(), any(), any(), any(), any(), any()) } returns
+        coEvery { restoreRepository.replaceAll(any(), any(), any(), any(), any(), any(), any(), any()) } returns
             RestoreReport(
                 categoriesCount = 1,
                 transactionsCount = 1,
@@ -168,6 +171,7 @@ class BackupViewModelTest {
             goalRepository,
             merchantRepository,
             taskRepository,
+            carRepository,
             restoreRepository,
             context,
             eventHelper,
@@ -214,7 +218,7 @@ class BackupViewModelTest {
 
     @Test
     fun `exportJSON sets isExportingJSON true then false`() = runTest {
-        every { BackupManager.exportToJSON(any(), any(), any(), any(), any(), any(), any(), any()) } returns "backup.json"
+        every { BackupManager.exportToJSON(any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns "backup.json"
 
         viewModel.isExportingJSON.test {
             awaitItem() shouldBe false
@@ -450,7 +454,7 @@ class BackupViewModelTest {
             cancelAndIgnoreRemainingEvents()
         }
 
-        coVerify(exactly = 0) { restoreRepository.replaceAll(any(), any(), any(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) { restoreRepository.replaceAll(any(), any(), any(), any(), any(), any(), any(), any()) }
         coVerify(exactly = 0) { userPreferencesRepository.setLastBackupAtEpochDay(any()) }
     }
 
@@ -460,7 +464,7 @@ class BackupViewModelTest {
             BackupData(transactions = listOf(testTransaction))
         every { contentResolver.openInputStream(any()) } returns
             ByteArrayInputStream("{}".toByteArray())
-        coEvery { restoreRepository.replaceAll(any(), any(), any(), any(), any(), any(), any()) } throws
+        coEvery { restoreRepository.replaceAll(any(), any(), any(), any(), any(), any(), any(), any()) } throws
             IllegalStateException("transaction rolled back")
 
         val uri = mockk<Uri>()
@@ -507,7 +511,7 @@ class BackupViewModelTest {
 
     @Test
     fun `exportJSON success records last backup date`() = runTest {
-        every { BackupManager.exportToJSON(any(), any(), any(), any(), any(), any(), any(), any()) } returns "backup.json"
+        every { BackupManager.exportToJSON(any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns "backup.json"
 
         viewModel.isExportingJSON.test {
             awaitItem() shouldBe false
@@ -583,7 +587,7 @@ class BackupViewModelTest {
     @Test
     fun `exportJSON with images writes zip backup`() = runTest {
         includeImages.value = true
-        every { BackupManager.buildJSON(any(), any(), any(), any(), any(), any(), any()) } returns "{}"
+        every { BackupManager.buildJSON(any(), any(), any(), any(), any(), any(), any(), any()) } returns "{}"
         every { BackupManager.exportToZip(any(), any(), any()) } returns "backup.zip"
 
         viewModel.isExportingJSON.test {
@@ -596,7 +600,7 @@ class BackupViewModelTest {
 
         verify { BackupManager.exportToZip(context, "{}", visualsDir) }
         verify(exactly = 0) {
-            BackupManager.exportToJSON(any(), any(), any(), any(), any(), any(), any(), any())
+            BackupManager.exportToJSON(any(), any(), any(), any(), any(), any(), any(), any(), any())
         }
     }
 
@@ -651,7 +655,7 @@ class BackupViewModelTest {
         every { userPreferencesRepository.backupRemindersEnabled } returns flowOf(true)
         every { userPreferencesRepository.idleThresholdDays } returns flowOf(5)
         every { userPreferencesRepository.backupThresholdDays } returns flowOf(21)
-        every { BackupManager.exportToJSON(any(), any(), any(), any(), any(), any(), any(), any()) } returns "backup.json"
+        every { BackupManager.exportToJSON(any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns "backup.json"
 
         viewModel.isExportingJSON.test {
             awaitItem() shouldBe false
@@ -680,7 +684,8 @@ class BackupViewModelTest {
                 cashback = snapshot,
                 settings = expectedSettings,
                 merchants = any(),
-                tasks = any()
+                tasks = any(),
+                car = any()
             )
         }
     }
@@ -784,7 +789,7 @@ class BackupViewModelTest {
 
     @Test
     fun `cashback count sends a separate snackbar`() = runTest {
-        coEvery { restoreRepository.replaceAll(any(), any(), any(), any(), any(), any(), any()) } returns
+        coEvery { restoreRepository.replaceAll(any(), any(), any(), any(), any(), any(), any(), any()) } returns
             RestoreReport(
                 categoriesCount = 1,
                 transactionsCount = 1,
@@ -1087,7 +1092,7 @@ class BackupViewModelTest {
         awaitImportCompletion()
         awaitImportCompletion()
 
-        coVerify { restoreRepository.replaceAll(any(), any(), any(), any(), any(), any(), any()) }
+        coVerify { restoreRepository.replaceAll(any(), any(), any(), any(), any(), any(), any(), any()) }
     }
 
     /**

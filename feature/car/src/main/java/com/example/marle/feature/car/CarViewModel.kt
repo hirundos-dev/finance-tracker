@@ -9,7 +9,6 @@ import com.example.marle.data.CarRecordWork
 import com.example.marle.data.CarRepository
 import com.example.marle.data.DueCalculator
 import com.example.marle.data.DueItem
-import com.example.marle.data.LastDone
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -107,21 +106,10 @@ class CarViewModel @Inject constructor(
     ): List<DueItem> {
         if (car.engineCode != CarCatalog.GOLF5_BCA_ENGINE) return emptyList()
         val spec = CarCatalog.golf5(car.engineCode, car.gearbox)
-        val recordsById = records.associateBy { it.id }
-        val lastDone: Map<String, LastDone> = works
-            .mapNotNull { work ->
-                val key = work.workKey ?: return@mapNotNull null
-                val record = recordsById[work.recordId] ?: return@mapNotNull null
-                key to record
-            }
-            .groupBy({ it.first }, { it.second })
-            .mapValues { (_, done) ->
-                val latest = done.maxWith(compareBy({ it.dateEpochDay }, { it.id }))
-                LastDone(dateEpochDay = latest.dateEpochDay, odometerKm = latest.odometerKm)
-            }
-        return DueCalculator.compute(
+        return DueCalculator.computeFor(
             works = spec.works,
-            lastDone = lastDone,
+            records = records,
+            recordWorks = works,
             odometerKm = car.odometerKm,
             todayEpochDay = LocalDate.now().toEpochDay()
         )

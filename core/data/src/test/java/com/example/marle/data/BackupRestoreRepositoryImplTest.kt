@@ -22,6 +22,7 @@ class BackupRestoreRepositoryImplTest {
     private val cashbackDao = mockk<CashbackDao>(relaxed = true)
     private val merchantRepository = mockk<MerchantRepository>(relaxed = true)
     private val taskRepository = mockk<TaskRepository>(relaxed = true)
+private val carRepository = mockk<CarRepository>(relaxed = true)
     private val runner = RecordingTransactionRunner()
 
     private val repository = BackupRestoreRepositoryImpl(
@@ -31,7 +32,8 @@ class BackupRestoreRepositoryImplTest {
         goalRepository = goalRepository,
         cashbackDao = cashbackDao,
         merchantRepository = merchantRepository,
-        taskRepository = taskRepository
+        taskRepository = taskRepository,
+        carRepository = carRepository
     )
 
     private val callsInsideTransaction = mutableListOf<Pair<String, Boolean>>()
@@ -380,7 +382,8 @@ class BackupRestoreRepositoryImplTest {
             goalRepository = goalRepository,
             cashbackDao = cashbackDao,
             merchantRepository = merchants,
-            taskRepository = taskRepository
+            taskRepository = taskRepository,
+            carRepository = carRepository
         )
         merchants.rows += Merchant(name = "Устаревший")
 

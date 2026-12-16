@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.example.marle.core.common.LanguageMode
 import com.example.marle.core.common.ThemeMode
 import com.example.marle.core.common.Currency
@@ -37,6 +38,9 @@ class UserPreferencesRepository @Inject constructor(
         val EMPTY_REMINDER_SHOWN = booleanPreferencesKey("empty_reminder_shown")
         val BACKUP_SHOWN_AT = longPreferencesKey("backup_shown_at")
         val BACKUP_INCLUDE_IMAGES = booleanPreferencesKey("backup_include_images")
+
+        /** Работы авто-журнала → день последнего показа: строки вида `"engine_oil=20431"`. */
+        val CAR_REMINDER_SHOWN_AT = stringSetPreferencesKey("car_reminder_shown_at")
     }
 
     val themeMode: Flow<ThemeMode> = dataStore.data.map { preferences ->
@@ -109,6 +113,22 @@ class UserPreferencesRepository @Inject constructor(
         preferences[Keys.BACKUP_INCLUDE_IMAGES] ?: true
     }
 
+    /**
+     * Когда по каждой работе авто-журнала последний раз показывали уведомление.
+     * Набор строк `"key=epochDay"`: так метки живут в одном ключе DataStore, а
+     * работа без метки просто отсутствует в словаре.
+     */
+    val carReminderShownAt: Flow<Map<String, Long>> = dataStore.data.map { preferences ->
+        preferences[Keys.CAR_REMINDER_SHOWN_AT].orEmpty()
+            .mapNotNull { entry ->
+                val separator = entry.lastIndexOf('=')
+                if (separator <= 0) return@mapNotNull null
+                val day = entry.substring(separator + 1).toLongOrNull() ?: return@mapNotNull null
+                entry.substring(0, separator) to day
+            }
+            .toMap()
+    }
+
     suspend fun setThemeMode(mode: ThemeMode) {
         dataStore.edit { preferences ->
             preferences[Keys.THEME_MODE] = mode.name
@@ -172,6 +192,14 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun setBackupIncludeImages(enabled: Boolean) {
         dataStore.edit { preferences ->
             preferences[Keys.BACKUP_INCLUDE_IMAGES] = enabled
+        }
+    }
+
+    /** Пишет метки показа авто-напоминаний; работы без метки из набора исчезают. */
+    suspend fun setCarReminderShownAt(shownAt: Map<String, Long>) {
+        dataStore.edit { preferences ->
+            preferences[Keys.CAR_REMINDER_SHOWN_AT] =
+                shownAt.map { (key, day) -> "$key=$day" }.toSet()
         }
     }
 

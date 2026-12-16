@@ -1,6 +1,7 @@
 package com.example.marle.feature.car
 
 import com.example.marle.data.Car
+import com.example.marle.data.CarBackupData
 import com.example.marle.data.CarRecord
 import com.example.marle.data.CarRecordWork
 import com.example.marle.data.CarRepository
@@ -120,6 +121,10 @@ private class FakeRecordRepository : CarRepository {
 
     override suspend fun getCar(): Car? = null
 
+    override suspend fun getRecords(carId: Long): List<CarRecord> = emptyList()
+
+    override suspend fun getWorks(carId: Long): List<CarRecordWork> = emptyList()
+
     override suspend fun saveCar(car: Car): Long = car.id
 
     override suspend fun updateOdometer(carId: Long, km: Int) = Unit
@@ -131,4 +136,8 @@ private class FakeRecordRepository : CarRepository {
     }
 
     override suspend fun deleteRecord(recordId: Long) = Unit
+
+    override suspend fun exportForBackup(): CarBackupData? = null
+
+    override suspend fun replaceFromBackup(data: CarBackupData): Int = 0
 }

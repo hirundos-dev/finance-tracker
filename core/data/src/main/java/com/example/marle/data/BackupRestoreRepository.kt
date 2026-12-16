@@ -22,6 +22,9 @@ import java.time.YearMonth
  *
  * [tasks] = `null` означает «в файле не было задач»: существующие задачи не
  * трогаются. Не-null — полная замена (пустой список очищает таблицу).
+ *
+ * [car] = `null` означает «в файле не было блока авто-журнала»: машина и записи
+ * не трогаются. Не-null — полная замена журнала.
  */
 interface BackupRestoreRepository {
     suspend fun replaceAll(
@@ -31,7 +34,8 @@ interface BackupRestoreRepository {
         cashback: CashbackBackupData? = null,
         cashbackFrom: YearMonth? = null,
         merchants: List<Merchant>? = null,
-        tasks: List<Task>? = null
+        tasks: List<Task>? = null,
+        car: CarBackupData? = null
     ): RestoreReport
 
     /**
@@ -48,5 +52,6 @@ data class RestoreReport(
     val duplicates: Int,
     val cashbackCount: Int = 0,
     val merchantsCount: Int = 0,
-    val tasksCount: Int = 0
+    val tasksCount: Int = 0,
+    val carRecordsCount: Int = 0
 )

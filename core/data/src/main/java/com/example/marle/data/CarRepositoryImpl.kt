@@ -30,6 +30,20 @@ class CarRepositoryImpl(private val carDao: CarDao) : CarRepository {
         throw e
     }
 
+    override suspend fun getRecords(carId: Long): List<CarRecord> = try {
+        carDao.getRecords(carId)
+    } catch (e: Exception) {
+        logger.log(Level.SEVERE, "getRecords failed", e)
+        throw e
+    }
+
+    override suspend fun getWorks(carId: Long): List<CarRecordWork> = try {
+        carDao.getWorks(carId)
+    } catch (e: Exception) {
+        logger.log(Level.SEVERE, "getWorks failed", e)
+        throw e
+    }
+
     override suspend fun saveCar(car: Car): Long = try {
         if (car.id == 0L) {
             carDao.insertCar(car)
@@ -71,6 +85,58 @@ class CarRepositoryImpl(private val carDao: CarDao) : CarRepository {
             carDao.deleteRecord(recordId)
         } catch (e: Exception) {
             logger.log(Level.SEVERE, "deleteRecord failed", e)
+            throw e
+        }
+    }
+
+    override suspend fun exportForBackup(): CarBackupData? {
+        return try {
+            val car = carDao.getCar() ?: return null
+            val worksByRecord = carDao.getAllWorks().groupBy { it.recordId }
+            val records = carDao.getAllRecords()
+                .filter { it.carId == car.id }
+                .map { record ->
+                    CarBackupRecord(
+                        dateEpochDay = record.dateEpochDay,
+                        odometerKm = record.odometerKm,
+                        note = record.note,
+                        photoPath = record.photoPath,
+                        works = worksByRecord[record.id].orEmpty().map { it.copy(recordId = 0, id = 0) }
+                    )
+                }
+            CarBackupData(car = car.copy(id = 0), records = records)
+        } catch (e: Exception) {
+            logger.log(Level.SEVERE, "exportForBackup failed", e)
+            throw e
+        }
+    }
+
+    override suspend fun replaceFromBackup(data: CarBackupData): Int {
+        return try {
+            carDao.deleteAllWorks()
+            carDao.deleteAllRecords()
+            carDao.deleteAllCars()
+
+            val carId = carDao.insertCar(data.car.copy(id = 0))
+            var inserted = 0
+            for (entry in data.records) {
+                val recordId = carDao.insertRecord(
+                    CarRecord(
+                        carId = carId,
+                        dateEpochDay = entry.dateEpochDay,
+                        odometerKm = entry.odometerKm,
+                        note = entry.note,
+                        photoPath = entry.photoPath
+                    )
+                )
+                if (entry.works.isNotEmpty()) {
+                    carDao.insertWorks(entry.works.map { it.copy(id = 0, recordId = recordId) })
+                }
+                inserted++
+            }
+            inserted
+        } catch (e: Exception) {
+            logger.log(Level.SEVERE, "replaceFromBackup failed", e)
             throw e
         }
     }

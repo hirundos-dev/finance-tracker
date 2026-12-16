@@ -10,6 +10,7 @@ import com.example.marle.data.Goal
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
 import com.example.marle.data.CashbackBackupData
+import com.example.marle.data.CarBackupData
 import com.example.marle.data.CashbackBackupEntry
 import com.example.marle.data.CashbackCategory
 import com.example.marle.data.Bank
@@ -39,7 +40,9 @@ data class BackupData(
     val hasMerchants: Boolean = false,
     val tasks: List<Task> = emptyList(),
     /** `true` — в файле была секция/лист задач, даже если список пуст. */
-    val hasTasks: Boolean = false
+    val hasTasks: Boolean = false,
+    /** `null` — в файле не было блока авто-журнала (бэкап до версии 4). */
+    val car: CarBackupData? = null
 )
 
 object CSVHelper {

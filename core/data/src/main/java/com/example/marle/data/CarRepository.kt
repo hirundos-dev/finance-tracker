@@ -18,6 +18,12 @@ interface CarRepository {
 
     suspend fun getCar(): Car?
 
+    /** Записи машины одним снимком — для напоминаний, которым не нужен поток. */
+    suspend fun getRecords(carId: Long): List<CarRecord>
+
+    /** Работы всех записей машины одним снимком. */
+    suspend fun getWorks(carId: Long): List<CarRecordWork>
+
     /** Сохраняет машину: id == 0 — вставка, иначе обновление. Возвращает id. */
     suspend fun saveCar(car: Car): Long
 
@@ -31,4 +37,13 @@ interface CarRepository {
     suspend fun addRecord(record: CarRecord, works: List<CarRecordWork>): Long
 
     suspend fun deleteRecord(recordId: Long)
+
+    /** Снимок журнала для бэкапа; null — машина не заведена. */
+    suspend fun exportForBackup(): CarBackupData?
+
+    /**
+     * Полная замена журнала из бэкапа: старые машина, записи и работы удаляются,
+     * файл вставляется заново. Возвращает число восстановленных записей.
+     */
+    suspend fun replaceFromBackup(data: CarBackupData): Int
 }

@@ -45,6 +45,36 @@ object DueCalculator {
     /** За сколько дней предупреждать. */
     const val WARN_DAYS = 14L
 
+    /**
+     * Сроки по истории журнала: последнее выполнение каждой работы собирается
+     * из записей и вложенных в них работ, затем считается [compute].
+     *
+     * Одна точка для экрана «Авто» и для напоминаний: иначе они посчитали бы
+     * сроки по-разному. Запись без `workKey` (своя работа) в расчёт не идёт —
+     * у неё нет места в регламенте.
+     */
+    fun computeFor(
+        works: List<CarWorkSpec>,
+        records: List<CarRecord>,
+        recordWorks: List<CarRecordWork>,
+        odometerKm: Int,
+        todayEpochDay: Long
+    ): List<DueItem> {
+        val recordsById = records.associateBy { it.id }
+        val lastDone: Map<String, LastDone> = recordWorks
+            .mapNotNull { work ->
+                val key = work.workKey ?: return@mapNotNull null
+                val record = recordsById[work.recordId] ?: return@mapNotNull null
+                key to record
+            }
+            .groupBy({ it.first }, { it.second })
+            .mapValues { (_, done) ->
+                val latest = done.maxWith(compareBy({ it.dateEpochDay }, { it.id }))
+                LastDone(dateEpochDay = latest.dateEpochDay, odometerKm = latest.odometerKm)
+            }
+        return compute(works, lastDone, odometerKm, todayEpochDay)
+    }
+
     fun compute(
         works: List<CarWorkSpec>,
         lastDone: Map<String, LastDone>,

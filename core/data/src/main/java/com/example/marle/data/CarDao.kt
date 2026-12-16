@@ -30,6 +30,15 @@ interface CarDao {
     @Query("SELECT * FROM car_records WHERE carId = :carId ORDER BY dateEpochDay DESC, id DESC")
     fun observeRecords(carId: Long): Flow<List<CarRecord>>
 
+    @Query("SELECT * FROM car_records WHERE carId = :carId ORDER BY dateEpochDay ASC, id ASC")
+    suspend fun getRecords(carId: Long): List<CarRecord>
+
+    @Query(
+        "SELECT * FROM car_record_works WHERE recordId IN " +
+            "(SELECT id FROM car_records WHERE carId = :carId) ORDER BY id ASC"
+    )
+    suspend fun getWorks(carId: Long): List<CarRecordWork>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertRecord(record: CarRecord): Long
 
@@ -47,4 +56,21 @@ interface CarDao {
 
     @Query("DELETE FROM car_record_works WHERE recordId = :recordId")
     suspend fun deleteWorksByRecord(recordId: Long)
+
+    // Бэкап: разовые чтения всего журнала и полная замена.
+
+    @Query("SELECT * FROM car_records ORDER BY dateEpochDay ASC, id ASC")
+    suspend fun getAllRecords(): List<CarRecord>
+
+    @Query("SELECT * FROM car_record_works ORDER BY id ASC")
+    suspend fun getAllWorks(): List<CarRecordWork>
+
+    @Query("DELETE FROM car_record_works")
+    suspend fun deleteAllWorks()
+
+    @Query("DELETE FROM car_records")
+    suspend fun deleteAllRecords()
+
+    @Query("DELETE FROM cars")
+    suspend fun deleteAllCars()
 }

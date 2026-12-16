@@ -8,6 +8,7 @@ import com.example.marle.feature.backup.R
 import com.example.marle.data.AppLocaleManager
 import com.example.marle.data.BackupRestoreRepository
 import com.example.marle.data.CashbackRepository
+import com.example.marle.data.CarRepository
 import com.example.marle.data.CategoryRepository
 import com.example.marle.data.GoalRepository
 import com.example.marle.data.MerchantRepository
@@ -47,6 +48,7 @@ class BackupViewModel @Inject constructor(
     private val goalRepository: GoalRepository,
     private val merchantRepository: MerchantRepository,
     private val taskRepository: TaskRepository,
+    private val carRepository: CarRepository,
     private val backupRestoreRepository: BackupRestoreRepository,
     @ApplicationContext private val context: Context,
     private val eventHelper: EventHelper,
@@ -123,14 +125,15 @@ class BackupViewModel @Inject constructor(
             val goals = goalRepository.getAllGoalsOnce()
             val merchants = merchantRepository.getAllOnce()
             val tasks = taskRepository.getAllOnce()
+            val car = carRepository.exportForBackup()
             val result = withContext(Dispatchers.IO) {
                 val cashback = cashbackRepository.getBackupSnapshot(YearMonth.now())
                 val settings = readSettings()
                 if (backupIncludeImages.value) {
-                    val json = BackupManager.buildJSON(categories, transactions, goals, cashback, settings, merchants, tasks)
+                    val json = BackupManager.buildJSON(categories, transactions, goals, cashback, settings, merchants, tasks, car)
                     BackupManager.exportToZip(context, json, visualStore.directory)
                 } else {
-                    BackupManager.exportToJSON(context, categories, transactions, goals, cashback, settings, merchants, tasks)
+                    BackupManager.exportToJSON(context, categories, transactions, goals, cashback, settings, merchants, tasks, car)
                 }
             }
             if (result != null) {
@@ -318,7 +321,7 @@ class BackupViewModel @Inject constructor(
         // их без данных пользователь не просил.
         val cashbackEmpty = data.cashback == null || data.cashback.isEmpty
         if (data.categories.isEmpty() && data.transactions.isEmpty() && data.goals.isEmpty() &&
-            data.merchants.isEmpty() && data.tasks.isEmpty() && cashbackEmpty) {
+            data.merchants.isEmpty() && data.tasks.isEmpty() && data.car == null && cashbackEmpty) {
             return ImportResult(error = context.getString(R.string.settings_import_invalid_file))
         }
 
@@ -331,7 +334,8 @@ class BackupViewModel @Inject constructor(
             cashback = data.cashback,
             cashbackFrom = YearMonth.now(),
             merchants = if (data.hasMerchants) data.merchants else null,
-            tasks = if (data.hasTasks) data.tasks else null
+            tasks = if (data.hasTasks) data.tasks else null,
+            car = data.car
         )
 
         // Настройки применяем только после успешных данных. Их сбой не отменяет

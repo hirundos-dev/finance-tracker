@@ -11,4 +11,8 @@
     <string name="reminder_empty_text">Добавьте первую запись о доходах или расходах</string>
     <string name="reminder_backup_title">Пора сделать бекап</string>
     <string name="reminder_backup_text">Экспортируйте данные, чтобы не потерять их</string>
+    <string name="car_reminder_km_left">осталось %1$d км</string>
+    <string name="car_reminder_km_overdue">просрочено на %1$d км</string>
+    <string name="car_reminder_days_left">осталось %1$d дн.</string>
+    <string name="car_reminder_days_overdue">просрочено на %1$d дн.</string>
 </resources>

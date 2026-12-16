@@ -60,7 +60,21 @@ class NotificationController @Inject constructor(
      * выключены, отозвано разрешение, система отказала в публикации), и тогда
      * запоминать «напоминание показано» нельзя — иначе оно сгорит навсегда.
      */
-    fun show(type: ReminderType, title: String, text: String): Boolean {
+    fun show(type: ReminderType, title: String, text: String): Boolean =
+        publish(type.notificationId, title, text)
+
+    /**
+     * Напоминание о конкретной работе по машине.
+     *
+     * В отличие от [show], таких уведомлений может висеть несколько: у каждой работы
+     * свой срок, и «просроченное масло» не должно затирать «просроченные колодки».
+     * Идентификатор считаем из ключа работы, а не храним в таблице, — набор ключей
+     * задан каталогом и не меняется от записи к записи.
+     */
+    fun showCar(workKey: String, title: String, text: String): Boolean =
+        publish(carNotificationId(workKey), title, text)
+
+    private fun publish(notificationId: Int, title: String, text: String): Boolean {
         if (!areNotificationsAvailable()) return false
         ensureChannel()
 
@@ -97,7 +111,7 @@ class NotificationController @Inject constructor(
         }
 
         return runCatching {
-            NotificationManagerCompat.from(context).notify(type.notificationId, notification)
+            NotificationManagerCompat.from(context).notify(notificationId, notification)
         }.isSuccess
     }
 
@@ -112,6 +126,19 @@ class NotificationController @Inject constructor(
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         manager.cancel(type.notificationId)
     }
+
+    /** Снять напоминание о работе: срок больше не подошёл (замену уже сделали). */
+    fun cancelCar(workKey: String) {
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        manager.cancel(carNotificationId(workKey))
+    }
+
+    /**
+     * Идентификатор уведомления работы: 2000..2999, чтобы не пересечься с тремя
+     * фиксированными id обычных напоминаний.
+     */
+    private fun carNotificationId(workKey: String): Int =
+        2000 + (workKey.hashCode() and 0x7FFFFFFF) % 1000
 
     private val ReminderType.notificationId: Int
         get() = when (this) {

@@ -6,6 +6,9 @@ import androidx.work.CoroutineWorker
 import androidx.work.ListenableWorker
 import androidx.work.WorkerParameters
 import com.example.marle.feature.reminders.R
+import com.example.marle.data.CarCatalog
+import com.example.marle.data.CarRepository
+import com.example.marle.data.DueCalculator
 import com.example.marle.data.TransactionRepository
 import com.example.marle.data.UserPreferencesRepository
 import com.example.marle.data.AppLocaleManager
@@ -21,6 +24,7 @@ class ReminderWorker @AssistedInject constructor(
     @Assisted workerParams: WorkerParameters,
     private val userPreferencesRepository: UserPreferencesRepository,
     private val transactionRepository: TransactionRepository,
+    private val carRepository: CarRepository,
     private val notificationController: NotificationController,
     private val appLocaleManager: AppLocaleManager
 ) : CoroutineWorker(appContext, workerParams) {
@@ -29,6 +33,7 @@ class ReminderWorker @AssistedInject constructor(
         appContext = applicationContext,
         userPreferencesRepository = userPreferencesRepository,
         transactionRepository = transactionRepository,
+        carRepository = carRepository,
         notificationController = notificationController,
         appLocaleManager = appLocaleManager
     )
@@ -52,6 +57,7 @@ internal suspend fun deliverReminders(
     appContext: Context,
     userPreferencesRepository: UserPreferencesRepository,
     transactionRepository: TransactionRepository,
+    carRepository: CarRepository,
     notificationController: NotificationController,
     appLocaleManager: AppLocaleManager
 ): ListenableWorker.Result = try {
@@ -85,6 +91,14 @@ internal suspend fun deliverReminders(
             notificationController.show(type, title, text)
         }.toSet()
 
+        deliverCarReminders(
+            carRepository = carRepository,
+            userPreferencesRepository = userPreferencesRepository,
+            notificationController = notificationController,
+            localized = localized,
+            todayEpochDay = today
+        )
+
         userPreferencesRepository.updateReminderFlags(
             idleShownForEpochDay = if (ReminderType.IDLE in shownTypes) {
                 decision.idleShownForEpochDay
@@ -112,8 +126,80 @@ internal suspend fun deliverReminders(
     ListenableWorker.Result.retry()
 }
 
-private fun ReminderType.titleRes(): Int = when (this) {
-    ReminderType.IDLE -> R.string.reminder_idle_title
+/**
+ * Напоминания по работам авто-журнала.
+ *
+ * Работает только для машин, которые есть в каталоге: для чужого двигателя
+ * `CarCatalog.golf5` бросит исключение, а воркер уйдёт в `retry()`.
+ *
+ * Метка показа пишется только для доставленных уведомлений: без разрешения на
+ * уведомления показ не состоится, и «просроченное масло» должно напомнить
+ * снова, когда разрешение вернут.
+ */
+private suspend fun deliverCarReminders(
+    carRepository: CarRepository,
+    userPreferencesRepository: UserPreferencesRepository,
+    notificationController: NotificationController,
+    localized: Context,
+    todayEpochDay: Long
+) {
+    val car = carRepository.getCar() ?: return
+    if (car.engineCode != CarCatalog.GOLF5_BCA_ENGINE) return
+
+    val spec = CarCatalog.golf5(car.engineCode, car.gearbox)
+    val due = DueCalculator.computeFor(
+        works = spec.works,
+        records = carRepository.getRecords(car.id),
+        recordWorks = carRepository.getWorks(car.id),
+        odometerKm = car.odometerKm,
+        todayEpochDay = todayEpochDay
+    )
+    val shownAt = userPreferencesRepository.carReminderShownAt.first()
+    val notifications = CarReminderBuilder.build(due, shownAt, todayEpochDay)
+
+    // Работа, чей срок снова в порядке, теряет уведомление: в шторке не должно
+    // висеть «пора менять масло» после замены.
+    val urgent = notifications.map { it.workKey }.toSet()
+    due.filter { it.workKey !in urgent }
+        .forEach { notificationController.cancelCar(it.workKey) }
+
+    val delivered = notifications.filter { notification ->
+        notificationController.showCar(
+            workKey = notification.workKey,
+            title = notification.title,
+            text = carNotificationText(localized, notification)
+        )
+    }
+    if (delivered.isNotEmpty()) {
+        userPreferencesRepository.setCarReminderShownAt(
+            shownAt + delivered.associate { it.workKey to todayEpochDay }
+        )
+    }
+}
+
+/**
+ * Текст уведомления: показываем то измерение, которое и подошло к порогу.
+ * У работы с интервалом по км и по месяцам одновременно остаток «10 000 км»
+ * при «осталось 7 дней» бесполезен — важен срок.
+ */
+private fun carNotificationText(context: Context, notification: CarNotification): String {
+    val km = notification.remainingKm
+    val days = notification.remainingDays
+    return when {
+        km != null && km < 0 -> context.getString(R.string.car_reminder_km_overdue, -km)
+        days != null && days < 0 ->
+            context.getString(R.string.car_reminder_days_overdue, -days.toInt())
+        km != null && km <= DueCalculator.WARN_KM ->
+            context.getString(R.string.car_reminder_km_left, km)
+        days != null && days <= DueCalculator.WARN_DAYS ->
+            context.getString(R.string.car_reminder_days_left, days.toInt())
+        km != null -> context.getString(R.string.car_reminder_km_left, km)
+        days != null -> context.getString(R.string.car_reminder_days_left, days.toInt())
+        else -> ""
+    }
+}
+
+private fun ReminderType.titleRes(): Int = when (this) {    ReminderType.IDLE -> R.string.reminder_idle_title
     ReminderType.EMPTY_DB -> R.string.reminder_empty_title
     ReminderType.BACKUP -> R.string.reminder_backup_title
 }

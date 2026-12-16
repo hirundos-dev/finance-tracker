@@ -242,7 +242,7 @@ class BackupManagerImportTest {
         )
 
         json.contains("\"amountMinor\": 3333") shouldBe true
-        json.contains("\"formatVersion\": 3") shouldBe true
+        json.contains("\"formatVersion\": 4") shouldBe true
     }
 
     // ==== Round-trip: buildJSON (ядро экспорта) → importFromJSON ====

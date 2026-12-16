@@ -6,6 +6,11 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import com.example.marle.data.Category
+import com.example.marle.data.Car
+import com.example.marle.data.CarBackupData
+import com.example.marle.data.CarBackupRecord
+import com.example.marle.data.CarRecordWork
+import com.example.marle.data.CarWorkKind
 import com.example.marle.data.Goal
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
@@ -39,7 +44,7 @@ import com.example.marle.data.TaskStatus
 object BackupManager {
 
     private val logger = AndroidLogger.getLogger(BackupManager::class.java.name)
-    private const val FORMAT_VERSION = 3
+    private const val FORMAT_VERSION = 4
     private val VISUAL_NAME =
         Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\\.jpg$")
 
@@ -60,12 +65,13 @@ object BackupManager {
         cashback: CashbackBackupData? = null,
         settings: BackupSettings? = null,
         merchants: List<Merchant>? = null,
-        tasks: List<Task> = emptyList()
+        tasks: List<Task> = emptyList(),
+        car: CarBackupData? = null
     ): String? {
         return try {
             val fileName = "backup_${System.currentTimeMillis()}.json"
 
-            val json = buildJSON(categories, transactions, goals, cashback, settings, merchants, tasks)
+            val json = buildJSON(categories, transactions, goals, cashback, settings, merchants, tasks, car)
 
             val saved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 saveToMediaStore(context, json, fileName)
@@ -235,7 +241,8 @@ object BackupManager {
         cashback: CashbackBackupData? = null,
         settings: BackupSettings? = null,
         merchants: List<Merchant>? = null,
-        tasks: List<Task> = emptyList()
+        tasks: List<Task> = emptyList(),
+        car: CarBackupData? = null
     ): String {
         val root = JSONObject()
 
@@ -327,7 +334,47 @@ object BackupManager {
             root.put("merchants", merchantsArray)
         }
 
+        if (car != null) {
+            root.put("car", car.toJson())
+        }
+
         return root.toString(2)
+    }
+
+    private fun CarBackupData.toJson(): JSONObject {
+        val recordsArray = JSONArray()
+        for (entry in records) {
+            val worksArray = JSONArray()
+            for (work in entry.works) {
+                val workObj = JSONObject()
+                    .put("title", work.title)
+                    .put("kind", work.kind.name)
+                work.workKey?.let { workObj.put("workKey", it) }
+                work.intervalKm?.let { workObj.put("intervalKm", it) }
+                work.intervalMonths?.let { workObj.put("intervalMonths", it) }
+                work.officialKm?.let { workObj.put("officialKm", it) }
+                work.officialMonths?.let { workObj.put("officialMonths", it) }
+                worksArray.put(workObj)
+            }
+            val recordObj = JSONObject()
+                .put("dateEpochDay", entry.dateEpochDay)
+                .put("odometerKm", entry.odometerKm)
+                .put("works", worksArray)
+            entry.note?.let { recordObj.put("note", it) }
+            entry.photoPath?.let { recordObj.put("photoPath", it) }
+            recordsArray.put(recordObj)
+        }
+
+        return JSONObject()
+            .put("brand", car.brand)
+            .put("model", car.model)
+            .put("engineCode", car.engineCode)
+            .put("engineTitle", car.engineTitle)
+            .put("gearbox", car.gearbox)
+            .put("odometerKm", car.odometerKm)
+            .put("createdAtMillis", car.createdAtMillis)
+            .put("updatedAtMillis", car.updatedAtMillis)
+            .put("records", recordsArray)
     }
 
     private fun CashbackBackupData.toJson(): JSONObject {
@@ -401,7 +448,7 @@ object BackupManager {
         // конфиг) раньше молча превращался в пустой BackupData, а в режиме
         // RESTORE пустой разбор стирал базу. Настоящий бэкап всегда содержит
         // хотя бы один из этих ключей — buildJSON пишет все три.
-        val knownKeys = listOf("categories", "transactions", "goals", "cashback", "settings", "merchants", "tasks")
+        val knownKeys = listOf("categories", "transactions", "goals", "cashback", "settings", "merchants", "tasks", "car")
         if (knownKeys.none { root.has(it) }) {
             throw IllegalArgumentException("Not a marle backup file")
         }
@@ -530,9 +577,73 @@ object BackupManager {
             merchants = merchants,
             hasMerchants = merchantsArray != null,
             tasks = tasks,
-            hasTasks = tasksArray != null
+            hasTasks = tasksArray != null,
+            car = parseCar(root)
         )
     }
+
+    /** Блок `car`: машина и её журнал. Старые бэкапы блока не имеют — вернётся null. */
+    private fun parseCar(root: JSONObject): CarBackupData? {
+        val obj = root.optJSONObject("car") ?: return null
+        val brand = obj.optString("brand", "").trim()
+        val model = obj.optString("model", "").trim()
+        if (brand.isEmpty() || model.isEmpty()) return null
+
+        val records = mutableListOf<CarBackupRecord>()
+        val recordsArray = obj.optJSONArray("records")
+        if (recordsArray != null) {
+            for (i in 0 until recordsArray.length()) {
+                val recordObj = recordsArray.optJSONObject(i) ?: continue
+                val odometerKm = recordObj.optInt("odometerKm", -1)
+                if (odometerKm < 0) continue
+
+                val works = mutableListOf<CarRecordWork>()
+                recordObj.optJSONArray("works")?.let { worksArray ->
+                    for (j in 0 until worksArray.length()) {
+                        val workObj = worksArray.optJSONObject(j) ?: continue
+                        val title = workObj.optString("title", "").trim()
+                        if (title.isEmpty()) continue
+                        works += CarRecordWork(
+                            recordId = 0,
+                            workKey = workObj.optStringOrNull("workKey")?.takeIf { it.isNotBlank() },
+                            title = title,
+                            kind = parseWorkKind(workObj.optString("kind", CarWorkKind.CUSTOM.name)),
+                            intervalKm = workObj.optIntOrNull("intervalKm"),
+                            intervalMonths = workObj.optIntOrNull("intervalMonths"),
+                            officialKm = workObj.optIntOrNull("officialKm"),
+                            officialMonths = workObj.optIntOrNull("officialMonths")
+                        )
+                    }
+                }
+
+                records += CarBackupRecord(
+                    dateEpochDay = recordObj.optLong("dateEpochDay", 0L),
+                    odometerKm = odometerKm,
+                    note = recordObj.optStringOrNull("note")?.takeIf { it.isNotBlank() },
+                    photoPath = recordObj.optStringOrNull("photoPath")?.takeIf { it.isNotBlank() },
+                    works = works
+                )
+            }
+        }
+
+        val now = System.currentTimeMillis()
+        return CarBackupData(
+            car = Car(
+                brand = brand,
+                model = model,
+                engineCode = obj.optString("engineCode", ""),
+                engineTitle = obj.optString("engineTitle", ""),
+                gearbox = obj.optString("gearbox", ""),
+                odometerKm = obj.optInt("odometerKm", 0),
+                createdAtMillis = obj.optLong("createdAtMillis", now),
+                updatedAtMillis = obj.optLong("updatedAtMillis", now)
+            ),
+            records = records
+        )
+    }
+
+    private fun parseWorkKind(value: String): CarWorkKind =
+        runCatching { CarWorkKind.valueOf(value) }.getOrDefault(CarWorkKind.CUSTOM)
 
     private fun parseCashback(root: JSONObject): CashbackBackupData? {
         val obj = root.optJSONObject("cashback") ?: return null
