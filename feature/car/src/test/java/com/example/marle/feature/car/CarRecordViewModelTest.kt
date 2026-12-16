@@ -6,6 +6,7 @@ import com.example.marle.data.CarRecord
 import com.example.marle.data.CarRecordWork
 import com.example.marle.data.CarRepository
 import com.example.marle.data.CarWorkKind
+import com.example.marle.data.VisualStore
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
@@ -21,6 +22,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import java.io.File
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -39,7 +41,7 @@ class CarRecordViewModelTest {
 
     @Test
     fun `date defaults to today`() = runTest {
-        val viewModel = CarRecordViewModel(FakeRecordRepository())
+        val viewModel = CarRecordViewModel(FakeRecordRepository(), FakeVisualStore())
 
         viewModel.state.value.dateText shouldBe
             LocalDate.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
@@ -48,7 +50,7 @@ class CarRecordViewModelTest {
     @Test
     fun `two selected works produce two rows`() = runTest {
         val repository = FakeRecordRepository()
-        val viewModel = CarRecordViewModel(repository)
+        val viewModel = CarRecordViewModel(repository, FakeVisualStore())
 
         viewModel.toggleWork("engine_oil")
         viewModel.toggleWork("air_filter")
@@ -66,7 +68,7 @@ class CarRecordViewModelTest {
     @Test
     fun `custom work is saved without intervals`() = runTest {
         val repository = FakeRecordRepository()
-        val viewModel = CarRecordViewModel(repository)
+        val viewModel = CarRecordViewModel(repository, FakeVisualStore())
 
         viewModel.setCustomTitle("  Антикор  ")
         viewModel.setOdometer("17600")
@@ -84,7 +86,7 @@ class CarRecordViewModelTest {
     @Test
     fun `save without works reports an error and stores nothing`() = runTest {
         val repository = FakeRecordRepository()
-        val viewModel = CarRecordViewModel(repository)
+        val viewModel = CarRecordViewModel(repository, FakeVisualStore())
 
         viewModel.setOdometer("17600")
         viewModel.save(carId = 1)
@@ -97,11 +99,65 @@ class CarRecordViewModelTest {
 
     @Test
     fun `odometer text keeps digits only`() = runTest {
-        val viewModel = CarRecordViewModel(FakeRecordRepository())
+        val viewModel = CarRecordViewModel(FakeRecordRepository(), FakeVisualStore())
 
         viewModel.setOdometer("17 600 км")
 
         viewModel.state.value.odometerText shouldBe "17600"
+    }
+
+    @Test
+    fun `photo path is saved with the record`() = runTest {
+        val repository = FakeRecordRepository()
+        val viewModel = CarRecordViewModel(repository, FakeVisualStore())
+
+        viewModel.onPhotoSaved("visuals/a.jpg")
+        viewModel.toggleWork("engine_oil")
+        viewModel.setOdometer("17600")
+        viewModel.save(carId = 1)
+        testScheduler.advanceUntilIdle()
+
+        repository.receivedRecord?.photoPath shouldBe "visuals/a.jpg"
+    }
+
+    @Test
+    fun `replacing a photo deletes the previous file`() = runTest {
+        val visuals = FakeVisualStore()
+        val viewModel = CarRecordViewModel(FakeRecordRepository(), visuals)
+
+        viewModel.onPhotoSaved("visuals/a.jpg")
+        viewModel.onPhotoSaved("visuals/b.jpg")
+        testScheduler.advanceUntilIdle()
+
+        viewModel.state.value.photoPath shouldBe "visuals/b.jpg"
+        visuals.deleted shouldBe listOf("visuals/a.jpg")
+    }
+
+    @Test
+    fun `removing a photo clears the path and deletes the file`() = runTest {
+        val visuals = FakeVisualStore()
+        val viewModel = CarRecordViewModel(FakeRecordRepository(), visuals)
+
+        viewModel.onPhotoSaved("visuals/a.jpg")
+        viewModel.removePhoto()
+        testScheduler.advanceUntilIdle()
+
+        viewModel.state.value.photoPath shouldBe ""
+        visuals.deleted shouldBe listOf("visuals/a.jpg")
+    }
+}
+
+/** Заглушка хранилища: реальный `VisualStore` требует Android-контекст и Bitmap. */
+private class FakeVisualStore : VisualStore {
+
+    val deleted = mutableListOf<String>()
+
+    override val directory: File = File("")
+
+    override suspend fun save(uri: android.net.Uri): String = ""
+
+    override suspend fun delete(path: String) {
+        deleted += path
     }
 }
 

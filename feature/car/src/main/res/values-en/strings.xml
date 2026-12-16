@@ -40,6 +40,10 @@
     <string name="car_record_works">What was done</string>
     <string name="car_record_custom">Custom work</string>
     <string name="car_record_note">Note</string>
+    <string name="car_record_photo">Photo</string>
+    <string name="car_record_photo_add">Add photo</string>
+    <string name="car_record_photo_change">Replace</string>
+    <string name="car_record_photo_remove">Remove</string>
     <string name="car_record_save">Save</string>
     <string name="car_record_error_works">Pick a work or type your own</string>
     <string name="car_record_error_odometer">Enter the mileage as a number</string>

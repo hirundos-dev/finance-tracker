@@ -1,5 +1,6 @@
 ﻿package com.example.marle.feature.car
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.marle.data.CarCatalog
@@ -8,6 +9,7 @@ import com.example.marle.data.CarRecordWork
 import com.example.marle.data.CarRepository
 import com.example.marle.data.CarWorkKind
 import com.example.marle.data.CarWorkSpec
+import com.example.marle.data.VisualStore
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -26,6 +28,7 @@ import javax.inject.Inject
  * @property selectedKeys ключи отмеченных работ каталога
  * @property customTitle своя работа, если её нет в регламенте
  * @property dateText дата записи в формате дд.мм.гггг, по умолчанию сегодня
+ * @property photoPath относительный путь фото в `filesDir` (пустая строка — фото нет)
  */
 data class CarRecordUiState(
     val works: List<CarWorkSpec> = emptyList(),
@@ -34,6 +37,7 @@ data class CarRecordUiState(
     val dateText: String = LocalDate.now().format(DATE_PATTERN),
     val odometerText: String = "",
     val note: String = "",
+    val photoPath: String = "",
     val worksError: Boolean = false,
     val odometerError: Boolean = false,
     val dateError: Boolean = false,
@@ -44,7 +48,8 @@ private val DATE_PATTERN: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM
 
 @HiltViewModel
 class CarRecordViewModel @Inject constructor(
-    private val repository: CarRepository
+    private val repository: CarRepository,
+    private val visualStore: VisualStore
 ) : ViewModel() {
 
     private val workSpecs: List<CarWorkSpec> = CarCatalog.golf5().works
@@ -76,6 +81,34 @@ class CarRecordViewModel @Inject constructor(
 
     fun setNote(value: String) {
         _state.update { it.copy(note = value) }
+    }
+
+    /**
+     * Копирует выбранное фото в приватный каталог и запоминает относительный путь.
+     * Тот же каталог `visuals/`, что у категорий: он уже попадает в zip-бэкап.
+     */
+    fun attachPhoto(uri: Uri) {
+        viewModelScope.launch {
+            val saved = visualStore.save(uri)
+            if (saved.isNotEmpty()) onPhotoSaved(saved)
+        }
+    }
+
+    /** Предыдущее фото удаляем: иначе в каталоге копятся файлы без ссылок. */
+    internal fun onPhotoSaved(path: String) {
+        val previous = _state.value.photoPath
+        _state.update { it.copy(photoPath = path) }
+        if (previous.isNotEmpty() && previous != path) {
+            viewModelScope.launch { visualStore.delete(previous) }
+        }
+    }
+
+    fun removePhoto() {
+        val previous = _state.value.photoPath
+        _state.update { it.copy(photoPath = "") }
+        if (previous.isNotEmpty()) {
+            viewModelScope.launch { visualStore.delete(previous) }
+        }
     }
 
     /** Сохраняет запись и отмеченные работы; пробег записи поднимает одометр машины. */
@@ -128,7 +161,8 @@ class CarRecordViewModel @Inject constructor(
                         carId = carId,
                         dateEpochDay = date.toEpochDay(),
                         odometerKm = odometer,
-                        note = current.note.takeIf(String::isNotBlank)
+                        note = current.note.takeIf(String::isNotBlank),
+                        photoPath = current.photoPath.takeIf(String::isNotBlank)
                     ),
                     works = works
                 )

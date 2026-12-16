@@ -40,6 +40,10 @@
     <string name="car_record_works">Что сделали</string>
     <string name="car_record_custom">Своя работа</string>
     <string name="car_record_note">Заметка</string>
+    <string name="car_record_photo">Фото</string>
+    <string name="car_record_photo_add">Добавить фото</string>
+    <string name="car_record_photo_change">Заменить</string>
+    <string name="car_record_photo_remove">Удалить</string>
     <string name="car_record_save">Сохранить</string>
     <string name="car_record_error_works">Выберите работу или впишите свою</string>
     <string name="car_record_error_odometer">Введите пробег числом</string>
