@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="car_title">Авто</string>
+    <string name="car_title">Машина</string>
     <string name="car_back">Назад</string>
     <string name="car_empty_title">Машина не добавлена</string>
     <string name="car_empty_description">Добавьте Golf V 1.4 BCA, чтобы вести журнал работ и видеть сроки замен.</string>
@@ -8,11 +8,18 @@
     <string name="car_odometer">Одометр</string>
     <string name="car_odometer_value">%1$s км</string>
     <string name="car_odometer_save">Сохранить</string>
+    <string name="car_odometer_cancel">Отмена</string>
     <string name="car_odometer_invalid">Введите пробег числом</string>
     <string name="car_engine">Двигатель</string>
     <string name="car_gearbox">КПП</string>
     <string name="car_section_due">Сроки</string>
     <string name="car_section_journal">Журнал</string>
+    <string name="car_filter_all">Все</string>
+    <string name="car_filter_replace">Замена</string>
+    <string name="car_filter_check">Проверка</string>
+    <string name="car_filter_custom">Своя</string>
+    <string name="car_search_placeholder">Работа, заметка, дата</string>
+    <string name="car_no_results">Ничего не найдено</string>
     <string name="car_no_due">Пока нечего напоминать</string>
     <string name="car_no_records">Записей пока нет</string>
     <string name="car_level_soon">Скоро</string>
