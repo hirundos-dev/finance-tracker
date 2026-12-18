@@ -40,7 +40,6 @@ import com.example.marle.core.ui.components.SwipeTransactionRow
 import com.example.marle.core.ui.components.ButtonSize
 import com.example.marle.core.ui.components.ButtonVariant
 import com.example.marle.core.ui.components.RadioButton
-import com.example.marle.core.ui.availableColors
 import com.example.marle.core.ui.availableIconsByName
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
@@ -50,15 +49,16 @@ import com.example.marle.core.ui.rememberCategoryVisuals
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
-import com.example.marle.core.designsystem.theme.elevationShadow
+import com.example.marle.core.designsystem.theme.FigmaShadowStyle
+import com.example.marle.core.designsystem.theme.figmaShadow
 import com.example.marle.core.presentation.CategoriesViewModel
 import com.example.marle.core.presentation.FinanceViewModel
 import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
-import com.example.marle.core.designsystem.theme.ElevationLevel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.marle.core.ui.navigation.Screen
+import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -521,7 +521,10 @@ private fun HistoryScreenContent(
                                         Card(
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
+                                                .figmaShadow(
+                                                    shape = RoundedCornerShape(Radius.xl),
+                                                    style = FigmaShadowStyle.SHADOW_1
+                                                ),
                                             shape = RoundedCornerShape(24.dp),
                                             colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
                                         ) {

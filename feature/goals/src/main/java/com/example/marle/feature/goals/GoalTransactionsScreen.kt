@@ -33,11 +33,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import com.example.marle.core.ui.components.rememberSwipeState
-import com.example.marle.core.designsystem.theme.ElevationLevel
+import com.example.marle.core.designsystem.theme.FigmaShadowStyle
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
-import com.example.marle.core.designsystem.theme.elevationShadow
+import com.example.marle.core.designsystem.theme.figmaShadow
 import com.example.marle.core.ui.LocalCurrency
 import com.example.marle.core.common.formatMoney
 import com.example.marle.core.presentation.CategoriesViewModel
@@ -194,7 +194,10 @@ private fun GoalTransactionsScreenContent(
                                 Card(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
+                                        .figmaShadow(
+                                            shape = RoundedCornerShape(24.dp),
+                                            style = FigmaShadowStyle.SHADOW_1
+                                        ),
                                     shape = RoundedCornerShape(24.dp),
                                     colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
                                 ) {

@@ -3,9 +3,6 @@ package com.example.marle.core.presentation
 import androidx.compose.runtime.Stable
 import com.example.marle.data.Category
 import com.example.marle.data.CategoryExpense
-import com.example.marle.core.ui.availableColorLongs
-
-private const val DEFAULT_FALLBACK_COLOR = 0xFF9E9E9E
 
 @Stable
 data class MonthData(
@@ -23,14 +20,13 @@ fun buildMonthData(
     categories: List<Category>
 ): List<MonthData> {
     val catMap = categories.associateBy { it.name }
-    val colorMap = categories.associate { it.name to (availableColorLongs.getOrNull(it.colorIndex) ?: DEFAULT_FALLBACK_COLOR) }
     return summaries.map { ms ->
         val expenseCats = ms.expenseCategories.map { ct ->
             val cat = catMap[ct.category]
             CategoryExpense(
                 name = ct.category,
                 amountMinor = -ct.totalAmountMinor,
-                color = cat?.let { colorMap[ct.category] } ?: CategoryExpense.UNRESOLVED_COLOR,
+                colorIndex = cat?.colorIndex ?: CategoryExpense.UNRESOLVED_COLOR_INDEX,
                 iconName = cat?.iconName ?: "",
                 count = ct.count
             )
@@ -40,7 +36,7 @@ fun buildMonthData(
             CategoryExpense(
                 name = ct.category,
                 amountMinor = ct.totalAmountMinor,
-                color = cat?.let { colorMap[ct.category] } ?: CategoryExpense.UNRESOLVED_COLOR,
+                colorIndex = cat?.colorIndex ?: CategoryExpense.UNRESOLVED_COLOR_INDEX,
                 iconName = cat?.iconName ?: "",
                 count = ct.count
             )
@@ -61,14 +57,13 @@ fun buildYearData(
     categories: List<Category>
 ): List<MonthData> {
     val catMap = categories.associateBy { it.name }
-    val colorMap = categories.associate { it.name to (availableColorLongs.getOrNull(it.colorIndex) ?: DEFAULT_FALLBACK_COLOR) }
     return summaries.map { ys ->
         val expenseCats = ys.expenseCategories.map { ct ->
             val cat = catMap[ct.category]
             CategoryExpense(
                 name = ct.category,
                 amountMinor = -ct.totalAmountMinor,
-                color = cat?.let { colorMap[ct.category] } ?: CategoryExpense.UNRESOLVED_COLOR,
+                colorIndex = cat?.colorIndex ?: CategoryExpense.UNRESOLVED_COLOR_INDEX,
                 iconName = cat?.iconName ?: "",
                 count = ct.count
             )
@@ -78,7 +73,7 @@ fun buildYearData(
             CategoryExpense(
                 name = ct.category,
                 amountMinor = ct.totalAmountMinor,
-                color = cat?.let { colorMap[ct.category] } ?: CategoryExpense.UNRESOLVED_COLOR,
+                colorIndex = cat?.colorIndex ?: CategoryExpense.UNRESOLVED_COLOR_INDEX,
                 iconName = cat?.iconName ?: "",
                 count = ct.count
             )

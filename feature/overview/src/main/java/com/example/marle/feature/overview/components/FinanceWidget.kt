@@ -29,7 +29,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
-import com.example.marle.core.designsystem.theme.mediumShadow
+import com.example.marle.core.designsystem.theme.FigmaShadowStyle
+import com.example.marle.core.designsystem.theme.figmaShadow
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.ui.components.MaskedAmountText
@@ -59,7 +60,7 @@ fun FinanceWidget(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .mediumShadow(shape)
+            .figmaShadow(shape = shape, style = FigmaShadowStyle.SHADOW_1)
             .background(colors.neutralDefault, shape)
             .padding(Spacing.md)
     ) {

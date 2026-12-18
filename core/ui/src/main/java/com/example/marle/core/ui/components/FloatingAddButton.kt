@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.runtime.Composable
@@ -21,10 +22,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.marle.core.designsystem.theme.ElevationLevel
+import com.example.marle.core.designsystem.theme.FigmaShadowStyle
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
-import com.example.marle.core.designsystem.theme.elevationShadow
+import com.example.marle.core.designsystem.theme.figmaShadow
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.ui.R as CoreUiR
 
@@ -55,7 +56,7 @@ fun FloatingAddButton(
         Box(
             modifier = Modifier
                 .size(AddButtonSize)
-                .elevationShadow(ElevationLevel.LARGE, CircleShape)
+                .figmaShadow(shape = RoundedCornerShape(50), style = FigmaShadowStyle.SHADOW_2)
                 .clip(CircleShape)
                 .background(colors.brandDefault)
                 .clickable(role = Role.Button, onClick = onClick),

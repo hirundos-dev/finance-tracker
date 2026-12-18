@@ -15,7 +15,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
@@ -45,12 +44,14 @@ import com.example.marle.core.ui.getCategoryIcon
 import com.example.marle.core.ui.CategoryVisuals
 import com.example.marle.core.ui.rememberCategoryVisuals
 import com.example.marle.core.ui.components.rememberVisualImageModel
+import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
-import com.example.marle.core.designsystem.theme.ElevationLevel
+import com.example.marle.core.designsystem.theme.FigmaShadowStyle
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
-import com.example.marle.core.designsystem.theme.elevationShadow
+import com.example.marle.core.designsystem.theme.categoryColors
+import com.example.marle.core.designsystem.theme.figmaShadow
 import com.example.marle.core.ui.LocalCurrency
 import com.example.marle.utils.MonthNames
 import com.example.marle.core.common.formatMoney
@@ -71,10 +72,23 @@ private data class CategoryItemDisplay(
     val formattedValue: String
 )
 
-private fun resolveCategoryColor(cat: CategoryExpense, expenseColorLong: Long, incomeColorLong: Long): Long =
-    if (cat.color == CategoryExpense.UNRESOLVED_COLOR) {
-        if (cat.amountMinor < 0) expenseColorLong else incomeColorLong
-    } else cat.color
+@Composable
+private fun categorySliceColor(cat: CategoryExpense): Color =
+    if (cat.colorIndex == CategoryExpense.UNRESOLVED_COLOR_INDEX) {
+        if (cat.amountMinor < 0) FinanceTheme.colors.errorDefault else FinanceTheme.colors.successDefault
+    } else {
+        categoryColors(cat.colorIndex).second
+    }
+
+@Composable
+private fun categoryIconColors(cat: CategoryExpense): Pair<Color, Color> =
+    if (cat.colorIndex == CategoryExpense.UNRESOLVED_COLOR_INDEX) {
+        val background = if (cat.amountMinor < 0) FinanceTheme.colors.errorDefault
+        else FinanceTheme.colors.successDefault
+        background to FinanceTheme.colors.staticLight
+    } else {
+        categoryColors(cat.colorIndex)
+    }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -113,9 +127,6 @@ private fun DashboardContent(
     categoryVisuals: CategoryVisuals = CategoryVisuals(emptyMap(), emptyMap()),
     navController: NavController
 ) {
-    val expenseColorLong = FinanceTheme.colors.errorDefault.toArgb().toLong()
-    val incomeColorLong = FinanceTheme.colors.successDefault.toArgb().toLong()
-
     // Названия месяцев берём из ресурсов языка приложения, а не из локали системы.
     val context = LocalContext.current
     val monthNames = remember(context) { MonthNames.from(context.resources) }
@@ -213,18 +224,18 @@ private fun DashboardContent(
                     ) { page ->
                         val data = activeData[page]
                         if (data.incomeMinor > 0 || data.expenseMinor > 0) {
+                            val totalMinor = data.incomeMinor + data.expenseMinor
+                            val slices = data.categories
+                                .filter { it.amountMinor != 0L }
+                                .map {
+                                    categorySliceColor(it) to
+                                        (kotlin.math.abs(it.amountMinor).toDouble() / totalMinor).toFloat()
+                                }
                             DonutChart(
                                 label = remember(data.month, data.year, monthNames) {
                                     monthOrYearLabel(data.month, data.year, monthNames)
                                 },
-                                slices = remember(data, expenseColorLong, incomeColorLong) {
-                                    data.categories
-                                        .filter { it.amountMinor != 0L }
-                                        .map {
-                                            Color(resolveCategoryColor(it, expenseColorLong, incomeColorLong)) to
-                                                (kotlin.math.abs(it.amountMinor).toDouble() / (data.incomeMinor + data.expenseMinor)).toFloat()
-                                        }
-                                },
+                                slices = slices,
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
@@ -264,7 +275,7 @@ private fun DashboardContent(
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
+                                .figmaShadow(shape = RoundedCornerShape(Radius.xl), style = FigmaShadowStyle.SHADOW_1),
                             shape = RoundedCornerShape(24.dp),
                             colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
                         ) {
@@ -326,6 +337,10 @@ private fun DashboardContent(
                                             blurRadius = 8.dp
                                         )
                                     }
+                                    val recentBackground = categoryVisuals.colorMap[transaction.category]
+                                        ?: FinanceTheme.colors.brandMuted
+                                    val recentForeground = categoryVisuals.foregroundMap[transaction.category]
+                                        ?: FinanceTheme.colors.brandHard
 
                                     UniversalCell(
                                         icon = {
@@ -333,14 +348,13 @@ private fun DashboardContent(
                                                 imageVector = categoryVisuals.iconMap[transaction.category]
                                                     ?: getCategoryIcon(transaction.category),
                                                 contentDescription = transaction.category,
-                                                tint = Color.White
+                                                tint = recentForeground
                                             )
                                         },
                                         imageModel = rememberVisualImageModel(
                                             categoryVisuals.imagePathMap[transaction.category]
                                         ),
-                                        iconBackground = categoryVisuals.colorMap[transaction.category]
-                                            ?: FinanceTheme.colors.brandMuted,
+                                        iconBackground = recentBackground,
                                         title = transaction.note.ifEmpty { transaction.category },
                                         subtitle = transaction.category,
                                         value = formattedValue,
@@ -384,7 +398,7 @@ private fun MonthCategoriesList(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
+                    .figmaShadow(shape = RoundedCornerShape(Radius.xl), style = FigmaShadowStyle.SHADOW_1),
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
             ) {
@@ -402,9 +416,6 @@ private fun MonthCategoriesList(
                         }
                     }
 
-                    val expenseColorLong = FinanceTheme.colors.errorDefault.toArgb().toLong()
-                    val incomeColorLong = FinanceTheme.colors.successDefault.toArgb().toLong()
-
                     categoryItems.forEach { item ->
                         val maskedValue = @Composable {
                             MaskedAmountText(
@@ -416,15 +427,16 @@ private fun MonthCategoriesList(
                                 blurRadius = 8.dp
                             )
                         }
+                        val (iconBackground, iconForeground) = categoryIconColors(item.cat)
                         UniversalCell(
                             icon = {
                                 AppIcon24(
                                     imageVector = item.catIcon?.icon ?: Icons.Rounded.Category,
                                     contentDescription = item.cat.name,
-                                    tint = Color.White
+                                    tint = iconForeground
                                 )
                             },
-                            iconBackground = Color(resolveCategoryColor(item.cat, expenseColorLong, incomeColorLong)),
+                            iconBackground = iconBackground,
                             title = item.cat.name,
                             subtitle = pluralStringResource(R.plurals.transactions_count_percent, item.cat.count, item.cat.count, item.percentage),
                             value = item.formattedValue,
@@ -466,7 +478,7 @@ private fun DashboardPreview() {
                         CategoryExpense(
                             name = "Продукты",
                             amountMinor = -9_200_000L,
-                            color = 0xFFEF4444,
+                            colorIndex = 0,
                             iconName = "ShoppingCart",
                             count = 5
                         )

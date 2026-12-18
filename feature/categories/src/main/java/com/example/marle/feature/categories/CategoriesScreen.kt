@@ -9,7 +9,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
@@ -19,6 +18,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.compose.ui.res.painterResource
 import com.example.marle.data.Category
 import com.example.marle.data.TransactionType
+import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.ui.components.AppIcon24
 import com.example.marle.core.ui.components.BackIcon
 import com.example.marle.core.ui.components.Button
@@ -29,15 +29,15 @@ import com.example.marle.core.ui.components.EmptyState
 import com.example.marle.core.ui.components.LoadingBlock
 import com.example.marle.core.ui.components.CustomNavigationBar
 import com.example.marle.core.ui.components.UniversalCell
-import com.example.marle.core.ui.availableColors
 import com.example.marle.core.ui.availableIcons
 import com.example.marle.core.ui.availableIconsByName
 import com.example.marle.core.ui.components.rememberVisualImageModel
-import com.example.marle.core.designsystem.theme.ElevationLevel
+import com.example.marle.core.designsystem.theme.FigmaShadowStyle
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
-import com.example.marle.core.designsystem.theme.elevationShadow
+import com.example.marle.core.designsystem.theme.categoryColors
+import com.example.marle.core.designsystem.theme.figmaShadow
 import com.example.marle.core.presentation.CategoriesViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.marle.core.ui.navigation.Screen
@@ -109,15 +109,13 @@ internal fun CategoriesScreenContent(
                     ) {
 
                         items(allCategories, key = { it.id }, contentType = { "category" }) { category ->
-                            val catColor = if (category.colorIndex < availableColors.size)
-                                availableColors[category.colorIndex]
-                            else availableColors[0]
+                            val (catBackground, catForeground) = categoryColors(category.colorIndex)
                             val catIcon = availableIconsByName[category.iconName]
 
                             Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
+                                    .figmaShadow(shape = RoundedCornerShape(Radius.xl), style = FigmaShadowStyle.SHADOW_1),
                                 shape = RoundedCornerShape(24.dp),
                                 colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
                             ) {
@@ -126,11 +124,11 @@ internal fun CategoriesScreenContent(
                                             AppIcon24(
                                                 imageVector = catIcon?.icon ?: Icons.Rounded.Category,
                                                 contentDescription = category.name,
-                                                tint = Color.White
+                                                tint = catForeground
                                             )
                                         },
                                         imageModel = rememberVisualImageModel(category.imagePath),
-                                        iconBackground = catColor,
+                                        iconBackground = catBackground,
                                         title = category.name,
                                         subtitle = category.keywords.takeIf { it.isNotBlank() },
                                         value = "",

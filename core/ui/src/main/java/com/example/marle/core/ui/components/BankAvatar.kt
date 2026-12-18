@@ -7,13 +7,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import com.example.marle.core.designsystem.theme.categoryColors
 import com.example.marle.data.Bank
-import com.example.marle.core.ui.availableColors
 import com.example.marle.core.ui.availableIconsByName
 import com.example.marle.core.ui.avatarOverflowCount
 import com.example.marle.core.ui.bankStackWidthPx
@@ -24,14 +23,16 @@ import kotlin.math.roundToInt
 fun BankAvatar(bank: Bank, size: Dp, modifier: Modifier = Modifier) {
     val photo = rememberVisualImageModel(bank.imagePath)
     val icon = availableIconsByName[bank.iconName]?.icon
+    val (background, foreground) = categoryColors(bank.colorIndex)
     if (photo != null || icon != null) {
         EntityAvatar(
             imageModel = photo,
             icon = icon,
-            background = bankColor(bank),
+            background = background,
             size = size,
             modifier = modifier,
-            shape = CircleShape
+            shape = CircleShape,
+            tint = foreground
         )
     } else {
         Box(modifier = modifier) {
@@ -39,8 +40,8 @@ fun BankAvatar(bank: Bank, size: Dp, modifier: Modifier = Modifier) {
                 imageRes = bankLogoResOrNull(bank.logoKey),
                 text = bank.name.take(1),
                 size = size.value.toInt(),
-                backgroundColor = bankColor(bank),
-                textColor = Color.White
+                backgroundColor = background,
+                textColor = foreground
             )
         }
     }
@@ -90,6 +91,3 @@ fun BankAvatarStack(
  * файлов `drawable-nodpi/logo_*.png` и лежит в пакете
  * `com.example.marle.ui.components` (файл `BankLogoRes.kt`).
  */
-
-private fun bankColor(bank: Bank): Color =
-    availableColors[bank.colorIndex.mod(availableColors.size)]

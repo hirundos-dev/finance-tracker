@@ -75,7 +75,7 @@ fun UniversalCell(
         colors = CardDefaults.cardColors(
             containerColor = FinanceTheme.colors.backgroundElevated01
         ),
-        elevation = CardDefaults.cardElevation(FinanceTheme.elevations.xsmall)
+        elevation = CardDefaults.cardElevation(0.dp)
     ) {
         Row(
             modifier = Modifier

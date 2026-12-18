@@ -11,8 +11,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.marle.core.designsystem.theme.categoryColors
 import com.example.marle.core.ui.R as CoreUiR
-import com.example.marle.core.ui.availableColors
 import com.example.marle.core.ui.availableIconsByName
 
 /** Превью выбранного оформления и вход в пикер — один блок на формы добавления и правки. */
@@ -29,12 +29,14 @@ fun VisualSelectionRow(
     } else {
         rememberVisualImageModel(imagePath)
     }
+    val (background, foreground) = categoryColors(colorIndex)
     Row(verticalAlignment = Alignment.CenterVertically) {
         EntityAvatar(
             imageModel = imageModel,
             icon = availableIconsByName[iconName]?.icon ?: Icons.Rounded.Category,
-            background = availableColors.getOrElse(colorIndex) { availableColors.first() },
+            background = background,
             size = 64.dp,
+            tint = foreground,
             contentDescription = stringResource(CoreUiR.string.avatar)
         )
         Spacer(modifier = Modifier.width(16.dp))

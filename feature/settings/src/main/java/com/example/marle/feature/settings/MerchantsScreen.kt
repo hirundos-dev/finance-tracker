@@ -33,8 +33,8 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
+import com.example.marle.core.designsystem.theme.categoryColors
 import com.example.marle.core.presentation.MerchantViewModel
-import com.example.marle.core.ui.availableColors
 import com.example.marle.core.ui.availableIconsByName
 import com.example.marle.core.ui.components.AppIcon24
 import com.example.marle.core.ui.components.AppSearchField
@@ -137,15 +137,15 @@ private fun MerchantsScreenContent(
                     items(visible, key = { it.first.id }) { (merchant, label) ->
                         EntityRow(
                             avatar = {
+                                val (background, foreground) = categoryColors(merchant.colorIndex)
                                 EntityAvatar(
                                     imageModel = rememberVisualImageModel(merchant.imagePath),
                                     imageRes = merchantLogoResOrNull(merchant.presetKey),
                                     icon = availableIconsByName[merchant.iconName]?.icon
                                         ?: Icons.Rounded.Category,
-                                    background = availableColors.getOrElse(merchant.colorIndex) {
-                                        availableColors.first()
-                                    },
+                                    background = background,
                                     size = 40.dp,
+                                    tint = foreground,
                                     contentDescription = label
                                 )
                             },

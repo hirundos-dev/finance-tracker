@@ -16,6 +16,7 @@ import com.example.marle.core.ui.getCategoryIcon
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.theme.categoryColors
 import com.example.marle.core.ui.LocalCurrency
 import com.example.marle.core.common.formatMoney
 
@@ -47,6 +48,16 @@ fun SwipeTransactionRow(
     val cellSubtitle = subtitle ?: transaction.category
     val cellContentDescription = contentDescription ?: transaction.category
 
+    val (cellBackground, cellForeground) = when {
+        merchantVisual != null -> categoryColors(merchantVisual.colorIndex)
+        categoryVisuals.colorMap[transaction.category] != null -> {
+            val background = categoryVisuals.colorMap.getValue(transaction.category)
+            background to (categoryVisuals.foregroundMap[transaction.category]
+                ?: FinanceTheme.colors.staticLight)
+        }
+        else -> FinanceTheme.colors.brandMuted to FinanceTheme.colors.brandHard
+    }
+
     val cellIcon: (@Composable () -> Unit)? = if (showIcon) {
         {
             AppIcon24(
@@ -54,7 +65,7 @@ fun SwipeTransactionRow(
                     ?: categoryVisuals.iconMap[transaction.category]
                     ?: getCategoryIcon(transaction.category),
                 contentDescription = cellContentDescription,
-                tint = Color.White
+                tint = cellForeground
             )
         }
     } else null
@@ -64,10 +75,6 @@ fun SwipeTransactionRow(
     } else {
         rememberVisualImageModel(categoryVisuals.imagePathMap[transaction.category])
     }
-
-    val cellBackground = merchantVisual?.background
-        ?: categoryVisuals.colorMap[transaction.category]
-        ?: FinanceTheme.colors.brandMuted
 
     SwipeButtonLayoutBase(
         swipeKey = transaction.id,

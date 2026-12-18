@@ -34,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -44,7 +43,6 @@ import androidx.navigation.NavController
 import com.example.marle.data.Bank
 import com.example.marle.data.CashbackCategory
 import com.example.marle.core.ui.VisualSelection
-import com.example.marle.core.ui.availableColors
 import com.example.marle.core.ui.availableIcons
 import com.example.marle.core.ui.availableIconsByName
 import com.example.marle.core.ui.cashbackCategoryLabel
@@ -74,6 +72,8 @@ import com.example.marle.core.ui.openVisualPicker
 import com.example.marle.core.ui.rememberVisualSelectionResult
 import com.example.marle.core.designsystem.theme.FigmaShadowStyle
 import com.example.marle.core.designsystem.theme.FinanceTheme
+import com.example.marle.core.designsystem.theme.categoryColors
+import com.example.marle.core.designsystem.theme.categoryPalette
 import com.example.marle.core.designsystem.theme.figmaShadow
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
@@ -634,6 +634,7 @@ private fun NewBankStep(
     val icon = availableIconsByName[visual.iconName]?.icon
     // Пока оформление не выбрано, вместо аватара — подсказка «добавить фото».
     val hasVisual = imageModel != null || icon != null
+    val (visualBackground, visualForeground) = categoryColors(visual.colorIndex)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -644,14 +645,10 @@ private fun NewBankStep(
         EntityAvatar(
             imageModel = imageModel,
             icon = icon ?: Icons.Rounded.AddAPhoto,
-            background = if (hasVisual) {
-                availableColors.getOrElse(visual.colorIndex) { availableColors.first() }
-            } else {
-                FinanceTheme.colors.brandMuted
-            },
+            background = if (hasVisual) visualBackground else FinanceTheme.colors.brandMuted,
             size = 56.dp,
             shape = CircleShape,
-            tint = if (hasVisual) Color.White else FinanceTheme.colors.brandHard,
+            tint = if (hasVisual) visualForeground else FinanceTheme.colors.brandHard,
             contentDescription = stringResource(R.string.cashback_visual_change),
             modifier = Modifier
                 .clip(CircleShape)
@@ -680,6 +677,7 @@ private fun NewCategoryStep(
         rememberVisualImageModel(visual.imagePath)
     }
     // Тот же шаблон, что и у нового банка: оформление слева в строке, имя справа.
+    val (visualBackground, visualForeground) = categoryColors(visual.colorIndex)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -690,9 +688,10 @@ private fun NewCategoryStep(
         EntityAvatar(
             imageModel = imageModel,
             icon = availableIconsByName[visual.iconName]?.icon ?: Icons.Rounded.Category,
-            background = availableColors.getOrElse(visual.colorIndex) { availableColors.first() },
+            background = visualBackground,
             size = 56.dp,
             shape = CircleShape,
+            tint = visualForeground,
             contentDescription = stringResource(R.string.cashback_visual_change),
             modifier = Modifier
                 .clip(CircleShape)
@@ -821,4 +820,4 @@ private fun DeleteButton(onClick: () -> Unit) {
 
 /** Стабильный цвет сущности из названия: одинаковое имя — одинаковый цвет. */
 private fun colorForName(name: String): Int =
-    Math.floorMod(name.trim().hashCode(), availableColors.size)
+    Math.floorMod(name.trim().hashCode(), categoryPalette.size)

@@ -25,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -99,7 +98,7 @@ fun AppTextField(
         // Рамка фокуса есть только в активном варианте компонента; read-only
         // фокусу не подлежит по смыслу, поэтому её не показывает.
         enabled && !readOnly && isFocused -> colors.brandDefault
-        else -> Color.Transparent
+        else -> colors.backgroundNone
     }
 
     Column(modifier = modifier.fillMaxWidth()) {
@@ -110,7 +109,7 @@ fun AppTextField(
                 .clip(InputShape)
                 .background(backgroundColor)
                 .then(
-                    if (borderColor != Color.Transparent) {
+                    if (borderColor != colors.backgroundNone) {
                         Modifier.border(2.dp, borderColor, InputShape)
                     } else {
                         Modifier

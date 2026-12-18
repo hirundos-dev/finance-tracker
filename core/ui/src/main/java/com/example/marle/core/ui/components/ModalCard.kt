@@ -39,7 +39,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
@@ -120,9 +119,9 @@ fun ModalCard(
                 .fillMaxSize()
                 .background(
                     if (scrimStyle == ModalCardScrimStyle.Strong) {
-                        Color.Black.copy(alpha = 0.2f)
+                        FinanceTheme.colors.staticDark.copy(alpha = 0.2f)
                     } else {
-                        Color.Black.copy(alpha = 0.1f)
+                        FinanceTheme.colors.staticDark.copy(alpha = 0.1f)
                     }
                 )
                 .clickable(

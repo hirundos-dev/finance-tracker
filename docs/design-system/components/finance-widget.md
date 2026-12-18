@@ -32,7 +32,7 @@ Figma: `financeWidget`, `7081:37381`.
 | Доходы (полоса, точка) | `brandDefault` | `brandDefault` |
 | Расходы (полоса, точка) | `extraDefault` | `extraDefault` |
 | Пустая полоса, чип | `alphaWhiteMuted` (белый 16%) | `alphaWhiteMuted` |
-| Тень | `mediumShadow` (r20) | `mediumShadow` |
+| Тень | `figmaShadow` `SHADOW_1` (r20) | `figmaShadow` `SHADOW_1` (no-op) |
 
 Типографика: подпись — `caption`, сумма — `numberXXL_strong`, подписи легенды —
 `caption`, суммы легенды — `numberM_strong`.
@@ -51,8 +51,7 @@ Figma: `financeWidget`, `7081:37381`.
 
 ## Долг макета
 
-Тень в Figma (эффект `shadow/medium`) не совпадает с `ElevationTokens` — используется
-существующий `mediumShadow`, см. `foundations/elevation.md`.
+Тень — `figmaShadow` с `FigmaShadowStyle.SHADOW_1` (см. `foundations/elevation.md`).
 
 ## Использование
 

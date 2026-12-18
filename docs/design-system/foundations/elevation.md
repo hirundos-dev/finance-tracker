@@ -13,13 +13,6 @@ spread 0, цвет `#393939`; отличаются только blur и alpha. �
 
 ## В Kotlin
 
-`ElevationTokens` в `Theme.kt` — это Material-высоты в dp (`small` 2, `medium` 4 …),
-они **не** соответствуют этим стилям: у Figma фиксированные dy/blur/alpha. Для экранов
-дизайн-системы нужен `Modifier.shadow` с параметрами из таблицы, для тёмной темы — no-op
-(сейчас так и сделано в `smallShadow`).
-
-Считать «shadow-1 = elevation 4 dp» нельзя: blur 32 и dy 8 Material сам не соберёт.
-
 Стили перенесены в enum `FigmaShadowStyle` (`Theme.kt`):
 
 ```kotlin

@@ -17,7 +17,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -77,7 +76,10 @@ fun RadioButton(
             modifier = Modifier
                 .size(RadioBoxSize)
                 .clip(CircleShape)
-                .background(if (selected && enabled) FinanceTheme.colors.brandDefault else Color.Transparent)
+                .background(
+                    if (selected && enabled) FinanceTheme.colors.brandDefault
+                    else FinanceTheme.colors.backgroundNone
+                )
                 .border(RadioBorderWidth, borderColor, CircleShape),
             contentAlignment = Alignment.Center
         ) {

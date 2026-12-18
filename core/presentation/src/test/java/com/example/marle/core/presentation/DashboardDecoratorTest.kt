@@ -4,7 +4,6 @@ import com.example.marle.data.Category
 import com.example.marle.data.CategoryExpense
 import com.example.marle.data.CategoryTotalWithCount
 import com.example.marle.data.TransactionType
-import com.example.marle.core.ui.availableColorLongs
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.collections.shouldHaveSize
@@ -52,13 +51,13 @@ class DashboardDecoratorTest {
 
         val food = month.categories.first { it.name == "Еда" }
         food.amountMinor shouldBe -3_000_000L
-        food.color shouldBe availableColorLongs[2]
+        food.colorIndex shouldBe 2
         food.iconName shouldBe "Restaurant"
         food.count shouldBe 10
 
         val salary = month.categories.first { it.name == "Зарплата" }
         salary.amountMinor shouldBe 10_000_000L
-        salary.color shouldBe availableColorLongs[5]
+        salary.colorIndex shouldBe 5
         salary.iconName shouldBe "Work"
         salary.count shouldBe 1
     }
@@ -97,12 +96,12 @@ class DashboardDecoratorTest {
         val result = buildMonthData(listOf(ms), emptyList())
 
         val orphan = result.first().categories.first()
-        orphan.color shouldBe CategoryExpense.UNRESOLVED_COLOR
+        orphan.colorIndex shouldBe CategoryExpense.UNRESOLVED_COLOR_INDEX
         orphan.iconName shouldBe ""
     }
 
     @Test
-    fun `invalid color index falls back to gray`() {
+    fun `out-of-range color index is preserved for palette wrap`() {
         val ms = FinanceViewModel.MonthSummary(
             year = 2026,
             month = 2,
@@ -114,10 +113,10 @@ class DashboardDecoratorTest {
 
         val result = buildMonthData(
             listOf(ms),
-            listOf(category("Сломанный", colorIndex = availableColorLongs.size + 1))
+            listOf(category("Сломанный", colorIndex = 22))
         )
 
-        result.first().categories.first().color shouldBe 0xFF9E9E9E.toLong()
+        result.first().categories.first().colorIndex shouldBe 22
     }
 
     @Test

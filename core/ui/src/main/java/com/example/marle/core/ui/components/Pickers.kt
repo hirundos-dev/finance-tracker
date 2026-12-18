@@ -26,8 +26,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.theme.categoryPickerColors
 import com.example.marle.core.ui.R
-import com.example.marle.core.ui.availableColors
 import com.example.marle.core.ui.availableIcons
 import com.example.marle.core.ui.iconLabelRes
 
@@ -62,7 +62,7 @@ fun IconPicker(
                         else FinanceTheme.colors.backgroundSurface03
                     )
                     .then(
-                        if (isSelected) Modifier.border(2.dp, Color.White, CircleShape)
+                        if (isSelected) Modifier.border(2.dp, FinanceTheme.colors.staticLight, CircleShape)
                         else Modifier
                     )
                     .selectable(
@@ -76,7 +76,7 @@ fun IconPicker(
                 AppIcon24(
                     option.icon,
                     contentDescription = null,
-                    tint = if (isSelected) Color.White else FinanceTheme.colors.textDefault
+                    tint = if (isSelected) FinanceTheme.colors.staticLight else FinanceTheme.colors.textDefault
                 )
             }
         }
@@ -84,8 +84,8 @@ fun IconPicker(
 }
 
 /**
- * Пикер цвета по индексу в [colors]. У категорий трат и целей это
- * `availableColors`, у кешбэка — палитра `categoryPalette` (см. `cashbackPickerColors`).
+ * Пикер цвета по индексу в [colors]. По умолчанию — палитра категорий Figma
+ * `additional` (см. `categoryPickerColors`).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -93,8 +93,9 @@ fun ColorPicker(
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    colors: List<Color> = availableColors,
+    colors: List<Color>? = null,
 ) {
+    val options = colors ?: categoryPickerColors()
     PickerLabel(stringResource(R.string.category_color_label))
     val labelBase = stringResource(R.string.category_color_label)
     FlowRow(
@@ -102,7 +103,7 @@ fun ColorPicker(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        colors.forEachIndexed { index, color ->
+        options.forEachIndexed { index, color ->
             val isSelected = index == selectedIndex
             val label = "$labelBase ${index + 1}"
             Box(
@@ -112,7 +113,7 @@ fun ColorPicker(
                     .clip(CircleShape)
                     .background(color)
                     .then(
-                        if (isSelected) Modifier.border(2.dp, Color.White, CircleShape)
+                        if (isSelected) Modifier.border(2.dp, FinanceTheme.colors.staticLight, CircleShape)
                         else Modifier
                     )
                     .selectable(

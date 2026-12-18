@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 
 // CompositionLocal для хранения текущей темы
 val LocalTheme = staticCompositionLocalOf { LightTheme }
-val LocalElevations = staticCompositionLocalOf { LightElevations }
 
 @Composable
 fun MarleTheme(
@@ -20,14 +19,10 @@ fun MarleTheme(
     content: @Composable () -> Unit
 ) {
     val colors = if (darkTheme) DarkTheme else LightTheme
-    val elevations = LightElevations
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
 
     MaterialTheme(colorScheme = colorScheme) {
-        CompositionLocalProvider(
-            LocalTheme provides colors,
-            LocalElevations provides elevations
-        ) {
+        CompositionLocalProvider(LocalTheme provides colors) {
             Surface(
                 modifier = Modifier.fillMaxSize(),
                 color = colors.backgroundSurface02
@@ -38,16 +33,11 @@ fun MarleTheme(
     }
 }
 
-// Удобный доступ к цветам и теням
+// Удобный доступ к цветам
 object FinanceTheme {
     val colors: SemanticColors
         @Composable
         @ReadOnlyComposable
         get() = LocalTheme.current
-
-    val elevations: ElevationTokens
-        @Composable
-        @ReadOnlyComposable
-        get() = LocalElevations.current
 }
 

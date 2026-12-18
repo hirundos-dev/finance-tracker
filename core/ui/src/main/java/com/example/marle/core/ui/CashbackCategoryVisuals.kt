@@ -13,16 +13,15 @@ import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.ShoppingCart
 import androidx.compose.material.icons.rounded.Spa
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.example.marle.data.CashbackCategory
 import com.example.marle.data.CashbackColorPaletteSize
 import com.example.marle.data.CashbackColorUnset
-import com.example.marle.core.designsystem.theme.categoryPalette
+import com.example.marle.core.designsystem.theme.categoryColors
+import com.example.marle.core.designsystem.theme.categoryPickerColors
 
 /**
  * Иконка категории кешбэка.
@@ -79,12 +78,8 @@ fun cashbackCategoryColorIndex(category: CashbackCategory): Int =
  */
 @Composable
 @ReadOnlyComposable
-fun cashbackCategoryColors(colorIndex: Int): Pair<Color, Color> {
-    val colors = categoryPalette[colorIndex.mod(categoryPalette.size)]
-    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    return if (dark) colors.darkBackground to colors.darkForeground
-    else colors.lightBackground to colors.lightForeground
-}
+fun cashbackCategoryColors(colorIndex: Int): Pair<Color, Color> =
+    categoryColors(colorIndex)
 
 /** Цвета кружка по категории — сокращение для вызовов из UI. */
 @Composable
@@ -96,4 +91,4 @@ fun cashbackCategoryColorsOf(category: CashbackCategory): Pair<Color, Color> =
 @Composable
 @ReadOnlyComposable
 fun cashbackPickerColors(): List<Color> =
-    List(categoryPalette.size) { cashbackCategoryColors(it).first }
+    categoryPickerColors()

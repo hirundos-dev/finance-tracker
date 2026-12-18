@@ -9,12 +9,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.luminance
@@ -115,18 +113,6 @@ data class SemanticColors(
 )
 
 // ==================== ТОКЕНЫ ТЕНИ (ELEVATION) ====================
-data class ElevationTokens(
-    val none: Dp = 0.dp,
-    val xsmall: Dp = 1.dp,
-    val small: Dp = 2.dp,
-    val medium: Dp = 4.dp,
-    val large: Dp = 8.dp,
-    val xlarge: Dp = 12.dp,
-    val xxlarge: Dp = 16.dp,
-)
-
-val LightElevations = ElevationTokens()
-
 // Тень элевации в светлой теме — тёмная (чёрная с alpha), Material-стандарт.
 // В тёмной теме тень полностью отключается: нейтральные цвета там светлые,
 // тень выглядела бы белёсой/светящейся.
@@ -134,60 +120,6 @@ private val ShadowColor = ColorPrimitives.Shadow
 
 @Composable
 private fun isDarkTheme(): Boolean = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-
-@Composable
-fun Modifier.smallShadow(shape: Shape = MaterialTheme.shapes.small): Modifier {
-    if (isDarkTheme()) return this
-    return this.shadow(
-        elevation = LightElevations.small,
-        shape = shape,
-        clip = false,
-        ambientColor = ShadowColor.copy(alpha = 0.30f),
-        spotColor = ShadowColor.copy(alpha = 0.50f)
-    )
-}
-
-@Composable
-fun Modifier.mediumShadow(shape: Shape = MaterialTheme.shapes.medium): Modifier {
-    if (isDarkTheme()) return this
-    return this.shadow(
-        elevation = LightElevations.medium,
-        shape = shape,
-        clip = false,
-        ambientColor = ShadowColor.copy(alpha = 0.10f),
-        spotColor = ShadowColor.copy(alpha = 0.14f)
-    )
-}
-
-@Composable
-fun Modifier.largeShadow(shape: Shape = MaterialTheme.shapes.large): Modifier {
-    if (isDarkTheme()) return this
-    return this.shadow(
-        elevation = LightElevations.large,
-        shape = shape,
-        clip = false,
-        ambientColor = ShadowColor.copy(alpha = 0.14f),
-        spotColor = ShadowColor.copy(alpha = 0.20f)
-    )
-}
-
-@Composable
-fun Modifier.elevationShadow(
-    level: ElevationLevel,
-    shape: Shape = when (level) {
-        ElevationLevel.SMALL -> MaterialTheme.shapes.small
-        ElevationLevel.MEDIUM -> MaterialTheme.shapes.medium
-        ElevationLevel.LARGE -> MaterialTheme.shapes.large
-    }
-): Modifier {
-    return when (level) {
-        ElevationLevel.SMALL -> this.smallShadow(shape)
-        ElevationLevel.MEDIUM -> this.mediumShadow(shape)
-        ElevationLevel.LARGE -> this.largeShadow(shape)
-    }
-}
-
-enum class ElevationLevel { SMALL, MEDIUM, LARGE }
 
 /**
  * Тени Figma (`effect styles`): у всех одна геометрия — dy = 8, spread 0,

@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import coil3.compose.AsyncImage
+import com.example.marle.core.designsystem.theme.FinanceTheme
 import java.io.File
 
 /**
@@ -54,7 +55,7 @@ fun EntityAvatar(
     size: Dp,
     modifier: Modifier = Modifier,
     shape: Shape = CircleShape,
-    tint: Color = Color.White,
+    tint: Color = FinanceTheme.colors.staticLight,
     contentDescription: String? = null,
     /** Локальный логотип предустановки; используется, если фото не задано. */
     imageRes: Int? = null

@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -35,11 +34,12 @@ fun Modifier.shimmer(): Modifier = composed(
         ),
         label = "shimmer_translate"
     )
+    val colors = FinanceTheme.colors
     val brush = Brush.linearGradient(
         colors = listOf(
-            Color.Transparent,
-            Color.White.copy(alpha = 0.3f),
-            Color.Transparent
+            colors.backgroundNone,
+            colors.staticLight.copy(alpha = 0.3f),
+            colors.backgroundNone
         ),
         start = Offset(translateAnim - 200f, 0f),
         end = Offset(translateAnim + 200f, 0f)

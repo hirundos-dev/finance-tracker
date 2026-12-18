@@ -66,12 +66,14 @@ import coil3.compose.AsyncImage
 import com.example.marle.core.designsystem.theme.FigmaShadowStyle
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
+import com.example.marle.core.designsystem.theme.categoryColors
+import com.example.marle.core.designsystem.theme.categoryPalette
+import com.example.marle.core.designsystem.theme.categoryPickerColors
 import com.example.marle.core.designsystem.theme.figmaShadow
 import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.core.designsystem.tokens.Spacing
 import com.example.marle.core.ui.R
 import com.example.marle.core.ui.VisualSelection
-import com.example.marle.core.ui.availableColors
 import com.example.marle.core.ui.availableIcons
 import com.example.marle.core.ui.availableIconsByName
 import kotlinx.coroutines.Dispatchers
@@ -90,7 +92,9 @@ fun VisualPickerScreen(
     onDone: (VisualSelection) -> Unit
 ) {
     var iconName by rememberSaveable { mutableStateOf(initial.iconName) }
-    var colorIndex by rememberSaveable { mutableIntStateOf(initial.colorIndex) }
+    var colorIndex by rememberSaveable {
+        mutableIntStateOf(initial.colorIndex.mod(categoryPalette.size))
+    }
     var imagePath by rememberSaveable { mutableStateOf(initial.imagePath) }
     var pickedUri by rememberSaveable { mutableStateOf(initial.pickedImageUri) }
     var editingIcon by rememberSaveable { mutableStateOf(false) }
@@ -131,7 +135,7 @@ fun VisualPickerScreen(
         value = if (granted) withContext(Dispatchers.IO) { queryRecentPhotos(context) } else emptyList()
     }
 
-    val selectedColor = availableColors.getOrElse(colorIndex) { availableColors.first() }
+    val (selectedColor, selectedForeground) = categoryColors(colorIndex)
     val selectedIcon = availableIconsByName[iconName]?.icon ?: Icons.Rounded.Category
 
     BackHandler(enabled = editingIcon) { editingIcon = false }
@@ -196,6 +200,7 @@ fun VisualPickerScreen(
                 photos = photos,
                 icon = selectedIcon,
                 color = selectedColor,
+                tint = selectedForeground,
                 onIconCell = { editingIcon = true },
                 onPhoto = { uri ->
                     onDone(
@@ -227,6 +232,7 @@ private fun PhotoGrid(
     photos: List<Uri>,
     icon: ImageVector,
     color: Color,
+    tint: Color,
     onIconCell: () -> Unit,
     onPhoto: (Uri) -> Unit,
     onRequestAccess: () -> Unit,
@@ -241,7 +247,7 @@ private fun PhotoGrid(
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         item(key = "icon") {
-            IconCell(icon = icon, color = color, onClick = onIconCell)
+            IconCell(icon = icon, color = color, tint = tint, onClick = onIconCell)
         }
         if (!granted && !partial) {
             item(key = "access", span = { GridItemSpan(maxLineSpan) }) {
@@ -264,6 +270,7 @@ private fun PhotoGrid(
 private fun IconCell(
     icon: ImageVector,
     color: Color,
+    tint: Color,
     onClick: () -> Unit
 ) {
     Box(
@@ -277,7 +284,7 @@ private fun IconCell(
         Icon(
             imageVector = icon,
             contentDescription = stringResource(R.string.visual_picker_icon_title),
-            tint = Color.White,
+            tint = tint,
             modifier = Modifier.size(28.dp)
         )
     }
@@ -355,8 +362,9 @@ private fun IconScreen(
     onSelectIcon: (String) -> Unit,
     onSelectColor: (Int) -> Unit
 ) {
-    val color = availableColors.getOrElse(colorIndex) { availableColors.first() }
+    val (color, foreground) = categoryColors(colorIndex)
     val icon = availableIconsByName[iconName]?.icon ?: Icons.Rounded.Category
+    val colorOptions = categoryPickerColors()
     val colorLabel = stringResource(R.string.category_color_label)
 
     Column(
@@ -373,6 +381,7 @@ private fun IconScreen(
             background = color,
             size = 96.dp,
             shape = CircleShape,
+            tint = foreground,
             contentDescription = stringResource(R.string.category_icon_label)
         )
         PickerSection(title = stringResource(R.string.visual_picker_background_color)) {
@@ -382,7 +391,7 @@ private fun IconScreen(
                     .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
-                availableColors.forEachIndexed { index, option ->
+                colorOptions.forEachIndexed { index, option ->
                     Box(
                         modifier = Modifier
                             .size(32.dp)
@@ -427,7 +436,7 @@ private fun IconScreen(
                         AppIcon24(
                             option.icon,
                             contentDescription = null,
-                            tint = if (isSelected) Color.White else FinanceTheme.colors.textDefault
+                            tint = if (isSelected) FinanceTheme.colors.staticLight else FinanceTheme.colors.textDefault
                         )
                     }
                 }

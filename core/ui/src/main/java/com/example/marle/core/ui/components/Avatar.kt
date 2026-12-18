@@ -20,12 +20,11 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.marle.core.ui.R
 import com.example.marle.core.designsystem.theme.FinanceTheme
+import com.example.marle.core.designsystem.theme.FinanceTypography
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.ensureTextContrast
 import java.util.Locale
@@ -71,8 +70,12 @@ fun Avatar(
                 text != null && text.isNotBlank() -> Text(
                     text = displayText,
                     color = effectiveTextColor,
-                    fontSize = (size / 2.5).sp,
-                    fontWeight = FontWeight.Bold
+                    style = when {
+                        size >= 48 -> FinanceTypography.h4
+                        size >= 36 -> FinanceTypography.h5
+                        size >= 28 -> FinanceTypography.h6
+                        else -> FinanceTypography.caption
+                    }
                 )
                 else -> AppIcon24(
                     imageVector = Icons.Rounded.Person,

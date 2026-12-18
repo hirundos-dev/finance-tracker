@@ -14,7 +14,6 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -47,11 +46,12 @@ import com.example.marle.core.designsystem.tokens.Radius
 import com.example.marle.data.Transaction
 import com.example.marle.data.TransactionType
 import com.example.marle.core.ui.availableIconsByName
-import com.example.marle.core.designsystem.theme.ElevationLevel
+import com.example.marle.core.designsystem.theme.FigmaShadowStyle
+import com.example.marle.core.designsystem.theme.figmaShadow
 import com.example.marle.core.designsystem.theme.FinanceTheme
 import com.example.marle.core.designsystem.theme.MarleTheme
 import com.example.marle.core.designsystem.theme.FinanceTypography
-import com.example.marle.core.designsystem.theme.elevationShadow
+import com.example.marle.core.designsystem.theme.categoryColors
 import com.example.marle.core.ui.LocalCurrency
 import com.example.marle.core.common.formatMoney
 import com.example.marle.data.NoteBucket
@@ -68,7 +68,6 @@ import com.example.marle.utils.endOfMonth
 import com.example.marle.utils.startOfYear
 import com.example.marle.utils.endOfYear
 import com.example.marle.data.Category
-import com.example.marle.core.ui.availableColors
 import com.example.marle.core.ui.R as CoreUiR
 
 
@@ -95,9 +94,10 @@ fun CategoryTransactionsScreen(
         (expenseCats.orEmpty() + incomeCats.orEmpty()).find { it.name == decodedName }
     }
 
-    val catColor = remember(category) {
-        if (category != null && category.colorIndex < availableColors.size) availableColors[category.colorIndex]
-        else Color(0xFF9E9E9E)
+    val (catBackground, catForeground) = if (category != null) {
+        categoryColors(category.colorIndex)
+    } else {
+        FinanceTheme.colors.neutralMuted to FinanceTheme.colors.staticLight
     }
 
     val catIcon = remember(category) {
@@ -105,12 +105,13 @@ fun CategoryTransactionsScreen(
         else Icons.Rounded.Category
     }
 
-    val catVisuals = remember(category, catColor, catIcon) {
+    val catVisuals = remember(category, catBackground, catForeground, catIcon) {
         val name = category?.name ?: ""
         com.example.marle.core.ui.CategoryVisuals(
             iconMap = mapOf(name to catIcon),
-            colorMap = mapOf(name to catColor),
-            imagePathMap = mapOf(name to category?.imagePath.orEmpty())
+            colorMap = mapOf(name to catBackground),
+            imagePathMap = mapOf(name to category?.imagePath.orEmpty()),
+            foregroundMap = mapOf(name to catForeground)
         )
     }
 
@@ -120,7 +121,6 @@ fun CategoryTransactionsScreen(
         month = month,
         masked = masked,
         category = category,
-        catColor = catColor,
         catIcon = catIcon,
         catVisuals = catVisuals,
         merchantVisuals = merchantVisuals,
@@ -152,7 +152,6 @@ private fun CategoryTransactionsScreenContent(
     month: Int,
     masked: Boolean,
     category: Category?,
-    catColor: Color,
     catIcon: ImageVector,
     catVisuals: CategoryVisuals,
     merchantVisuals: MerchantVisuals?,
@@ -332,7 +331,10 @@ private fun LeaderboardCard(
     }
 
     Card(
-        modifier = modifier.elevationShadow(ElevationLevel.SMALL, RoundedCornerShape(24.dp)),
+        modifier = modifier.figmaShadow(
+            shape = RoundedCornerShape(Radius.xl),
+            style = FigmaShadowStyle.SHADOW_1
+        ),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = FinanceTheme.colors.backgroundElevated01)
     ) {
@@ -406,7 +408,6 @@ private fun CategoryTransactionsScreenPreview() {
                 type = TransactionType.EXPENSE,
                 colorIndex = 0
             ),
-            catColor = Color(0xFF9E9E9E),
             catIcon = Icons.Rounded.Category,
             catVisuals = CategoryVisuals(iconMap = emptyMap(), colorMap = emptyMap()),
             merchantVisuals = null,

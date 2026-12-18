@@ -1,7 +1,11 @@
 package com.example.marle.core.designsystem.theme
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 
 /**
  * Палитра категорий — из группы Figma `additional` (см. [AdditionalPalette]):
@@ -30,3 +34,19 @@ private fun AdditionalColors.toCategoryColors() = CategoryColors(
 
 /** Порядок палитр — как в Figma. Категория берёт цвет по кругу: `index mod palette.size`. */
 val categoryPalette: List<CategoryColors> = AdditionalPalette.all.map { it.toCategoryColors() }
+
+/** Цвета кружка сущности для текущей темы: фон (`mute`) и иконка (`soft`). */
+@Composable
+@ReadOnlyComposable
+fun categoryColors(colorIndex: Int): Pair<Color, Color> {
+    val colors = categoryPalette[colorIndex.mod(categoryPalette.size)]
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    return if (dark) colors.darkBackground to colors.darkForeground
+    else colors.lightBackground to colors.lightForeground
+}
+
+/** Фоны палитры по индексу — для пикера цвета. */
+@Composable
+@ReadOnlyComposable
+fun categoryPickerColors(): List<Color> =
+    List(categoryPalette.size) { categoryColors(it).first }
