@@ -5,7 +5,7 @@
 > (для прозрачности — `индекс ÷ 5 = процент`). Единственное исключение —
 > `borderRadius/110` = 24. Не генерируй Kotlin-константы из имён.
 
-Коллекция `numbers`, 74 переменные в пяти группах. В Kotlin — `Spacing` и `Radius`
+Коллекция `numbers`, 75 переменных в пяти группах. В Kotlin — `Spacing` и `Radius`
 (`core/designsystem/.../tokens/Spacing.kt`), плюс при необходимости `Dp` из палитры
 напрямую из `spacing`.
 
@@ -49,6 +49,7 @@ Radius.full = 999 // borderRadius/round
 | `spacing/100` | 20 | `spacing/320` | 64 |
 | `spacing/400` | 80 | `spacing/480` | 96 |
 | `spacing/640` | 128 | `spacing/negative40` | −8 |
+| `spacing/negative120` | −24 | | |
 
 ## borderRadius
 

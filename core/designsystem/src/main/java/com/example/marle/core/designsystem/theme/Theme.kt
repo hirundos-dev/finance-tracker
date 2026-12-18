@@ -310,14 +310,14 @@ val LightTheme = SemanticColors(
 
     // background
     backgroundSurface01 = ColorPrimitives.Gray50,
-    backgroundSurface02 = ColorPrimitives.Gray50,
+    backgroundSurface02 = ColorPrimitives.Gray100,
     backgroundSurface03 = ColorPrimitives.Gray200,
 
     backgroundElevated01 = ColorPrimitives.Gray0,
     backgroundElevated02 = ColorPrimitives.Gray0,
     backgroundElevated03 = ColorPrimitives.Gray0,
 
-    backgroundNone = ColorPrimitives.Gray0,
+    backgroundNone = ColorPrimitives.Gray0.copy(alpha = 0f),
 
     staticLight = ColorPrimitives.Gray0,
     staticDark = ColorPrimitives.Gray900,
@@ -347,8 +347,8 @@ val DarkTheme = SemanticColors(
 
     // neutral
     neutralDefault = ColorPrimitives.Gray500,
-    neutralSoft = ColorPrimitives.Gray700,
-    neutralMuted = ColorPrimitives.Gray900,
+    neutralSoft = ColorPrimitives.Gray600,
+    neutralMuted = ColorPrimitives.Gray800,
     neutralOnDefault = ColorPrimitives.Gray999,
 
     // error
@@ -406,7 +406,7 @@ val DarkTheme = SemanticColors(
     backgroundElevated02 = ColorPrimitives.Gray800,
     backgroundElevated03 = ColorPrimitives.Gray700,
 
-    backgroundNone = ColorPrimitives.Gray999,
+    backgroundNone = ColorPrimitives.Gray999.copy(alpha = 0f),
 
     staticLight = ColorPrimitives.Gray0,
     staticDark = ColorPrimitives.Gray900,

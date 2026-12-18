@@ -28,7 +28,7 @@ Figma: `financeWidget`, `7081:37381`.
 |---|---|---|
 | Фон карточки | `neutralDefault` (`gray/900`) | `neutralDefault` (`gray/500`) |
 | Основной текст | `neutralOnDefault` (`gray/100`) | `neutralOnDefault` (`gray/999`) |
-| Вторичный текст | `neutralSoft` (`gray/400`) | `neutralSoft` (`gray/700`) |
+| Вторичный текст | `neutralSoft` (`gray/400`) | `neutralSoft` (`gray/600`) |
 | Доходы (полоса, точка) | `brandDefault` | `brandDefault` |
 | Расходы (полоса, точка) | `extraDefault` | `extraDefault` |
 | Пустая полоса, чип | `alphaWhiteMuted` (белый 16%) | `alphaWhiteMuted` |

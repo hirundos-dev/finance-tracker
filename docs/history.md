@@ -1,3 +1,14 @@
+### 2026-12-18 — fix: цветовые токены приведены к Figma
+
+| | |
+|---|---|
+| 🔍 Root Cause | В Figma `Palka UI` семантика разошлась с кодом и доками: `background/surface/02` light = `#f5f5f5` (было `#fafafa`), dark `neutral/soft` = `#5f5e61` (было `#424146`), dark `neutral/muted` = `#2d2c33` (было `#1c1b20`), `background/none` в обеих темах имеет opacity 0% (было непрозрачно); в `numbers` 75 переменных (`spacing/negative120`), а не 74. |
+| 🔧 Fix | `Theme.kt`: `LightTheme.backgroundSurface02 = Gray100`, `DarkTheme.neutralSoft = Gray600`, `DarkTheme.neutralMuted = Gray800`, `LightTheme.backgroundNone` / `DarkTheme.backgroundNone` — `.copy(alpha = 0f)`. Обновлены `colors.md` (4 токена), `spacing.md` и `design-system/README.md` (75, `spacing/negative120`), `finance-widget.md` (dark `neutralSoft` = `gray/600`), `LightThemeBackgroundTest` (`#F5F5F5`) и новый `SemanticColorsFigmaTest` (dark neutral, alpha 0). |
+| 📡 Blast Zone | Затронуты только значения в `core:designsystem` и документация; сигнатуры и потребители не менялись. `availableColors`, точечные `Color.White`/`Black`, `ElevationTokens` и формат данных не тронуты. |
+| 🧪 Проверки | `:core:designsystem:testDebugUnitTest` — BUILD SUCCESSFUL; полный `./gradlew testDebugUnitTest` — BUILD SUCCESSFUL (EXIT=0). |
+| ⚠️ Risks | Фон светлой темы и dark `neutralSoft`/`neutralMuted` меняют оттенок на всех экранах и в компонентах (ожидаемо по Figma); ручного прогона на эмуляторе не было. `backgroundNone` в UI пока не используется. |
+| ✅ How to Verify | `./gradlew :core:designsystem:testDebugUnitTest` зелёный; в светлой теме фон экранов `#F5F5F5`, в тёмной `neutralSoft`/`neutralMuted` — `#5f5e61` / `#2d2c33`. |
+
 ### 2026-12-17 — feat: экран «Машина» приведён к макету Figma
 
 | | |

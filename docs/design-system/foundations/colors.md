@@ -129,8 +129,8 @@
 | `brand/muted` | `brandMuted` | `#e9fdb0` | `#282b23` |
 | `brand/on-brand` | `brandOnDefault` | `#111014` | `#111014` |
 | `neutral/default` | `neutralDefault` | `#1c1b20` | `#8e8e8e` |
-| `neutral/soft` | `neutralSoft` | `#b3b2b2` | `#424146` |
-| `neutral/muted` | `neutralMuted` | `#e5e5e5` | `#1c1b20` |
+| `neutral/soft` | `neutralSoft` | `#b3b2b2` | `#5f5e61` |
+| `neutral/muted` | `neutralMuted` | `#e5e5e5` | `#2d2c33` |
 | `neutral/on-neutral` | `neutralOnDefault` | `#f5f5f5` | `#111014` |
 | `support/error/hard` | `errorHard` | `#da2017` | `#feb0a4` |
 | `support/error/default` | `errorDefault` | `#ee6b57` | `#e85b38` |
@@ -164,9 +164,9 @@
 | `elements/soft` | `textSoft` | `#5f5e61` | `#b3b2b2` |
 | `elements/muted` | `textMuted` | `#b3b2b2` | `#424146` |
 | `elements/inverted` | `textInverted` | `#fafafa` | `#1c1b20` |
-| `background/none` | `backgroundNone` | `#ffffff` | `#111014` |
+| `background/none` | `backgroundNone` | `#ffffff` 0% | `#111014` 0% |
 | `background/surface/01` | `backgroundSurface01` | `#fafafa` | `#111014` |
-| `background/surface/02` | `backgroundSurface02` | `#fafafa` | `#111014` |
+| `background/surface/02` | `backgroundSurface02` | `#f5f5f5` | `#111014` |
 | `background/surface/03` | `backgroundSurface03` | `#e5e5e5` | `#111014` |
 | `background/elevated/01` | `backgroundElevated01` | `#ffffff` | `#1c1b20` |
 | `background/elevated/02` | `backgroundElevated02` | `#ffffff` | `#2d2c33` |

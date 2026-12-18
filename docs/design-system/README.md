@@ -13,7 +13,7 @@ Figma: файл **Palka UI** (`list_files` → `fileKey`, он меняется 
 | Коллекция | Переменных | Что содержит |
 |---|---|---|
 | `typograthy` | 37 | размеры, line-height, веса, family |
-| `numbers` | 74 | шкалы spacing / borderRadius / borderWidth / opacity |
+| `numbers` | 75 | шкалы spacing / borderRadius / borderWidth / opacity |
 | `🌑 color-dark` | 131 | 72 примитива `simple/*` + 59 семантических, режим dark |
 | `🔆 color-light` | 131 | те же 131, режим light |
 
